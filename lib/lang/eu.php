@@ -706,6 +706,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.' => 'Eskuineko zutabea ezkutatzen du eta testua zabalera osoan uzten du. Nabigatzaile honetan gordetzen da, ez kontuan: pantailaren araberakoa da.',
 'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'Hacker modua aktibo dagoela zutabea ezkutatuta jarraitzen du «Nunca» aukeratuta ere: itzali hacker modua hura ikusteko.',
 'Menú de usuario' => 'Erabiltzailearen menua',
+'Usuario' => 'Erabiltzailea',
 'Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.' => 'Zure kontuaren ikonoa goiko barran sakatzean agertzen dena da.',
 'Desconectar' => 'Amaitu saioa',
 'Administración' => 'Administrazioa',

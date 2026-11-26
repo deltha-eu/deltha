@@ -131,17 +131,21 @@ function rail_orden_actual(): array { return rail_user_order() ?? array_fill_key
  * Solo se usan cuando menu_layout() devuelve un reparto (skin declarada en DDD_SKIN_MENUS e interruptor
  * config.menu_nuevo encendido). El camino de siempre sigue en rail() y en el muelle de page_footer(). */
 
-/** Claves de un menú lógico en el orden del usuario, con visible sí/no. */
+/** Claves de un menú lógico en el orden del usuario, con visible sí/no. Cada pieza vive en un solo menú: las que
+ *  están guardadas en otro no se repiten aquí (26/11/2026, al poder mover las de la cuenta a principal/herramientas). */
 function menu_claves(string $menu): array {
     $def = menu_grupos()[$menu] ?? [];
     $rows = menu_user_rows($menu);
+    $otras = [];
+    foreach (array_keys(menu_grupos()) as $m2) {
+        if ($m2 === $menu) continue;
+        foreach (menu_user_rows($m2) ?? [] as $k2 => $v2) $otras[$k2] = true;
+    }
     $o = [];
     if ($rows !== null) {
-        $otro = $menu === 'principal' ? 'herramientas' : 'principal';
-        $rowsOtro = menu_user_rows($otro) ?? [];
         foreach ($rows as $k => $ver) if (menu_pieza_ubicable($k)) $o[$k] = $ver;
         // piezas nuevas (o de un menú que aún no se tocó): se añaden al final y a la vista
-        foreach ($def as $k) if (!isset($o[$k]) && !isset($rowsOtro[$k]) && menu_pieza_ubicable($k)) $o[$k] = true;
+        foreach ($def as $k) if (!isset($o[$k]) && !isset($otras[$k]) && menu_pieza_ubicable($k)) $o[$k] = true;
     } else {
         // el orden del rail solo manda en los menús que comparten piezas con él; el de la cuenta tiene el suyo
         if (in_array($menu, ['principal', 'herramientas'], true)) {
@@ -149,9 +153,9 @@ function menu_claves(string $menu): array {
         }
         foreach ($def as $k) if (!isset($o[$k])) $o[$k] = true;
     }
-    // piezas propias de un menú (hoy solo el de la cuenta): las que no estén guardadas entran al final, y a la vista
-    // solo las que salen de fábrica; el resto se marca desde /mi-columna
-    foreach (menu_piezas() as $k => $d) if (($d['menu'] ?? '') === $menu && !isset($o[$k])) $o[$k] = in_array($k, $def, true);
+    // piezas propias de un menú (hoy solo el de la cuenta): las que no estén guardadas en ninguno entran al final, y a la
+    // vista solo las que salen de fábrica; el resto se marca desde /mi-columna
+    foreach (menu_piezas() as $k => $d) if (($d['menu'] ?? '') === $menu && !isset($o[$k]) && !isset($otras[$k])) $o[$k] = in_array($k, $def, true);
     return $o;
 }
 

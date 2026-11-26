@@ -707,6 +707,7 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.' => 'Blendet die rechte Spalte aus und lässt den Text über die volle Breite laufen. Wird in diesem Browser gespeichert, nicht im Konto: hängt vom Bildschirm ab.',
 'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'Mit aktivem Hacker-Modus bleibt die Spalte auch bei «Nunca» ausgeblendet: Schalte den Hacker-Modus aus, um sie zu sehen.',
 'Menú de usuario' => 'Benutzermenü',
+'Usuario' => 'Benutzer',
 'Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.' => 'Das erscheint, wenn du oben in der Leiste auf dein Konto-Symbol klickst.',
 'Desconectar' => 'Abmelden',
 'Administración' => 'Verwaltung',

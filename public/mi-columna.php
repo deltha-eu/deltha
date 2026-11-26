@@ -192,6 +192,7 @@ if ($menuNuevo) {
         echo "<div class=\"sk\"><label><input type=\"radio\" name=\"lugar\" value=\"top\"" . ($lugar === 'top' ? ' checked' : '') . "><span><b>" . t('Barra superior') . "</b></span></label></div></div>";
         echo "<small class=\"hint\">" . t('En pantallas anchas. En el móvil el menú va siempre arriba.') . "</small>";
     }
+    $destinos = ['principal' => t('Principal'), 'herramientas' => t('Herramientas'), 'usuario' => t('Usuario')];   // a dónde se puede mover cada pieza
     foreach (['principal' => t('Principal'), 'herramientas' => t('Herramientas')] as $m => $mn) {
         $cl = menu_claves($m);
         echo "<h4>" . h($mn) . "</h4><ol class=\"colsel\">";
@@ -202,7 +203,7 @@ if ($menuNuevo) {
             echo "<li><input type=\"hidden\" name=\"w[$m][]\" value=\"$k\">"
                . "<label><input type=\"checkbox\" name=\"ver[$k]\" value=\"1\"" . ($ver ? ' checked' : '') . "> <span><b>" . h($pz[$k]['label']) . "</b></span></label>"
                . "<select name=\"menu[$k]\" aria-label=\"" . h(t('Menú')) . "\">";
-            foreach (['principal' => t('Principal'), 'herramientas' => t('Herramientas')] as $mm => $lv) {
+            foreach ($destinos as $mm => $lv) {
                 echo "<option value=\"$mm\"" . ($m === $mm ? ' selected' : '') . ">" . h($lv) . "</option>";
             }
             echo "</select>"
@@ -221,6 +222,11 @@ if ($menuNuevo) {
             $i++;
             echo "<li><input type=\"hidden\" name=\"w[usuario][]\" value=\"$k\">"
                . "<label><input type=\"checkbox\" name=\"ver[$k]\" value=\"1\"" . ($ver ? ' checked' : '') . "> <span><b>" . h($pz[$k]['label']) . "</b></span></label>"
+               . "<select name=\"menu[$k]\" aria-label=\"" . h(t('Menú')) . "\">";
+            foreach ($destinos as $mm => $lv) {
+                echo "<option value=\"$mm\"" . ('usuario' === $mm ? ' selected' : '') . ">" . h($lv) . "</option>";
+            }
+            echo "</select>"
                . "<span class=\"mv\"><button name=\"mv\" value=\"up:usuario:$k\" title=\"" . h(t('subir')) . "\"" . ($i === 1 ? ' disabled' : '') . ">" . icon('up') . "</button>"
                . "<button name=\"mv\" value=\"down:usuario:$k\" title=\"" . h(t('bajar')) . "\"" . ($i === $n ? ' disabled' : '') . ">" . icon('down') . "</button></span></li>";
         }

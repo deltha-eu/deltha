@@ -707,6 +707,7 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.' => 'Nasconde la colonna destra e lascia il testo a tutta larghezza. Salvato in questo browser, non nell\'account: dipende dallo schermo.',
 'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'Con la modalità hacker attiva la colonna resta nascosta anche se scegli «Nunca»: disattiva la modalità hacker per vederla.',
 'Menú de usuario' => 'Menu utente',
+'Usuario' => 'Utente',
 'Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.' => 'È quello che compare cliccando l’icona del tuo account nella barra in alto.',
 'Desconectar' => 'Esci',
 'Administración' => 'Amministrazione',

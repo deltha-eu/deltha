@@ -706,6 +706,7 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.' => 'Agocha a columna dereita e deixa o texto a todo o largo. Gárdase neste navegador, non na conta: depende da pantalla.',
 'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'Co modo hacker activo a columna segue oculta aínda que escollas «Nunca»: apaga o modo hacker para vela.',
 'Menú de usuario' => 'Menú de usuario',
+'Usuario' => 'Usuario',
 'Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.' => 'É o que sae ao premer a icona da túa conta, na barra de arriba.',
 'Desconectar' => 'Pechar sesión',
 'Administración' => 'Administración',

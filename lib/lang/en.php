@@ -987,6 +987,7 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Modo hacker' => 'Hacker mode',
 'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'With hacker mode on the column stays hidden even if you pick «Nunca»: turn hacker mode off to see it.',
 'Menú de usuario' => 'User menu',
+'Usuario' => 'User',
 'Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.' => 'This is what opens when you click your account icon in the top bar.',
 'Desconectar' => 'Sign out',
 'Administración' => 'Administration',

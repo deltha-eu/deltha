@@ -168,7 +168,7 @@ function menu_piezas(): array {
     // `menu` marca que la pieza es de ese menú; por defecto solo se ven las de menu_grupos()['usuario'].
     $u0 = user();
     $cuenta = [
-        'cuenta_perfil'      => [t('perfil'), 'user', '/perfil'],
+        'cuenta_perfil'      => [t('Perfil'), 'user', '/perfil'],
         'cuenta_mensajes'    => [t('Mensajes'), 'msg', '/mensajes'],
         'cuenta_avisos'      => [t('Avisos'), 'bell', '/avisos'],
         'cuenta_ajustes'     => [t('Ajustes'), 'skin', '/mi-columna'],
