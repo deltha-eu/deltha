@@ -93,6 +93,16 @@ Las cajas de la columna derecha (escritorio, `lib/lateral.php`) enseñan lo mism
 - Solo escritorio: las pestañas de arriba y el muelle del móvil no cambian. No hay tope de piezas ni orden por defecto editable en admin (el de Deltha es fijo en el código).
 - Para añadir una pieza: clave en `DDD_RAIL_ORDEN` y entrada en `rail_piezas()`.
 
+## Menús personalizables y menú superior por skin (migra-216)
+26/11/2026. Todo lo anterior sigue igual: con `config.menu_nuevo = 0` (por defecto) **o** con una skin que no declare reparto, `page_header()` llama a `rail()` como siempre y el HTML es idéntico (comprobado con snapshots de 126 páginas: 3 perfiles × 3 skins × 14 URLs).
+
+- **Catálogo**: `lib/menu.php` describe cada pieza (`menu_piezas()`) y las pestañas (`menu_tabs()`); `nav_tabs_def()`, `rail_piezas()` y la sección de menús de `/mi-columna` leen de ahí. Para añadir una pieza: entrada en `menu_piezas()` (y en `DDD_RAIL_ORDEN` si debe salir en el rail).
+- **Menús lógicos**: `principal` (portadas, radar, foros, chat, publicar), `herramientas` (temas, comunidades, usuarios, procesos, estadísticas, analítica, mensajes, fuentes) y `pie`. Las piezas ubicables se mueven entre los dos primeros; los desplegables de ajustes (skin, aspecto, idioma…) se quedan en el rail.
+- **Ubicaciones**: `rail` (columna), `top` (barra a todo el ancho), `cuenta` (desplegable de la barra), `bottom` y `footer`. Cada skin declara las que sabe pintar en `DDD_SKIN_MENUS` (`lib/menu.php`); sin entrada, no hay ningún cambio.
+- **Preferencias**: `user_menu` (piezas y orden por menú y usuario) y `users.menu_lugar` (`principal=top,herramientas=cuenta,pie=footer`). Sin filas se parte de `users.rail_order`; al guardar en `/mi-columna` también se actualiza `rail_order` para que la vista lateral coincida. Umbral `menu_user_aura` (si falta, el de las cajas) y mods/admin siempre.
+- **Skin «John Smith's Special»**: familia `orange`, con barra superior y pie. Declara `rail` y `top`, y cada usuario elige en `/mi-columna` → «Colocación del menú»; en el móvil el menú va siempre arriba. Añade idioma y modos de lectura a `/plantilla` para que no dependan del rail.
+- **Config**: `menu_nuevo` (0/1, interruptor general) y `menu_user_aura`.
+
 ## Pestañas de arriba en móvil
 En otros idiomas las cinco pestañas (entonces Portada, Candidatas, Nuevas, Artículos, Chat; hoy Medios, Substacks, Radar, Originales, Chat) se juntaban o partían en dos líneas. Ahora: rótulo en una línea (`white-space: nowrap`), cada pestaña mide lo que su rótulo, `public/app/tabs.js` estrecha el aire y luego la letra (hasta un 78 %) si no caben, y como último recurso la barra se desliza de lado mostrando la activa. Donde «Portada» traducida es larga, el diccionario trae la clave `Portada (pestaña)` (en/it «Home», de «Start», pt «Início»), que solo usa la barra de arriba. Probado con las 27 skins y los 8 idiomas a 390, 360 y 320 px.
 

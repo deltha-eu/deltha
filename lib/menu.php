@@ -13,7 +13,7 @@ declare(strict_types=1);
  *  Menu: principal | herramientas | pie. Ubicación: top (barra), rail (columna), cuenta (desplegable de la barra),
  *  bottom (menú del pie), footer (enlaces del pie). `ubicaciones` = lo que esa skin sabe pintar. */
 const DDD_SKIN_MENUS = [
-    // 'johnsmith' => ['ubicaciones' => ['top', 'rail'], 'defecto' => ['principal' => 'top', 'herramientas' => 'cuenta', 'pie' => 'footer']],
+    'johnsmith' => ['ubicaciones' => ['top', 'rail'], 'defecto' => ['principal' => 'top', 'herramientas' => 'cuenta', 'pie' => 'footer']],
 ];
 
 /** Piezas de cada menú lógico, en el orden de Deltha (las que no estén en el catálogo se ignoran). */
@@ -60,8 +60,15 @@ function menu_pieza_ubicable(string $k): bool {
     return $p !== null && in_array($p['tipo'], ['tab', 'publicar', 'medios'], true);
 }
 
-/** ¿Puede esta cuenta personalizar los menús? Misma regla que las cajas de la derecha (migra-179). */
-function menu_user_can(?array $u = null): bool { return side_user_can($u); }
+/** ¿Puede esta cuenta personalizar los menús? Misma regla que las cajas de la derecha, con su propio umbral
+ *  (config.menu_user_aura; si no está, el de las cajas). Moderadores y admin, siempre. */
+function menu_user_can(?array $u = null): bool {
+    $u = $u ?? user();
+    if (!$u) return false;
+    if (user_is_mod($u)) return true;
+    $min = (float)cfg('menu_user_aura', cfg('side_user_aura', 10));
+    return $min > 0 && (float)($u['aura'] ?? 0) >= $min;
+}
 
 /** Filas guardadas de un menú: [clave => visible] en orden, o null si no hay (o no puede). */
 function menu_user_rows(string $menu): ?array {

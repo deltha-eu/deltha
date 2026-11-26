@@ -17,7 +17,7 @@ define('DDD_MEDIA_DIR', DDD_ROOT . '/public/media');
 const DDD_BAJA_MOTIVOS = ['' => 'Prefiero no contestar', 'entiendo' => 'No entiendo la plataforma', 'gusta' => 'No me gusta la plataforma',
                           'usuarios' => 'He tenido una mala experiencia con otros usuarios', 'admin' => 'He tenido una mala experiencia con la administración', 'otra' => 'Otra (cuéntanos abajo)'];
 define('DDD_SESSION', 'ddd_s');
-define('DDD_CSS_VER', 268);   // subir al cambiar ddd.css
+define('DDD_CSS_VER', 271);   // subir al cambiar ddd.css
 
 /* ---- credenciales fuera del repo ---------------------------------- */
 $ini = @parse_ini_file('/etc/deltha/config.ini', true);
@@ -1135,14 +1135,14 @@ function page_body(array $pg): string {
 const DDD_SKINS = ['editorial' => 'Editorial', 'comunidad' => 'Comunidad', 'delta' => 'Delta', 'flujo' => 'Flujo', 'retro' => 'Retrocomputer', 'manga' => 'Manga', 'punk' => 'Punk', 'popart' => 'Pop Art', 'zen' => 'Zen', 'orange' => 'Orange', 'foro' => 'Foro',
     'hyperpop' => 'Hyperpop / Y2K', 'neobrutal' => 'Neo-Brutal', 'stickerbomb' => 'Stickerbomb', 'riso' => 'Riso / Zine', 'aero' => 'Frutiger Aero', 'hud' => 'Game HUD', 'acid' => 'Acid Web', 'pixel' => 'Pixel / 16-bit', 'dopamine' => 'Dopamine', 'www1998' => 'WWW 1998', 'solarpunk' => 'Solarpunk',
     'galactica' => 'Galáctica', 'impresionismo' => 'Impresionismo', 'grotesque' => 'Grotesque', 'phantom' => 'Phantom', 'bw' => 'B/W', 'surrealismo' => 'Surrealismo',
-    'marino' => 'Marino', 'acero' => 'Acero', 'sendero' => 'Sendero', 'pildora' => 'Píldora', 'brasa' => 'Brasa', 'greyssue' => 'Greyssue', 'greensue' => 'Greensue', 'bluessue' => 'Bluessue', 'betico' => 'Bético', 'heroica' => 'Heroica', 'merengue' => 'Merengue', 'cule' => 'Culé', 'blanquiazul' => 'Blanquiazul', 'artbrut' => 'Art Brut'];
+    'marino' => 'Marino', 'acero' => 'Acero', 'sendero' => 'Sendero', 'pildora' => 'Píldora', 'brasa' => 'Brasa', 'greyssue' => 'Greyssue', 'greensue' => 'Greensue', 'bluessue' => 'Bluessue', 'betico' => 'Bético', 'heroica' => 'Heroica', 'merengue' => 'Merengue', 'cule' => 'Culé', 'blanquiazul' => 'Blanquiazul', 'artbrut' => 'Art Brut', 'johnsmith' => 'John Smith\'s Special'];
 /** Familias de skins: una skin puede heredar toda la estructura de otra y cambiar solo colores, letra y detalles. Se emite en
  *  <html data-fam="…">; el CSS de la skin base se escribe contra [data-fam="base"] y el de la derivada, despues, contra [data-skin="…"].
  *  Las cuatro de foro (v156: Marino = Burbuja, Acero = HTCMania, Sendero = ForoMTB, Pildora = ForoBeta) heredan de Comunidad. */
 const DDD_SKIN_FAM = ['marino' => 'comunidad', 'acero' => 'comunidad', 'sendero' => 'comunidad', 'pildora' => 'comunidad', 'brasa' => 'comunidad',   // brasa = Mediavida (v158)
     'greyssue' => 'orange', 'greensue' => 'orange', 'bluessue' => 'orange',   // Orange en grises, en verdes de Game HUD y en azules (19/10/2026)
     'betico' => 'orange', 'heroica' => 'orange',   // para aficiones (19/10/2026): Betico = Greensue verdiblanca con rayas; Heroica = interfaz de pelicula de superheroes: azul noche, rojo neon y cian (oscura por defecto)
-    'merengue' => 'orange', 'cule' => 'orange', 'blanquiazul' => 'orange', 'artbrut' => 'orange'];   // Art Brut = collage de rotulador, papel rasgado y fondo azul garabateado (19/10/2026). Merengue = blanco, oro y morado; Cule = rayas azulgrana y senyera; Blanquiazul = rayas azul y blanco (Deportivo) (19/10/2026): el CSS de Orange va contra [data-fam="orange"]
+    'merengue' => 'orange', 'cule' => 'orange', 'blanquiazul' => 'orange', 'artbrut' => 'orange', 'johnsmith' => 'orange'];   // Art Brut = collage de rotulador, papel rasgado y fondo azul garabateado (19/10/2026). Merengue = blanco, oro y morado; Cule = rayas azulgrana y senyera; Blanquiazul = rayas azul y blanco (Deportivo) (19/10/2026): el CSS de Orange va contra [data-fam="orange"]. John Smith's Special = edición especial con barra superior (26/11/2026)
 function skin_fam(): string { return DDD_SKIN_FAM[skin()] ?? skin(); }
 /** Cookie de plantilla para quien no tiene cuenta: solo se crea si la persona elige una plantilla en el menu (/cambiar-skin) o en /plantilla. */
 const DDD_SKIN_COOKIE = 'ddd_skin';
@@ -1992,8 +1992,10 @@ function page_header(string $title, string $tab = '', string $head = '', string 
     $robots = robots_meta();   // antes del primer echo: tambien manda la cabecera X-Robots-Tag
     ana_hit();                 // analitica propia: una fila por pagina vista (GET, sin bots, sin admin)
     $u = user();
+    $GLOBALS['DDD_MENU_LAY'] = menu_layout();   // null = camino de siempre
+    $GLOBALS['DDD_MENU_TOP'] = $GLOBALS['DDD_MENU_LAY'] !== null && ($GLOBALS['DDD_MENU_LAY']['principal'] ?? '') === 'top';
     $theme = theme();   // null = sigue al sistema
-    echo "<!doctype html><html lang=\"" . lang() . "\"" . ($theme ? " data-theme=\"$theme\"" : "") . " data-skin=\"" . skin() . "\" data-fam=\"" . skin_fam() . "\"" . (hacker() ? ' data-hacker="1"' : '') . (foco() ? ' data-foco="1"' : '') . "><head><meta charset=\"utf-8\">";
+    echo "<!doctype html><html lang=\"" . lang() . "\"" . ($theme ? " data-theme=\"$theme\"" : "") . " data-skin=\"" . skin() . "\" data-fam=\"" . skin_fam() . "\"" . (!empty($GLOBALS['DDD_MENU_TOP']) ? ' data-menu="top"' : '') . (hacker() ? ' data-hacker="1"' : '') . (foco() ? ' data-foco="1"' : '') . "><head><meta charset=\"utf-8\">";
     echo "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">";
     echo "<meta name=\"color-scheme\" content=\"" . ($theme ?: 'light dark') . "\">";
     echo "<link rel=\"icon\" href=\"" . icon_src(64) . "\"><link rel=\"apple-touch-icon\" href=\"" . icon_src(180) . "\">";
@@ -2013,8 +2015,6 @@ function page_header(string $title, string $tab = '', string $head = '', string 
     if (!str_contains($head, 'og:image')) $head = og_tags($doc ?: $title) . $head;
     echo "<link rel=\"stylesheet\" href=\"/css/ddd.css?v=" . DDD_CSS_VER . "\">" . $head . "</head><body>";
     require_once __DIR__ . '/lateral.php';
-    $GLOBALS['DDD_MENU_LAY'] = menu_layout();   // null = camino de siempre
-    $GLOBALS['DDD_MENU_TOP'] = $GLOBALS['DDD_MENU_LAY'] !== null && ($GLOBALS['DDD_MENU_LAY']['principal'] ?? '') === 'top';
     if ($GLOBALS['DDD_MENU_TOP']) menu_topbar($GLOBALS['DDD_MENU_LAY'], $tab);   // barra a todo el ancho, fuera de .cols
     echo "<div class=\"cols\">";   // escritorio: rail | shell | side (las columnas laterales van ocultas en movil)
     if (!$GLOBALS['DDD_MENU_TOP']) rail($tab);
