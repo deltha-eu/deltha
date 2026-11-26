@@ -1832,6 +1832,7 @@ function icon(string $n): string {
         'fav'    => '<path d="M6 4h12v17l-6-4.5L6 21z"/>',
         'focus'  => '<path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><path d="M9 10h6M9 14h4"/>',   // modo sin distracciones: marco con dos lineas de texto
         'hacker' => '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9 3 3-3 3M12.5 15h4.5"/>',   // modo hacker: terminal con >_
+        'menu'   => '<path d="M4 7h16M4 12h16M4 17h16"/>',   // hamburguesa: herramientas en la barra superior (26/11/2026)
         'agg'    => '<circle cx="5" cy="6" r="1.4" fill="currentColor" stroke="none"/><path d="M9.5 6H20"/><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M9.5 12H20"/><circle cx="5" cy="18" r="1.4" fill="currentColor" stroke="none"/><path d="M9.5 18H20"/>',   // agregadores: lista de fuentes
         'tag'    => '<path d="M3 11V4h7l10 10-7 7z"/><circle cx="7.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/>',   // temas
         'comm'   => '<circle cx="12" cy="8" r="3.2"/><circle cx="5" cy="11" r="2.2"/><circle cx="19" cy="11" r="2.2"/><path d="M6.5 20a5.5 5.5 0 0 1 11 0"/><path d="M2 17.5a3.5 3.5 0 0 1 3-2.3M22 17.5a3.5 3.5 0 0 0-3-2.3"/>',   // comunidades
@@ -2012,8 +2013,11 @@ function page_header(string $title, string $tab = '', string $head = '', string 
     if (!str_contains($head, 'og:image')) $head = og_tags($doc ?: $title) . $head;
     echo "<link rel=\"stylesheet\" href=\"/css/ddd.css?v=" . DDD_CSS_VER . "\">" . $head . "</head><body>";
     require_once __DIR__ . '/lateral.php';
+    $GLOBALS['DDD_MENU_LAY'] = menu_layout();   // null = camino de siempre
+    $GLOBALS['DDD_MENU_TOP'] = $GLOBALS['DDD_MENU_LAY'] !== null && ($GLOBALS['DDD_MENU_LAY']['principal'] ?? '') === 'top';
+    if ($GLOBALS['DDD_MENU_TOP']) menu_topbar($GLOBALS['DDD_MENU_LAY'], $tab);   // barra a todo el ancho, fuera de .cols
     echo "<div class=\"cols\">";   // escritorio: rail | shell | side (las columnas laterales van ocultas en movil)
-    rail($tab);
+    if (!$GLOBALS['DDD_MENU_TOP']) rail($tab);
     echo "<div class=\"shell\">";
     echo "<header class=\"top\"><a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a>";
     global $DDD_CRUMB;
@@ -2113,16 +2117,23 @@ function page_footer(): void {
     echo "</main>";
     if (!empty($GLOBALS['DDD_SKINPROP_FORM'])) echo $GLOBALS['DDD_SKINPROP_FORM'];   // formulario de «ver con mi/su plantilla» (skin_propio_link)
     echo "<a class=\"fab\" href=\"/enviar\" aria-label=\"" . t('Enviar') . "\">" . icon('plus') . "</a>";
-    // pie en flujo (movil): al final de cada pagina
-    echo "<footer class=\"inflow\"><a class=\"ctr\" href=\"https://contralgoritmia.com/\" rel=\"noopener\" title=\"" . t('Manifiesto contralgorítmico') . "\"><img src=\"/img/contralgoritmia.png\" alt=\"" . t('Sello contralgorítmico') . "\"></a>";
-    echo "<p>" . footer_links() . "</p></footer>";
+    $menuTop = !empty($GLOBALS['DDD_MENU_TOP']);
+    // pie en flujo (movil): al final de cada pagina. Con reparto propio (skin), el pie es .sitefoot
+    if (!$menuTop) {
+        echo "<footer class=\"inflow\"><a class=\"ctr\" href=\"https://contralgoritmia.com/\" rel=\"noopener\" title=\"" . t('Manifiesto contralgorítmico') . "\"><img src=\"/img/contralgoritmia.png\" alt=\"" . t('Sello contralgorítmico') . "\"></a>";
+        echo "<p>" . footer_links() . "</p></footer>";
+    }
     echo "</div>";
     side();
     echo "</div>";   // .cols
-    // muelle fijo (PC: enlaces + iconos; movil: solo iconos)
-    echo "<div class=\"dock\">";
-    nav_tabs(current_tab(), 'tabs-bottom');
-    echo "<footer class=\"docked\"><p>" . footer_links() . "</p></footer></div>";
+    if ($menuTop) {
+        menu_sitefoot((array)$GLOBALS['DDD_MENU_LAY']);
+    } else {
+        // muelle fijo (PC: enlaces + iconos; movil: solo iconos)
+        echo "<div class=\"dock\">";
+        nav_tabs(current_tab(), 'tabs-bottom');
+        echo "<footer class=\"docked\"><p>" . footer_links() . "</p></footer></div>";
+    }
     if (youtube_embed_on()) echo "<script src=\"/app/video.js?v=" . DDD_CSS_VER . "\" defer></script>";   // videos de YouTube: al pulsar la miniatura, el reproductor en su sitio; sin JS el enlace abre YouTube
     echo "<script src=\"/app/share.js?v=" . DDD_CSS_VER . "\" defer></script>";   // «compartir»: copia el enlace (o abre el menu nativo); sin JS el enlace lleva al hilo
     echo "</body></html>";

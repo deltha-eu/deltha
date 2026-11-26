@@ -127,6 +127,68 @@ function rail_user_order(): ?array {
 /** Orden en vigor para quien mira: [clave => se ve]. */
 function rail_orden_actual(): array { return rail_user_order() ?? array_fill_keys(DDD_RAIL_ORDEN, true); }
 
+/* ---- menús personalizados (26/11/2026): reparto por skin ------------------------------------------------
+ * Solo se usan cuando menu_layout() devuelve un reparto (skin declarada en DDD_SKIN_MENUS e interruptor
+ * config.menu_nuevo encendido). El camino de siempre sigue en rail() y en el muelle de page_footer(). */
+
+/** Claves de un menú lógico en el orden del usuario, con visible sí/no. */
+function menu_claves(string $menu): array {
+    $def = menu_grupos()[$menu] ?? [];
+    $rows = menu_user_rows($menu);
+    if ($rows !== null) {
+        $otro = $menu === 'principal' ? 'herramientas' : 'principal';
+        $rowsOtro = menu_user_rows($otro) ?? [];
+        $o = [];
+        foreach ($rows as $k => $ver) if (menu_pieza_ubicable($k)) $o[$k] = $ver;
+        // piezas nuevas (o de un menú que aún no se tocó): se añaden al final y a la vista
+        foreach ($def as $k) if (!isset($o[$k]) && !isset($rowsOtro[$k]) && menu_pieza_ubicable($k)) $o[$k] = true;
+        return $o;
+    }
+    $o = [];
+    foreach (rail_orden_actual() as $k => $ver) if (in_array($k, $def, true)) $o[$k] = $ver;
+    foreach ($def as $k) if (!isset($o[$k])) $o[$k] = true;
+    return $o;
+}
+
+/** Pinta las piezas de un menú (barra superior, desplegable de cuenta o pie). */
+function menu_pinta_menu(string $menu, string $tab): void {
+    $pz = menu_piezas();
+    foreach (menu_claves($menu) as $k => $ver) {
+        if (!$ver || !isset($pz[$k])) continue;
+        $d = $pz[$k];
+        if ($d['tipo'] === 'tab') { echo nav_tab_a($k, $d['def'], $tab); continue; }
+        if ($d['tipo'] === 'publicar') { echo "<a class=\"pub\" href=\"/enviar\">" . icon('plus') . "<span>" . t('Publicar') . "</span></a>"; continue; }
+        if ($d['tipo'] === 'medios') {
+            $mis = $d['solo'] === 'mis';
+            echo "<a class=\"src\" href=\"/" . ($mis ? 'mis-fuentes' : 'fuentes') . "\">" . icon($mis ? 'news' : 'agg') . "<span>" . h($d['label']) . "</span></a>";
+        }
+    }
+}
+
+/** Barra superior (skins con reparto propio): logo, menú principal, buscador, herramientas y cuenta. */
+function menu_topbar(array $lay, string $tab): void {
+    $u = user();
+    echo "<header class=\"menubar\"><a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a>";
+    echo "<nav class=\"menu-top\">"; menu_pinta_menu('principal', $tab); echo "</nav>";
+    if (buscar_on()) echo "<form class=\"bar-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";
+    if (($lay['herramientas'] ?? '') === 'cuenta') {
+        echo "<details class=\"menu-cuenta\"><summary aria-label=\"" . t('Menú') . "\">" . icon('menu') . "</summary><div class=\"list\">";
+        menu_pinta_menu('herramientas', $tab);
+        echo "<a href=\"/plantilla\">" . icon('skin') . "<span>" . t('Ajustes') . "</span></a></div></details>";
+    }
+    echo avisos_bell('bar');
+    if ($u) echo "<a class=\"me\" href=\"/perfil\" title=\"" . t('perfil') . "\">" . ($u['avatar'] ? "<span class=\"av photo mini\" style=\"background-image:url('/media/avatars/" . h($u['avatar']) . "')\"></span>" : icon('user')) . "<span>" . h($u['login']) . "</span></a>";
+    else    echo "<a class=\"me\" href=\"/login\">" . icon('user') . "<span>" . t('entrar') . "</span></a>";
+    echo "</header>";
+}
+
+/** Pie de página de las skins con reparto propio: sello, menú de herramientas (si va abajo) y enlaces del sitio. */
+function menu_sitefoot(array $lay): void {
+    echo "<footer class=\"sitefoot\"><a class=\"ctr\" href=\"https://contralgoritmia.com/\" rel=\"noopener\" title=\"" . t('Manifiesto contralgorítmico') . "\"><img src=\"/img/contralgoritmia.png\" alt=\"" . t('Sello contralgorítmico') . "\"></a>";
+    if (($lay['herramientas'] ?? '') === 'bottom') { echo "<nav class=\"foot-menu\">"; menu_pinta_menu('herramientas', current_tab()); echo "</nav>"; }
+    echo "<p>" . footer_links() . "</p></footer>";
+}
+
 /** Cuarto grupo del rail (08/10/2026): dos cabeceras con el mismo aspecto que Plantilla / Aspecto / Idioma.
  *   - «Mis fuentes» → /mis-fuentes: debajo, los nombres de las que han publicado mas recientemente entre todas las que sigue (de
  *     cualquier tipo, hasta media_max_per_user) o, si no sigue ninguna / no tiene cuenta, las destacadas en admin; y «todas · N».

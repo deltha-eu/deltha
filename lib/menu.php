@@ -9,6 +9,95 @@
  */
 declare(strict_types=1);
 
+/** Reparto de los menús por skin (26/11/2026). Sin entrada = camino de siempre, sin tocar el HTML.
+ *  Menu: principal | herramientas | pie. Ubicación: top (barra), rail (columna), cuenta (desplegable de la barra),
+ *  bottom (menú del pie), footer (enlaces del pie). `ubicaciones` = lo que esa skin sabe pintar. */
+const DDD_SKIN_MENUS = [
+    // 'johnsmith' => ['ubicaciones' => ['top', 'rail'], 'defecto' => ['principal' => 'top', 'herramientas' => 'cuenta', 'pie' => 'footer']],
+];
+
+/** Piezas de cada menú lógico, en el orden de Deltha (las que no estén en el catálogo se ignoran). */
+function menu_grupos(): array {
+    return [
+        'principal'    => ['medios', 'substacks', 'canales', 'radar', 'foros', 'chat', 'publicar'],
+        'herramientas' => ['temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'misfuentes', 'fuentes'],
+        'pie'          => [],
+    ];
+}
+
+/** ¿Ese menú puede ir en esa ubicación? */
+function menu_zona_valida(string $menu, string $zona): bool {
+    $ok = [
+        'principal'    => ['top', 'rail'],
+        'herramientas' => ['rail', 'cuenta', 'bottom'],
+        'pie'          => ['footer', 'bottom'],
+    ];
+    return in_array($zona, $ok[$menu] ?? [], true);
+}
+
+/** Lo elegido por el usuario en users.menu_lugar ('principal=top,herramientas=cuenta'), sin validar. */
+function menu_lugar_pref(): array {
+    static $p = null;
+    if ($p !== null) return $p;
+    $p = []; $u = user();
+    if (!$u) return $p;
+    try {
+        $st = $GLOBALS['pdo']->prepare("SELECT menu_lugar FROM users WHERE user_id = ?");
+        $st->execute([(int)$u['user_id']]);
+        $v = (string)$st->fetchColumn();
+    } catch (Throwable $e) { return $p; }   // migra-216 sin aplicar
+    foreach (explode(',', $v) as $x) {
+        [$m, $z] = array_pad(explode('=', trim($x), 2), 2, '');
+        if ($m !== '' && $z !== '') $p[$m] = $z;
+    }
+    return $p;
+}
+
+/** ¿Se puede mover entre menús? Las pestañas, Publicar y los bloques de fuentes, sí; los desplegables de
+ *  ajustes (skin, aspecto, idioma…) se quedan en la vista lateral. */
+function menu_pieza_ubicable(string $k): bool {
+    $p = menu_piezas()[$k] ?? null;
+    return $p !== null && in_array($p['tipo'], ['tab', 'publicar', 'medios'], true);
+}
+
+/** ¿Puede esta cuenta personalizar los menús? Misma regla que las cajas de la derecha (migra-179). */
+function menu_user_can(?array $u = null): bool { return side_user_can($u); }
+
+/** Filas guardadas de un menú: [clave => visible] en orden, o null si no hay (o no puede). */
+function menu_user_rows(string $menu): ?array {
+    static $c = [];
+    if (array_key_exists($menu, $c)) return $c[$menu];
+    $c[$menu] = null;
+    $u = user();
+    if (!$u || !menu_user_can($u)) return null;
+    try {
+        $st = $GLOBALS['pdo']->prepare("SELECT clave, visible FROM user_menu WHERE user_id = ? AND menu = ? ORDER BY orden, clave");
+        $st->execute([(int)$u['user_id'], $menu]);
+        $rows = $st->fetchAll();
+    } catch (Throwable $e) { return null; }   // migra-216 sin aplicar
+    if (!$rows) return null;
+    $out = [];
+    foreach ($rows as $r) $out[(string)$r['clave']] = (int)$r['visible'] === 1;
+    return $c[$menu] = $out;
+}
+
+/** Reparto efectivo de quien mira, o null si esta skin va por el camino de siempre. */function menu_layout(): ?array {
+    static $l = false;
+    if ($l !== false) return $l;
+    $l = null;
+    if ((string)cfg('menu_nuevo', '0') !== '1') return $l;   // interruptor: apagado = como siempre
+    $skin = skin();
+    if (!isset(DDD_SKIN_MENUS[$skin])) return $l;
+    $cfg = DDD_SKIN_MENUS[$skin];
+    $lay = $cfg['defecto'] ?? [];
+    foreach (menu_lugar_pref() as $m => $z) {
+        if (!in_array($z, $cfg['ubicaciones'] ?? [], true)) continue;
+        if (!menu_zona_valida($m, $z)) continue;
+        $lay[$m] = $z;
+    }
+    return $l = $lay;
+}
+
 /** Pestañas de contenido, en una sola definición para las cuatro zonas (tabs-top, rail-top, tabs-bottom,
  *  rail-bottom): clave => [href, rótulo, icono, zonas, rótulo en el rail].
  *  El orden es el de siempre en cada zona; las condiciones (features y sesión) se evalúan aquí. */

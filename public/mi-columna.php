@@ -32,6 +32,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $puede) {
         try { $pdo->prepare("UPDATE users SET rail_order = ? WHERE user_id = ?")->execute([$csv, (int)$u['user_id']]); } catch (Throwable $e) { /* migra-213 sin aplicar */ }
         redirect('/mi-columna?ok=3#menu');
     }
+    if ($act === 'menu_guardar') {   // menús personalizables (migra-216): piezas, orden y colocación
+        $grupos = ['principal', 'herramientas'];
+        $vis = []; $orden = ['principal' => [], 'herramientas' => []];
+        foreach ($grupos as $m) {
+            foreach ((array)($_POST['w'][$m] ?? []) as $k) {
+                $k = (string)$k;
+                if (!menu_pieza_ubicable($k) || isset($vis[$k])) continue;
+                $t = (string)($_POST['menu'][$k] ?? $m);
+                if (!in_array($t, $grupos, true)) $t = $m;
+                $vis[$k] = !empty($_POST['ver'][$k]);
+                $orden[$t][] = $k;
+            }
+        }
+        if (preg_match('/^(up|down):(principal|herramientas):([a-z_]+)$/', post('mv'), $mm)) {
+            $m = $mm[2]; $k = $mm[3];
+            $i = array_search($k, $orden[$m], true);
+            $j = $mm[1] === 'up' ? (int)$i - 1 : (int)$i + 1;
+            if ($i !== false && $j >= 0 && $j < count($orden[$m])) { [$orden[$m][$i], $orden[$m][$j]] = [$orden[$m][$j], $orden[$m][$i]]; }
+        }
+        try {
+            $uid = (int)$u['user_id'];
+            $pdo->beginTransaction();
+            $pdo->prepare("DELETE FROM user_menu WHERE user_id = ? AND menu IN ('principal','herramientas')")->execute([$uid]);
+            $ins = $pdo->prepare("INSERT INTO user_menu (user_id, menu, clave, orden, visible) VALUES (?,?,?,?,?)");
+            foreach ($orden as $m => $ks) { $i = 0; foreach ($ks as $k) { $ins->execute([$uid, $m, $k, ++$i, $vis[$k] ? 1 : 0]); } }
+            // espejo en rail_order para la vista lateral (migra-213): el mismo orden, principal primero
+            $actual = rail_orden_actual();
+            $flat = array_merge($orden['principal'], $orden['herramientas']);
+            foreach (DDD_RAIL_ORDEN as $k) if (!in_array($k, $flat, true)) $flat[] = $k;
+            $csv = implode(',', array_map(fn($k) => (($vis[$k] ?? ($actual[$k] ?? true)) ? '' : '-') . $k, $flat));
+            $pdo->prepare("UPDATE users SET rail_order = ? WHERE user_id = ?")->execute([$csv, $uid]);
+            $lugar = (string)post('lugar');
+            $map = $lugar === 'top' ? 'principal=top,herramientas=cuenta,pie=footer' : ($lugar === 'rail' ? 'principal=rail,herramientas=rail,pie=footer' : null);
+            if ($map !== null) $pdo->prepare("UPDATE users SET menu_lugar = ? WHERE user_id = ?")->execute([$map, $uid]);
+            $pdo->commit();
+        } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); }
+        redirect('/mi-columna?ok=5#menu');
+    }
+    if ($act === 'menu_restablecer') {
+        try {
+            $pdo->prepare("DELETE FROM user_menu WHERE user_id = ?")->execute([(int)$u['user_id']]);
+            $pdo->prepare("UPDATE users SET menu_lugar = NULL WHERE user_id = ?")->execute([(int)$u['user_id']]);
+        } catch (Throwable $e) {}
+        redirect('/mi-columna?ok=6#menu');
+    }
     if ($act === 'restablecer') {
         try { $pdo->prepare("UPDATE users SET side_order = NULL WHERE user_id = ?")->execute([(int)$u['user_id']]); } catch (Throwable $e) {}
         redirect('/mi-columna?ok=2');
@@ -51,7 +96,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $puede) {
     redirect('/mi-columna?ok=1');
 }
 $okMenu = null;
-if (in_array($_GET['ok'] ?? '', ['3', '4'], true)) $okMenu = $_GET['ok'] === '4' ? t('Vuelves a ver el menú como lo tiene Deltha.') : t('Menú guardado.');
+if (in_array($_GET['ok'] ?? '', ['3', '4', '5', '6'], true)) {
+    $okMenu = ['3' => t('Menú guardado.'), '4' => t('Vuelves a ver el menú como lo tiene Deltha.'),
+               '5' => t('Menús guardados.'), '6' => t('Vuelves a ver los menús como los tiene Deltha.')][$_GET['ok']];
+}
 elseif (isset($_GET['ok'])) $ok = $_GET['ok'] === '2' ? t('Vuelves a ver la columna como la tiene Deltha.') : t('Columna guardada.');
 
 page_header(t('Mi barra lateral'));
@@ -90,7 +138,46 @@ echo "</ol>";
 echo "<small class=\"hint\">" . t('Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna solo aparece a partir de 1100 px de ancho; en el móvil no cambia nada.') . ($max > 0 ? " " . h(t('Se pintan como mucho %d cajas, las primeras de la lista.', $max)) : '') . "</small>";
 echo "<p class=\"colbtns\"><button>" . t('Guardar') . "</button>" . ($propio !== null ? " <button class=\"link\" name=\"act\" value=\"restablecer\">" . t('Volver al orden de Deltha') . "</button>" : '') . "</p></form>";
 
-// ---- menú de la izquierda (migra-213): las mismas casillas, flechas y arrastre
+// ---- menús personalizables (migra-216) o, si el interruptor está apagado, el menú de la izquierda de migra-213
+$menuNuevo = (string)cfg('menu_nuevo', '0') === '1';
+if ($menuNuevo) {
+    $pz = menu_piezas();
+    $lay = menu_layout() ?? [];
+    $skinLay = DDD_SKIN_MENUS[skin()] ?? null;
+    $ubic = $skinLay['ubicaciones'] ?? [];
+    echo "<h3 class=\"sec grupo\" id=\"menu\">" . t('Menús') . "</h3>";
+    echo "<p class=\"notice ayuda\" data-k=\"mi-menu-nuevo\">" . t('Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.') . "</p>";
+    if ($okMenu) echo "<p class=\"notice\">" . h($okMenu) . "</p>";
+    echo "<form class=\"plain colform\" method=\"post\" action=\"/mi-columna#menu\"><input type=\"hidden\" name=\"act\" value=\"menu_guardar\">";
+    if (in_array('top', $ubic, true) && in_array('rail', $ubic, true)) {
+        $lugar = (string)($lay['principal'] ?? 'rail');
+        echo "<label>" . t('Colocación del menú') . "</label><div class=\"skinlist seg\">";
+        echo "<div class=\"sk\"><label><input type=\"radio\" name=\"lugar\" value=\"rail\"" . ($lugar === 'rail' ? ' checked' : '') . "><span><b>" . t('Columna izquierda') . "</b></span></label></div>";
+        echo "<div class=\"sk\"><label><input type=\"radio\" name=\"lugar\" value=\"top\"" . ($lugar === 'top' ? ' checked' : '') . "><span><b>" . t('Barra superior') . "</b></span></label></div></div>";
+        echo "<small class=\"hint\">" . t('En pantallas anchas. En el móvil el menú va siempre arriba.') . "</small>";
+    }
+    foreach (['principal' => t('Principal'), 'herramientas' => t('Herramientas')] as $m => $mn) {
+        $cl = menu_claves($m);
+        echo "<h4>" . h($mn) . "</h4><ol class=\"colsel\">";
+        $i = 0; $n = count($cl);
+        foreach ($cl as $k => $ver) {
+            if (!isset($pz[$k])) continue;
+            $i++;
+            echo "<li><input type=\"hidden\" name=\"w[$m][]\" value=\"$k\">"
+               . "<label><input type=\"checkbox\" name=\"ver[$k]\" value=\"1\"" . ($ver ? ' checked' : '') . "> <span><b>" . h($pz[$k]['label']) . "</b></span></label>"
+               . "<select name=\"menu[$k]\" aria-label=\"" . h(t('Menú')) . "\">";
+            foreach (['principal' => t('Principal'), 'herramientas' => t('Herramientas')] as $mm => $lv) {
+                echo "<option value=\"$mm\"" . ($m === $mm ? ' selected' : '') . ">" . h($lv) . "</option>";
+            }
+            echo "</select>"
+               . "<span class=\"mv\"><button name=\"mv\" value=\"up:$m:$k\" title=\"" . h(t('subir')) . "\"" . ($i === 1 ? ' disabled' : '') . ">" . icon('up') . "</button>"
+               . "<button name=\"mv\" value=\"down:$m:$k\" title=\"" . h(t('bajar')) . "\"" . ($i === $n ? ' disabled' : '') . ">" . icon('down') . "</button></span></li>";
+        }
+        echo "</ol>";
+    }
+    echo "<small class=\"hint\">" . t('El pie de página lleva los enlaces fijos del sitio.') . "</small>";
+    echo "<p class=\"colbtns\"><button>" . t('Guardar') . "</button> <button class=\"link\" name=\"act\" value=\"menu_restablecer\">" . t('Volver al orden de Deltha') . "</button></p></form>";
+} else {
 $pz = rail_piezas();
 $rpropio = rail_user_order();
 $rord = array_intersect_key($rpropio ?? rail_orden_actual(), $pz);   // solo lo que hoy puede ver
@@ -109,5 +196,6 @@ foreach ($rord as $k => $ver) {
 }
 echo "</ol>";
 echo "<p class=\"colbtns\"><button>" . t('Guardar') . "</button>" . ($rpropio !== null ? " <button class=\"link\" name=\"act\" value=\"rail_restablecer\">" . t('Volver al orden de Deltha') . "</button>" : '') . "</p></form>";
+}
 echo "<script src=\"/app/columna.js?v=" . DDD_CSS_VER . "\" defer></script>";
 page_footer();
