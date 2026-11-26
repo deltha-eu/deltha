@@ -193,14 +193,16 @@ if ($menuNuevo) {
         echo "<small class=\"hint\">" . t('En pantallas anchas. En el móvil el menú va siempre arriba.') . "</small>";
     }
     $destinos = ['principal' => t('Principal'), 'herramientas' => t('Herramientas'), 'usuario' => t('Usuario')];   // a dónde se puede mover cada pieza
+    echo "<small class=\"hint\">" . t('Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.') . "</small>";
     foreach (['principal' => t('Principal'), 'herramientas' => t('Herramientas')] as $m => $mn) {
         $cl = menu_claves($m);
-        echo "<h4>" . h($mn) . "</h4><ol class=\"colsel\">";
+        echo "<h4>" . h($mn) . "</h4><ol class=\"colsel menulist\" data-grupo=\"$m\">";
         $i = 0; $n = count($cl);
         foreach ($cl as $k => $ver) {
             if (!isset($pz[$k])) continue;
             $i++;
-            echo "<li><input type=\"hidden\" name=\"w[$m][]\" value=\"$k\">"
+            echo "<li draggable=\"true\" data-k=\"$k\"><input type=\"hidden\" name=\"w[$m][]\" value=\"$k\">"
+               . "<span class=\"grip\" aria-hidden=\"true\" title=\"" . h(t('arrastra para ordenar')) . "\">⋮⋮</span>"
                . "<label><input type=\"checkbox\" name=\"ver[$k]\" value=\"1\"" . ($ver ? ' checked' : '') . "> <span><b>" . h($pz[$k]['label']) . "</b></span></label>"
                . "<select name=\"menu[$k]\" aria-label=\"" . h(t('Menú')) . "\">";
             foreach ($destinos as $mm => $lv) {
@@ -215,12 +217,13 @@ if ($menuNuevo) {
     echo "<small class=\"hint\">" . t('El pie de página lleva los enlaces fijos del sitio.') . "</small>";
     if (($lay['usuario'] ?? '') === 'usuario') {   // menú del icono de usuario (26/11/2026)
         $cl = menu_claves('usuario');
-        echo "<h4>" . t('Menú de usuario') . "</h4><ol class=\"colsel\">";
+        echo "<h4>" . t('Menú de usuario') . "</h4><ol class=\"colsel menulist\" data-grupo=\"usuario\">";
         $i = 0; $n = count($cl);
         foreach ($cl as $k => $ver) {
             if (!isset($pz[$k])) continue;
             $i++;
-            echo "<li><input type=\"hidden\" name=\"w[usuario][]\" value=\"$k\">"
+            echo "<li draggable=\"true\" data-k=\"$k\"><input type=\"hidden\" name=\"w[usuario][]\" value=\"$k\">"
+               . "<span class=\"grip\" aria-hidden=\"true\" title=\"" . h(t('arrastra para ordenar')) . "\">⋮⋮</span>"
                . "<label><input type=\"checkbox\" name=\"ver[$k]\" value=\"1\"" . ($ver ? ' checked' : '') . "> <span><b>" . h($pz[$k]['label']) . "</b></span></label>"
                . "<select name=\"menu[$k]\" aria-label=\"" . h(t('Menú')) . "\">";
             foreach ($destinos as $mm => $lv) {

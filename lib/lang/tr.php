@@ -1243,6 +1243,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.' => 'Her menüde hangi parçaların hangi sırada olacağını ve menünün nerede çizileceğini seç. İşaretlenmeyenler görünmez. Mobilde şablonun tasarımı belirler.',
 'En pantallas anchas. En el móvil el menú va siempre arriba.' => 'Geniş ekranlarda. Mobilde menü her zaman üsttedir.',
 'El pie de página lleva los enlaces fijos del sitio.' => 'Alt bilgi, sitenin sabit bağlantılarını taşır.',
+'Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.' => 'Bir öğeyi tutamacından sürükleyerek sırala veya başka bir menüye taşı.',
 'Herramientas' => 'Araçlar',
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — özel sayı: menü üst çubukta (ya da sütunda, sen seç), kâğıt ve mürekkep, gazete başlıkları ve Orange\'ın turuncusu',
 'Barra lateral y menús' => 'Kenar çubuğu ve menüler',

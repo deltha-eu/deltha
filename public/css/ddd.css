@@ -4228,6 +4228,10 @@ form.plain.colform { gap: 6px; }
 .colsel li.dragging { opacity: .4; }
 .colsel li.moved { background: var(--hover); }
 .colsel li:has(input[type="checkbox"]:not(:checked)) b { color: var(--muted); font-weight: 400; }
+/* menús de /mi-columna: asa para arrastrar, hueco para soltar y una columna más que en las cajas (asa + casilla + destino + flechas) */
+ol.menulist { min-height: 46px; }
+ol.menulist.dnd li { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+ol.menulist.dropover { outline: 2px dashed var(--accent); outline-offset: 2px; border-radius: 12px; }
 form.plain .colbtns { display: flex; gap: 14px; align-items: center; margin: 6px 0 0; }
 form.plain .colbtns button.link { background: transparent; color: var(--muted); font-weight: 400; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
 [data-skin="retro"] .colsel li, [data-skin="manga"] .colsel li, [data-skin="punk"] .colsel li, [data-skin="popart"] .colsel li { border-radius: 0; }

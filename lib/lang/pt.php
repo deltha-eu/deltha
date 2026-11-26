@@ -1259,6 +1259,7 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.' => 'Escolhe que peças há em cada menu e em que ordem, e onde o menu é desenhado. As que desmarcares não aparecem. No telemóvel manda o design do modelo.',
 'En pantallas anchas. En el móvil el menú va siempre arriba.' => 'Em ecrãs largos. No telemóvel o menu vai sempre em cima.',
 'El pie de página lleva los enlaces fijos del sitio.' => 'O rodapé leva as ligações fixas do site.',
+'Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.' => 'Arrasta uma peça pela asa para a ordenar ou passar para outro menu.',
 'Herramientas' => 'Ferramentas',
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — edição especial: menu na barra superior (ou na coluna, tu escolhes), papel e tinta, títulos de jornal e o laranja do Orange',
 'Barra lateral y menús' => 'Barra lateral e menus',

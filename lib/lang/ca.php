@@ -1222,6 +1222,7 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 'Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.' => 'Tria quines peces hi ha a cada menú i en quin ordre, i on es dibuixa el menú. Les que desmarquis no surten. Al mòbil mana el disseny de la plantilla.',
 'En pantallas anchas. En el móvil el menú va siempre arriba.' => 'En pantalles amples. Al mòbil el menú va sempre a dalt.',
 'El pie de página lleva los enlaces fijos del sitio.' => 'El peu de pàgina porta els enllaços fixos del lloc.',
+'Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.' => 'Arrossega una peça per l\'ansa per ordenar-la o per passar-la a un altre menú.',
 'Principal' => 'Principal',
 'Herramientas' => 'Eines',
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — edició especial: menú a la barra superior (o a la columna, tu tries), paper i tinta, titulars de diari i el taronja d\'Orange',

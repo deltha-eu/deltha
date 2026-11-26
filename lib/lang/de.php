@@ -1223,6 +1223,7 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.' => 'Wähle, welche Teile in welchem Menü stehen und in welcher Reihenfolge, und wo das Menü erscheint. Abgewählte werden nicht angezeigt. Auf dem Handy entscheidet das Design der Vorlage.',
 'En pantallas anchas. En el móvil el menú va siempre arriba.' => 'Auf großen Bildschirmen. Auf dem Handy ist das Menü immer oben.',
 'El pie de página lleva los enlaces fijos del sitio.' => 'Die Fußzeile enthält die festen Links der Seite.',
+'Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.' => 'Zieh ein Element am Griff, um es zu sortieren oder in ein anderes Menü zu legen.',
 'Herramientas' => 'Werkzeuge',
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — Sonderausgabe: Menü in der oberen Leiste (oder in der Spalte, du entscheidest), Papier und Tinte, Zeitungsüberschriften und das Orange von Orange',
 'Barra lateral y menús' => 'Seitenleiste und Menüs',

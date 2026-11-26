@@ -1274,6 +1274,7 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.' => 'Choose which pieces go in each menu and in what order, and where the menu is drawn. Unchecked ones are hidden. On mobile the template\'s design decides.',
 'En pantallas anchas. En el móvil el menú va siempre arriba.' => 'On wide screens. On mobile the menu is always at the top.',
 'El pie de página lleva los enlaces fijos del sitio.' => 'The footer carries the site\'s fixed links.',
+'Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.' => 'Drag a piece by its handle to reorder it or move it to another menu.',
 'Herramientas' => 'Tools',
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — special edition: menu in the top bar (or in the column, your choice), paper and ink, newspaper headlines and Orange\'s orange',
 'Barra lateral y menús' => 'Sidebar and menus',

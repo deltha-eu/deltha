@@ -59,10 +59,76 @@
   flechas();
 });
 
-/* /mi-columna: el ancho real de la ventana, junto a la pista de la columna (26/11/2026). Sirve para saber por qué no se ven
- * las cajas: si el número no llega al ancho que pide la skin, es la ventana; si llega, es «sin distracciones» o el zoom. */
+/* Menús (/mi-columna): arrastrar una pieza dentro de su menú o a otro (Principal / Herramientas / Usuario) por el asa.
+ * Al soltar se sincronizan la casilla oculta (w[grupo][]), el desplegable de destino y los botones ↑/↓ de esa pieza,
+ * para que «Guardar» mande el menú nuevo. Sin JS quedan el desplegable y las flechas, que es el camino de siempre. */
+(function () {
+  var listas = [].slice.call(document.querySelectorAll('ol.menulist[data-grupo]'));
+  if (!listas.length) return;
+  var arrastrada = null;
+
+  function sincroniza(li, grupo) {
+    if (!grupo) return;
+    var oculto = li.querySelector('input[type="hidden"]');
+    if (oculto) oculto.name = 'w[' + grupo + '][]';
+    var sel = li.querySelector('select');
+    if (sel) sel.value = grupo;
+    var bs = li.querySelectorAll('.mv button');
+    for (var i = 0; i < bs.length; i++) bs[i].value = bs[i].value.replace(/^(up|down):[a-z]+:/, '$1:' + grupo + ':');
+  }
+  function flechas() {   // la primera no sube y la última no baja, igual que en las cajas y en el rail
+    listas.forEach(function (ol) {
+      var lis = ol.querySelectorAll('li');
+      for (var i = 0; i < lis.length; i++) {
+        var b = lis[i].querySelectorAll('.mv button');
+        if (b.length < 2) continue;
+        b[0].disabled = i === 0;
+        b[1].disabled = i === lis.length - 1;
+      }
+    });
+  }
+
+  listas.forEach(function (ol) {
+    ol.classList.add('dnd');
+    ol.addEventListener('dragstart', function (e) {
+      var li = e.target.closest('li');
+      if (!li) return;
+      arrastrada = li;
+      li.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', li.dataset.k); } catch (x) {}
+    });
+    ol.addEventListener('dragover', function (e) {
+      if (!arrastrada) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      listas.forEach(function (o) { o.classList.toggle('dropover', o === ol); });
+      var li = e.target.closest('li');
+      if (!li || li === arrastrada) return;
+      var r = li.getBoundingClientRect();
+      ol.insertBefore(arrastrada, (e.clientY - r.top) > r.height / 2 ? li.nextSibling : li);
+    });
+    ol.addEventListener('drop', function (e) {
+      if (!arrastrada) return;
+      e.preventDefault();
+      if (!e.target.closest('li')) ol.appendChild(arrastrada);   // al hueco de la lista: al final
+    });
+    ol.addEventListener('dragend', function () {
+      listas.forEach(function (o) { o.classList.remove('dropover'); });
+      if (!arrastrada) return;
+      arrastrada.classList.remove('dragging');
+      sincroniza(arrastrada, arrastrada.parentNode.dataset.grupo || '');
+      arrastrada = null;
+      flechas();
+    });
+  });
+  flechas();
+})();
+
 var pista = document.getElementById('pista');
 if (pista && pista.dataset.t) {
+  /* /mi-columna: el ancho real de la ventana, junto a la pista de la columna. Sirve para saber por qué no se ven las cajas:
+   * si el número no llega al ancho que pide la skin, es la ventana; si llega, es «sin distracciones» o el zoom. */
   var pintaPista = function () {
     pista.textContent = pista.dataset.t.replace('%d', Math.round(window.innerWidth));
   };
