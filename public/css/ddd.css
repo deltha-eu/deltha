@@ -4331,8 +4331,8 @@ html[data-menu="top"] nav.tabs-top, html[data-menu="top"] nav.tabs-fuentes { dis
 .sitefoot a { color: inherit; }
 .sitefoot a:hover { color: var(--fg); }
 @media (min-width: 1300px) {
-  html[data-menu="top"] .cols { grid-template-columns: minmax(0, 600px) 340px; }
-  html[data-menu="top"] .shell { margin: 0; }
+  html[data-menu="top"] .cols { grid-template-columns: minmax(0, 900px) 340px; }   /* sin rail, el contenido se queda con sus 260 px + el hueco: 600 → 900 */
+  html[data-menu="top"] .shell { margin: 0; max-width: none; }
   html[data-menu="top"] .side { top: var(--top-h); max-height: calc(100vh - var(--top-h)); }
   html[data-menu="top"][data-foco] .cols { grid-template-columns: minmax(0, 980px); }
   html[data-menu="top"][data-hacker] .cols { grid-template-columns: minmax(0, 980px); }   /* el modo hacker solo enseña la columna desde 2400 (bloque de abajo): antes, texto a lo ancho y sin hueco reservado */
@@ -4403,8 +4403,8 @@ html[data-menu="top"] nav.tabs-top, html[data-menu="top"] nav.tabs-fuentes { dis
    Si se refactoriza aquel bloque, quitar este.
    ===================================================================== */
 @media (min-width: 1000px) and (max-width: 1299.98px) {   /* 1299.98: que no quede un hueco de un p?xel con el bloque de 1300 */
-  html[data-menu="top"] .cols { display: grid; grid-template-columns: minmax(0, 600px) 340px; column-gap: 40px; justify-content: center; align-items: start; }
-  html[data-menu="top"] .shell { margin: 0; }
+  html[data-menu="top"] .cols { display: grid; grid-template-columns: minmax(0, 900px) 340px; column-gap: 40px; justify-content: center; align-items: start; }
+  html[data-menu="top"] .shell { margin: 0; max-width: none; }
   html[data-menu="top"] .side { display: flex; flex-direction: column; position: sticky; top: var(--top-h); max-height: calc(100vh - var(--top-h)); overflow-y: auto; scrollbar-width: none; padding: 16px 0 24px; gap: 14px; }
   html[data-menu="top"] .side::-webkit-scrollbar { display: none; }
   html[data-menu="top"][data-foco] .cols { grid-template-columns: minmax(0, 980px); }
