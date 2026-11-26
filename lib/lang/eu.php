@@ -1216,4 +1216,5 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Principal' => 'Nagusia',
 'Herramientas' => 'Tresnak',
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — edizio berezia: menua goiko barran (edo zutabean, zuk aukeratu), papera eta tinta, egunkari-tituluak eta Orange-ren laranja',
+'Barra lateral y menús' => 'Alboko barra eta menuak',
 ];

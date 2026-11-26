@@ -1266,4 +1266,5 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
 'El pie de página lleva los enlaces fijos del sitio.' => 'Le pied de page contient les liens fixes du site.',
 'Herramientas' => 'Outils',
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — édition spéciale : menu dans la barre supérieure (ou dans la colonne, à votre choix), papier et encre, titres de journal et l\'orange d\'Orange',
+'Barra lateral y menús' => 'Barre latérale et menus',
 ];

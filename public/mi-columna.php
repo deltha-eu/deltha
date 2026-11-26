@@ -1,5 +1,5 @@
 <?php
-/** /mi-columna — pestaña «Mi barra lateral» del perfil (migra-179, 06/11/2026): cada usuario con aura >= side_user_aura elige qué cajas
+/** /mi-columna — pestaña «Barra lateral y menús» del perfil (migra-179, 06/11/2026): cada usuario con aura >= side_user_aura elige qué cajas
  *  de la columna derecha (escritorio) ve y en qué orden. Se guarda en users.side_order (claves separadas por comas; NULL = el orden
  *  de admin -> Lateral). Sin JS: casillas, botones ↑/↓ (cada uno guarda) y «Guardar»; con /app/columna.js, además arrastrar y soltar.
  *  Debajo, lo mismo para el menú de la izquierda (migra-213, 24/11/2026): sus piezas (rail_piezas) se ordenan y se ocultan igual;
@@ -102,7 +102,7 @@ if (in_array($_GET['ok'] ?? '', ['3', '4', '5', '6'], true)) {
 }
 elseif (isset($_GET['ok'])) $ok = $_GET['ok'] === '2' ? t('Vuelves a ver la columna como la tiene Deltha.') : t('Columna guardada.');
 
-page_header(t('Mi barra lateral'));
+page_header(t('Barra lateral y menús'));
 echo "<div class=\"profile\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<div><h1>" . h($u['login']) . "</h1>";
 if ($u['bio']) echo "<p class=\"bio\">" . h($u['bio']) . "</p>";
 echo "<p class=\"meta\">" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . " · <a href=\"/u/" . rawurlencode($u['login']) . "\">" . t('ver perfil público') . "</a> · <a href=\"/salir\">" . t('salir') . "</a></p></div></div>";

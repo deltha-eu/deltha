@@ -1216,4 +1216,5 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'Principal' => 'Principal',
 'Herramientas' => 'Ferramentas',
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — edición especial: menú na barra superior (ou na columna, ti elixes), papel e tinta, titulares de xornal e o laranxa de Orange',
+'Barra lateral y menús' => 'Barra lateral e menús',
 ];
