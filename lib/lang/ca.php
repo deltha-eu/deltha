@@ -703,6 +703,8 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 // modo sin distracciones (escritorio)
 'Sin distracciones' => 'Sense distraccions',
 'Desactivarlo' => 'Desactivar-ho',
+'Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.' => 'Amaga la columna dreta i deixa el text a tot l\'ample. Es desa en aquest navegador, no al compte: depèn de la pantalla.',
+'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'Amb el mode hacker actiu la columna continua amagada encara que triïs «Nunca»: apaga el mode hacker per veure-la.',
 'Activado' => 'Activat',
 'Desactivado' => 'Desactivat',
 'Solo en Originales' => 'Només a Originals',

@@ -727,6 +727,8 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Es obligatoria para administradores.' => 'Yöneticiler için zorunludur.',
 'Sin distracciones' => 'Dikkat dağıtmadan',
 'Desactivarlo' => 'Kapat',
+'Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.' => 'Sağ sütunu gizler ve metni tam genişlikte bırakır. Hesapta değil, bu tarayıcıda saklanır: ekrana bağlıdır.',
+'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'Hacker modu açıkken «Nunca» seçsen bile sütun gizli kalır: görmek için hacker modunu kapat.',
 'Activado' => 'Açık',
 'Desactivado' => 'Kapalı',
 'Solo en Originales' => 'Yalnızca Özgün Yazılar\'da',

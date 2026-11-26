@@ -112,6 +112,27 @@ if (foco()) {   // «sin distracciones» (y el modo hacker, que lo implica) ocul
     echo '<p class="notice">' . h(t('Sin distracciones')) . ' · <a href="/cambiar-skin?' . (hacker() ? 'k=0' : 'z=0') . '">' . h(t('Desactivarlo')) . '</a></p>';
 }
 
+/** «Sin distracciones» y «modo hacker»: son preferencias del navegador (cookie), no de la cuenta, porque dependen de la
+ *  pantalla; aquí se ofrecen igual que en el rail porque con el menú en la barra superior el rail no está (26/11/2026). */
+$prefOpts = function (): void {
+    $fz = foco_pref();
+    $hk = hacker();
+    echo '<form class="plain" method="get" action="/cambiar-skin">';
+    echo '<h3 class="sec grupo" id="lectura">' . t('Sin distracciones') . '</h3>';
+    echo '<p class="notice ayuda">' . t('Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.') . '</p>';
+    echo '<div class="skinlist seg">';
+    foreach ([['', t('Solo en Foros')], ['1', t('Siempre')], ['0', t('Nunca')]] as [$v, $lbl]) {   // pares y no claves: PHP convierte '1' y '0' en enteros
+        echo '<div class="sk"><label><input type="radio" name="z" value="' . $v . '"' . ($v === $fz ? ' checked' : '') . '><span><b>' . h($lbl) . '</b></span></label></div>';
+    }
+    echo '</div>';
+    if ($hk) echo '<p class="notice">' . t('Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.') . '</p>';
+    echo '<h4>' . t('Modo hacker') . '</h4><div class="skinlist seg">';
+    foreach ([['1', t('Activo')], ['0', t('Apagado')]] as [$v, $lbl]) {
+        echo '<div class="sk"><label><input type="radio" name="k" value="' . $v . '"' . (($v === '1') === $hk ? ' checked' : '') . '><span><b>' . h($lbl) . '</b></span></label></div>';
+    }
+    echo '</div><p class="colbtns"><button>' . t('Guardar') . '</button></p></form>';
+};
+
 $propio = side_user_order();            // null = sin elegir
 $admin  = side_order();
 $min = (float)cfg('side_user_aura', 10);
@@ -120,6 +141,7 @@ if (!$puede) {
     echo "<p class=\"notice\">" . h($min > 0 ? t('Podrás elegirlas cuando llegues a %s de aura. Mientras tanto se ven así:', num_es($min)) : t('Por ahora las cajas las elige la redacción. Se ven así:')) . "</p><ol class=\"colsel ro\">";
     foreach ($admin as $k) echo "<li><b>" . h($mods[$k][0]) . "</b><small>" . h($descr[$k] ?? '') . "</small></li>";
     echo "</ol>";
+    $prefOpts();
     page_footer(); exit;
 }
 if ($ok) echo "<p class=\"notice\">" . h($ok) . "</p>";
@@ -203,4 +225,5 @@ echo "</ol>";
 echo "<p class=\"colbtns\"><button>" . t('Guardar') . "</button>" . ($rpropio !== null ? " <button class=\"link\" name=\"act\" value=\"rail_restablecer\">" . t('Volver al orden de Deltha') . "</button>" : '') . "</p></form>";
 }
 echo "<script src=\"/app/columna.js?v=" . DDD_CSS_VER . "\" defer></script>";
+$prefOpts();
 page_footer();

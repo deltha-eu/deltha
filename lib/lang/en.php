@@ -743,6 +743,7 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 // modo sin distracciones (escritorio)
 'Sin distracciones' => 'Distraction-free',
 'Desactivarlo' => 'Turn it off',
+'Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.' => 'Hides the right column and lets the text run full width. Saved in this browser, not in the account: it depends on the screen.',
 'Activado' => 'On',
 'Desactivado' => 'Off',
 'Solo en Originales' => 'Only in Originals',
@@ -984,6 +985,7 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'La imagen es demasiado pequeña (%d×%d): hace falta al menos 120×120.' => 'The image is too small (%d×%d): at least 120×120 needed.',
 'La imagen no se ha podido guardar. Prueba con otra.' => 'The image could not be saved. Try another one.',
 'Modo hacker' => 'Hacker mode',
+'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'With hacker mode on the column stays hidden even if you pick «Nunca»: turn hacker mode off to see it.',
 'Activo' => 'On',
 'Apagado' => 'Off',
 'Marcas: <code>**negrita**</code> · <code>*cursiva*</code> · una línea que empiece por <code>&gt;</code> es una cita · <code>[texto](https://enlace)</code>. Los párrafos se separan con una línea en blanco.' => 'Marks: <code>**bold**</code> · <code>*italic*</code> · a line starting with <code>&gt;</code> is a quote · <code>[text](https://link)</code>. Paragraphs are separated by a blank line.',

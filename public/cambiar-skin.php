@@ -26,7 +26,11 @@ if (isset($_GET['l'])) {
 }
 $back = (string)($_SERVER['HTTP_REFERER'] ?? '');
 $host = $_SERVER['HTTP_HOST'] ?? '';
-if ($back === '' || !$host || parse_url($back, PHP_URL_HOST) !== $host || str_contains($back, 'cambiar-skin.php')) $back = '/';
+$bu = $back !== '' ? parse_url($back) : null;
+$hu = $host !== '' ? parse_url('http://' . $host) : null;
+$mismoSitio = $bu && $hu && !empty($bu['host']) && strcasecmp((string)$bu['host'], (string)($hu['host'] ?? '')) === 0
+    && (int)($bu['port'] ?? 0) === (int)($hu['port'] ?? 0);   // con puerto: en local (localhost:3080) host y HTTP_HOST no coinciden y se perdia el origen
+if (!$mismoSitio || str_contains($back, 'cambiar-skin.php')) $back = '/';
 $back = preg_replace('/([?&])(skin|lang)=[^&]*&?/', '$1', $back); $back = rtrim($back, '?&');   // fuera los ?skin= / ?lang= de prueba
 header('Cache-Control: no-store');   // ni el navegador ni Cloudflare deben guardar esta redireccion
 redirect($back);

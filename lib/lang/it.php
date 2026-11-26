@@ -704,6 +704,8 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 // modo sin distracciones (escritorio)
 'Sin distracciones' => 'Senza distrazioni',
 'Desactivarlo' => 'Disattivalo',
+'Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.' => 'Nasconde la colonna destra e lascia il testo a tutta larghezza. Salvato in questo browser, non nell\'account: dipende dallo schermo.',
+'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'Con la modalità hacker attiva la colonna resta nascosta anche se scegli «Nunca»: disattiva la modalità hacker per vederla.',
 'Activado' => 'Attivo',
 'Desactivado' => 'Disattivato',
 'Solo en Originales' => 'Solo in Originali',
