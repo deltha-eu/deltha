@@ -9,6 +9,34 @@
  */
 declare(strict_types=1);
 
+/** Pestañas de contenido, en una sola definición para las cuatro zonas (tabs-top, rail-top, tabs-bottom,
+ *  rail-bottom): clave => [href, rótulo, icono, zonas, rótulo en el rail].
+ *  El orden es el de siempre en cada zona; las condiciones (features y sesión) se evalúan aquí. */
+function menu_tabs(): array {
+    static $t = null;
+    if ($t !== null) return $t;
+    $t = [
+        'medios'       => ['/?portada=medios', t('Medios'), 'news', ['tabs-top', 'rail-top']],
+        'substacks'    => ['/?portada=substacks', t('Substacks'), 'letter', ['tabs-top', 'rail-top']],
+        'canales'      => ['/?portada=canales', t('Canales'), 'play', ['tabs-top', 'rail-top']],
+        'radar'        => ['/radar', t('Radar'), 'radar', ['tabs-top', 'rail-top']],
+        'foros'        => ['/foros', t('Foros'), 'art', ['tabs-top', 'rail-top']],   // antes «Originales» (migra-159): dentro, una pestaña por foro
+        'chat'         => ['/chat', t('Chat'), 'chat', ['tabs-top', 'rail-top'], t('Chat / Ayuda')],
+        'temas'        => ['/temas', t('Temas'), 'tag', ['rail-bottom']],            // solo en el rail (01/10): en modo sin distracciones no hay columna derecha, que era donde se veian temas y comunidades
+        'comunidades'  => ['/comunidades', t('Comunidades'), 'comm', ['rail-bottom']],   // en movil ya estan en la franja nav.tabs-fuentes
+        'usuarios'     => ['/usuarios', t('Usuarios'), 'users', ['tabs-bottom', 'rail-bottom']],
+        'plantilla'    => ['/plantilla', t('Skin'), 'skin', ['tabs-bottom']],   // solo en el muelle (movil): el rail ya tiene su desplegable
+        'procesos'     => ['/procesos', t('Procesos'), 'proc', ['tabs-bottom', 'rail-bottom']],
+        'estadisticas' => ['/estadisticas', t('Estadísticas'), 'stats', ['tabs-bottom', 'rail-bottom']],
+        'analitica'    => ['/analitica', t('Analítica'), 'stats', ['rail-bottom']],   // solo registrados y solo en el rail (en movil, desde Estadisticas)
+        'mensajes'     => ['/mensajes', t('Mensajes'), 'msg', ['tabs-bottom', 'rail-bottom']],
+    ];
+    if (!portada_canales_on()) unset($t['canales']);
+    if ((string)cfg('chat_enabled', '1') !== '1') unset($t['chat']);
+    if (!(user() && ana_on())) unset($t['analitica']);
+    return $t;
+}
+
 /** Piezas del menú, en el orden en que las declara Deltha:
  *  clave => [tipo, rótulo, grupo del rail, zonas admitidas, datos de pintado].
  *  tipo: tab (pestaña con enlace y burbuja) | publicar | dd (desplegable) | medios (bloque de fuentes). */

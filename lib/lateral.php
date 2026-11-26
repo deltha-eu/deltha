@@ -6,7 +6,6 @@
 declare(strict_types=1);
 require_once __DIR__ . '/cola.php';
 require_once __DIR__ . '/render.php';   // story_query_base(), avatar()
-require_once __DIR__ . '/menu.php';     // catálogo de piezas de los menús (26/11/2026)
 
 /** Columna izquierda. */
 function rail(string $tab): void {

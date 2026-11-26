@@ -116,6 +116,7 @@ require_once __DIR__ . '/destacar.php';   // «Destacar»: envios y noticias RSS
 require_once __DIR__ . '/analitica.php';  // analitica propia sin cookies (hits, ana_daily)
 require_once __DIR__ . '/ia.php';         // capa comun de IA: ia_pedir() encola para el worker del PC, cada tarea su handler (migra-173)
 require_once __DIR__ . '/vectores.php';   // vectores de titulares: «¿es la misma noticia?» al enviar y relacionadas del hilo, al momento (migra-175)
+require_once __DIR__ . '/menu.php';       // catálogo de piezas y pestañas de los menús (26/11/2026)
 
 /* ---- presencia anonima: huella no reversible (ip+navegador+dia, HMAC truncado)
  * guardada unos minutos, solo para contar visitantes en /estadisticas.
@@ -2029,31 +2030,14 @@ function page_header(string $title, string $tab = '', string $head = '', string 
 /* Dos menus: arriba el contenido (las dos portadas, el radar del que se nutren y los foros), abajo la comunidad y las
  * herramientas. href null = pestaña anunciada pero sin pagina todavia (Mensajes). */
 /** Pestañas de un menu ($cls: tabs-top | rail-top | tabs-bottom | rail-bottom), ya filtradas por lo que esta encendido y por quien mira:
- *  clave => [href, rotulo, icono]. Aparte de nav_tabs() para que el rail pueda pintarlas una a una en el orden del usuario (migra-213). */
+ *  clave => [href, rotulo, icono]. El catálogo está en menu_tabs() (lib/menu.php); aquí solo se elige la zona.
+ *  Aparte de nav_tabs() para que el rail pueda pintarlas una a una en el orden del usuario (migra-213). */
 function nav_tabs_def(string $cls): array {
-    $tabs = in_array($cls, ['tabs-top', 'rail-top'], true) ? [
-        'medios'       => ['/?portada=medios', t('Medios'), 'news'],
-        'substacks'    => ['/?portada=substacks', t('Substacks'), 'letter'],
-        'canales'      => ['/?portada=canales', t('Canales'), 'play'],
-        'radar'        => ['/radar', t('Radar'), 'radar'],
-        'foros'        => ['/foros', t('Foros'), 'art'],   // antes «Originales» (migra-159): dentro, una pestaña por foro
-        'chat'         => ['/chat', t('Chat'), 'chat'],
-    ] : [
-        'temas'        => ['/temas', t('Temas'), 'tag'],            // solo en el rail (01/10): en modo sin distracciones no hay columna derecha, que era
-        'comunidades'  => ['/comunidades', t('Comunidades'), 'comm'],   // donde se veian temas y comunidades; en movil ya estan en la franja nav.tabs-fuentes
-        'usuarios'     => ['/usuarios', t('Usuarios'), 'users'],
-        'plantilla'    => ['/plantilla', t('Skin'), 'skin'],   // solo en el muelle (movil): el rail ya tiene su desplegable
-        'procesos'     => ['/procesos', t('Procesos'), 'proc'],
-        'estadisticas' => ['/estadisticas', t('Estadísticas'), 'stats'],
-        'analitica'    => ['/analitica', t('Analítica'), 'stats'],   // solo registrados y solo en el rail (en movil, desde Estadisticas); la completa, desde aura analytics_full_aura (ana_full)
-        'mensajes'     => ['/mensajes', t('Mensajes'), 'msg'],
-    ];
-    if (!portada_canales_on()) unset($tabs['canales']);
-    if ($cls !== 'tabs-bottom') unset($tabs['plantilla']);
-    if ($cls !== 'rail-bottom') unset($tabs['temas'], $tabs['comunidades']);
-    if (isset($tabs['analitica']) && ($cls === 'tabs-bottom' || !user() || !ana_on())) unset($tabs['analitica']);
-    if (isset($tabs['chat']) && (string)cfg('chat_enabled', '1') !== '1') unset($tabs['chat']);
-    if (isset($tabs['chat']) && $cls === 'rail-top') $tabs['chat'][1] = t('Chat / Ayuda');   // en escritorio (rail) la pestaña anuncia tambien la ayuda; en movil sigue «Chat», que no cabe mas (07/10/2026)
+    $tabs = [];
+    foreach (menu_tabs() as $k => $t) {
+        if (!in_array($cls, $t[3], true)) continue;
+        $tabs[$k] = [$t[0], $cls === 'rail-top' && isset($t[4]) ? $t[4] : $t[1], $t[2]];   // en escritorio (rail) la pestaña anuncia tambien la ayuda; en movil sigue «Chat», que no cabe mas (07/10/2026)
+    }
     return $tabs;
 }
 /** Una pestaña: enlace con icono, rotulo y burbuja (mensajes sin leer, hilos de foro sin leer). */
