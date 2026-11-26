@@ -702,6 +702,7 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'Es obligatoria para administradores.' => 'É obrigatoria para administradores.',
 // modo sin distracciones (escritorio)
 'Sin distracciones' => 'Sen distraccións',
+'Desactivarlo' => 'Desactivalo',
 'Activado' => 'Activado',
 'Desactivado' => 'Desactivado',
 'Solo en Originales' => 'Só en Orixinais',
@@ -966,7 +967,7 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'arrastra para ordenar' => 'arrastra para ordenar',
 'subir' => 'subir',
 'bajar' => 'baixar',
-'Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna solo aparece a partir de 1100 px de ancho; en el móvil no cambia nada.' => 'Marca as que queiras ver e ordénaas arrastrando (ou coas frechas). A columna só aparece a partir de 1100 px de ancho; no móbil non cambia nada.',
+'Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna se pinta en pantallas anchas; ahora mismo la tuya mide %d px.' => 'Marca as que queiras ver e ordénaas arrastrando (ou coas frechas). A columna debúxase en pantallas anchas; agora mesmo a túa mide %d px.',
 'Volver al orden de Deltha' => 'Volver á orde de Deltha',
 'Has marcado %d cajas y solo se pintan las %d primeras: las demás no salen hasta que las subas o quites otras.' => 'Marcaches %d caixas e só se pintan as %d primeiras: as demais non saen ata que as subas ou quites outras.',
 'Se pintan como mucho %d cajas, las primeras de la lista.' => 'Píntanse como moito %d caixas, as primeiras da lista.',

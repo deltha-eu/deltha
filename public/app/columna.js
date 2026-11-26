@@ -58,3 +58,14 @@
   });
   flechas();
 });
+
+/* /mi-columna: el ancho real de la ventana, junto a la pista de la columna (26/11/2026). Sirve para saber por qué no se ven
+ * las cajas: si el número no llega al ancho que pide la skin, es la ventana; si llega, es «sin distracciones» o el zoom. */
+var pista = document.getElementById('pista');
+if (pista && pista.dataset.t) {
+  var pintaPista = function () {
+    pista.textContent = pista.dataset.t.replace('%d', Math.round(window.innerWidth));
+  };
+  pintaPista();
+  window.addEventListener('resize', pintaPista);
+}

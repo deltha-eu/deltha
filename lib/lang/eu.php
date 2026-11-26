@@ -702,6 +702,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Es obligatoria para administradores.' => 'Nahitaezkoa da administratzaileentzat.',
 // modo sin distracciones (escritorio)
 'Sin distracciones' => 'Distrakziorik gabe',
+'Desactivarlo' => 'Desaktibatu',
 'Activado' => 'Aktibatuta',
 'Desactivado' => 'Desaktibatuta',
 'Solo en Originales' => 'Originaletan bakarrik',
@@ -966,7 +967,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'arrastra para ordenar' => 'arrastatu ordenatzeko',
 'subir' => 'igo',
 'bajar' => 'jaitsi',
-'Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna solo aparece a partir de 1100 px de ancho; en el móvil no cambia nada.' => 'Markatu ikusi nahi dituzunak eta ordenatu arrastatuz (edo gezien bidez). Zutabea 1100 px-ko zabaleratik aurrera bakarrik agertzen da; mugikorrean ez da ezer aldatzen.',
+'Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna se pinta en pantallas anchas; ahora mismo la tuya mide %d px.' => 'Markatu ikusi nahi dituzunak eta ordenatu arrastatuz (edo gezien bidez). Zutabea pantaila zabaletan marrazten da; oraintxe zurea %d px ditu.',
 'Volver al orden de Deltha' => 'Itzuli Deltharen ordenara',
 'Has marcado %d cajas y solo se pintan las %d primeras: las demás no salen hasta que las subas o quites otras.' => '%d kutxa markatu dituzu eta lehen %d bakarrik erakusten dira: gainerakoak ez dira agertuko gora igo edo beste batzuk kendu arte.',
 'Se pintan como mucho %d cajas, las primeras de la lista.' => 'Gehienez %d kutxa erakusten dira, zerrendako lehenak.',

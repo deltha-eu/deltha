@@ -108,6 +108,10 @@ if ($u['bio']) echo "<p class=\"bio\">" . h($u['bio']) . "</p>";
 echo "<p class=\"meta\">" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . " · <a href=\"/u/" . rawurlencode($u['login']) . "\">" . t('ver perfil público') . "</a> · <a href=\"/salir\">" . t('salir') . "</a></p></div></div>";
 profile_tabs('micolumna');
 
+if (foco()) {   // «sin distracciones» (y el modo hacker, que lo implica) oculta la columna derecha a cualquier ancho; con el menú en la barra superior no hay rail donde cambiarlo (26/11/2026)
+    echo '<p class="notice">' . h(t('Sin distracciones')) . ' · <a href="/cambiar-skin?' . (hacker() ? 'k=0' : 'z=0') . '">' . h(t('Desactivarlo')) . '</a></p>';
+}
+
 $propio = side_user_order();            // null = sin elegir
 $admin  = side_order();
 $min = (float)cfg('side_user_aura', 10);
@@ -135,7 +139,8 @@ foreach ($lista as $k) {
        . "<span class=\"mv\"><button name=\"mv\" value=\"up:$k\" title=\"" . h(t('subir')) . "\"" . ($i === 1 ? ' disabled' : '') . ">" . icon('up') . "</button><button name=\"mv\" value=\"down:$k\" title=\"" . h(t('bajar')) . "\"" . ($i === $n ? ' disabled' : '') . ">" . icon('down') . "</button></span></li>";
 }
 echo "</ol>";
-echo "<small class=\"hint\">" . t('Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna solo aparece a partir de 1100 px de ancho; en el móvil no cambia nada.') . ($max > 0 ? " " . h(t('Se pintan como mucho %d cajas, las primeras de la lista.', $max)) : '') . "</small>";
+$pista = t('Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna se pinta en pantallas anchas; ahora mismo la tuya mide %d px.');
+echo '<small class="hint"><span id="pista" data-t="' . h($pista) . '">' . h(str_replace('%d', '—', $pista)) . '</span>' . ($max > 0 ? " " . h(t('Se pintan como mucho %d cajas, las primeras de la lista.', $max)) : '') . '</small>';
 echo "<p class=\"colbtns\"><button>" . t('Guardar') . "</button>" . ($propio !== null ? " <button class=\"link\" name=\"act\" value=\"restablecer\">" . t('Volver al orden de Deltha') . "</button>" : '') . "</p></form>";
 
 // ---- menús personalizables (migra-216) o, si el interruptor está apagado, el menú de la izquierda de migra-213
