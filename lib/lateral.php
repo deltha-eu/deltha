@@ -170,6 +170,7 @@ function menu_topbar(array $lay, string $tab): void {
     $u = user();
     echo "<header class=\"menubar\"><a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a>";
     echo "<nav class=\"menu-top\">"; menu_pinta_menu('principal', $tab); echo "</nav>";
+    echo "<div class=\"bar-tools\">";
     if (buscar_on()) echo "<form class=\"bar-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";
     if (($lay['herramientas'] ?? '') === 'cuenta') {
         echo "<details class=\"menu-cuenta\"><summary aria-label=\"" . t('Menú') . "\">" . icon('menu') . "</summary><div class=\"list\">";
@@ -179,7 +180,7 @@ function menu_topbar(array $lay, string $tab): void {
     echo avisos_bell('bar');
     if ($u) echo "<a class=\"me\" href=\"/perfil\" title=\"" . t('perfil') . "\">" . ($u['avatar'] ? "<span class=\"av photo mini\" style=\"background-image:url('/media/avatars/" . h($u['avatar']) . "')\"></span>" : icon('user')) . "<span>" . h($u['login']) . "</span></a>";
     else    echo "<a class=\"me\" href=\"/login\">" . icon('user') . "<span>" . t('entrar') . "</span></a>";
-    echo "</header>";
+    echo "</div></header>";
 }
 
 /** Pie de página de las skins con reparto propio: sello, menú de herramientas (si va abajo) y enlaces del sitio. */
