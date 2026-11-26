@@ -190,7 +190,7 @@ function menu_topbar(array $lay, string $tab): void {
     if (($lay['herramientas'] ?? '') === 'cuenta') {
         echo "<details class=\"menu-cuenta\"><summary aria-label=\"" . t('Menú') . "\">" . icon('menu') . "</summary><div class=\"list\">";
         menu_pinta_menu('herramientas', $tab);
-        echo "<a href=\"/plantilla\">" . icon('skin') . "<span>" . t('Ajustes') . "</span></a></div></details>";
+        echo "</div></details>";
     }
     echo avisos_bell('bar');
     if ($u) {

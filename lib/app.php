@@ -17,7 +17,7 @@ define('DDD_MEDIA_DIR', DDD_ROOT . '/public/media');
 const DDD_BAJA_MOTIVOS = ['' => 'Prefiero no contestar', 'entiendo' => 'No entiendo la plataforma', 'gusta' => 'No me gusta la plataforma',
                           'usuarios' => 'He tenido una mala experiencia con otros usuarios', 'admin' => 'He tenido una mala experiencia con la administración', 'otra' => 'Otra (cuéntanos abajo)'];
 define('DDD_SESSION', 'ddd_s');
-define('DDD_CSS_VER', 284);   // subir al cambiar ddd.css
+define('DDD_CSS_VER', 285);   // subir al cambiar ddd.css
 
 /* ---- credenciales fuera del repo ---------------------------------- */
 $ini = @parse_ini_file('/etc/deltha/config.ini', true);
@@ -2136,6 +2136,7 @@ function page_footer(): void {
     }
     if (youtube_embed_on()) echo "<script src=\"/app/video.js?v=" . DDD_CSS_VER . "\" defer></script>";   // videos de YouTube: al pulsar la miniatura, el reproductor en su sitio; sin JS el enlace abre YouTube
     echo "<script src=\"/app/share.js?v=" . DDD_CSS_VER . "\" defer></script>";   // «compartir»: copia el enlace (o abre el menu nativo); sin JS el enlace lleva al hilo
+    if (!empty($GLOBALS['DDD_MENU_TOP'])) echo "<script src=\"/app/menus.js?v=" . DDD_CSS_VER . "\" defer></script>";   // los desplegables de la barra se cierran al pulsar fuera (26/11/2026)
     echo "</body></html>";
 }
 function current_tab(): string { global $DDD_TAB; return $DDD_TAB ?? ''; }

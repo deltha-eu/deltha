@@ -22,7 +22,7 @@ const DDD_SKIN_MENUS = [
 function menu_grupos(): array {
     return [
         'principal'    => ['medios', 'substacks', 'canales', 'radar', 'foros', 'chat', 'publicar'],
-        'herramientas' => ['temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'misfuentes', 'fuentes'],
+        'herramientas' => ['temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'misfuentes', 'fuentes', 'ajustes'],
         'usuario'      => ['cuenta_perfil', 'cuenta_mensajes', 'cuenta_salir'],
         'pie'          => [],
     ];
@@ -163,6 +163,9 @@ function menu_piezas(): array {
         $p['misfuentes'] = ['tipo' => 'medios', 'label' => t('Mis fuentes'), 'grupo' => '', 'zonas' => ['rail', 'top'], 'solo' => 'mis'];
         $p['fuentes'] = ['tipo' => 'medios', 'label' => t('Todas las fuentes'), 'grupo' => '', 'zonas' => ['rail', 'top'], 'solo' => 'todas'];
     }
+    // «Ajustes» (/plantilla) era un enlace fijo al final del desplegable de herramientas; ahora es una pieza más y se
+    // puede ocultar, reordenar o mover a otro menú desde /mi-columna (26/11/2026)
+    $p['ajustes'] = ['tipo' => 'cuenta', 'label' => t('Ajustes'), 'grupo' => '', 'zonas' => ['cuenta', 'top', 'bottom'], 'href' => '/plantilla', 'icon' => 'skin'];
     // menú de la cuenta (26/11/2026): lo que sale al pulsar el icono del usuario. Las claves llevan el prefijo `cuenta_`
     // porque son únicas en toda la tabla (hay piezas con el mismo nombre en otros menús, p. ej. «mensajes» en el rail).
     // `menu` marca que la pieza es de ese menú; por defecto solo se ven las de menu_grupos()['usuario'].
