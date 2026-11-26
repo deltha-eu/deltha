@@ -1237,6 +1237,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Barra superior' => 'Üst çubuk',
 'Menús' => 'Menüler',
 'Menús guardados.' => 'Menüler kaydedildi.',
+'No se han podido guardar los menús. Inténtalo otra vez.' => 'Menüler kaydedilemedi. Tekrar dene.',
 'Vuelves a ver los menús como los tiene Deltha.' => 'Deltha\'nın menülerini yeniden görüyorsun.',
 'Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.' => 'Her menüde hangi parçaların hangi sırada olacağını ve menünün nerede çizileceğini seç. İşaretlenmeyenler görünmez. Mobilde şablonun tasarımı belirler.',
 'En pantallas anchas. En el móvil el menú va siempre arriba.' => 'Geniş ekranlarda. Mobilde menü her zaman üsttedir.',

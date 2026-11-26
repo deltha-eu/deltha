@@ -1216,6 +1216,7 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'Barra superior' => 'Barra superior',
 'Menús' => 'Menús',
 'Menús guardados.' => 'Menús gardados.',
+'No se han podido guardar los menús. Inténtalo otra vez.' => 'Non se puideron gardar os menús. Próbao outra vez.',
 'Vuelves a ver los menús como los tiene Deltha.' => 'Volves ver os menús como os ten Deltha.',
 'Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.' => 'Elixe que pezas hai en cada menú e en que orde, e onde se debuxa o menú. As que desmarques non saen. No móbil manda o deseño da plantilla.',
 'En pantallas anchas. En el móvil el menú va siempre arriba.' => 'En pantallas anchas. No móbil o menú vai sempre arriba.',

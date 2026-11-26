@@ -1268,6 +1268,7 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Barra superior' => 'Top bar',
 'Menús' => 'Menus',
 'Menús guardados.' => 'Menus saved.',
+'No se han podido guardar los menús. Inténtalo otra vez.' => 'The menus could not be saved. Please try again.',
 'Vuelves a ver los menús como los tiene Deltha.' => 'You are back to Deltha\'s menus.',
 'Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.' => 'Choose which pieces go in each menu and in what order, and where the menu is drawn. Unchecked ones are hidden. On mobile the template\'s design decides.',
 'En pantallas anchas. En el móvil el menú va siempre arriba.' => 'On wide screens. On mobile the menu is always at the top.',

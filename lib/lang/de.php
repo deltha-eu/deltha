@@ -1217,6 +1217,7 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'Barra superior' => 'Obere Leiste',
 'Menús' => 'Menüs',
 'Menús guardados.' => 'Menüs gespeichert.',
+'No se han podido guardar los menús. Inténtalo otra vez.' => 'Die Menüs konnten nicht gespeichert werden. Versuch es noch einmal.',
 'Vuelves a ver los menús como los tiene Deltha.' => 'Du siehst die Menüs wieder wie bei Deltha.',
 'Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.' => 'Wähle, welche Teile in welchem Menü stehen und in welcher Reihenfolge, und wo das Menü erscheint. Abgewählte werden nicht angezeigt. Auf dem Handy entscheidet das Design der Vorlage.',
 'En pantallas anchas. En el móvil el menú va siempre arriba.' => 'Auf großen Bildschirmen. Auf dem Handy ist das Menü immer oben.',

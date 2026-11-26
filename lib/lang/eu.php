@@ -1216,6 +1216,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Barra superior' => 'Goiko barra',
 'Menús' => 'Menuak',
 'Menús guardados.' => 'Menuak gordeta.',
+'No se han podido guardar los menús. Inténtalo otra vez.' => 'Ezin izan dira menuak gorde. Saiatu berriro.',
 'Vuelves a ver los menús como los tiene Deltha.' => 'Delthak dituen menuak ikusten dituzu berriro.',
 'Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.' => 'Aukeratu zein pieza dauden menu bakoitzean eta zer ordenatan, eta non marrazten den menua. Desmarkatutakoak ez dira agertzen. Mugikorrean txantiloiaren diseinuak agintzen du.',
 'En pantallas anchas. En el móvil el menú va siempre arriba.' => 'Pantaila zabaletan. Mugikorrean menua beti goian doa.',

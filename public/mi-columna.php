@@ -51,11 +51,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $puede) {
             $j = $mm[1] === 'up' ? (int)$i - 1 : (int)$i + 1;
             if ($i !== false && $j >= 0 && $j < count($orden[$m])) { [$orden[$m][$i], $orden[$m][$j]] = [$orden[$m][$j], $orden[$m][$i]]; }
         }
+        $fallo = false;
         try {
             $uid = (int)$u['user_id'];
             $pdo->beginTransaction();
-            $pdo->prepare("DELETE FROM user_menu WHERE user_id = ? AND menu IN ('principal','herramientas')")->execute([$uid]);
-            $ins = $pdo->prepare("INSERT INTO user_menu (user_id, menu, clave, orden, visible) VALUES (?,?,?,?,?)");
+            // borrar los mismos menús que se van a insertar: si no, la segunda vez choca con la clave primaria
+            // de los grupos que no estaban en la lista (pasó con el menú de la cuenta, 26/11/2026)
+            $in = implode(',', array_fill(0, count($grupos), '?'));
+            $pdo->prepare("DELETE FROM user_menu WHERE user_id = ? AND menu IN ($in)")->execute(array_merge([$uid], $grupos));
+            $ins = $pdo->prepare("INSERT INTO user_menu (user_id, menu, clave, orden, visible) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE orden = VALUES(orden), visible = VALUES(visible)");
             foreach ($orden as $m => $ks) { $i = 0; foreach ($ks as $k) { $ins->execute([$uid, $m, $k, ++$i, $vis[$k] ? 1 : 0]); } }
             // espejo en rail_order para la vista lateral (migra-213): el mismo orden, principal primero
             $actual = rail_orden_actual();
@@ -67,8 +71,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $puede) {
             $map = $lugar === 'top' ? 'principal=top,herramientas=cuenta,pie=footer' : ($lugar === 'rail' ? 'principal=rail,herramientas=rail,pie=footer' : null);
             if ($map !== null) $pdo->prepare("UPDATE users SET menu_lugar = ? WHERE user_id = ?")->execute([$map, $uid]);
             $pdo->commit();
-        } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); }
-        redirect('/mi-columna?ok=5#menu');
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            $fallo = true;
+            error_log('mi-columna menu_guardar: ' . $e->getMessage());   // sin esto, un fallo se veía como «Menús guardados»
+        }
+        redirect('/mi-columna?ok=' . ($fallo ? '7' : '5') . '#menu');
     }
     if ($act === 'menu_restablecer') {
         try {
@@ -96,9 +104,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $puede) {
     redirect('/mi-columna?ok=1');
 }
 $okMenu = null;
-if (in_array($_GET['ok'] ?? '', ['3', '4', '5', '6'], true)) {
+if (in_array($_GET['ok'] ?? '', ['3', '4', '5', '6', '7'], true)) {
     $okMenu = ['3' => t('Menú guardado.'), '4' => t('Vuelves a ver el menú como lo tiene Deltha.'),
-               '5' => t('Menús guardados.'), '6' => t('Vuelves a ver los menús como los tiene Deltha.')][$_GET['ok']];
+               '5' => t('Menús guardados.'), '6' => t('Vuelves a ver los menús como los tiene Deltha.'),
+               '7' => t('No se han podido guardar los menús. Inténtalo otra vez.')][$_GET['ok']];
 }
 elseif (isset($_GET['ok'])) $ok = $_GET['ok'] === '2' ? t('Vuelves a ver la columna como la tiene Deltha.') : t('Columna guardada.');
 

@@ -1217,6 +1217,7 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'Barra superior' => 'Barra superiore',
 'Menús' => 'Menu',
 'Menús guardados.' => 'Menu salvati.',
+'No se han podido guardar los menús. Inténtalo otra vez.' => 'Non è stato possibile salvare i menu. Riprova.',
 'Vuelves a ver los menús como los tiene Deltha.' => 'Vedi di nuovo i menu come li ha Deltha.',
 'Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.' => 'Scegli quali elementi ci sono in ogni menu e in che ordine, e dove viene disegnato il menu. Quelli non selezionati non compaiono. Sul cellulare decide il design del modello.',
 'En pantallas anchas. En el móvil el menú va siempre arriba.' => 'Su schermi larghi. Sul cellulare il menu è sempre in alto.',
