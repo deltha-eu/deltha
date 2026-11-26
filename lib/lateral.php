@@ -135,22 +135,27 @@ function rail_orden_actual(): array { return rail_user_order() ?? array_fill_key
 function menu_claves(string $menu): array {
     $def = menu_grupos()[$menu] ?? [];
     $rows = menu_user_rows($menu);
+    $o = [];
     if ($rows !== null) {
         $otro = $menu === 'principal' ? 'herramientas' : 'principal';
         $rowsOtro = menu_user_rows($otro) ?? [];
-        $o = [];
         foreach ($rows as $k => $ver) if (menu_pieza_ubicable($k)) $o[$k] = $ver;
         // piezas nuevas (o de un menú que aún no se tocó): se añaden al final y a la vista
         foreach ($def as $k) if (!isset($o[$k]) && !isset($rowsOtro[$k]) && menu_pieza_ubicable($k)) $o[$k] = true;
-        return $o;
+    } else {
+        // el orden del rail solo manda en los menús que comparten piezas con él; el de la cuenta tiene el suyo
+        if (in_array($menu, ['principal', 'herramientas'], true)) {
+            foreach (rail_orden_actual() as $k => $ver) if (in_array($k, $def, true)) $o[$k] = $ver;
+        }
+        foreach ($def as $k) if (!isset($o[$k])) $o[$k] = true;
     }
-    $o = [];
-    foreach (rail_orden_actual() as $k => $ver) if (in_array($k, $def, true)) $o[$k] = $ver;
-    foreach ($def as $k) if (!isset($o[$k])) $o[$k] = true;
+    // piezas propias de un menú (hoy solo el de la cuenta): las que no estén guardadas entran al final, y a la vista
+    // solo las que salen de fábrica; el resto se marca desde /mi-columna
+    foreach (menu_piezas() as $k => $d) if (($d['menu'] ?? '') === $menu && !isset($o[$k])) $o[$k] = in_array($k, $def, true);
     return $o;
 }
 
-/** Pinta las piezas de un menú (barra superior, desplegable de cuenta o pie). */
+/** Pinta las piezas de un menú (barra superior, desplegable de cuenta, menú del icono de usuario o pie). */
 function menu_pinta_menu(string $menu, string $tab): void {
     $pz = menu_piezas();
     foreach (menu_claves($menu) as $k => $ver) {
@@ -158,6 +163,12 @@ function menu_pinta_menu(string $menu, string $tab): void {
         $d = $pz[$k];
         if ($d['tipo'] === 'tab') { echo nav_tab_a($k, $d['def'], $tab); continue; }
         if ($d['tipo'] === 'publicar') { echo "<a class=\"pub\" href=\"/enviar\">" . icon('plus') . "<span>" . t('Publicar') . "</span></a>"; continue; }
+        if ($d['tipo'] === 'cuenta') {   // menú del icono de usuario (26/11/2026)
+            $aqui = rtrim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
+            $on = $aqui === rtrim($d['href'], '/');
+            echo "<a href=\"" . h($d['href']) . "\"" . ($on ? ' class="on"' : '') . ">" . icon($d['icon']) . "<span>" . h($d['label']) . "</span></a>";
+            continue;
+        }
         if ($d['tipo'] === 'medios') {
             $mis = $d['solo'] === 'mis';
             echo "<a class=\"src\" href=\"/" . ($mis ? 'mis-fuentes' : 'fuentes') . "\">" . icon($mis ? 'news' : 'agg') . "<span>" . h($d['label']) . "</span></a>";
@@ -178,8 +189,18 @@ function menu_topbar(array $lay, string $tab): void {
         echo "<a href=\"/plantilla\">" . icon('skin') . "<span>" . t('Ajustes') . "</span></a></div></details>";
     }
     echo avisos_bell('bar');
-    if ($u) echo "<a class=\"me\" href=\"/perfil\" title=\"" . t('perfil') . "\">" . ($u['avatar'] ? "<span class=\"av photo mini\" style=\"background-image:url('/media/avatars/" . h($u['avatar']) . "')\"></span>" : icon('user')) . "<span>" . h($u['login']) . "</span></a>";
-    else    echo "<a class=\"me\" href=\"/login\">" . icon('user') . "<span>" . t('entrar') . "</span></a>";
+    if ($u) {
+        $yo = ($u['avatar'] ? "<span class=\"av photo mini\" style=\"background-image:url('/media/avatars/" . h($u['avatar']) . "')\"></span>" : icon('user')) . "<span>" . h($u['login']) . "</span>";
+        if (($lay['usuario'] ?? '') === 'usuario') {   // menú del icono de usuario (26/11/2026): piezas elegidas en /mi-columna
+            echo "<details class=\"menu-user\"><summary title=\"" . h(t('perfil')) . "\" aria-label=\"" . h($u['login']) . "\">" . $yo . "</summary><div class=\"list\">";
+            menu_pinta_menu('usuario', $tab);
+            echo "</div></details>";
+        } else {
+            echo "<a class=\"me\" href=\"/perfil\" title=\"" . t('perfil') . "\">" . $yo . "</a>";
+        }
+    } else {
+        echo "<a class=\"me\" href=\"/login\">" . icon('user') . "<span>" . t('entrar') . "</span></a>";
+    }
     echo "</div></header>";
 }
 

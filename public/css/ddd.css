@@ -4304,15 +4304,21 @@ html[data-menu="top"] nav.tabs-top, html[data-menu="top"] nav.tabs-fuentes { dis
 .menubar .bar-search button { width: 26px; height: 26px; border: 0; border-radius: 999px; background: none; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .menubar .bar-search button:hover { color: var(--fg); background: var(--hover); }
 .menubar .bar-search .i { width: 16px; height: 16px; }
-.menubar details.menu-cuenta { position: relative; }
+.menubar details.menu-cuenta, .menubar details.menu-user { position: relative; }
 .menubar details.menu-cuenta > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; color: var(--fg); }
 .menubar details.menu-cuenta > summary::-webkit-details-marker { display: none; }
 .menubar details.menu-cuenta > summary:hover { background: var(--hover); }
-.menubar details.menu-cuenta .list { position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; display: flex; flex-direction: column; padding: 6px; background: var(--bg); border: 1px solid var(--line2); border-radius: 10px; box-shadow: 0 12px 34px rgba(0,0,0,.16); z-index: 30; }
-.menubar details.menu-cuenta .list a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; font-size: 14px; color: var(--fg); }
-.menubar details.menu-cuenta .list a:hover { background: var(--hover); }
-.menubar details.menu-cuenta .list a .i { width: 18px; height: 18px; color: var(--muted); }
-.menubar details.menu-cuenta .list a.on { color: var(--accent); font-weight: 700; }
+/* menú del icono de usuario (26/11/2026): la pastilla con avatar y nombre, y su desplegable */
+.menubar details.menu-user > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px 3px 3px; border-radius: 999px; cursor: pointer; color: var(--muted); font-size: 13px; }
+.menubar details.menu-user > summary::-webkit-details-marker { display: none; }
+.menubar details.menu-user > summary:hover, .menubar details.menu-user[open] > summary { background: var(--hover); color: var(--fg); }
+.menubar details.menu-user > summary .av { width: 28px; height: 28px; }
+.menubar details.menu-user > summary .i { width: 22px; height: 22px; }
+.menubar details.menu-cuenta .list, .menubar details.menu-user .list { position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; display: flex; flex-direction: column; padding: 6px; background: var(--bg); border: 1px solid var(--line2); border-radius: 10px; box-shadow: 0 12px 34px rgba(0,0,0,.16); z-index: 30; }
+.menubar details.menu-cuenta .list a, .menubar details.menu-user .list a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; font-size: 14px; color: var(--fg); }
+.menubar details.menu-cuenta .list a:hover, .menubar details.menu-user .list a:hover { background: var(--hover); }
+.menubar details.menu-cuenta .list a .i, .menubar details.menu-user .list a .i { width: 18px; height: 18px; color: var(--muted); }
+.menubar details.menu-cuenta .list a.on, .menubar details.menu-user .list a.on { color: var(--accent); font-weight: 700; }
 .menubar .bell { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 6px; color: var(--fg); position: relative; }
 .menubar .bell > span { display: none; }
 .menubar .bell .i { width: 20px; height: 20px; }
@@ -4344,6 +4350,8 @@ html[data-menu="top"] nav.tabs-top, html[data-menu="top"] nav.tabs-fuentes { dis
   .menubar .bar-search { padding: 2px; border: 0; }
   .menubar .bar-search button { width: 34px; height: 34px; }
   .menubar .me > span { display: none; }
+  .menubar details.menu-user > summary > span { display: none; }
+  .menubar details.menu-user > summary { padding: 3px; }
 }
 @media (max-width: 900px) {
   .menubar .menu-top { max-width: 52%; }
@@ -4357,6 +4365,7 @@ html[data-menu="top"] nav.tabs-top, html[data-menu="top"] nav.tabs-fuentes { dis
   .menubar .bar-search, .menubar .me > span { display: none; }
   .menubar .logo img { height: 22px; }
   .menubar .bell, .menubar details.menu-cuenta > summary { width: 30px; height: 30px; }
+  .menubar details.menu-user > summary .av { width: 24px; height: 24px; }
 }
 
 /* ---- John Smith's Special (v270, 26/11/2026): edición especial con barra superior ---- */
@@ -4373,7 +4382,7 @@ html[data-menu="top"] nav.tabs-top, html[data-menu="top"] nav.tabs-fuentes { dis
 [data-skin="johnsmith"] .menubar .menu-top a.on { box-shadow: inset 0 -3px 0 var(--or); }
 [data-skin="johnsmith"] .menubar .menu-top a.pub { background: var(--or); color: var(--on-or); }
 [data-skin="johnsmith"] .menubar .menu-top a.pub:hover { background: var(--or-h); color: var(--on-or); }
-[data-skin="johnsmith"] .menubar .menu-cuenta .list a.on { color: var(--or); }
+[data-skin="johnsmith"] .menubar .menu-cuenta .list a.on, [data-skin="johnsmith"] .menubar .menu-user .list a.on { color: var(--or); }
 [data-skin="johnsmith"] .menubar .bell .badge { background: var(--or); color: #fff; }
 [data-skin="johnsmith"] .sitefoot { border-top: 2px solid var(--fg); }
 [data-skin="johnsmith"] .sitefoot .ctr img { filter: grayscale(1); }

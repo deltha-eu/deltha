@@ -33,8 +33,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $puede) {
         redirect('/mi-columna?ok=3#menu');
     }
     if ($act === 'menu_guardar') {   // menús personalizables (migra-216): piezas, orden y colocación
-        $grupos = ['principal', 'herramientas'];
-        $vis = []; $orden = ['principal' => [], 'herramientas' => []];
+        $grupos = ['principal', 'herramientas', 'usuario'];
+        $vis = []; $orden = ['principal' => [], 'herramientas' => [], 'usuario' => []];
         foreach ($grupos as $m) {
             foreach ((array)($_POST['w'][$m] ?? []) as $k) {
                 $k = (string)$k;
@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $puede) {
                 $orden[$t][] = $k;
             }
         }
-        if (preg_match('/^(up|down):(principal|herramientas):([a-z_]+)$/', post('mv'), $mm)) {
+        if (preg_match('/^(up|down):(principal|herramientas|usuario):([a-z_]+)$/', post('mv'), $mm)) {
             $m = $mm[2]; $k = $mm[3];
             $i = array_search($k, $orden[$m], true);
             $j = $mm[1] === 'up' ? (int)$i - 1 : (int)$i + 1;
@@ -203,6 +203,20 @@ if ($menuNuevo) {
         echo "</ol>";
     }
     echo "<small class=\"hint\">" . t('El pie de página lleva los enlaces fijos del sitio.') . "</small>";
+    if (($lay['usuario'] ?? '') === 'usuario') {   // menú del icono de usuario (26/11/2026)
+        $cl = menu_claves('usuario');
+        echo "<h4>" . t('Menú de usuario') . "</h4><ol class=\"colsel\">";
+        $i = 0; $n = count($cl);
+        foreach ($cl as $k => $ver) {
+            if (!isset($pz[$k])) continue;
+            $i++;
+            echo "<li><input type=\"hidden\" name=\"w[usuario][]\" value=\"$k\">"
+               . "<label><input type=\"checkbox\" name=\"ver[$k]\" value=\"1\"" . ($ver ? ' checked' : '') . "> <span><b>" . h($pz[$k]['label']) . "</b></span></label>"
+               . "<span class=\"mv\"><button name=\"mv\" value=\"up:usuario:$k\" title=\"" . h(t('subir')) . "\"" . ($i === 1 ? ' disabled' : '') . ">" . icon('up') . "</button>"
+               . "<button name=\"mv\" value=\"down:usuario:$k\" title=\"" . h(t('bajar')) . "\"" . ($i === $n ? ' disabled' : '') . ">" . icon('down') . "</button></span></li>";
+        }
+        echo "</ol><small class=\"hint\">" . t('Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.') . "</small>";
+    }
     echo "<p class=\"colbtns\"><button>" . t('Guardar') . "</button> <button class=\"link\" name=\"act\" value=\"menu_restablecer\">" . t('Volver al orden de Deltha') . "</button></p></form>";
 } else {
 $pz = rail_piezas();

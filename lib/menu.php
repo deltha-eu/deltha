@@ -13,14 +13,17 @@ declare(strict_types=1);
  *  Menu: principal | herramientas | pie. Ubicación: top (barra), rail (columna), cuenta (desplegable de la barra),
  *  bottom (menú del pie), footer (enlaces del pie). `ubicaciones` = lo que esa skin sabe pintar. */
 const DDD_SKIN_MENUS = [
-    'johnsmith' => ['ubicaciones' => ['top', 'rail'], 'defecto' => ['principal' => 'top', 'herramientas' => 'cuenta', 'pie' => 'footer']],
+    'johnsmith' => ['ubicaciones' => ['top', 'rail', 'usuario'], 'defecto' => ['principal' => 'top', 'herramientas' => 'cuenta', 'usuario' => 'usuario', 'pie' => 'footer']],
 ];
 
-/** Piezas de cada menú lógico, en el orden de Deltha (las que no estén en el catálogo se ignoran). */
+/** Piezas de cada menú lógico, en el orden de Deltha (las que no estén en el catálogo se ignoran).
+ *  `usuario` = el desplegable del icono de la cuenta (26/11/2026): esto es lo que sale marcado de fábrica; el resto
+ *  de piezas de ese menú (avisos, ajustes, administración) están en el catálogo y se pueden marcar desde /mi-columna. */
 function menu_grupos(): array {
     return [
         'principal'    => ['medios', 'substacks', 'canales', 'radar', 'foros', 'chat', 'publicar'],
         'herramientas' => ['temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'misfuentes', 'fuentes'],
+        'usuario'      => ['cuenta_perfil', 'cuenta_mensajes', 'cuenta_salir'],
         'pie'          => [],
     ];
 }
@@ -30,6 +33,7 @@ function menu_zona_valida(string $menu, string $zona): bool {
     $ok = [
         'principal'    => ['top', 'rail'],
         'herramientas' => ['rail', 'cuenta', 'bottom'],
+        'usuario'      => ['usuario'],
         'pie'          => ['footer', 'bottom'],
     ];
     return in_array($zona, $ok[$menu] ?? [], true);
@@ -53,11 +57,11 @@ function menu_lugar_pref(): array {
     return $p;
 }
 
-/** ¿Se puede mover entre menús? Las pestañas, Publicar y los bloques de fuentes, sí; los desplegables de
- *  ajustes (skin, aspecto, idioma…) se quedan en la vista lateral. */
+/** ¿Se puede mover entre menús? Las pestañas, Publicar, los bloques de fuentes y las piezas del menú de la cuenta, sí;
+ *  los desplegables de ajustes (skin, aspecto, idioma…) se quedan en la vista lateral. */
 function menu_pieza_ubicable(string $k): bool {
     $p = menu_piezas()[$k] ?? null;
-    return $p !== null && in_array($p['tipo'], ['tab', 'publicar', 'medios'], true);
+    return $p !== null && in_array($p['tipo'], ['tab', 'publicar', 'medios', 'cuenta'], true);
 }
 
 /** ¿Puede esta cuenta personalizar los menús? Misma regla que las cajas de la derecha, con su propio umbral
@@ -135,7 +139,8 @@ function menu_tabs(): array {
 
 /** Piezas del menú, en el orden en que las declara Deltha:
  *  clave => [tipo, rótulo, grupo del rail, zonas admitidas, datos de pintado].
- *  tipo: tab (pestaña con enlace y burbuja) | publicar | dd (desplegable) | medios (bloque de fuentes). */
+ *  tipo: tab (pestaña con enlace y burbuja) | publicar | dd (desplegable) | medios (bloque de fuentes) |
+ *  cuenta (enlace del menú del icono de usuario, 26/11/2026). */
 function menu_piezas(): array {
     global $pdo;
     static $p = null;
@@ -157,6 +162,23 @@ function menu_piezas(): array {
     if (fuentes_on() && fuentes_tipos($pdo)) {
         $p['misfuentes'] = ['tipo' => 'medios', 'label' => t('Mis fuentes'), 'grupo' => '', 'zonas' => ['rail', 'top'], 'solo' => 'mis'];
         $p['fuentes'] = ['tipo' => 'medios', 'label' => t('Todas las fuentes'), 'grupo' => '', 'zonas' => ['rail', 'top'], 'solo' => 'todas'];
+    }
+    // menú de la cuenta (26/11/2026): lo que sale al pulsar el icono del usuario. Las claves llevan el prefijo `cuenta_`
+    // porque son únicas en toda la tabla (hay piezas con el mismo nombre en otros menús, p. ej. «mensajes» en el rail).
+    // `menu` marca que la pieza es de ese menú; por defecto solo se ven las de menu_grupos()['usuario'].
+    $u0 = user();
+    $cuenta = [
+        'cuenta_perfil'      => [t('perfil'), 'user', '/perfil'],
+        'cuenta_mensajes'    => [t('Mensajes'), 'msg', '/mensajes'],
+        'cuenta_avisos'      => [t('Avisos'), 'bell', '/avisos'],
+        'cuenta_ajustes'     => [t('Ajustes'), 'skin', '/mi-columna'],
+        'cuenta_admin'       => [t('Administración'), 'shield', '/admin'],
+        'cuenta_salir'       => [t('Desconectar'), 'out', '/salir'],
+    ];
+    if (!avisos_on()) unset($cuenta['cuenta_avisos']);
+    if (($u0['level'] ?? '') !== 'admin') unset($cuenta['cuenta_admin']);
+    foreach ($cuenta as $k => [$lbl, $ic, $href]) {
+        $p[$k] = ['tipo' => 'cuenta', 'label' => $lbl, 'grupo' => '', 'zonas' => ['usuario'], 'menu' => 'usuario', 'href' => $href, 'icon' => $ic];
     }
     return $p;
 }
