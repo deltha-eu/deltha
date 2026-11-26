@@ -6,6 +6,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/cola.php';
 require_once __DIR__ . '/render.php';   // story_query_base(), avatar()
+require_once __DIR__ . '/menu.php';     // catálogo de piezas de los menús (26/11/2026)
 
 /** Columna izquierda. */
 function rail(string $tab): void {
@@ -82,18 +83,13 @@ function rail_skins(): void { foreach (['skin', 'aspecto', 'foco', 'hacker', 'id
  * las pestañas de arriba y el muelle del movil no cambian. */
 /** Todas las claves, en el orden de Deltha. */
 const DDD_RAIL_ORDEN = ['medios', 'substacks', 'canales', 'radar', 'foros', 'chat', 'publicar', 'temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'skin', 'aspecto', 'foco', 'hacker', 'idioma', 'misfuentes', 'fuentes'];
-/** Piezas que hoy puede ver quien mira: clave => [nombre, grupo (top | bottom | ''), funcion que la pinta]. */
+/** Piezas que hoy puede ver quien mira: clave => [nombre, grupo (top | bottom | ''), funcion que la pinta].
+ *  El catálogo vive en lib/menu.php (26/11/2026); aquí solo se decide el orden y se envuelve cada pieza. */
 function rail_piezas(string $tab = ''): array {
-    global $pdo;
     $p = [];
-    foreach (nav_tabs_def('rail-top') as $k => $d) $p[$k] = [$d[1], 'top', function () use ($k, $d, $tab) { echo nav_tab_a($k, $d, $tab); }];
-    $p['publicar'] = [t('Publicar'), '', function () { echo "<a class=\"pub\" href=\"/enviar\">" . icon('plus') . "<span>" . t('Publicar') . "</span></a>"; }];   // (20/10/2026) bajo las pestañas de contenido, a la vista sin bajar
-    foreach (nav_tabs_def('rail-bottom') as $k => $d) $p[$k] = [$d[1], 'bottom', function () use ($k, $d, $tab) { echo nav_tab_a($k, $d, $tab); }];
-    foreach (['skin' => t('Skin'), 'aspecto' => t('Aspecto'), 'foco' => t('Sin distracciones'), 'hacker' => t('Modo hacker'), 'idioma' => t('Idioma')] as $k => $n) $p[$k] = [$n, '', function () use ($k) { rail_dd_pieza($k); }];
-    require_once __DIR__ . '/fuentes.php';
-    if (fuentes_on() && fuentes_tipos($pdo)) {
-        $p['misfuentes'] = [t('Mis fuentes'), '', function () { rail_medios('mis'); }];
-        $p['fuentes'] = [t('Todas las fuentes'), '', function () { rail_medios('todas'); }];
+    foreach (menu_piezas() as $k => $d) {
+        if (!in_array('rail', $d['zonas'], true)) continue;
+        $p[$k] = [$d['label'], $d['grupo'], function () use ($k, $d, $tab) { menu_rail_pieza($k, $d, $tab); }];
     }
     $o = [];
     foreach (DDD_RAIL_ORDEN as $k) if (isset($p[$k])) $o[$k] = $p[$k];
