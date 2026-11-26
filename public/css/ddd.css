@@ -4329,7 +4329,7 @@ html[data-menu="top"] nav.tabs-top, html[data-menu="top"] nav.tabs-fuentes { dis
   html[data-menu="top"] .shell { margin: 0; }
   html[data-menu="top"] .side { top: var(--top-h); max-height: calc(100vh - var(--top-h)); }
   html[data-menu="top"][data-foco] .cols { grid-template-columns: minmax(0, 980px); }
-  html[data-menu="top"][data-hacker] .cols { grid-template-columns: 980px 720px; }
+  html[data-menu="top"][data-hacker] .cols { grid-template-columns: minmax(0, 980px); }   /* el modo hacker solo enseña la columna desde 2400 (bloque de abajo): antes, texto a lo ancho y sin hueco reservado */
   .sitefoot { max-width: 1280px; margin: 0 auto; }
 }
 @media (min-width: 2400px) {
