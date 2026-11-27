@@ -207,7 +207,9 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
     $propio = side_user_order();            // null = sin elegir
     $admin  = side_order();
     $min = (float)cfg('side_user_aura', 10);
-    echo "<p class=\"notice ayuda\" data-k=\"mi-columna\">" . t('Las cajas de la columna derecha (solo en pantallas anchas) enseñan lo mismo a todo el mundo; aquí eliges cuáles ves y en qué orden. Las que no marques, no salen.') . "</p>";
+    // el aviso de la columna, como las demás descripciones en el perfil (recuadro con × en /mi-columna) (27/11/2026)
+    $avc = $campos ? ['<small class="hint">', '</small>'] : ["<p class=\"notice ayuda\" data-k=\"mi-columna\">", '</p>'];
+    echo $avc[0] . t('Las cajas de la columna derecha (solo en pantallas anchas) enseñan lo mismo a todo el mundo; aquí eliges cuáles ves y en qué orden. Las que no marques, no salen.') . $avc[1];
     if (!$puede) {
         echo "<p class=\"notice\">" . h($min > 0 ? t('Podrás elegirlas cuando llegues a %s de aura. Mientras tanto se ven así:', num_es($min)) : t('Por ahora las cajas las elige la redacción. Se ven así:')) . "</p><ol class=\"colsel ro\">";
         foreach ($admin as $k) echo "<li><b>" . h($mods[$k][0]) . "</b><small>" . h($descr[$k] ?? '') . "</small></li>";
@@ -250,8 +252,9 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
         $lay = menu_layout() ?? [];
         $skinLay = DDD_SKIN_MENUS[skin()] ?? null;
         $ubic = $skinLay['ubicaciones'] ?? [];
-        echo "<h3 class=\"sec grupo\" id=\"menu\">" . t('Menús') . "</h3>";
-        echo $campos ? '<div class="colform colsolo">' : "<form class=\"plain colform\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"menu_guardar\">";
+        // el título ya lo lleva el desplegable en el perfil ($campos): allí no se repite (27/11/2026)
+        if (!$campos) echo "<h3 class=\"sec grupo\" id=\"menu\">" . t('Menús') . "</h3>";
+        echo $campos ? '<div class="colform colsolo" id="menu">' : "<form class=\"plain colform\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"menu_guardar\">";
         // dónde se dibuja el menú: lo primero de la sección, con las mismas pastillas que el tema (27/11/2026)
         $lugar = (string)($lay['principal'] ?? 'rail');
         if (in_array('top', $ubic, true) && in_array('rail', $ubic, true)) {
@@ -261,7 +264,8 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
             }
             echo "</div><small class=\"hint\">" . t('En pantallas anchas. En el móvil el menú va siempre arriba.') . "</small>";
         }
-        echo "<p class=\"notice ayuda\" data-k=\"mi-menu-nuevo\">" . t('Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.') . "</p>";
+        echo $campos ? '<small class="hint">' . t('Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.') . '</small>'
+                     : "<p class=\"notice ayuda\" data-k=\"mi-menu-nuevo\">" . t('Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.') . "</p>";
         if ($okMenu) echo "<p class=\"notice\">" . h($okMenu) . "</p>";
         $destinos = ['principal' => t('Principal'), 'herramientas' => t('Herramientas'), 'usuario' => t('Usuario')];   // a dónde se puede mover cada pieza
         // casilla de la pieza: las «fijas» se pueden mover pero no ocultar (27/11/2026). Va deshabilitada y con un campo oculto
@@ -319,10 +323,12 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
     $pz = rail_piezas();
     $rpropio = rail_user_order();
     $rord = array_intersect_key($rpropio ?? rail_orden_actual(), $pz);   // solo lo que hoy puede ver
-    echo "<h3 class=\"sec grupo\" id=\"menu\">" . t('Menú de la izquierda') . "</h3>";
-    echo "<p class=\"notice ayuda\" data-k=\"mi-menu\">" . t('El menú de la izquierda (solo en pantallas anchas) se ordena igual: arrastra o usa las flechas, y desmarca lo que no quieras ver. En el móvil no cambia nada.') . "</p>";
+    if (!$campos) echo "<h3 class=\"sec grupo\" id=\"menu\">" . t('Menú de la izquierda') . "</h3>";
+    // en el perfil el aviso va como las demás descripciones; en /mi-columna, con su × (27/11/2026)
+    echo $campos ? '<small class="hint">' . t('El menú de la izquierda (solo en pantallas anchas) se ordena igual: arrastra o usa las flechas, y desmarca lo que no quieras ver. En el móvil no cambia nada.') . '</small>'
+                 : "<p class=\"notice ayuda\" data-k=\"mi-menu\">" . t('El menú de la izquierda (solo en pantallas anchas) se ordena igual: arrastra o usa las flechas, y desmarca lo que no quieras ver. En el móvil no cambia nada.') . "</p>";
     if ($okMenu) echo "<p class=\"notice\">" . h($okMenu) . "</p>";
-    echo $campos ? '<div class="colform colsolo">' : "<form class=\"plain colform\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"rail_guardar\">";
+    echo $campos ? '<div class="colform colsolo" id="menu">' : "<form class=\"plain colform\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"rail_guardar\">";
     echo "<ol class=\"colsel\" id=\"railsel\">";
     $n = count($rord); $i = 0;
     foreach ($rord as $k => $ver) {

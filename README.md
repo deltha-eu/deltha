@@ -381,7 +381,9 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   Debajo, **dos desplegables**: **«Barra lateral»**, con las cajas de la columna derecha, y **«Menús»**, con las piezas, su
   orden y la colocación; este último **solo sale si la skin declara posiciones para los menús** (si `menu_layout()` es
   `null` no hay nada que colocar y no se pinta; con el interruptor `menu_nuevo` apagado el editor del menú de la izquierda
-  sigue saliendo, porque es otra cosa). El código vive
+  sigue saliendo, porque es otra cosa). Dentro de cada desplegable no se repite el título ni se usan recuadros: la
+  explicación va como el resto de las descripciones (`small.hint`), porque el título ya lo lleva el propio desplegable
+  (en `/mi-columna`, que es una página, sí siguen los `h3` y los avisos con su ×). El código vive
   en `lib/editor-lateral.php` (`editor_lateral_html()`, con `$campos = true` para pintar solo los campos y `$parte` para
   pintar solo las cajas o solo los menús) y lo comparten
   esta pestaña y la página `/mi-columna`, que sigue existiendo con un formulario por bloque y su «Guardar». En la pestaña,
