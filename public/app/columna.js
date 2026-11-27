@@ -75,12 +75,23 @@ function dddMueve(li, arriba) {
 (function () {
   var listas = [].slice.call(document.querySelectorAll('ol.menulist[data-grupo]'));
   if (!listas.length) return;
-  var arrastrada = null, origen = null;
+  var arrastrada = null, origen = null, antes = null;
   /* Menús que se han tocado en esta página: al guardar solo se mandan esos. Si se mandaran los tres siempre, una pestaña
    * abierta hace rato devolvería los otros menús a como estaban en ella (pasó el 27/11/2026: al mover una pieza
    * «reaparecían» en Principal las que se habían pasado a Herramientas en otra pestaña). */
   window.dddMenuTocado = {};
   function toca(grupo) { if (grupo) window.dddMenuTocado[grupo] = true; }
+  // foto de las listas: piezas en orden y si están marcadas. Sirve para no guardar cuando el arrastre no cambia nada.
+  function estado() {
+    var e = {};
+    listas.forEach(function (o) {
+      e[o.dataset.grupo] = [].map.call(o.querySelectorAll('li'), function (l) {
+        var c = l.querySelector('input[type="checkbox"]');
+        return l.dataset.k + (c && !c.checked ? '-' : '+');
+      }).join(',');
+    });
+    return e;
+  }
 
   function sincroniza(li, grupo) {
     if (!grupo) return;
@@ -133,6 +144,7 @@ function dddMueve(li, arriba) {
       if (!li) return;
       arrastrada = li;
       origen = ol;
+      antes = estado();
       li.classList.add('dragging');
       e.dataTransfer.effectAllowed = 'move';
       try { e.dataTransfer.setData('text/plain', li.dataset.k); } catch (x) {}
@@ -159,23 +171,27 @@ function dddMueve(li, arriba) {
           var r = li.getBoundingClientRect();
           ol.insertBefore(arrastrada, (e.clientY - r.top) > r.height / 2 ? li.nextSibling : li);
         } else ol.appendChild(arrastrada);
-        toca(origen && origen.dataset.grupo);
         origen = ol;
       } else if (!e.target.closest('li')) ol.appendChild(arrastrada);   // al hueco de la lista: al final
       sincroniza(arrastrada, ol.dataset.grupo || '');
-      toca(ol.dataset.grupo);
-      if (window.dddGuardarPronto) window.dddGuardarPronto();   // no depender de que llegue el dragend
     });
     ol.addEventListener('dragend', function () {
       listas.forEach(function (o) { o.classList.remove('dropover'); });
       if (!arrastrada) return;
       arrastrada.classList.remove('dragging');
       sincroniza(arrastrada, arrastrada.parentNode.dataset.grupo || '');
-      toca(origen && origen.dataset.grupo);
-      toca(arrastrada.parentNode.dataset.grupo);
       arrastrada = null;
       origen = null;
       flechas();
+      /* Si se suelta donde estaba, no se guarda nada: se compara con cómo estaban las listas al empezar y solo se marca
+       * (y se envía) el menú que de verdad ha cambiado. Así coger una pieza y dejarla es un no-op (27/11/2026). */
+      var ahora = estado(), toca1 = false;
+      listas.forEach(function (o) {
+        var g = o.dataset.grupo;
+        if (((antes || {})[g] || '') !== (ahora[g] || '')) { toca(g); toca1 = true; }
+      });
+      antes = null;
+      if (!toca1) return;
       if (window.dddGuardarPronto) window.dddGuardarPronto();
     });
   });
