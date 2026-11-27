@@ -119,6 +119,9 @@ echo "</select>";
 $sp = !empty($u['skin_propio']);
 echo "<label>" . t('Plantilla en comunidades y fuentes') . "</label><p class=\"radios\"><label><input type=\"radio\" name=\"skin_propio\" value=\"0\"" . (!$sp ? ' checked' : '') . "> " . t('Verlas como las diseñó quien las creó') . "</label><br><label><input type=\"radio\" name=\"skin_propio\" value=\"1\"" . ($sp ? ' checked' : '') . "> " . t('Usar siempre la mía') . "</label></p><small class=\"hint\">" . t('Algunas comunidades y medios se ven con su propia plantilla. Desde la cabecera de cada una puedes cambiar esto en cualquier momento.') . "</small>";
 echo "<label id=\"avisos\"><input type=\"checkbox\" name=\"help_on\" value=\"1\"" . (ayuda_apagada() ? '' : ' checked') . "> " . t('Avisos de ayuda') . "</label><small class=\"hint\">" . t('Los recuadros grises que explican cada página. Cada uno se puede cerrar con su ×; desmarca esto para que no salga ninguno.') . (count(ayuda_ocultos()) && !ayuda_apagada() ? " <label class=\"inl\"><input type=\"checkbox\" name=\"help_reset\" value=\"1\"> " . t('Volver a mostrar los %d que cerré', count(ayuda_ocultos())) . "</label>" : '') . "</small>";
+// «Sin distracciones» y «modo hacker»: son del navegador, no de la cuenta; se cambian al pulsar. Van aquí, encima de las skins,
+// que es donde se buscan (con la skin JSS el menú está en la barra superior y no hay rail) (27/11/2026)
+editor_lateral_prefs(true);
 // la skin, en un desplegable como el de los menús: se elige aquí y se guarda con el «Guardar» del final (27/11/2026)
 $cur = (string)($u['skin'] ?? ''); if (!isset(DDD_SKINS[$cur])) $cur = '';
 $descs = skin_descs();
@@ -137,7 +140,7 @@ echo '</div></details>';
 // un único «Guardar» al final guarda el tema, la skin, la plantilla, los avisos, las cajas y los menús (27/11/2026)
 $okEd = (string)($_GET['ok'] ?? '');
 echo '<details class="editbox" id="menus"' . (in_array($okEd, ['1', '2', '3', '4', '5', '6', '7'], true) ? ' open' : '') . '><summary>' . t('Barra lateral y menús') . '</summary>';
-editor_lateral_html('/perfil?tab=aspecto', true);
+editor_lateral_html('/perfil?tab=aspecto', true, false);   // sin los ajustes de lectura: van arriba, antes de las skins
 echo '</details>';
 echo '<p class="colbtns"><button>' . t('Guardar') . '</button></p></form>';
 echo '<script src="/app/columna.js?v=' . DDD_CSS_VER . '" defer></script>';

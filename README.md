@@ -371,8 +371,9 @@ defecto `perfil`) y cada guardado hace un `UPDATE` parcial: cambiar el tema no t
 
 - **Mi perfil**: foto, nombre, frase y «mostrar en mi ficha los medios y substacks que sigo»; debajo, el bloque **Acceso**
   (verificación en dos pasos) y el bloque **Cuenta y baja** («Borrar mi cuenta», mismo formulario `/baja` y misma ancla `#baja`).
-- **Aspecto**: tema, «plantilla en comunidades y fuentes», avisos de ayuda (con el «volver a mostrar los N que cerré») y,
-  al final, la skin. Se elige en un **desplegable «Skin»** con la lista de siempre (muestra, descripción y «ver»), igual que
+- **Aspecto**: tema, «plantilla en comunidades y fuentes», avisos de ayuda (con el «volver a mostrar los N que cerré»),
+  **«Sin distracciones»** y **«modo hacker»** —del navegador, con enlaces a `/cambiar-skin?z=…`/`?k=…` que guardan al
+  pulsar: `editor_lateral_prefs()`— y, al final, la skin y el editor. La skin se elige en un **desplegable «Skin»** con la lista de siempre (muestra, descripción y «ver»), igual que
   los menús: ya no se sale a `/plantilla` para eso (la página sigue para quien no tiene cuenta y para el enlace del rail).
   Debajo, otro desplegable, **«Barra lateral y menús»**, con el editor de cajas y menús en la propia página: el código vive
   en `lib/editor-lateral.php` (`editor_lateral_html()`, con `$campos = true` para pintar solo los campos) y lo comparten

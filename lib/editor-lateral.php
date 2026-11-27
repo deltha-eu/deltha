@@ -150,9 +150,32 @@ function editor_lateral_post(string $volver): void {
     if ($act === 'menu_restablecer') editor_lateral_restablecer('menus', $volver);
 }
 
+/** «Sin distracciones» y «modo hacker»: preferencias del navegador (cookie), no de la cuenta, porque dependen de la pantalla;
+ *  aquí se ofrecen porque con el menú en la barra superior no hay rail donde estén (26/11/2026). Se cambian al pulsar (enlaces
+ *  a /cambiar-skin, que vuelve a la página): no hacen falta más botones de guardar. Lo pintan el final del editor (/mi-columna)
+ *  y la pestaña «Aspecto», encima de las skins, que es donde se buscan (27/11/2026). */
+function editor_lateral_prefs(bool $campos = false): void {
+    $fz = foco_pref();
+    $hk = hacker();
+    echo $campos ? '<div class="colsolo">' : '<div>';
+    echo '<h3 class="sec grupo" id="lectura">' . t('Sin distracciones') . '</h3>';
+    echo '<p class="notice ayuda">' . t('Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.') . '</p>';
+    echo '<p class="prefseg">';
+    foreach ([['', t('Solo en Foros')], ['1', t('Siempre')], ['0', t('Nunca')]] as [$v, $lbl]) {   // pares y no claves: PHP convierte '1' y '0' en enteros
+        echo $v === $fz ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?z=' . $v . '">' . h($lbl) . '</a>';
+    }
+    echo '</p>';
+    if ($hk) echo '<p class="notice">' . t('Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.') . '</p>';
+    echo '<h4>' . t('Modo hacker') . '</h4><p class="prefseg">';
+    foreach ([['1', t('Activo')], ['0', t('Apagado')]] as [$v, $lbl]) {
+        echo ($v === '1') === $hk ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?k=' . $v . '">' . h($lbl) . '</a>';
+    }
+    echo '</p></div>';
+}
+
 /** Pinta el editor: avisos de «sin distracciones», cajas de la derecha y menús (o el menú de la izquierda). Si la cuenta no
  *  puede personalizar, enseña cómo están las cajas y deja los ajustes de lectura. */
-function editor_lateral_html(string $volver, bool $campos = false): void {
+function editor_lateral_html(string $volver, bool $campos = false, bool $prefs = true): void {
     global $pdo;
     $u = user();
     $puede = editor_lateral_puede($u);
@@ -171,28 +194,6 @@ function editor_lateral_html(string $volver, bool $campos = false): void {
         echo '<p class="notice">' . h(t('Sin distracciones')) . ' · <a href="/cambiar-skin?' . (hacker() ? 'k=0' : 'z=0') . '">' . h(t('Desactivarlo')) . '</a></p>';
     }
 
-    /** «Sin distracciones» y «modo hacker»: son preferencias del navegador (cookie), no de la cuenta, porque dependen de la
-     *  pantalla; aquí se ofrecen igual que en el rail porque con el menú en la barra superior el rail no está (26/11/2026). */
-    $prefOpts = function () use ($campos): void {
-        $fz = foco_pref();
-        $hk = hacker();
-        echo $campos ? '<div class="colsolo">' : '<div>';
-        echo '<h3 class="sec grupo" id="lectura">' . t('Sin distracciones') . '</h3>';
-        echo '<p class="notice ayuda">' . t('Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.') . '</p>';
-        // se cambian al pulsar (enlace a /cambiar-skin, que vuelve aquí): así no hace falta otro botón de guardar (27/11/2026)
-        echo '<p class="prefseg">';
-        foreach ([['', t('Solo en Foros')], ['1', t('Siempre')], ['0', t('Nunca')]] as [$v, $lbl]) {   // pares y no claves: PHP convierte '1' y '0' en enteros
-            echo $v === $fz ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?z=' . $v . '">' . h($lbl) . '</a>';
-        }
-        echo '</p>';
-        if ($hk) echo '<p class="notice">' . t('Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.') . '</p>';
-        echo '<h4>' . t('Modo hacker') . '</h4><p class="prefseg">';
-        foreach ([['1', t('Activo')], ['0', t('Apagado')]] as [$v, $lbl]) {
-            echo ($v === '1') === $hk ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?k=' . $v . '">' . h($lbl) . '</a>';
-        }
-        echo '</p></div>';
-    };
-
     $propio = side_user_order();            // null = sin elegir
     $admin  = side_order();
     $min = (float)cfg('side_user_aura', 10);
@@ -201,7 +202,7 @@ function editor_lateral_html(string $volver, bool $campos = false): void {
         echo "<p class=\"notice\">" . h($min > 0 ? t('Podrás elegirlas cuando llegues a %s de aura. Mientras tanto se ven así:', num_es($min)) : t('Por ahora las cajas las elige la redacción. Se ven así:')) . "</p><ol class=\"colsel ro\">";
         foreach ($admin as $k) echo "<li><b>" . h($mods[$k][0]) . "</b><small>" . h($descr[$k] ?? '') . "</small></li>";
         echo "</ol>";
-        $prefOpts();
+        if ($prefs) editor_lateral_prefs($campos);
         return;
     }
     if ($ok) echo "<p class=\"notice\">" . h($ok) . "</p>";
@@ -323,6 +324,7 @@ function editor_lateral_html(string $volver, bool $campos = false): void {
     echo "<p class=\"colbtns\">" . ($campos ? '' : "<button>" . t('Guardar') . "</button>") . ($rpropio !== null ? " <button class=\"link\" name=\"" . ($campos ? 'reset' : 'act') . "\" value=\"rail_restablecer\">" . t('Volver al orden de Deltha') . "</button>" : '') . "</p>" . ($campos ? '</div>' : '</form>');
     }
     // «Sin distracciones» y «modo hacker»: al final y para todo el mundo (también quien puede personalizar), porque con el menú
-    // en la barra superior no hay rail donde estén. Se perdió al sacar el editor de /mi-columna a esta librería y se recupera (27/11/2026).
-    $prefOpts();
+    // en la barra superior no hay rail donde estén. En la pestaña «Aspecto» los pinta la página encima de las skins, así que ahí
+    // se pide con $prefs = false (27/11/2026).
+    if ($prefs) editor_lateral_prefs($campos);
 }
