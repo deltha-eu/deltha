@@ -135,3 +135,14 @@ if (pista && pista.dataset.t) {
   pintaPista();
   window.addEventListener('resize', pintaPista);
 }
+
+/* El editor también vive dentro de un <details> en /perfil?tab=aspecto (27/11/2026): si se llega con #menus o #colsel en
+ * la dirección, se abre para que se vea lo que se ha pedido. Y al revés: el ancla del guardado no abre nada por sí sola. */
+(function () {
+  var id = (location.hash || '').replace('#', '');
+  if (!id) return;
+  var d = document.getElementById(id);
+  if (!d) return;
+  while (d && d.tagName !== 'DETAILS') d = d.parentElement;
+  if (d) d.open = true;
+})();

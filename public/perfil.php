@@ -3,6 +3,7 @@ require __DIR__ . '/../lib/app.php';
 require __DIR__ . '/../lib/render.php';
 require __DIR__ . '/../lib/imagen.php';
 require __DIR__ . '/../lib/fuentes.php';
+require __DIR__ . '/../lib/editor-lateral.php';   // el editor de «Barra lateral y menús», que aquí se abre dentro de «Aspecto»
 $u = user();
 if (!$u) redirect('/login');
 $err = null; $ok = null;
@@ -12,6 +13,10 @@ if (!in_array($tab, ['perfil', 'aspecto', 'lectura'], true)) $tab = 'perfil';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $act = post('act');
+    // los formularios del editor de la barra lateral (dentro de «Aspecto») guardan y vuelven aquí
+    if (in_array($act, ['guardar', 'restablecer', 'rail_guardar', 'rail_restablecer', 'menu_guardar', 'menu_restablecer'], true)) {
+        editor_lateral_post('/perfil?tab=aspecto');
+    }
     if ($act === 'perfil') {   // identidad, ficha pública y acceso
         $bio = mb_substr(post('bio'), 0, 160);
         $login = post('login') ?: $u['login'];
@@ -33,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare("UPDATE users SET login = ?, bio = ?, avatar = ? WHERE user_id = ?")->execute([$login, $bio ?: null, $avatar, $u['user_id']]);
             try { $pdo->prepare("UPDATE users SET show_follows = ? WHERE user_id = ?")->execute([post('show_follows') === '1' ? 1 : 0, $u['user_id']]); } catch (Throwable $e) { /* migra-116 sin aplicar */ }
             try { $pdo->prepare("UPDATE users SET twofa = ? WHERE user_id = ?")->execute([post('twofa') === '1' ? 1 : 0, $u['user_id']]); } catch (Throwable $e) { /* migra-095 sin aplicar */ }
-            redirect('/perfil?tab=perfil&ok=1');
+            redirect('/perfil?tab=perfil&ok=guardado');
         }
     } elseif ($act === 'aspecto') {   // tema, plantilla propia en comunidades y fuentes, avisos de ayuda
         $theme = in_array(post('theme'), ['auto', 'light', 'dark'], true) ? post('theme') : 'auto';
@@ -41,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try { $pdo->prepare("UPDATE users SET skin_propio = ? WHERE user_id = ?")->execute([post('skin_propio') === '1' ? 1 : 0, $u['user_id']]); } catch (Throwable $e) { /* migra-143 sin aplicar */ }
         // avisos de ayuda (migra-181): desmarcada = apagados todos ('*'); marcada = encendidos, y de paso vuelven los cerrados uno a uno
         if (post('help_on') === '1') { if (ayuda_apagada() || !empty($_POST['help_reset'])) ayuda_guardar([]); } else ayuda_guardar(['*']);
-        redirect('/perfil?tab=aspecto&ok=1');
+        redirect('/perfil?tab=aspecto&ok=guardado');
     } elseif ($act === 'lectura') {   // idioma, filtro de idiomas, portada de aterrizaje y seguir hilos propios
         $landing = preg_match('/^((t|c):\d{1,9}|u:(medio|sub|yt|agg))$/', post('landing')) ? post('landing') : '';
         $ulang = isset(DDD_LANGS[post('ulang')]) ? post('ulang') : '';
@@ -50,10 +55,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->prepare("UPDATE users SET landing = ?, lang = ? WHERE user_id = ?")->execute([$landing, $ulang, $u['user_id']]);
         fuentes_guardar_idiomas($pdo, (int)$u['user_id'], $mlangs, $mylang);
         try { $pdo->prepare("UPDATE users SET follow_own = ? WHERE user_id = ?")->execute([post('follow_own') === '1' ? 1 : 0, $u['user_id']]); } catch (Throwable $e) { /* migra-192 sin aplicar */ }
-        redirect('/perfil?tab=lectura&ok=1');
+        redirect('/perfil?tab=lectura&ok=guardado');
     }
 }
-if (isset($_GET['ok'])) $ok = t('Perfil guardado.');
+if (($_GET['ok'] ?? '') === 'guardado') $ok = t('Perfil guardado.');   // palabra, para no pisar los códigos 1-7 del editor de la barra lateral
 if (isset($_GET['clave'])) $ok = t('Contraseña cambiada: ya has entrado con la nueva.');   // viene de /nueva-clave
 
 page_header(t('Perfil'));
@@ -113,7 +118,12 @@ $sp = !empty($u['skin_propio']);
 echo "<label>" . t('Plantilla en comunidades y fuentes') . "</label><p class=\"radios\"><label><input type=\"radio\" name=\"skin_propio\" value=\"0\"" . (!$sp ? ' checked' : '') . "> " . t('Verlas como las diseñó quien las creó') . "</label><br><label><input type=\"radio\" name=\"skin_propio\" value=\"1\"" . ($sp ? ' checked' : '') . "> " . t('Usar siempre la mía') . "</label></p><small class=\"hint\">" . t('Algunas comunidades y medios se ven con su propia plantilla. Desde la cabecera de cada una puedes cambiar esto en cualquier momento.') . "</small>";
 echo "<label id=\"avisos\"><input type=\"checkbox\" name=\"help_on\" value=\"1\"" . (ayuda_apagada() ? '' : ' checked') . "> " . t('Avisos de ayuda') . "</label><small class=\"hint\">" . t('Los recuadros grises que explican cada página. Cada uno se puede cerrar con su ×; desmarca esto para que no salga ninguno.') . (count(ayuda_ocultos()) && !ayuda_apagada() ? " <label class=\"inl\"><input type=\"checkbox\" name=\"help_reset\" value=\"1\"> " . t('Volver a mostrar los %d que cerré', count(ayuda_ocultos())) . "</label>" : '') . "</small>";
 echo t('<button>Guardar</button>') . "</form>";
-echo '<p class="hint"><a href="/mi-columna">' . t('Barra lateral y menús') . '</a> · ' . t('Cajas de la derecha y piezas de los menús') . '</p>';
+// el editor de la barra lateral y los menús, dentro de la pestaña: se abre aquí y no carga otra página (27/11/2026)
+$okEd = (string)($_GET['ok'] ?? '');
+echo '<details class="editbox" id="menus"' . (in_array($okEd, ['1', '2', '3', '4', '5', '6', '7'], true) ? ' open' : '') . '><summary>' . t('Barra lateral y menús') . '</summary>';
+editor_lateral_html('/perfil?tab=aspecto');
+echo '<script src="/app/columna.js?v=' . DDD_CSS_VER . '" defer></script>';
+echo '</details>';
 } else {   // lectura: qué contenido te llega
 echo '<form class="plain" method="post"><input type="hidden" name="act" value="lectura">';
 echo "<label>" . t('Idioma') . "</label><select name=\"ulang\"><option value=\"\">" . t('El del navegador') . "</option>";

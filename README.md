@@ -372,8 +372,11 @@ hace un `UPDATE` parcial: cambiar el tema no toca el idioma, y `users.skin` solo
 - **Mi perfil**: foto, nombre, frase y «mostrar en mi ficha los medios y substacks que sigo»; debajo, el bloque **Acceso**
   (verificación en dos pasos) y el bloque **Cuenta y baja** («Borrar mi cuenta», mismo formulario `/baja` y misma ancla `#baja`).
 - **Aspecto**: tema, skin (con «elegir otra» a `/plantilla`), «plantilla en comunidades y fuentes» y avisos de ayuda
-  (con el «volver a mostrar los N que cerré»). Al final, un enlace a «Barra lateral y menús» (`/mi-columna`), que deja de
-  ser pestaña.
+  (con el «volver a mostrar los N que cerré»). Debajo, un desplegable **«Barra lateral y menús»** que abre el editor en la
+  propia página, sin cargar otra: el código vive en `lib/editor-lateral.php` (`editor_lateral_post()` y
+  `editor_lateral_html()`) y lo comparten esta pestaña y la página `/mi-columna`, que sigue existiendo. Los guardados
+  de dentro del desplegable vuelven a `/perfil?tab=aspecto&ok=N` (con `#menu` en los menús) y el desplegable se abre
+  solo cuando llega uno de esos códigos; con `#menus` o `#colsel` en la dirección también se abre (`app/columna.js`).
 - **Lectura**: idioma de la interfaz, filtro de idiomas de fuentes y envíos, «al abrir Deltha, entrar en…», «seguir hilos
   propios», la lista de silenciados (`#ghost`) y «propón un medio o substack».
 - `Favoritos` y `Mis fuentes` siguen igual; `profile_tabs()` (`lib/render.php`) declara las cinco y las pinta también en
