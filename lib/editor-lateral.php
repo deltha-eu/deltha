@@ -243,16 +243,18 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
         $skinLay = DDD_SKIN_MENUS[skin()] ?? null;
         $ubic = $skinLay['ubicaciones'] ?? [];
         echo "<h3 class=\"sec grupo\" id=\"menu\">" . t('Menús') . "</h3>";
+        echo $campos ? '<div class="colform colsolo">' : "<form class=\"plain colform\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"menu_guardar\">";
+        // dónde se dibuja el menú: lo primero de la sección, con las mismas pastillas que el tema (27/11/2026)
+        $lugar = (string)($lay['principal'] ?? 'rail');
+        if (in_array('top', $ubic, true) && in_array('rail', $ubic, true)) {
+            echo "<label>" . t('Colocación del menú') . "</label><div class=\"prefpick\">";
+            foreach (['rail' => t('Columna izquierda'), 'top' => t('Barra superior')] as $v => $lbl) {
+                echo '<label><input type="radio" name="lugar" value="' . $v . '"' . ($lugar === $v ? ' checked' : '') . '><span>' . h($lbl) . '</span></label>';
+            }
+            echo "</div><small class=\"hint\">" . t('En pantallas anchas. En el móvil el menú va siempre arriba.') . "</small>";
+        }
         echo "<p class=\"notice ayuda\" data-k=\"mi-menu-nuevo\">" . t('Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.') . "</p>";
         if ($okMenu) echo "<p class=\"notice\">" . h($okMenu) . "</p>";
-        echo $campos ? '<div class="colform colsolo">' : "<form class=\"plain colform\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"menu_guardar\">";
-        if (in_array('top', $ubic, true) && in_array('rail', $ubic, true)) {
-            $lugar = (string)($lay['principal'] ?? 'rail');
-            echo "<label>" . t('Colocación del menú') . "</label><div class=\"skinlist seg\">";
-            echo "<div class=\"sk\"><label><input type=\"radio\" name=\"lugar\" value=\"rail\"" . ($lugar === 'rail' ? ' checked' : '') . "><span><b>" . t('Columna izquierda') . "</b></span></label></div>";
-            echo "<div class=\"sk\"><label><input type=\"radio\" name=\"lugar\" value=\"top\"" . ($lugar === 'top' ? ' checked' : '') . "><span><b>" . t('Barra superior') . "</b></span></label></div></div>";
-            echo "<small class=\"hint\">" . t('En pantallas anchas. En el móvil el menú va siempre arriba.') . "</small>";
-        }
         $destinos = ['principal' => t('Principal'), 'herramientas' => t('Herramientas'), 'usuario' => t('Usuario')];   // a dónde se puede mover cada pieza
         // casilla de la pieza: las «fijas» se pueden mover pero no ocultar (27/11/2026). Va deshabilitada y con un campo oculto
         // detrás, porque un checkbox deshabilitado no se envía y «Guardar» guardaría la pieza como oculta.

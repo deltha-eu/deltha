@@ -114,7 +114,7 @@ Las cajas de la columna derecha (escritorio, `lib/lateral.php`) enseñan lo mism
   del perfil y pasan al menú.
 - **Ubicaciones**: `rail` (columna), `top` (barra a todo el ancho), `cuenta` (desplegable de la barra), `bottom` y `footer`. Cada skin declara las que sabe pintar en `DDD_SKIN_MENUS` (`lib/menu.php`); sin entrada, no hay ningún cambio.
 - **Preferencias**: `user_menu` (piezas y orden por menú y usuario) y `users.menu_lugar` (`principal=top,herramientas=cuenta,pie=footer`). Sin filas se parte de `users.rail_order`; al guardar en `/mi-columna` también se actualiza `rail_order` para que la vista lateral coincida. Umbral `menu_user_aura` (si falta, el de las cajas) y mods/admin siempre.
-- **Skin «John Smith's Special»**: familia `orange`, con barra superior y pie. Declara `rail` y `top`, y cada usuario elige en `/mi-columna` → «Colocación del menú»; en el móvil el menú va siempre arriba. Añade idioma y modos de lectura a `/plantilla` para que no dependan del rail.
+- **Skin «John Smith's Special»**: familia `orange`, con barra superior y pie. Declara `rail` y `top`, y cada usuario elige con dos pastillas (`Columna izquierda` · `Barra superior`, `.prefpick`) al principio de la sección «Menús» del editor; en el móvil el menú va siempre arriba. Añade idioma y modos de lectura a `/plantilla` para que no dependan del rail.
 - **Config**: `menu_nuevo` (0/1, interruptor general) y `menu_user_aura`.
 
 ## Pestañas de arriba en móvil
