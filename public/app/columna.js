@@ -75,7 +75,7 @@ function dddMueve(li, arriba) {
 (function () {
   var listas = [].slice.call(document.querySelectorAll('ol.menulist[data-grupo]'));
   if (!listas.length) return;
-  var arrastrada = null;
+  var arrastrada = null, origen = null;
 
   function sincroniza(li, grupo) {
     if (!grupo) return;
@@ -111,6 +111,7 @@ function dddMueve(li, arriba) {
       var li = e.target.closest('li');
       if (!li) return;
       arrastrada = li;
+      origen = ol;
       li.classList.add('dragging');
       e.dataTransfer.effectAllowed = 'move';
       try { e.dataTransfer.setData('text/plain', li.dataset.k); } catch (x) {}
@@ -119,7 +120,10 @@ function dddMueve(li, arriba) {
       if (!arrastrada) return;
       e.preventDefault();
       e.dataTransfer.dropEffect = 'move';
-      listas.forEach(function (o) { o.classList.toggle('dropover', o === ol); });
+      /* A otro menú solo se pasa si se suelta ahí: antes la pieza saltaba en cuanto el puntero rozaba la lista de al lado
+       * y se quedaba en el menú equivocado al ordenar (27/11/2026). */
+      if (ol !== origen) { listas.forEach(function (o) { o.classList.toggle('dropover', o === ol); }); return; }
+      listas.forEach(function (o) { o.classList.remove('dropover'); });
       var li = e.target.closest('li');
       if (!li || li === arrastrada) return;
       var r = li.getBoundingClientRect();
@@ -128,7 +132,16 @@ function dddMueve(li, arriba) {
     ol.addEventListener('drop', function (e) {
       if (!arrastrada) return;
       e.preventDefault();
-      if (!e.target.closest('li')) ol.appendChild(arrastrada);   // al hueco de la lista: al final
+      if (ol !== origen) {   // soltada en otro menú: entra en el hueco donde se suelta
+        var li = e.target.closest('li');
+        if (li) {
+          var r = li.getBoundingClientRect();
+          ol.insertBefore(arrastrada, (e.clientY - r.top) > r.height / 2 ? li.nextSibling : li);
+        } else ol.appendChild(arrastrada);
+        origen = ol;
+      } else if (!e.target.closest('li')) ol.appendChild(arrastrada);   // al hueco de la lista: al final
+      sincroniza(arrastrada, ol.dataset.grupo || '');
+      if (window.dddGuardarPronto) window.dddGuardarPronto();   // no depender de que llegue el dragend
     });
     ol.addEventListener('dragend', function () {
       listas.forEach(function (o) { o.classList.remove('dropover'); });
@@ -136,6 +149,7 @@ function dddMueve(li, arriba) {
       arrastrada.classList.remove('dragging');
       sincroniza(arrastrada, arrastrada.parentNode.dataset.grupo || '');
       arrastrada = null;
+      origen = null;
       flechas();
       if (window.dddGuardarPronto) window.dddGuardarPronto();
     });

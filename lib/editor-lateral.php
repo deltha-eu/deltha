@@ -83,12 +83,24 @@ function editor_lateral_guardar_menus(): bool {
     try {
         $uid = (int)$u['user_id'];
         $pdo->beginTransaction();
+        // Lo que no ha llegado en el POST se conserva: hay piezas que ese día no se pintan (solo las ve el admin, o la
+        // skin no tiene sitio para ese menú) y borrarlas hacía desaparecer ítems «solos» al mover otra cosa (27/11/2026).
+        $antes = $pdo->prepare("SELECT menu, clave, visible FROM user_menu WHERE user_id = ? ORDER BY menu, orden");
+        $antes->execute([$uid]);
+        $resto = [];
+        foreach ($antes->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            if (!isset($vis[$r['clave']]) && in_array($r['menu'], $grupos, true)) $resto[$r['menu']][] = $r;
+        }
         // borrar los mismos menús que se van a insertar: si no, la segunda vez choca con la clave primaria
         // de los grupos que no estaban en la lista (pasó con el menú de la cuenta, 26/11/2026)
         $in = implode(',', array_fill(0, count($grupos), '?'));
         $pdo->prepare("DELETE FROM user_menu WHERE user_id = ? AND menu IN ($in)")->execute(array_merge([$uid], $grupos));
         $ins = $pdo->prepare("INSERT INTO user_menu (user_id, menu, clave, orden, visible) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE orden = VALUES(orden), visible = VALUES(visible)");
-        foreach ($orden as $m => $ks) { $i = 0; foreach ($ks as $k) { $ins->execute([$uid, $m, $k, ++$i, $vis[$k] ? 1 : 0]); } }
+        foreach ($orden as $m => $ks) {
+            $i = 0;
+            foreach ($ks as $k) { $ins->execute([$uid, $m, $k, ++$i, $vis[$k] ? 1 : 0]); }
+            foreach ($resto[$m] ?? [] as $r) { $ins->execute([$uid, $m, $r['clave'], ++$i, (int)$r['visible']]); }
+        }
         // espejo en rail_order para la vista lateral (migra-213): el mismo orden, principal primero
         $actual = rail_orden_actual();
         $flat = array_merge($orden['principal'], $orden['herramientas']);
