@@ -76,6 +76,11 @@ function dddMueve(li, arriba) {
   var listas = [].slice.call(document.querySelectorAll('ol.menulist[data-grupo]'));
   if (!listas.length) return;
   var arrastrada = null, origen = null;
+  /* Menús que se han tocado en esta página: al guardar solo se mandan esos. Si se mandaran los tres siempre, una pestaña
+   * abierta hace rato devolvería los otros menús a como estaban en ella (pasó el 27/11/2026: al mover una pieza
+   * «reaparecían» en Principal las que se habían pasado a Herramientas en otra pestaña). */
+  window.dddMenuTocado = {};
+  function toca(grupo) { if (grupo) window.dddMenuTocado[grupo] = true; }
 
   function sincroniza(li, grupo) {
     if (!grupo) return;
@@ -86,6 +91,7 @@ function dddMueve(li, arriba) {
     var bs = li.querySelectorAll('.mv button');
     for (var i = 0; i < bs.length; i++) bs[i].value = bs[i].value.replace(/^(up|down):[a-z]+:/, '$1:' + grupo + ':');
   }
+  function listaDe(grupo) { return listas.filter(function (o) { return o.dataset.grupo === grupo; })[0] || null; }
   function flechas() {   // la primera no sube y la última no baja, igual que en las cajas y en el rail
     listas.forEach(function (ol) {
       var lis = ol.querySelectorAll('li');
@@ -100,12 +106,27 @@ function dddMueve(li, arriba) {
 
   listas.forEach(function (ol) {
     ol.classList.add('dnd');
-    // las flechas mueven la fila sin recargar, igual que en las cajas: se guarda al pulsar «Guardar» (27/11/2026)
+    // las flechas mueven la fila sin recargar, igual que en las cajas: se guarda al soltar el dedo o el ratón
     ol.addEventListener('click', function (e) {
       var b = e.target.closest('.mv button');
       if (!b) return;
       e.preventDefault();
-      if (dddMueve(b.closest('li'), b.value.indexOf('up:') === 0)) flechas();
+      if (dddMueve(b.closest('li'), b.value.indexOf('up:') === 0)) { flechas(); toca(ol.dataset.grupo); }
+    });
+    // el desplegable de destino (sin arrastre, o en pantallas táctiles): mueve la fila de verdad, para que la lista sea
+    // siempre la que manda al guardar
+    ol.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t) return;
+      if (t.type === 'checkbox') { toca(ol.dataset.grupo); return; }
+      if (t.tagName !== 'SELECT') return;
+      var li = t.closest('li'), destino = t.value, desde = ol.dataset.grupo || '', otra = listaDe(destino);
+      if (!li || !otra || destino === desde) return;
+      otra.appendChild(li);
+      sincroniza(li, destino);
+      toca(desde); toca(destino);
+      flechas();
+      if (window.dddGuardarPronto) window.dddGuardarPronto();
     });
     ol.addEventListener('dragstart', function (e) {
       var li = e.target.closest('li');
@@ -138,9 +159,11 @@ function dddMueve(li, arriba) {
           var r = li.getBoundingClientRect();
           ol.insertBefore(arrastrada, (e.clientY - r.top) > r.height / 2 ? li.nextSibling : li);
         } else ol.appendChild(arrastrada);
+        toca(origen && origen.dataset.grupo);
         origen = ol;
       } else if (!e.target.closest('li')) ol.appendChild(arrastrada);   // al hueco de la lista: al final
       sincroniza(arrastrada, ol.dataset.grupo || '');
+      toca(ol.dataset.grupo);
       if (window.dddGuardarPronto) window.dddGuardarPronto();   // no depender de que llegue el dragend
     });
     ol.addEventListener('dragend', function () {
@@ -148,6 +171,8 @@ function dddMueve(li, arriba) {
       if (!arrastrada) return;
       arrastrada.classList.remove('dragging');
       sincroniza(arrastrada, arrastrada.parentNode.dataset.grupo || '');
+      toca(origen && origen.dataset.grupo);
+      toca(arrastrada.parentNode.dataset.grupo);
       arrastrada = null;
       origen = null;
       flechas();
@@ -214,8 +239,17 @@ if (pista && pista.dataset.t) {
   function guarda() {
     if (enCurso) return;
     enCurso = true;
+    var fd = new FormData(form);
+    /* Solo viaja lo que se ha tocado de los menús. Una pestaña abierta hace rato, o una lista que no se ha mirado,
+     * no pisa lo demás: el servidor conserva lo que no llega (27/11/2026). */
+    var tocado = window.dddMenuTocado || {};
+    [].forEach.call(document.querySelectorAll('ol.menulist[data-grupo]'), function (ol) {
+      if (tocado[ol.dataset.grupo]) return;
+      [].forEach.call(ol.querySelectorAll('input[name], select[name]'), function (el) { fd.delete(el.getAttribute('name')); });
+    });
+    window.dddMenuTocado = {};
     fetch(form.getAttribute('action') || location.href, {
-      method: 'POST', body: new FormData(form), credentials: 'same-origin', redirect: 'manual'
+      method: 'POST', body: fd, credentials: 'same-origin', redirect: 'manual'
     }).then(function () {
       location.reload();
     }, function () {

@@ -101,12 +101,15 @@ function editor_lateral_guardar_menus(): bool {
             foreach ($ks as $k) { $ins->execute([$uid, $m, $k, ++$i, $vis[$k] ? 1 : 0]); }
             foreach ($resto[$m] ?? [] as $r) { $ins->execute([$uid, $m, $r['clave'], ++$i, (int)$r['visible']]); }
         }
-        // espejo en rail_order para la vista lateral (migra-213): el mismo orden, principal primero
-        $actual = rail_orden_actual();
-        $flat = array_merge($orden['principal'], $orden['herramientas']);
-        foreach (DDD_RAIL_ORDEN as $k) if (!in_array($k, $flat, true)) $flat[] = $k;
-        $csv = implode(',', array_map(fn($k) => (($vis[$k] ?? ($actual[$k] ?? true)) ? '' : '-') . $k, $flat));
-        $pdo->prepare("UPDATE users SET rail_order = ? WHERE user_id = ?")->execute([$csv, $uid]);
+        // espejo en rail_order para la vista lateral (migra-213): el mismo orden, principal primero. Solo si ha llegado
+        // algo de menús: si no, se quedaría con el orden de fábrica (27/11/2026).
+        if ($vis) {
+            $actual = rail_orden_actual();
+            $flat = array_merge($orden['principal'], $orden['herramientas']);
+            foreach (DDD_RAIL_ORDEN as $k) if (!in_array($k, $flat, true)) $flat[] = $k;
+            $csv = implode(',', array_map(fn($k) => (($vis[$k] ?? ($actual[$k] ?? true)) ? '' : '-') . $k, $flat));
+            $pdo->prepare("UPDATE users SET rail_order = ? WHERE user_id = ?")->execute([$csv, $uid]);
+        }
         $lugar = (string)post('lugar');
         $map = $lugar === 'top' ? 'principal=top,herramientas=cuenta,pie=footer' : ($lugar === 'rail' ? 'principal=rail,herramientas=rail,pie=footer' : null);
         if ($map !== null) $pdo->prepare("UPDATE users SET menu_lugar = ? WHERE user_id = ?")->execute([$map, $uid]);
