@@ -182,7 +182,7 @@ function comment_block(array $c, bool $has_next = false, ?array $parent = null, 
         $pn = display_name($parent, ghost_over_comment($parent['created']));
         echo "<div class=\"meta reto\">" . t('en respuesta a %s', h($pn)) . "</div>";
     }
-    if ($fold) echo "<details class=\"gfold\"><summary>" . t('Comentario de alguien a quien has silenciado') . " · <a href=\"/perfil#ghost\">" . t('deshacer') . "</a></summary>";
+    if ($fold) echo "<details class=\"gfold\"><summary>" . t('Comentario de alguien a quien has silenciado') . " · <a href=\"/perfil?tab=lectura#ghost\">" . t('deshacer') . "</a></summary>";
     if ($del) echo "<p class=\"delmsg\"><i>" . h(t(DDD_DELETED_TXT)) . "</i> · <a href=\"/normas\">" . t('normas') . "</a></p>";
     else {
         echo md_comentario($c['content']);   // **negrita**, *cursiva*, > cita, [texto](url) y parrafos (21/10/2026); @nick → perfil, URLs → enlaces (07/10/2026)
@@ -379,11 +379,10 @@ function fav_link(array $s): string {
 /** Pestañas del perfil propio (perfil.php, favoritos.php): datos, envios guardados y «Mis fuentes» (/mis-fuentes, que ya es pagina propia). */
 function profile_tabs(string $on): void {
     global $pdo;
-    $tabs = ['perfil' => ['/perfil', t('Mi perfil')], 'favoritos' => ['/favoritos', t('Favoritos')]];
+    // una pestaña por formulario (27/11/2026): identidad y acceso, aspecto, lectura, y las dos listas
+    $tabs = ['perfil' => ['/perfil', t('Mi perfil')], 'aspecto' => ['/perfil?tab=aspecto', t('Aspecto')], 'lectura' => ['/perfil?tab=lectura', t('Lectura')], 'favoritos' => ['/favoritos', t('Favoritos')]];
     require_once __DIR__ . '/fuentes.php';
     if (fuentes_on() && fuentes_tipos($pdo)) $tabs['misfuentes'] = ['/mis-fuentes', t('Mis fuentes')];
-    require_once __DIR__ . '/lateral.php';
-    if (side_user_can()) $tabs['micolumna'] = ['/mi-columna', t('Barra lateral y menús')];   // cajas de la columna derecha (migra-179) y menús (migra-216)
     echo "<nav class=\"sub\">";
     foreach ($tabs as $k => [$href, $label]) echo "<a href=\"$href\"" . ($k === $on ? ' class="on"' : '') . ">" . h($label) . "</a>";
     echo "</nav>";

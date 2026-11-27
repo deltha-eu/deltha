@@ -364,6 +364,24 @@ Cuatro skins de foro (v156, `sql/migra-109-foros-y-sus-skins.sql`): **marino** (
 ## Tema claro/oscuro
 Por defecto sigue al sistema (`prefers-color-scheme`). Un registrado puede fijarlo en `/perfil.php` (`users.theme`, `sql/migra-007-tema.sql`): se emite `<html data-theme="light|dark">` y el CSS lo respeta vía variables (`--logo-l/--logo-d/--ink-invert`). Sin cookie, sin JS.
 
+## El perfil, en pestañas (27/11/2026)
+`/perfil` era un solo formulario con trece controles que mezclaba quién eres, cómo se ve Deltha y qué contenido te llega.
+Ahora son tres pestañas con **un formulario cada una** (`?tab=perfil|aspecto|lectura`, por defecto `perfil`) y cada guardado
+hace un `UPDATE` parcial: cambiar el tema no toca el idioma, y `users.skin` solo se toca en `/plantilla`.
+
+- **Mi perfil**: foto, nombre, frase y «mostrar en mi ficha los medios y substacks que sigo»; debajo, el bloque **Acceso**
+  (verificación en dos pasos) y el bloque **Cuenta y baja** («Borrar mi cuenta», mismo formulario `/baja` y misma ancla `#baja`).
+- **Aspecto**: tema, skin (con «elegir otra» a `/plantilla`), «plantilla en comunidades y fuentes» y avisos de ayuda
+  (con el «volver a mostrar los N que cerré»). Al final, un enlace a «Barra lateral y menús» (`/mi-columna`), que deja de
+  ser pestaña.
+- **Lectura**: idioma de la interfaz, filtro de idiomas de fuentes y envíos, «al abrir Deltha, entrar en…», «seguir hilos
+  propios», la lista de silenciados (`#ghost`) y «propón un medio o substack».
+- `Favoritos` y `Mis fuentes` siguen igual; `profile_tabs()` (`lib/render.php`) declara las cinco y las pinta también en
+  `/favoritos`, `/mis-fuentes` y `/mi-columna` (allí sin ninguna marcada).
+- Los redirects que apuntaban a las anclas se mudaron con ellas: `ghostear.php` y `render.php` van a
+  `/perfil?tab=lectura#ghost`, y `comunidad.php` a `/perfil?tab=lectura#aterrizar`. `#baja` y `#ficha-fuentes` no cambian
+  porque la pestaña por defecto es «Mi perfil».
+
 ## Qué hay
 - `/` las dos portadas (destacadas): `/?portada=medios` y `/?portada=substacks`; sin `?portada=` se abre la última elegida (cookie `ddd_portada`) o la de `config.portada_default` (Medios de serie; admin → Config, migra-202) — con clave activa y sin ella, redirige a `/delta/clave.php` · `/radar.php` (lo que espera portada, por orden de llegada, con δ en vivo, portada de destino y estimación; filtro `?portada=`) · `/foros.php` (la sección Foros, antes Originales: textos propios por foro; no van a portada). `/nuevas.php` y `/candidatas.php` redirigen a `/radar.php`; `/articulos.php` y `/originales.php`, a `/foros.php`
 - `/mensajes.php` mensajes privados entre registrados (pestaña Mensajes, con contador de no leídos): bandeja por conversaciones, hilo con cada usuario, cuadro de texto sin JS; «enviar mensaje» desde el perfil `/u.php`. Con nick real (sin alias). `msg_enabled`, `msg_per_hour` (30) en config; tabla `messages`, `sql/migra-014-mensajes.sql`. Borrar una cuenta desde admin elimina también sus mensajes Cada uno puede corregir sus propios mensajes durante `msg_edit_minutes` (10; 0 = no se puede) con el enlace «editar» que sale junto a la hora: el cuadro de escribir se abre con el texto, al guardar queda marcado como «editado» y no vuelve a avisar al destinatario (`sql/migra-199-editar-mensajes.sql`).
