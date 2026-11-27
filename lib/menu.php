@@ -66,13 +66,14 @@ function menu_pieza_ubicable(string $k): bool {
     return $p !== null && in_array($p['tipo'], ['tab', 'publicar', 'medios', 'cuenta', 'form'], true);
 }
 
-/** ¿Ese menú pinta esa pieza en un desplegable de la barra superior (zona `cuenta` o `usuario`)? Sirve para callar el elemento
- *  fijo equivalente: el buscador de la barra (27/11/2026). */
+/** ¿Ese menú pinta esa pieza en la barra superior? Sirve para callar el elemento fijo equivalente: el buscador de la barra.
+ *  Cuenta las tres zonas de barra: `top` (la tira de enlaces del menú principal), `cuenta` y `usuario` (los desplegables).
+ *  Si la pieza está en un menú que va a la columna o al pie, aquí no cuenta: allí no hay barra (27/11/2026). */
 function menu_pieza_en_barra(string $k): bool {
     $lay = menu_layout();
     if ($lay === null) return false;
     foreach ($lay as $m => $z) {
-        if (!in_array($z, ['cuenta', 'usuario'], true)) continue;
+        if (!in_array($z, ['top', 'cuenta', 'usuario'], true)) continue;
         if (!empty(menu_claves($m)[$k])) return true;
     }
     return false;

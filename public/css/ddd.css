@@ -4352,6 +4352,10 @@ form.menu-search input::placeholder { color: var(--muted); }
 form.menu-search button { width: 26px; height: 26px; border: 0; border-radius: 999px; background: none; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
 form.menu-search button:hover { color: var(--fg); background: var(--hover); }
 form.menu-search .i { width: 16px; height: 16px; }
+/* En la tira del menú principal no cabe el campo: allí el buscador es una lupa del tamaño de un enlace (27/11/2026) */
+.menubar .menu-top .menu-lupa { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 999px; color: var(--muted); flex: none; }
+.menubar .menu-top .menu-lupa:hover { color: var(--fg); background: var(--hover); }
+.menubar .menu-top .menu-lupa .i { display: inline-block; width: 18px; height: 18px; }   /* gana a la regla que oculta los iconos de los enlaces en ventanas medianas */
 .menubar details.menu-cuenta, .menubar details.menu-user { position: relative; }
 .menubar details.menu-cuenta > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; color: var(--fg); }
 .menubar details.menu-cuenta > summary::-webkit-details-marker { display: none; }

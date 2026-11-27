@@ -177,8 +177,12 @@ function menu_pinta_menu(string $menu, string $tab): void {
             $mis = $d['solo'] === 'mis';
             echo "<a class=\"src\" href=\"/" . ($mis ? 'mis-fuentes' : 'fuentes') . "\">" . icon($mis ? 'news' : 'agg') . "<span>" . h($d['label']) . "</span></a>";
         }
-        if ($d['tipo'] === 'form') {   // buscador dentro del menú (27/11/2026): mismo formulario que el de la columna, a lo ancho del desplegable
-            echo "<form class=\"menu-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";
+        if ($d['tipo'] === 'form') {   // buscador como pieza (27/11/2026): campo en los desplegables, lupa en la tira de la barra
+            if ($menu === 'principal') {   // en la tira del menú principal no cabe un campo sin comerse los enlaces: una lupa que lleva a /buscar
+                echo "<a class=\"menu-lupa\" href=\"/buscar\" title=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</a>";
+            } else {
+                echo "<form class=\"menu-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";
+            }
         }
     }
 }

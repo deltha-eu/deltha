@@ -117,10 +117,12 @@ Las cajas de la columna derecha (escritorio, `lib/lateral.php`) enseñan lo mism
 - **Ubicaciones**: `rail` (columna), `top` (barra a todo el ancho), `cuenta` (desplegable de la barra), `bottom` y `footer`. Cada skin declara las que sabe pintar en `DDD_SKIN_MENUS` (`lib/menu.php`); sin entrada, no hay ningún cambio.
 - **Preferencias**: `user_menu` (piezas y orden por menú y usuario) y `users.menu_lugar` (`principal=top,herramientas=cuenta,pie=footer`). Sin filas se parte de `users.rail_order`; al guardar en `/mi-columna` también se actualiza `rail_order` para que la vista lateral coincida. Umbral `menu_user_aura` (si falta, el de las cajas) y mods/admin siempre.
 - **Buscador como pieza** (27/11/2026): `buscar` (tipo `form`) existe en el catálogo, **oculto de fábrica**, y se puede
-  marcar y colocar dentro de un desplegable (menú de herramientas o de la cuenta) desde el editor; el orden es el de la
-  lista, como el resto. Mientras está visible ahí, el buscador fijo de la barra no se pinta (`menu_pieza_en_barra()`),
-  para no tener dos; si se desmarca, vuelve el de la barra. La lupa de móvil sigue siempre. En skins sin menús no existe
-  la pieza y todo queda como estaba.
+  marcar y colocar **dentro de un menú** desde el editor (desplegables de herramientas o de la cuenta, o entre los enlaces
+  del menú principal); el orden de la lista es el de la pieza. En los desplegables se pinta el campo (`form.menu-search`);
+  en la tira del menú principal, una **lupa** del tamaño de un enlace (`a.menu-lupa`), porque un campo no cabe sin comerse
+  los enlaces. Mientras está visible en la barra, el buscador fijo no se pinta (`menu_pieza_en_barra()` cuenta las zonas
+  `top`, `cuenta` y `usuario`), para no tener dos; si se desmarca, vuelve el de la barra. La lupa de móvil sigue siempre.
+  En skins sin menús no existe la pieza y todo queda como estaba.
 - **Skin «John Smith's Special»**: familia `orange`, con barra superior y pie. Declara `rail` y `top`, y cada usuario elige con dos pastillas (`Columna izquierda` · `Barra superior`, `.prefpick`) al principio de la sección «Menús» del editor; en el móvil el menú va siempre arriba. Añade idioma y modos de lectura a `/plantilla` para que no dependan del rail.
 - **Config**: `menu_nuevo` (0/1, interruptor general) y `menu_user_aura`.
 
