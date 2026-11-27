@@ -177,6 +177,9 @@ function menu_pinta_menu(string $menu, string $tab): void {
             $mis = $d['solo'] === 'mis';
             echo "<a class=\"src\" href=\"/" . ($mis ? 'mis-fuentes' : 'fuentes') . "\">" . icon($mis ? 'news' : 'agg') . "<span>" . h($d['label']) . "</span></a>";
         }
+        if ($d['tipo'] === 'form') {   // buscador dentro del menú (27/11/2026): mismo formulario que el de la columna, a lo ancho del desplegable
+            echo "<form class=\"menu-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";
+        }
     }
 }
 
@@ -186,7 +189,7 @@ function menu_topbar(array $lay, string $tab): void {
     echo "<header class=\"menubar\"><a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a>";
     echo "<nav class=\"menu-top\">"; menu_pinta_menu('principal', $tab); echo "</nav>";
     echo "<div class=\"bar-tools\">";
-    if (buscar_on()) echo "<form class=\"bar-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";
+    if (buscar_on() && !menu_pieza_en_barra('buscar')) echo "<form class=\"bar-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";   // si el usuario lo ha metido en un menú, ahí está y este sobra (27/11/2026)
     if (($lay['herramientas'] ?? '') === 'cuenta') {
         echo "<details class=\"menu-cuenta\"><summary aria-label=\"" . t('Menú') . "\">" . icon('menu') . "</summary><div class=\"list\">";
         menu_pinta_menu('herramientas', $tab);

@@ -4345,6 +4345,13 @@ html[data-menu="top"] nav.tabs-top, html[data-menu="top"] nav.tabs-fuentes { dis
 .menubar .bar-search button { width: 26px; height: 26px; border: 0; border-radius: 999px; background: none; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .menubar .bar-search button:hover { color: var(--fg); background: var(--hover); }
 .menubar .bar-search .i { width: 16px; height: 16px; }
+/* Buscador como pieza dentro de un menú (27/11/2026): a lo ancho del desplegable, con el mismo aire que el de la columna */
+form.menu-search { display: flex; align-items: center; gap: 4px; margin: 0 0 6px; padding: 3px 5px 3px 12px; border: 1px solid var(--line2); border-radius: 999px; background: var(--bg); }
+form.menu-search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 13px; outline: none; }
+form.menu-search input::placeholder { color: var(--muted); }
+form.menu-search button { width: 26px; height: 26px; border: 0; border-radius: 999px; background: none; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+form.menu-search button:hover { color: var(--fg); background: var(--hover); }
+form.menu-search .i { width: 16px; height: 16px; }
 .menubar details.menu-cuenta, .menubar details.menu-user { position: relative; }
 .menubar details.menu-cuenta > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; color: var(--fg); }
 .menubar details.menu-cuenta > summary::-webkit-details-marker { display: none; }

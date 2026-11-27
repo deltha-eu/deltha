@@ -59,11 +59,23 @@ function menu_lugar_pref(): array {
     return $p;
 }
 
-/** ¿Se puede mover entre menús? Las pestañas, Publicar, los bloques de fuentes y las piezas del menú de la cuenta, sí;
- *  los desplegables de ajustes (skin, aspecto, idioma…) se quedan en la vista lateral. */
+/** ¿Se puede mover entre menús? Las pestañas, Publicar, los bloques de fuentes, el buscador y las piezas del menú de la cuenta,
+ *  sí; los desplegables de ajustes (skin, aspecto, idioma…) se quedan en la vista lateral. */
 function menu_pieza_ubicable(string $k): bool {
     $p = menu_piezas()[$k] ?? null;
-    return $p !== null && in_array($p['tipo'], ['tab', 'publicar', 'medios', 'cuenta'], true);
+    return $p !== null && in_array($p['tipo'], ['tab', 'publicar', 'medios', 'cuenta', 'form'], true);
+}
+
+/** ¿Ese menú pinta esa pieza en un desplegable de la barra superior (zona `cuenta` o `usuario`)? Sirve para callar el elemento
+ *  fijo equivalente: el buscador de la barra (27/11/2026). */
+function menu_pieza_en_barra(string $k): bool {
+    $lay = menu_layout();
+    if ($lay === null) return false;
+    foreach ($lay as $m => $z) {
+        if (!in_array($z, ['cuenta', 'usuario'], true)) continue;
+        if (!empty(menu_claves($m)[$k])) return true;
+    }
+    return false;
 }
 
 /** ¿Se puede mover pero no ocultar? (27/11/2026) Las que son la única salida a una página: hoy «Perfil», porque en la
@@ -180,6 +192,9 @@ function menu_piezas(): array {
         $p['misfuentes'] = ['tipo' => 'medios', 'label' => t('Mis fuentes'), 'grupo' => '', 'zonas' => ['rail', 'top'], 'solo' => 'mis'];
         $p['fuentes'] = ['tipo' => 'medios', 'label' => t('Todas las fuentes'), 'grupo' => '', 'zonas' => ['rail', 'top'], 'solo' => 'todas'];
     }
+    // El buscador como pieza (27/11/2026): opcional y oculto de fábrica. Se marca en el editor y se coloca donde se quiera
+    // dentro de un menú desplegable (herramientas o cuenta); al estar visible ahí, el buscador fijo de la barra desaparece.
+    if (buscar_on()) $p['buscar'] = ['tipo' => 'form', 'label' => t('Buscar'), 'grupo' => '', 'zonas' => ['cuenta', 'usuario'], 'menu' => 'herramientas', 'icon' => 'search'];
     // «Ajustes» (/plantilla): era un enlace fijo al final del desplegable de herramientas. Sigue siendo la página donde
     // alguien **sin cuenta** elige skin, tema e idioma, así que se queda como pieza para quien no ha entrado; con cuenta
     // sobra, porque todo eso está en el perfil (27/11/2026).
