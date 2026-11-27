@@ -84,9 +84,9 @@ try {
     }
 } catch (Throwable $e) { /* migra-095 sin aplicar: sin casilla */ }
 echo t('<button>Guardar</button>') . "</form>";
-echo '<h3 class="sec">' . t('Cuenta y baja') . '</h3>';
 // baja voluntaria (08/10/2026): /baja borra la cuenta; lo escrito se queda como anonimo salvo que marque la casilla. Los admin no pueden.
 if (($u['level'] ?? '') !== 'admin') {
+    echo '<h3 class="sec">' . t('Cuenta y baja') . '</h3>';   // el título va dentro: a un admin no se le enseña un bloque vacío
     $bm = ['pass' => t('Contraseña incorrecta.'), 'error' => t('No se ha podido borrar la cuenta. Vuelve a intentarlo o escríbenos.')][$_GET['baja'] ?? ''] ?? '';
     echo "<details class=\"editbox baja\" id=\"baja\"" . ($bm !== '' ? ' open' : '') . "><summary>" . t('Borrar mi cuenta') . "</summary>";
     if ($bm !== '') echo "<p class=\"error\">" . h($bm) . "</p>";
