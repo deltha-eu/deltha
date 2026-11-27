@@ -382,9 +382,11 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   en `lib/editor-lateral.php` (`editor_lateral_html()`, con `$campos = true` para pintar solo los campos) y lo comparten
   esta pestaña y la página `/mi-columna`, que sigue existiendo con un formulario por bloque y su «Guardar». En la pestaña,
   **no hay botón**: `app/columna.js` guarda solo lo que se toca —las casillas y los desplegables del editor y el orden
-  (arrastrar o flechas) con `fetch` sobre el mismo formulario (`act=aspecto` → `editor_lateral_guardar_todo()`), sin
-  recargar ni perder el sitio, con un aviso «Guardado.» abajo—; la skin sí recarga, porque hay que pintarla. Sin JS queda
-  el botón, dentro de `<noscript>`, y las flechas del editor, que guardan al pulsarlas. Los «Volver al orden de Deltha»
+  (arrastrar o flechas) con `fetch` sobre el mismo formulario (`act=aspecto` → `editor_lateral_guardar_todo()`) y **después
+  recarga la página en el mismo sitio** (`location.reload()`: el navegador conserva el scroll y los desplegables vuelven a
+  abrirse con `sessionStorage`), porque casi todo lo que se guarda lo pinta el servidor —la skin, la colocación del menú,
+  las cajas de la columna y los menús de arriba— y sin recargar el cambio no se vería. Sin JS queda el botón, dentro de
+  `<noscript>`, y las flechas del editor, que guardan al pulsarlas. Los «Volver al orden de Deltha»
   van dentro del mismo formulario como `reset=cajas|rail|menus` y siguen redirigiendo a `?tab=aspecto&ok=N`. Los dos
   desplegables se abren con `#skins`/`#menus`/`#colsel` y **se recuerdan abiertos** tras guardar (`sessionStorage`),
   porque los guardados que recargan (la skin) dejarían la página arriba.

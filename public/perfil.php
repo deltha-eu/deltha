@@ -106,7 +106,7 @@ if (($u['level'] ?? '') !== 'admin') {
     echo "<button class=\"danger\">" . t('Borrar la cuenta para siempre') . "</button></form></details>";
 }
 } elseif ($tab === 'aspecto') {   // cómo se ve Deltha para ti
-echo '<form class="plain" method="post" data-auto data-ok="' . h(t('Guardado.')) . '" data-fallo="' . h(t('No se ha podido guardar. Inténtalo otra vez.')) . '"><input type="hidden" name="act" value="aspecto">';
+echo '<form class="plain" method="post" data-auto data-fallo="' . h(t('No se ha podido guardar. Inténtalo otra vez.')) . '"><input type="hidden" name="act" value="aspecto">';
 // el tema, con el mismo mecanismo que «sin distracciones» y «modo hacker»: se cambia al pulsar y vuelve aquí (27/11/2026)
 $th = in_array((string)($u['theme'] ?? 'auto'), ['light', 'dark'], true) ? (string)$u['theme'] : 'auto';
 echo "" . t('<label>Tema</label>') . "<p class=\"prefseg\">";   // la clave lleva el <label> porque t('Tema') es «tema de un envío» («Topic» en inglés)

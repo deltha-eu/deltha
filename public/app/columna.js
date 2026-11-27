@@ -181,37 +181,37 @@ if (pista && pista.dataset.t) {
   }
 })();
 
-/* Pestaña «Aspecto» del perfil: allí no hay botón de guardar (va en <noscript>). Lo que se toca se guarda solo: los
- * selectores y el orden con fetch, sin recargar ni perder el sitio; la skin sí recarga, porque hay que pintarla. Un aviso
- * pequeño dice «Guardado.» (27/11/2026). */
+/* Pestaña «Aspecto» del perfil: allí no hay botón de guardar (va en <noscript>). Lo que se toca se guarda solo y
+ * después la página se recarga en el mismo sitio: casi todo lo que se guarda lo pinta el servidor (la skin, la colocación del
+ * menú, las cajas de la columna, los menús de arriba), así que sin recargar el cambio no se vería. Los desplegables vuelven
+ * a abrirse solos (sessionStorage, más arriba) y el navegador conserva la posición del scroll (27/11/2026). */
 (function () {
   var form = document.querySelector('form[data-auto]');
   if (!form) return;
   var aviso = document.getElementById('autoguardado');
-  var enCurso = false, otraVez = false, espera = null;
+  var enCurso = false, espera = null;
   function dice(txt) {
     if (!aviso || !txt) return;
     aviso.textContent = txt;
     aviso.hidden = false;
     clearTimeout(dice._t);
-    dice._t = setTimeout(function () { aviso.hidden = true; }, 1600);
+    dice._t = setTimeout(function () { aviso.hidden = true; }, 4000);
   }
   function guarda() {
-    if (enCurso) { otraVez = true; return; }
+    if (enCurso) return;
     enCurso = true;
     fetch(form.getAttribute('action') || location.href, {
       method: 'POST', body: new FormData(form), credentials: 'same-origin', redirect: 'manual'
-    }).then(function () { dice(form.dataset.ok); }, function () { dice(form.dataset.fallo); })
-      .then(function () {
-        enCurso = false;
-        if (otraVez) { otraVez = false; setTimeout(guarda, 200); }
-      });
+    }).then(function () {
+      location.reload();
+    }, function () {
+      enCurso = false;
+      dice(form.dataset.fallo);
+    });
   }
   window.dddGuardarPronto = function () { clearTimeout(espera); espera = setTimeout(guarda, 400); };
   form.addEventListener('change', function (e) {
     var t = e.target;
-    if (!t) return;
-    if (t.name === 'skin') { form.submit(); return; }   // la skin hay que verla: recarga y ya se guarda en el POST
-    if (t.tagName === 'SELECT' || t.type === 'checkbox' || t.type === 'radio') window.dddGuardarPronto();
+    if (t && (t.tagName === 'SELECT' || t.type === 'checkbox' || t.type === 'radio')) window.dddGuardarPronto();
   });
 })();
