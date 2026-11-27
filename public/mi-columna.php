@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $puede) {
             $i = array_search($m[2], $orden, true); $j = $m[1] === 'up' ? $i - 1 : $i + 1;
             if ($i !== false && $j >= 0 && $j < count($orden)) { [$orden[$i], $orden[$j]] = [$orden[$j], $orden[$i]]; }
         }
-        $csv = implode(',', array_map(fn($k) => (!empty($_POST['on'][$k]) ? '' : '-') . $k, $orden));
+        $csv = implode(',', array_map(fn($k) => (!empty($_POST['on'][$k]) || menu_pieza_fija($k) ? '' : '-') . $k, $orden));   // las fijas no se ocultan
         try { $pdo->prepare("UPDATE users SET rail_order = ? WHERE user_id = ?")->execute([$csv, (int)$u['user_id']]); } catch (Throwable $e) { /* migra-213 sin aplicar */ }
         redirect('/mi-columna?ok=3#menu');
     }
@@ -257,9 +257,13 @@ echo "<ol class=\"colsel\" id=\"railsel\">";
 $n = count($rord); $i = 0;
 foreach ($rord as $k => $ver) {
     $i++;
+    // las piezas fijas van con la casilla bloqueada y un campo oculto detrás (un checkbox deshabilitado no se envía)
+    $fija = menu_pieza_fija($k);
     echo "<li draggable=\"true\" data-k=\"$k\"><input type=\"hidden\" name=\"w[]\" value=\"$k\">"
        . "<span class=\"grip\" aria-hidden=\"true\" title=\"" . h(t('arrastra para ordenar')) . "\">⋮⋮</span>"
-       . "<label><input type=\"checkbox\" name=\"on[$k]\" value=\"1\"" . ($ver ? ' checked' : '') . "> <span><b>" . h($pz[$k][0]) . "</b></span></label>"
+       . "<label" . ($fija ? " title=\"" . h(t('Esta pieza no se puede ocultar; sí mover.')) . "\"" : '') . "><input type=\"checkbox\" name=\"on[$k]\" value=\"1\""
+       . ($fija ? ' checked disabled' : ($ver ? ' checked' : '')) . "> <span><b>" . h($pz[$k][0]) . "</b></span></label>"
+       . ($fija ? "<input type=\"hidden\" name=\"on[$k]\" value=\"1\">" : '')
        . "<span class=\"mv\"><button name=\"mv\" value=\"up:$k\" title=\"" . h(t('subir')) . "\"" . ($i === 1 ? ' disabled' : '') . ">" . icon('up') . "</button><button name=\"mv\" value=\"down:$k\" title=\"" . h(t('bajar')) . "\"" . ($i === $n ? ' disabled' : '') . ">" . icon('down') . "</button></span></li>";
 }
 echo "</ol>";

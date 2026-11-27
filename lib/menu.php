@@ -166,7 +166,7 @@ function menu_piezas(): array {
         $p[$k] = ['tipo' => 'tab', 'label' => $d[1], 'grupo' => 'top', 'zonas' => ['rail', 'top'], 'def' => $d];
     }
     // (20/10/2026) bajo las pestañas de contenido, a la vista sin bajar
-    $p['publicar'] = ['tipo' => 'publicar', 'label' => t('Publicar'), 'grupo' => '', 'zonas' => ['rail', 'top', 'bottom']];
+    $p['publicar'] = ['tipo' => 'publicar', 'label' => t('Publicar'), 'grupo' => '', 'zonas' => ['rail', 'top', 'bottom'], 'fijo' => true];
     foreach (nav_tabs_def('rail-bottom') as $k => $d) {
         $p[$k] = ['tipo' => 'tab', 'label' => $d[1], 'grupo' => 'bottom', 'zonas' => ['rail', 'top', 'bottom'], 'def' => $d];
     }
@@ -198,7 +198,7 @@ function menu_piezas(): array {
     // moderación y administración (27/11/2026): eran dos enlaces fijos en /perfil; ahora son piezas y cada uno ve la suya
     if (!user_is_mod($u0)) unset($cuenta['cuenta_moderacion']);
     if (($u0['level'] ?? '') !== 'admin') unset($cuenta['cuenta_admin']);
-    $fijas = ['cuenta_perfil', 'cuenta_moderacion', 'cuenta_admin'];   // se pueden mover, no ocultar: son la única salida a /perfil, /moderacion y /admin
+    $fijas = ['cuenta_perfil', 'cuenta_moderacion', 'cuenta_admin', 'cuenta_salir'];   // se pueden mover, no ocultar
     foreach ($cuenta as $k => [$lbl, $ic, $href]) {
         // las dos de arriba se pueden llevar a la barra, al desplegable o al pie desde /mi-columna; el resto, de momento,
         // solo al menú del icono (o a otro menú lógico, que es lo que ya permitía el desplegable de destino)
