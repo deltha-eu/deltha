@@ -69,82 +69,60 @@ function dddMueve(li, arriba) {
   flechas();
 });
 
-/* Menús (/mi-columna): arrastrar una pieza dentro de su menú o a otro (Principal / Herramientas / Usuario) por el asa.
- * Al soltar se sincronizan la casilla oculta (w[grupo][]), el desplegable de destino y los botones ↑/↓ de esa pieza,
- * para que «Guardar» mande el menú nuevo. Sin JS quedan el desplegable y las flechas, que es el camino de siempre. */
+/* Menús: cada cambio (mover, ordenar, marcar) es una petición con UNA pieza: su clave, el menú de destino y su posición,
+ * o su clave y si se ve. La página no manda nunca el estado de los menús, así que no puede reordenar nada por su cuenta
+ * ni devolver los otros menús a como estaban en esta pestaña (refactor 27/11/2026). La lista buena es la de la base. */
 (function () {
-  var listas = [].slice.call(document.querySelectorAll('ol.menulist[data-grupo]'));
+  var zona = document.querySelector('[data-menu-edit]');
+  if (!zona) return;
+  var listas = [].slice.call(zona.querySelectorAll('ol.menulist[data-grupo]'));
   if (!listas.length) return;
+  var url = zona.getAttribute('data-url') || location.href;
   var arrastrada = null, origen = null, antes = null;
-  /* Menús que se han tocado en esta página: al guardar solo se mandan esos. Si se mandaran los tres siempre, una pestaña
-   * abierta hace rato devolvería los otros menús a como estaban en ella (pasó el 27/11/2026: al mover una pieza
-   * «reaparecían» en Principal las que se habían pasado a Herramientas en otra pestaña). */
-  window.dddMenuTocado = {};
-  function toca(grupo) { if (grupo) window.dddMenuTocado[grupo] = true; }
-  // foto de las listas: piezas en orden y si están marcadas. Sirve para no guardar cuando el arrastre no cambia nada.
-  function estado() {
-    var e = {};
-    listas.forEach(function (o) {
-      e[o.dataset.grupo] = [].map.call(o.querySelectorAll('li'), function (l) {
-        var c = l.querySelector('input[type="checkbox"]');
-        return l.dataset.k + (c && !c.checked ? '-' : '+');
-      }).join(',');
-    });
-    return e;
-  }
 
-  function sincroniza(li, grupo) {
-    if (!grupo) return;
-    var oculto = li.querySelector('input[type="hidden"]');
-    if (oculto) oculto.name = 'mw[' + grupo + '][]';
-    var sel = li.querySelector('select');
-    if (sel) sel.value = grupo;
-    var bs = li.querySelectorAll('.mv button');
-    for (var i = 0; i < bs.length; i++) bs[i].value = bs[i].value.replace(/^(up|down):[a-z]+:/, '$1:' + grupo + ':');
-  }
-  function listaDe(grupo) { return listas.filter(function (o) { return o.dataset.grupo === grupo; })[0] || null; }
-  function flechas() {   // la primera no sube y la última no baja, igual que en las cajas y en el rail
-    listas.forEach(function (ol) {
-      var lis = ol.querySelectorAll('li');
-      for (var i = 0; i < lis.length; i++) {
-        var b = lis[i].querySelectorAll('.mv button');
-        if (b.length < 2) continue;
-        b[0].disabled = i === 0;
-        b[1].disabled = i === lis.length - 1;
-      }
+  function grupo(li) { return (li.parentNode && li.parentNode.dataset.grupo) || ''; }
+  function posicion(li) { return Array.prototype.indexOf.call(li.parentNode.children, li); }
+  function foto() {   // qué piezas hay en cada menú, en orden: para saber si el arrastre ha cambiado algo
+    var f = {};
+    listas.forEach(function (o) {
+      f[o.dataset.grupo] = [].map.call(o.querySelectorAll('li'), function (l) { return l.dataset.k; }).join(',');
     });
+    return f;
+  }
+  function manda(datos) {
+    var cuerpo = new URLSearchParams();
+    cuerpo.set('act', 'menu_pieza');
+    Object.keys(datos).forEach(function (k) { if (datos[k] !== '' && datos[k] != null) cuerpo.set(k, datos[k]); });
+    fetch(url, { method: 'POST', body: cuerpo, credentials: 'same-origin', redirect: 'manual' })
+      .then(function () { location.reload(); }, function () { /* se queda como está: se puede reintentar */ });
   }
 
   listas.forEach(function (ol) {
     ol.classList.add('dnd');
-    // las flechas mueven la fila sin recargar, igual que en las cajas: se guarda al soltar el dedo o el ratón
+    // flechas: mueven la pieza un puesto dentro de su menú
     ol.addEventListener('click', function (e) {
-      var b = e.target.closest('.mv button');
-      if (!b) return;
-      e.preventDefault();
-      if (dddMueve(b.closest('li'), b.value.indexOf('up:') === 0)) { flechas(); toca(ol.dataset.grupo); }
+      var b = e.target.closest('[data-mueve]');
+      if (!b || b.disabled) return;
+      var li = b.closest('li');
+      if (!li || !ol.contains(li)) return;
+      var i = posicion(li), j = b.getAttribute('data-mueve') === 'up' ? i - 1 : i + 1;
+      if (j < 0 || j >= ol.querySelectorAll('li').length) return;
+      manda({ k: li.dataset.k, menu: grupo(li), pos: j });
     });
-    // el desplegable de destino (sin arrastre, o en pantallas táctiles): mueve la fila de verdad, para que la lista sea
-    // siempre la que manda al guardar
+    // casilla: se ve o no se ve. La clave va en el propio value y no hay nombre de campo: no viaja en ningún formulario.
     ol.addEventListener('change', function (e) {
-      var t = e.target;
-      if (!t) return;
-      if (t.type === 'checkbox') { toca(ol.dataset.grupo); return; }
-      if (t.tagName !== 'SELECT') return;
-      var li = t.closest('li'), destino = t.value, desde = ol.dataset.grupo || '', otra = listaDe(destino);
-      if (!li || !otra || destino === desde) return;
-      otra.appendChild(li);
-      sincroniza(li, destino);
-      toca(desde); toca(destino);
-      flechas();
-      if (window.dddGuardarPronto) window.dddGuardarPronto();
+      var c = e.target;
+      if (!c || c.type !== 'checkbox') return;
+      var li = c.closest('li');
+      if (!li) return;
+      manda({ k: li.dataset.k, ver: c.checked ? '1' : '0' });
     });
     ol.addEventListener('dragstart', function (e) {
       var li = e.target.closest('li');
       if (!li) return;
       arrastrada = li;
       origen = ol;
-      antes = estado();
+      antes = foto();
       li.classList.add('dragging');
       e.dataTransfer.effectAllowed = 'move';
       try { e.dataTransfer.setData('text/plain', li.dataset.k); } catch (x) {}
@@ -153,8 +131,7 @@ function dddMueve(li, arriba) {
       if (!arrastrada) return;
       e.preventDefault();
       e.dataTransfer.dropEffect = 'move';
-      /* A otro menú solo se pasa si se suelta ahí: antes la pieza saltaba en cuanto el puntero rozaba la lista de al lado
-       * y se quedaba en el menú equivocado al ordenar (27/11/2026). */
+      // a otro menú solo se pasa si se suelta ahí: rozar la lista de al lado no mueve nada
       if (ol !== origen) { listas.forEach(function (o) { o.classList.toggle('dropover', o === ol); }); return; }
       listas.forEach(function (o) { o.classList.remove('dropover'); });
       var li = e.target.closest('li');
@@ -171,33 +148,22 @@ function dddMueve(li, arriba) {
           var r = li.getBoundingClientRect();
           ol.insertBefore(arrastrada, (e.clientY - r.top) > r.height / 2 ? li.nextSibling : li);
         } else ol.appendChild(arrastrada);
-        origen = ol;
       } else if (!e.target.closest('li')) ol.appendChild(arrastrada);   // al hueco de la lista: al final
-      sincroniza(arrastrada, ol.dataset.grupo || '');
     });
     ol.addEventListener('dragend', function () {
       listas.forEach(function (o) { o.classList.remove('dropover'); });
       if (!arrastrada) return;
       arrastrada.classList.remove('dragging');
-      sincroniza(arrastrada, arrastrada.parentNode.dataset.grupo || '');
+      var li = arrastrada, ahora = foto(), igual = true;
       arrastrada = null;
       origen = null;
-      flechas();
-      /* Si se suelta donde estaba, no se guarda nada: se compara con cómo estaban las listas al empezar y solo se marca
-       * (y se envía) el menú que de verdad ha cambiado. Así coger una pieza y dejarla es un no-op (27/11/2026). */
-      var ahora = estado(), toca1 = false;
-      listas.forEach(function (o) {
-        var g = o.dataset.grupo;
-        if (((antes || {})[g] || '') !== (ahora[g] || '')) { toca(g); toca1 = true; }
-      });
+      Object.keys(antes || {}).forEach(function (g) { if ((antes[g] || '') !== (ahora[g] || '')) igual = false; });
       antes = null;
-      if (!toca1) return;
-      if (window.dddGuardarPronto) window.dddGuardarPronto();
+      if (igual) return;   // soltarla donde estaba no manda nada
+      manda({ k: li.dataset.k, menu: grupo(li), pos: posicion(li) });
     });
   });
-  flechas();
 })();
-
 var pista = document.getElementById('pista');
 if (pista && pista.dataset.t) {
   /* /mi-columna: el ancho real de la ventana, junto a la pista de la columna. Sirve para saber por qué no se ven las cajas:
@@ -255,15 +221,8 @@ if (pista && pista.dataset.t) {
   function guarda() {
     if (enCurso) return;
     enCurso = true;
+    // Las piezas de los menús ya no van en este formulario: cada una se guarda sola con `menu_pieza` (refactor 27/11/2026).
     var fd = new FormData(form);
-    /* Solo viaja lo que se ha tocado de los menús. Una pestaña abierta hace rato, o una lista que no se ha mirado,
-     * no pisa lo demás: el servidor conserva lo que no llega (27/11/2026). */
-    var tocado = window.dddMenuTocado || {};
-    [].forEach.call(document.querySelectorAll('ol.menulist[data-grupo]'), function (ol) {
-      if (tocado[ol.dataset.grupo]) return;
-      [].forEach.call(ol.querySelectorAll('input[name], select[name]'), function (el) { fd.delete(el.getAttribute('name')); });
-    });
-    window.dddMenuTocado = {};
     fetch(form.getAttribute('action') || location.href, {
       method: 'POST', body: fd, credentials: 'same-origin', redirect: 'manual'
     }).then(function () {
@@ -276,6 +235,8 @@ if (pista && pista.dataset.t) {
   window.dddGuardarPronto = function () { clearTimeout(espera); espera = setTimeout(guarda, 400); };
   form.addEventListener('change', function (e) {
     var t = e.target;
-    if (t && (t.tagName === 'SELECT' || t.type === 'checkbox' || t.type === 'radio')) window.dddGuardarPronto();
+    if (!t) return;
+    if (t.closest && t.closest('[data-menu-edit]')) return;   // las piezas de los menús van sueltas, no con este formulario
+    if (t.tagName === 'SELECT' || t.type === 'checkbox' || t.type === 'radio') window.dddGuardarPronto();
   });
 })();

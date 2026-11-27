@@ -1279,4 +1279,5 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'Herramientas' => 'Ferramentas',
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — edição especial: menu na barra superior (ou na coluna, tu escolhes), papel e tinta, títulos de jornal e o laranja do Orange',
 'Barra lateral y menús' => 'Barra lateral e menus',
+  'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Os menus mudam-se com o rato: é preciso JavaScript.',
 ];

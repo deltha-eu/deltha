@@ -1263,4 +1263,5 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Herramientas' => 'Araçlar',
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — özel sayı: menü üst çubukta (ya da sütunda, sen seç), kâğıt ve mürekkep, gazete başlıkları ve Orange\'ın turuncusu',
 'Barra lateral y menús' => 'Kenar çubuğu ve menüler',
+  'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Menüler fareyle değiştirilir: JavaScript gerekir.',
 ];

@@ -1294,4 +1294,5 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Herramientas' => 'Tools',
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — special edition: menu in the top bar (or in the column, your choice), paper and ink, newspaper headlines and Orange\'s orange',
 'Barra lateral y menús' => 'Sidebar and menus',
+  'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Menus are changed with the mouse: JavaScript is needed.',
 ];

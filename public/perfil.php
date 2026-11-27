@@ -14,7 +14,7 @@ if (!in_array($tab, ['perfil', 'aspecto', 'lectura'], true)) $tab = 'perfil';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $act = post('act');
     // los formularios del editor de la barra lateral (dentro de «Aspecto») guardan y vuelven aquí
-    if (in_array($act, ['guardar', 'restablecer', 'rail_guardar', 'rail_restablecer', 'menu_guardar', 'menu_restablecer'], true)) {
+    if (in_array($act, ['guardar', 'restablecer', 'rail_guardar', 'rail_restablecer', 'menu_pieza', 'menu_restablecer'], true)) {
         editor_lateral_post('/perfil?tab=aspecto');
     }
     if ($act === 'perfil') {   // identidad, ficha pública y acceso
