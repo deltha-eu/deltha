@@ -299,8 +299,13 @@ form.plain .mdhelp code { font-size: 12px; background: color-mix(in srgb, var(--
 form.plain { display: flex; flex-direction: column; gap: 10px; padding: 8px 16px 16px; }
 form.plain input, form.plain textarea, form.plain select { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg); color: var(--fg); }
 /* Las opciones de un <select> no las pinta la página sino el navegador, en una lista aparte y con los colores del sistema:
-   sin esto, con el tema oscuro salían en negro sobre el fondo oscuro y no se leían (27/11/2026, visto en «Aspecto»). */
+   sin esto, con el tema oscuro salían en negro sobre el fondo oscuro y no se leían (27/11/2026, visto en «Aspecto»). La fila
+   bajo el cursor la resalta el sistema y le pone el texto negro: se marca con el acento del tema y el color del fondo, como
+   los botones, para que se lea siempre. */
 select option, select optgroup { background: var(--bg); color: var(--fg); }
+/* La fila bajo el cursor (y la elegida) la resalta el navegador por su cuenta y le pone el texto negro: se pinta con el acento
+   del tema y el color del fondo, como los botones, con !important porque si no manda el resaltado del sistema. */
+select option:checked, select option:hover, select option:focus { background: var(--accent) !important; color: var(--bg) !important; }
 select option:disabled { color: var(--muted); }
 form.plain textarea { min-height: 100px; }
 form.plain textarea[name="content"] { min-height: 220px; line-height: 1.45; }   /* editar comentario / articulo */
@@ -4394,6 +4399,9 @@ html[data-menu="top"] nav.tabs-top, html[data-menu="top"] nav.tabs-fuentes { dis
 [data-skin="johnsmith"][data-theme="dark"] { --or: #FF7A3D; --or2: #2B1A0E; --or3: #1D150F; --or-h: #FF9457; --on-or: #111;
   --bg: #121110; --fg: #ECE8E1; --muted: #9A948A; --line: #2A2723; --line2: #3D3933; --hover: #1B1917;
   --accent: var(--or); --life: var(--or); }
+/* Con la paleta oscura en marcha, los controles nativos (la lista de un <select>, las barras de scroll) tienen que ir en
+   oscuro: si no, el navegador los pinta con el esquema del sistema y salen ilegibles (27/11/2026). */
+[data-skin="johnsmith"]:not([data-theme="light"]), [data-skin="johnsmith"][data-theme="dark"] { color-scheme: dark; }
 [data-skin="johnsmith"] body { font-size: 14.5px; }
 [data-skin="johnsmith"] .menubar { border-bottom: 2px solid var(--fg); }
 [data-skin="johnsmith"] .menubar .menu-top a { text-transform: uppercase; letter-spacing: .07em; font-size: 11.5px; font-weight: 700; }
