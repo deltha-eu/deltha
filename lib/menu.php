@@ -23,7 +23,7 @@ function menu_grupos(): array {
     return [
         'principal'    => ['medios', 'substacks', 'canales', 'radar', 'foros', 'chat', 'publicar'],
         'herramientas' => ['temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'misfuentes', 'fuentes', 'ajustes'],
-        'usuario'      => ['cuenta_perfil', 'cuenta_mensajes', 'cuenta_moderacion', 'cuenta_admin', 'cuenta_salir'],
+        'usuario'      => ['cuenta_perfil', 'cuenta_moderacion', 'cuenta_admin', 'cuenta_salir'],
         'pie'          => [],
     ];
 }
@@ -184,10 +184,11 @@ function menu_piezas(): array {
     // menú de la cuenta (26/11/2026): lo que sale al pulsar el icono del usuario. Las claves llevan el prefijo `cuenta_`
     // porque son únicas en toda la tabla (hay piezas con el mismo nombre en otros menús, p. ej. «mensajes» en el rail).
     // `menu` marca que la pieza es de ese menú; por defecto solo se ven las de menu_grupos()['usuario'].
+    // Sin «Mensajes»: era la misma página que la pieza `mensajes` del menú de herramientas, y con el reparto de la skin JSS
+    // (herramientas dentro del desplegable de la cuenta) salía dos veces en la misma lista (27/11/2026).
     $u0 = user();
     $cuenta = [
         'cuenta_perfil'      => [t('Perfil'), 'user', '/perfil'],
-        'cuenta_mensajes'    => [t('Mensajes'), 'msg', '/mensajes'],
         'cuenta_avisos'      => [t('Avisos'), 'bell', '/avisos'],
         'cuenta_ajustes'     => [t('Ajustes'), 'skin', '/mi-columna'],
         'cuenta_moderacion'  => [t('Moderación'), 'shield', '/moderacion'],
