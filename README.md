@@ -102,10 +102,11 @@ Las cajas de la columna derecha (escritorio, `lib/lateral.php`) enseñan lo mism
 - **Moderación y administración** (27/11/2026): eran dos enlaces fijos en `/perfil`; ahora son piezas del catálogo
   (`cuenta_moderacion`, que solo ve quien modera —nivel o `mod_aura`—, y `cuenta_admin`, solo el admin) y se colocan,
   reordenan u ocultan como las demás: de fábrica en el menú del icono, y de ahí a Principal o Herramientas.
-- **Piezas que no se ocultan** (27/11/2026): en el catálogo, `'fijo' => true` (hoy `cuenta_perfil`) deja mover y reordenar
-  la pieza pero no esconderla: en /mi-columna la casilla sale bloqueada y marcada, y «Guardar» la fuerza aunque llegue
-  desmarcada (un checkbox `disabled` no se envía). Es para las que son la única salida a una página: en la barra el
-  icono de la cuenta es un desplegable, así que sin «Perfil» no se llega a /perfil ni a /mi-columna.
+- **Piezas que no se ocultan** (27/11/2026): en el catálogo, `'fijo' => true` deja mover y reordenar la pieza pero no
+  esconderla: en /mi-columna la casilla sale bloqueada y marcada, y «Guardar» la fuerza aunque llegue desmarcada (un
+  checkbox `disabled` no se envía). Son las que son la única salida a una página: `cuenta_perfil` (en la barra el icono
+  de la cuenta es un desplegable: sin ella no se llega a /perfil ni a /mi-columna), `cuenta_moderacion` y `cuenta_admin`.
+  Con eso, el pie ya no lleva «moderación» ni «admin»: `footer_links()` deja de pintarlos.
 - **Red en /perfil** (`menu_perfil_links()`): las skins que no declaran menñs no pintan esas piezas, así que allí el perfil
   sigue mostrando «moderación» y «admin» a quien puede verlos; en cuanto una skin entra en `DDD_SKIN_MENUS`, desaparecen
   del perfil y pasan al menú.

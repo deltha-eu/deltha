@@ -198,7 +198,7 @@ function menu_piezas(): array {
     // moderación y administración (27/11/2026): eran dos enlaces fijos en /perfil; ahora son piezas y cada uno ve la suya
     if (!user_is_mod($u0)) unset($cuenta['cuenta_moderacion']);
     if (($u0['level'] ?? '') !== 'admin') unset($cuenta['cuenta_admin']);
-    $fijas = ['cuenta_perfil'];   // se puede mover, no ocultar: es la única salida a /perfil (y a /mi-columna)
+    $fijas = ['cuenta_perfil', 'cuenta_moderacion', 'cuenta_admin'];   // se pueden mover, no ocultar: son la única salida a /perfil, /moderacion y /admin
     foreach ($cuenta as $k => [$lbl, $ic, $href]) {
         // las dos de arriba se pueden llevar a la barra, al desplegable o al pie desde /mi-columna; el resto, de momento,
         // solo al menú del icono (o a otro menú lógico, que es lo que ya permitía el desplegable de destino)

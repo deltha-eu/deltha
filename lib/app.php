@@ -2097,8 +2097,7 @@ function footer_links(): string {
     if (fuentes_on() && fuentes_tipos($pdo)) $h .= " · <a href=\"/fuentes\">" . t('Todas las fuentes') . "</a>";
     $h .= " · <a href=\"/rss?portada=" . portada_actual() . "\" type=\"application/rss+xml\">RSS</a>";   // el feed de la portada que se esta viendo (o la ultima elegida)
     $h .= " · " . t('Sin cookies para quien no inicia sesión (salvo las de skin, tema, idioma y portada, si los eliges) · sin rastreo · sin algoritmo oculto');
-    if (is_mod())   $h .= " · <a href=\"/moderacion\">" . t('moderación') . (open_reports() ? " (" . open_reports() . ")" : "") . "</a>";
-    if (is_admin()) $h .= " · <a href=\"/admin\">admin</a>";
+    // «moderación» y «admin» ya no van en el pie (27/11/2026): son piezas del menú, o van en /perfil en las skins sin menús
     return $h;
 }
 function page_footer(): void {
