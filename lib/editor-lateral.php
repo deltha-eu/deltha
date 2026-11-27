@@ -157,8 +157,10 @@ function editor_lateral_post(string $volver): void {
 function editor_lateral_prefs(bool $campos = false): void {
     $fz = foco_pref();
     $hk = hacker();
-    echo $campos ? '<div class="colsolo">' : '<div>';
-    echo '<h3 class="sec grupo" id="lectura">' . t('Sin distracciones') . '</h3>';
+    // En la pestaña «Aspecto» los títulos van como los demás del formulario —una <label>, igual que «Tema»— y sin envoltorio,
+    // para que la separación sea la del formulario; en /mi-columna, como el resto de los títulos del editor (27/11/2026).
+    if (!$campos) echo '<div>';
+    echo ($campos ? '<label>' : '<h3 class="sec grupo" id="lectura">') . t('Sin distracciones') . ($campos ? '</label>' : '</h3>');
     echo '<p class="notice ayuda">' . t('Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.') . '</p>';
     echo '<p class="prefseg">';
     foreach ([['', t('Solo en Foros')], ['1', t('Siempre')], ['0', t('Nunca')]] as [$v, $lbl]) {   // pares y no claves: PHP convierte '1' y '0' en enteros
@@ -166,11 +168,12 @@ function editor_lateral_prefs(bool $campos = false): void {
     }
     echo '</p>';
     if ($hk) echo '<p class="notice">' . t('Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.') . '</p>';
-    echo '<h4>' . t('Modo hacker') . '</h4><p class="prefseg">';
+    echo ($campos ? '<label>' : '<h4>') . t('Modo hacker') . ($campos ? '</label>' : '</h4>') . '<p class="prefseg">';
     foreach ([['1', t('Activo')], ['0', t('Apagado')]] as [$v, $lbl]) {
         echo ($v === '1') === $hk ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?k=' . $v . '">' . h($lbl) . '</a>';
     }
-    echo '</p></div>';
+    echo '</p>';
+    if (!$campos) echo '</div>';
 }
 
 /** Pinta el editor: avisos de «sin distracciones», cajas de la derecha y menús (o el menú de la izquierda). Si la cuenta no
