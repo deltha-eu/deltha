@@ -322,4 +322,7 @@ function editor_lateral_html(string $volver, bool $campos = false): void {
     echo "</ol>";
     echo "<p class=\"colbtns\">" . ($campos ? '' : "<button>" . t('Guardar') . "</button>") . ($rpropio !== null ? " <button class=\"link\" name=\"" . ($campos ? 'reset' : 'act') . "\" value=\"rail_restablecer\">" . t('Volver al orden de Deltha') . "</button>" : '') . "</p>" . ($campos ? '</div>' : '</form>');
     }
+    // «Sin distracciones» y «modo hacker»: al final y para todo el mundo (también quien puede personalizar), porque con el menú
+    // en la barra superior no hay rail donde estén. Se perdió al sacar el editor de /mi-columna a esta librería y se recupera (27/11/2026).
+    $prefOpts();
 }
