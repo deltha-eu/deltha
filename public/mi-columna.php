@@ -42,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $puede) {
                 $t = (string)($_POST['menu'][$k] ?? $m);
                 if (!in_array($t, $grupos, true)) $t = $m;
                 $vis[$k] = !empty($_POST['ver'][$k]);
+                if (menu_pieza_fija($k)) $vis[$k] = true;   // las «fijas» no se ocultan ni con un POST manipulado (27/11/2026)
                 $orden[$t][] = $k;
             }
         }
@@ -193,6 +194,14 @@ if ($menuNuevo) {
         echo "<small class=\"hint\">" . t('En pantallas anchas. En el móvil el menú va siempre arriba.') . "</small>";
     }
     $destinos = ['principal' => t('Principal'), 'herramientas' => t('Herramientas'), 'usuario' => t('Usuario')];   // a dónde se puede mover cada pieza
+    // casilla de la pieza: las «fijas» se pueden mover pero no ocultar (27/11/2026). Va deshabilitada y con un campo oculto
+    // detrás, porque un checkbox deshabilitado no se envía y «Guardar» guardaría la pieza como oculta.
+    $casilla = function (string $k, bool $ver) use ($pz): string {
+        $fija = menu_pieza_fija($k);
+        return "<label" . ($fija ? " title=\"" . h(t('Esta pieza no se puede ocultar; sí mover.')) . "\"" : '') . "><input type=\"checkbox\" name=\"ver[$k]\" value=\"1\""
+             . ($fija ? ' checked disabled' : ($ver ? ' checked' : '')) . "> <span><b>" . h($pz[$k]['label']) . "</b></span></label>"
+             . ($fija ? "<input type=\"hidden\" name=\"ver[$k]\" value=\"1\">" : '');
+    };
     echo "<small class=\"hint\">" . t('Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.') . "</small>";
     foreach (['principal' => t('Principal'), 'herramientas' => t('Herramientas')] as $m => $mn) {
         $cl = menu_claves($m);
@@ -203,7 +212,7 @@ if ($menuNuevo) {
             $i++;
             echo "<li draggable=\"true\" data-k=\"$k\"><input type=\"hidden\" name=\"w[$m][]\" value=\"$k\">"
                . "<span class=\"grip\" aria-hidden=\"true\" title=\"" . h(t('arrastra para ordenar')) . "\">⋮⋮</span>"
-               . "<label><input type=\"checkbox\" name=\"ver[$k]\" value=\"1\"" . ($ver ? ' checked' : '') . "> <span><b>" . h($pz[$k]['label']) . "</b></span></label>"
+               . $casilla($k, $ver)
                . "<select name=\"menu[$k]\" aria-label=\"" . h(t('Menú')) . "\">";
             foreach ($destinos as $mm => $lv) {
                 echo "<option value=\"$mm\"" . ($m === $mm ? ' selected' : '') . ">" . h($lv) . "</option>";
@@ -224,7 +233,7 @@ if ($menuNuevo) {
             $i++;
             echo "<li draggable=\"true\" data-k=\"$k\"><input type=\"hidden\" name=\"w[usuario][]\" value=\"$k\">"
                . "<span class=\"grip\" aria-hidden=\"true\" title=\"" . h(t('arrastra para ordenar')) . "\">⋮⋮</span>"
-               . "<label><input type=\"checkbox\" name=\"ver[$k]\" value=\"1\"" . ($ver ? ' checked' : '') . "> <span><b>" . h($pz[$k]['label']) . "</b></span></label>"
+               . $casilla($k, $ver)
                . "<select name=\"menu[$k]\" aria-label=\"" . h(t('Menú')) . "\">";
             foreach ($destinos as $mm => $lv) {
                 echo "<option value=\"$mm\"" . ('usuario' === $mm ? ' selected' : '') . ">" . h($lv) . "</option>";

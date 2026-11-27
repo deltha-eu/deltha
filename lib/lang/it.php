@@ -1224,6 +1224,7 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'En pantallas anchas. En el móvil el menú va siempre arriba.' => 'Su schermi larghi. Sul cellulare il menu è sempre in alto.',
 'El pie de página lleva los enlaces fijos del sitio.' => 'Il piè di pagina contiene i link fissi del sito.',
 'Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.' => 'Trascina un elemento dalla maniglia per riordinarlo o spostarlo in un altro menu.',
+'Esta pieza no se puede ocultar; sí mover.' => 'Questo elemento non si può nascondere, ma si può spostare.',
 'Herramientas' => 'Strumenti',
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — edizione speciale: menu nella barra superiore (o nella colonna, scegli tu), carta e inchiostro, titoli di giornale e l\'arancione di Orange',
 'Barra lateral y menús' => 'Barra laterale e menu',

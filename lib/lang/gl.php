@@ -1223,6 +1223,7 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'En pantallas anchas. En el móvil el menú va siempre arriba.' => 'En pantallas anchas. No móbil o menú vai sempre arriba.',
 'El pie de página lleva los enlaces fijos del sitio.' => 'O pé de páxina leva as ligazóns fixas do sitio.',
 'Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.' => 'Arrastra unha peza pola asa para ordenala ou para pasala a outro menú.',
+'Esta pieza no se puede ocultar; sí mover.' => 'Esta peza non se pode agochar; si mover.',
 'Principal' => 'Principal',
 'Herramientas' => 'Ferramentas',
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — edición especial: menú na barra superior (ou na columna, ti elixes), papel e tinta, titulares de xornal e o laranxa de Orange',

@@ -4228,6 +4228,8 @@ form.plain.colform { gap: 6px; }
 .colsel li.dragging { opacity: .4; }
 .colsel li.moved { background: var(--hover); }
 .colsel li:has(input[type="checkbox"]:not(:checked)) b { color: var(--muted); font-weight: 400; }
+.colsel label:has(input[type="checkbox"]:disabled) { cursor: default; }   /* piezas que se mueven pero no se ocultan (27/11/2026) */
+.colsel label input[type="checkbox"]:disabled { opacity: .75; }
 /* menús de /mi-columna: asa para arrastrar, hueco para soltar y una columna más que en las cajas (asa + casilla + destino + flechas) */
 ol.menulist { min-height: 46px; }
 ol.menulist.dnd li { grid-template-columns: auto auto minmax(0, 1fr) auto; }

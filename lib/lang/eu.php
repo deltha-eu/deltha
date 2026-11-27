@@ -1223,6 +1223,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'En pantallas anchas. En el móvil el menú va siempre arriba.' => 'Pantaila zabaletan. Mugikorrean menua beti goian doa.',
 'El pie de página lleva los enlaces fijos del sitio.' => 'Orri-oinean gunearen esteka finkoak daude.',
 'Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.' => 'Arrastatu pieza bat heldulekutik ordenatzeko edo beste menu batera eramateko.',
+'Esta pieza no se puede ocultar; sí mover.' => 'Pieza hau ezin da ezkutatu, baina bai mugitu.',
 'Principal' => 'Nagusia',
 'Herramientas' => 'Tresnak',
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — edizio berezia: menua goiko barran (edo zutabean, zuk aukeratu), papera eta tinta, egunkari-tituluak eta Orange-ren laranja',

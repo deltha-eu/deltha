@@ -64,6 +64,11 @@ function menu_pieza_ubicable(string $k): bool {
     return $p !== null && in_array($p['tipo'], ['tab', 'publicar', 'medios', 'cuenta'], true);
 }
 
+/** ¿Se puede mover pero no ocultar? (27/11/2026) Las que son la única salida a una página: hoy «Perfil», porque en la
+ *  barra superior el icono de la cuenta es el desplegable y no un enlace, así que sin ella no habría forma de llegar a
+ *  /perfil ni a /mi-columna. El editor pinta la casilla bloqueada y «Guardar» la fuerza aunque llegue desmarcada. */
+function menu_pieza_fija(string $k): bool { return !empty(menu_piezas()[$k]['fijo']); }
+
 /** ¿Puede esta cuenta personalizar los menús? Misma regla que las cajas de la derecha, con su propio umbral
  *  (config.menu_user_aura; si no está, el de las cajas). Moderadores y admin, siempre. */
 function menu_user_can(?array $u = null): bool {
@@ -107,6 +112,16 @@ function menu_user_rows(string $menu): ?array {
         $lay[$m] = $z;
     }
     return $l = $lay;
+}
+
+/** Enlaces de moderación y administración de /perfil (27/11/2026): solo para las skins que no pintan menús, porque en las
+ *  que sí son piezas y se colocan desde /mi-columna. Sirve también con el interruptor menu_nuevo apagado. */
+function menu_perfil_links(): string {
+    if (menu_layout() !== null) return '';
+    $o = '';
+    if (user_is_mod(user())) $o .= ' · <a href="/moderacion">' . t('moderación') . '</a>';
+    if (is_admin())          $o .= ' · <a href="/admin">admin</a>';
+    return $o;
 }
 
 /** Pestañas de contenido, en una sola definición para las cuatro zonas (tabs-top, rail-top, tabs-bottom,
@@ -183,11 +198,12 @@ function menu_piezas(): array {
     // moderación y administración (27/11/2026): eran dos enlaces fijos en /perfil; ahora son piezas y cada uno ve la suya
     if (!user_is_mod($u0)) unset($cuenta['cuenta_moderacion']);
     if (($u0['level'] ?? '') !== 'admin') unset($cuenta['cuenta_admin']);
+    $fijas = ['cuenta_perfil'];   // se puede mover, no ocultar: es la única salida a /perfil (y a /mi-columna)
     foreach ($cuenta as $k => [$lbl, $ic, $href]) {
         // las dos de arriba se pueden llevar a la barra, al desplegable o al pie desde /mi-columna; el resto, de momento,
         // solo al menú del icono (o a otro menú lógico, que es lo que ya permitía el desplegable de destino)
         $zonas = in_array($k, ['cuenta_moderacion', 'cuenta_admin'], true) ? ['usuario', 'cuenta', 'top', 'bottom'] : ['usuario'];
-        $p[$k] = ['tipo' => 'cuenta', 'label' => $lbl, 'grupo' => '', 'zonas' => $zonas, 'menu' => 'usuario', 'href' => $href, 'icon' => $ic];
+        $p[$k] = ['tipo' => 'cuenta', 'label' => $lbl, 'grupo' => '', 'zonas' => $zonas, 'menu' => 'usuario', 'href' => $href, 'icon' => $ic, 'fijo' => in_array($k, $fijas, true)];
     }
     return $p;
 }

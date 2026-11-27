@@ -102,6 +102,13 @@ Las cajas de la columna derecha (escritorio, `lib/lateral.php`) enseñan lo mism
 - **Moderación y administración** (27/11/2026): eran dos enlaces fijos en `/perfil`; ahora son piezas del catálogo
   (`cuenta_moderacion`, que solo ve quien modera —nivel o `mod_aura`—, y `cuenta_admin`, solo el admin) y se colocan,
   reordenan u ocultan como las demás: de fábrica en el menú del icono, y de ahí a Principal o Herramientas.
+- **Piezas que no se ocultan** (27/11/2026): en el catálogo, `'fijo' => true` (hoy `cuenta_perfil`) deja mover y reordenar
+  la pieza pero no esconderla: en /mi-columna la casilla sale bloqueada y marcada, y «Guardar» la fuerza aunque llegue
+  desmarcada (un checkbox `disabled` no se envía). Es para las que son la única salida a una página: en la barra el
+  icono de la cuenta es un desplegable, así que sin «Perfil» no se llega a /perfil ni a /mi-columna.
+- **Red en /perfil** (`menu_perfil_links()`): las skins que no declaran menñs no pintan esas piezas, así que allí el perfil
+  sigue mostrando «moderación» y «admin» a quien puede verlos; en cuanto una skin entra en `DDD_SKIN_MENUS`, desaparecen
+  del perfil y pasan al menú.
 - **Ubicaciones**: `rail` (columna), `top` (barra a todo el ancho), `cuenta` (desplegable de la barra), `bottom` y `footer`. Cada skin declara las que sabe pintar en `DDD_SKIN_MENUS` (`lib/menu.php`); sin entrada, no hay ningún cambio.
 - **Preferencias**: `user_menu` (piezas y orden por menú y usuario) y `users.menu_lugar` (`principal=top,herramientas=cuenta,pie=footer`). Sin filas se parte de `users.rail_order`; al guardar en `/mi-columna` también se actualiza `rail_order` para que la vista lateral coincida. Umbral `menu_user_aura` (si falta, el de las cajas) y mods/admin siempre.
 - **Skin «John Smith's Special»**: familia `orange`, con barra superior y pie. Declara `rail` y `top`, y cada usuario elige en `/mi-columna` → «Colocación del menú»; en el móvil el menú va siempre arriba. Añade idioma y modos de lectura a `/plantilla` para que no dependan del rail.
