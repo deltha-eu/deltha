@@ -128,7 +128,7 @@ editor_lateral_prefs(true);
 $cur = (string)($u['skin'] ?? ''); if (!isset(DDD_SKINS[$cur])) $cur = '';
 $descs = skin_descs();
 echo '<details class="editbox" id="skins"><summary>' . t('Skin') . ' · ' . h($cur !== '' ? DDD_SKINS[$cur] : $descs['']) . '</summary>';
-echo '<p class="notice ayuda">' . t('Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.') . '</p><div class="skinlist">';
+echo '<small class="hint">' . t('Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.') . '</small><div class="skinlist">';
 foreach ($descs as $k => $d) {
     if ($k !== '' && !isset(DDD_SKINS[$k])) continue;
     [$name, $desc] = $k === '' ? [t('La del sitio'), t('Ahora, %s; cambia si el sitio cambia', DDD_SKINS[cfg('skin_default', 'editorial')])] : [DDD_SKINS[$k], array_pad(explode(' — ', $d, 2), 2, '')[1]];

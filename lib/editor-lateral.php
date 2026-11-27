@@ -161,13 +161,15 @@ function editor_lateral_prefs(bool $campos = false): void {
     // para que la separación sea la del formulario; en /mi-columna, como el resto de los títulos del editor (27/11/2026).
     if (!$campos) echo '<div>';
     echo ($campos ? '<label>' : '<h3 class="sec grupo" id="lectura">') . t('Sin distracciones') . ($campos ? '</label>' : '</h3>');
-    echo '<p class="notice ayuda">' . t('Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.') . '</p>';
+    // el aviso va como las demás descripciones del formulario (<small class="hint">), no como un recuadro aparte (27/11/2026)
+    $av = $campos ? ['<small class="hint">', '</small>'] : ['<p class="notice ayuda">', '</p>'];
+    echo $av[0] . t('Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.') . $av[1];
     echo '<p class="prefseg">';
     foreach ([['', t('Solo en Foros')], ['1', t('Siempre')], ['0', t('Nunca')]] as [$v, $lbl]) {   // pares y no claves: PHP convierte '1' y '0' en enteros
         echo $v === $fz ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?z=' . $v . '">' . h($lbl) . '</a>';
     }
     echo '</p>';
-    if ($hk) echo '<p class="notice">' . t('Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.') . '</p>';
+    if ($hk) echo $av[0] . t('Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.') . $av[1];
     echo ($campos ? '<label>' : '<h4>') . t('Modo hacker') . ($campos ? '</label>' : '</h4>') . '<p class="prefseg">';
     foreach ([['1', t('Activo')], ['0', t('Apagado')]] as [$v, $lbl]) {
         echo ($v === '1') === $hk ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?k=' . $v . '">' . h($lbl) . '</a>';
