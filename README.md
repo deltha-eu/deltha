@@ -366,8 +366,9 @@ Por defecto sigue al sistema (`prefers-color-scheme`). Un registrado puede fijar
 
 ## El perfil, en pestañas (27/11/2026)
 `/perfil` era un solo formulario con trece controles que mezclaba quién eres, cómo se ve Deltha y qué contenido te llega.
-Ahora son tres pestañas con **un formulario y un único «Guardar» al final de cada una** (`?tab=perfil|aspecto|lectura`, por
-defecto `perfil`) y cada guardado hace un `UPDATE` parcial: cambiar el tema no toca el idioma.
+Ahora son tres pestañas con **un formulario por pestaña** (`?tab=perfil|aspecto|lectura`, por defecto `perfil`): «Mi perfil»
+y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí cada cambio se guarda solo—. Cada guardado hace un
+`UPDATE` parcial: cambiar el tema no toca el idioma.
 
 - **Mi perfil**: foto, nombre, frase y «mostrar en mi ficha los medios y substacks que sigo»; debajo, el bloque **Acceso**
   (verificación en dos pasos) y el bloque **Cuenta y baja** («Borrar mi cuenta», mismo formulario `/baja` y misma ancla `#baja`).
@@ -379,12 +380,14 @@ defecto `perfil`) y cada guardado hace un `UPDATE` parcial: cambiar el tema no t
   los menús: ya no se sale a `/plantilla` para eso (la página sigue para quien no tiene cuenta y para el enlace del rail).
   Debajo, otro desplegable, **«Barra lateral y menús»**, con el editor de cajas y menús en la propia página: el código vive
   en `lib/editor-lateral.php` (`editor_lateral_html()`, con `$campos = true` para pintar solo los campos) y lo comparten
-  esta pestaña y la página `/mi-columna`, que sigue existiendo con un formulario por bloque. **Todo lo de la pestaña se
-  guarda con ese único botón** (`act=aspecto` → `editor_lateral_guardar_todo()`): tema, skin, plantilla, avisos, cajas de
-  la derecha y menús (o el menú de la izquierda) de una vez. Los «Volver al orden de Deltha» van dentro del mismo
-  formulario como `reset=cajas|rail|menus` y siguen redirigiendo a `?tab=aspecto&ok=N`. Los dos desplegables se abren con
-  `#skins`/`#menus`/`#colsel` y **se recuerdan abiertos** tras guardar (`sessionStorage` en `app/columna.js`), porque con un
-  solo botón al final la página se recarga entera.
+  esta pestaña y la página `/mi-columna`, que sigue existiendo con un formulario por bloque y su «Guardar». En la pestaña,
+  **no hay botón**: `app/columna.js` guarda solo lo que se toca —las casillas y los desplegables del editor y el orden
+  (arrastrar o flechas) con `fetch` sobre el mismo formulario (`act=aspecto` → `editor_lateral_guardar_todo()`), sin
+  recargar ni perder el sitio, con un aviso «Guardado.» abajo—; la skin sí recarga, porque hay que pintarla. Sin JS queda
+  el botón, dentro de `<noscript>`, y las flechas del editor, que guardan al pulsarlas. Los «Volver al orden de Deltha»
+  van dentro del mismo formulario como `reset=cajas|rail|menus` y siguen redirigiendo a `?tab=aspecto&ok=N`. Los dos
+  desplegables se abren con `#skins`/`#menus`/`#colsel` y **se recuerdan abiertos** tras guardar (`sessionStorage`),
+  porque los guardados que recargan (la skin) dejarían la página arriba.
 - **Lectura**: idioma de la interfaz, filtro de idiomas de fuentes y envíos, «al abrir Deltha, entrar en…», «seguir hilos
   propios», la lista de silenciados (`#ghost`) y «propón un medio o substack».
 - `Favoritos` y `Mis fuentes` siguen igual; `profile_tabs()` (`lib/render.php`) declara las cinco y las pinta también en

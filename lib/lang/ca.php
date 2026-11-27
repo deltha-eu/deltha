@@ -1,6 +1,8 @@
 <?php
 /** Català — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; keep their order. */
 return [
+'No se ha podido guardar. Inténtalo otra vez.' => 'No s\'ha pogut desar. Torna-ho a provar.',
+'Misma portada, mismos números, distinta piel. Elige una y se guarda al momento; el enlace de cada una la enseña antes de decidir.' => 'Mateixa portada, mateixos números, pell diferent. Tria\'n una i es desa a l\'instant; cada una té un enllaç per veure-la abans de decidir.',
 'Sí' => 'Sí',
 'La de la comunidad/medio' => 'La de la comunitat/mitjà',
 'La mía' => 'La meva',

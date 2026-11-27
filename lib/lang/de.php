@@ -1,6 +1,8 @@
 <?php
 /** Deutsch — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; keep their order. */
 return [
+'No se ha podido guardar. Inténtalo otra vez.' => 'Konnte nicht gespeichert werden. Versuch es noch einmal.',
+'Misma portada, mismos números, distinta piel. Elige una y se guarda al momento; el enlace de cada una la enseña antes de decidir.' => 'Gleiche Startseite, gleiche Zahlen, andere Haut. Wähle eine, sie wird sofort gespeichert; jede hat einen Link, um sie vorher anzusehen.',
 'Sí' => 'Ja',
 'La de la comunidad/medio' => 'Die der Community/des Mediums',
 'La mía' => 'Meine',

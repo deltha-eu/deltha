@@ -9,6 +9,7 @@ function dddMueve(li, arriba) {
   if (!otro) return false;
   var ol = li.parentNode;
   if (arriba) ol.insertBefore(li, otro); else ol.insertBefore(otro, li);
+  if (window.dddGuardarPronto) window.dddGuardarPronto();   // pestaña «Aspecto» del perfil: el orden se guarda solo
   return true;
 }
 
@@ -63,6 +64,7 @@ function dddMueve(li, arriba) {
     if (dragging) dragging.classList.remove('dragging');
     dragging = null;
     flechas();
+    if (window.dddGuardarPronto) window.dddGuardarPronto();
   });
   flechas();
 });
@@ -135,6 +137,7 @@ function dddMueve(li, arriba) {
       sincroniza(arrastrada, arrastrada.parentNode.dataset.grupo || '');
       arrastrada = null;
       flechas();
+      if (window.dddGuardarPronto) window.dddGuardarPronto();
     });
   });
   flechas();
@@ -176,4 +179,39 @@ if (pista && pista.dataset.t) {
       });
     })(cajas[i]);
   }
+})();
+
+/* Pestaña «Aspecto» del perfil: allí no hay botón de guardar (va en <noscript>). Lo que se toca se guarda solo: los
+ * selectores y el orden con fetch, sin recargar ni perder el sitio; la skin sí recarga, porque hay que pintarla. Un aviso
+ * pequeño dice «Guardado.» (27/11/2026). */
+(function () {
+  var form = document.querySelector('form[data-auto]');
+  if (!form) return;
+  var aviso = document.getElementById('autoguardado');
+  var enCurso = false, otraVez = false, espera = null;
+  function dice(txt) {
+    if (!aviso || !txt) return;
+    aviso.textContent = txt;
+    aviso.hidden = false;
+    clearTimeout(dice._t);
+    dice._t = setTimeout(function () { aviso.hidden = true; }, 1600);
+  }
+  function guarda() {
+    if (enCurso) { otraVez = true; return; }
+    enCurso = true;
+    fetch(form.getAttribute('action') || location.href, {
+      method: 'POST', body: new FormData(form), credentials: 'same-origin', redirect: 'manual'
+    }).then(function () { dice(form.dataset.ok); }, function () { dice(form.dataset.fallo); })
+      .then(function () {
+        enCurso = false;
+        if (otraVez) { otraVez = false; setTimeout(guarda, 200); }
+      });
+  }
+  window.dddGuardarPronto = function () { clearTimeout(espera); espera = setTimeout(guarda, 400); };
+  form.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.name === 'skin') { form.submit(); return; }   // la skin hay que verla: recarga y ya se guarda en el POST
+    if (t.tagName === 'SELECT' || t.type === 'checkbox' || t.type === 'radio') window.dddGuardarPronto();
+  });
 })();

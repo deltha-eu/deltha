@@ -4253,6 +4253,9 @@ form.plain details.editbox summary { padding: 10px 0; }   /* el borde y el títu
 .prefseg { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; font-size: 13px; }
 .prefseg a, .prefseg b { padding: 4px 10px; border: 1px solid var(--line2); border-radius: 999px; color: var(--fg); text-decoration: none; }
 .prefseg b { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
+/* Aviso de «Guardado.» de la pestaña «Aspecto»: allí no hay botón, cada cambio se guarda solo (27/11/2026) */
+p.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; margin: 0; padding: 8px 16px;
+  border-radius: 999px; background: var(--fg); color: var(--bg); font-size: 13px; box-shadow: 0 6px 22px rgba(0, 0, 0, .2); }
 [data-skin="retro"] .colsel li, [data-skin="manga"] .colsel li, [data-skin="punk"] .colsel li, [data-skin="popart"] .colsel li { border-radius: 0; }
 
 /* encuestas en foros y Chat (migra-204, 16/11/2026) */

@@ -106,7 +106,7 @@ if (($u['level'] ?? '') !== 'admin') {
     echo "<button class=\"danger\">" . t('Borrar la cuenta para siempre') . "</button></form></details>";
 }
 } elseif ($tab === 'aspecto') {   // cómo se ve Deltha para ti
-echo '<form class="plain" method="post"><input type="hidden" name="act" value="aspecto">';
+echo '<form class="plain" method="post" data-auto data-ok="' . h(t('Guardado.')) . '" data-fallo="' . h(t('No se ha podido guardar. Inténtalo otra vez.')) . '"><input type="hidden" name="act" value="aspecto">';
 // el tema, con el mismo mecanismo que «sin distracciones» y «modo hacker»: se cambia al pulsar y vuelve aquí (27/11/2026)
 $th = in_array((string)($u['theme'] ?? 'auto'), ['light', 'dark'], true) ? (string)$u['theme'] : 'auto';
 echo "" . t('<label>Tema</label>') . "<p class=\"prefseg\">";   // la clave lleva el <label> porque t('Tema') es «tema de un envío» («Topic» en inglés)
@@ -134,7 +134,7 @@ editor_lateral_prefs(true);
 $cur = (string)($u['skin'] ?? ''); if (!isset(DDD_SKINS[$cur])) $cur = '';
 $descs = skin_descs();
 echo '<details class="editbox" id="skins"><summary>' . t('Skin') . ' · ' . h($cur !== '' ? DDD_SKINS[$cur] : $descs['']) . '</summary>';
-echo '<small class="hint">' . t('Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.') . '</small><div class="skinlist">';
+echo '<small class="hint">' . t('Misma portada, mismos números, distinta piel. Elige una y se guarda al momento; el enlace de cada una la enseña antes de decidir.') . '</small><div class="skinlist">';
 foreach ($descs as $k => $d) {
     if ($k !== '' && !isset(DDD_SKINS[$k])) continue;
     [$name, $desc] = $k === '' ? [t('La del sitio'), t('Ahora, %s; cambia si el sitio cambia', DDD_SKINS[cfg('skin_default', 'editorial')])] : [DDD_SKINS[$k], array_pad(explode(' — ', $d, 2), 2, '')[1]];
@@ -150,7 +150,9 @@ $okEd = (string)($_GET['ok'] ?? '');
 echo '<details class="editbox" id="menus"' . (in_array($okEd, ['1', '2', '3', '4', '5', '6', '7'], true) ? ' open' : '') . '><summary>' . t('Barra lateral y menús') . '</summary>';
 editor_lateral_html('/perfil?tab=aspecto', true, false);   // sin los ajustes de lectura: van arriba, antes de las skins
 echo '</details>';
-echo '<p class="colbtns"><button>' . t('Guardar') . '</button></p></form>';
+// sin botón: con JS cada cambio se guarda solo (app/columna.js); el botón queda para cuando no hay JS (27/11/2026)
+echo '<noscript><p class="colbtns"><button>' . t('Guardar') . '</button></p></noscript></form>';
+echo '<p class="toast" id="autoguardado" hidden></p>';
 echo '<script src="/app/columna.js?v=' . DDD_CSS_VER . '" defer></script>';
 } else {   // lectura: qué contenido te llega
 echo '<form class="plain" method="post"><input type="hidden" name="act" value="lectura">';
