@@ -1,6 +1,7 @@
 <?php
 /** Türkçe — clave = cadena fuente en español (ver lib/i18n.php). %d/%s son marcadores de sprintf; si cambia el orden, van numerados (%1$s). */
 return [
+'Para pantallas de 2400 px o más: la columna de texto se ensancha y la de la derecha se desdobla en dos, con todas las cajas a la vista sin bajar. En pantallas menores no cambia nada; se guarda en este navegador, no en la cuenta.' => '2400 px veya daha geniş ekranlar için: metin sütunu genişler ve sağdaki sütun ikiye ayrılır, böylece tüm kutular aşağı kaydırmadan görünür. Daha küçük ekranlarda hiçbir şey değişmez; bu tarayıcıda saklanır, hesapta değil.',
 'Automático' => 'Otomatik',
 'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Aynı ana sayfa, aynı sayılar, farklı bir görünüm. Birini seç ve sekmenin altındaki «Kaydet» düğmesine bas; her birinde karar vermeden önce görmek için bir bağlantı var.',
 'Los desplegables se abren aquí mismo y nada se guarda hasta que pulses «Guardar», al final de la pestaña.' => 'Paneller tam burada açılır ve sekmenin altındaki «Kaydet» düğmesine basana kadar hiçbir şey kaydedilmez.',

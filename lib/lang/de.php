@@ -1,6 +1,7 @@
 <?php
 /** Deutsch — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; keep their order. */
 return [
+'Para pantallas de 2400 px o más: la columna de texto se ensancha y la de la derecha se desdobla en dos, con todas las cajas a la vista sin bajar. En pantallas menores no cambia nada; se guarda en este navegador, no en la cuenta.' => 'Für Bildschirme ab 2400 px: die Textspalte wird breiter und die rechte teilt sich in zwei, sodass alle Kästen ohne Scrollen sichtbar sind. Auf kleineren Bildschirmen ändert sich nichts; es wird in diesem Browser gespeichert, nicht im Konto.',
 'Automático' => 'Automatisch',
 'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Gleiche Startseite, gleiche Zahlen, andere Haut. Wähle eine und drücke unten im Tab auf „Speichern“; jede hat einen Link, um sie vorher anzusehen.',
 'Los desplegables se abren aquí mismo y nada se guarda hasta que pulses «Guardar», al final de la pestaña.' => 'Die Aufklappbereiche öffnen sich direkt hier, und nichts wird gespeichert, bis du unten im Tab auf „Speichern“ drückst.',

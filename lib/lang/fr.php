@@ -1,6 +1,7 @@
 <?php
 /** Français — clé = chaîne source en espagnol (voir lib/i18n.php). %d/%s sont des paramètres sprintf ; garder leur ordre. */
 return [
+'Para pantallas de 2400 px o más: la columna de texto se ensancha y la de la derecha se desdobla en dos, con todas las cajas a la vista sin bajar. En pantallas menores no cambia nada; se guarda en este navegador, no en la cuenta.' => 'Pour les écrans de 2400 px ou plus : la colonne de texte s\'élargit et celle de droite se dédouble, avec toutes les boîtes visibles sans défiler. Sur les écrans plus petits rien ne change ; c\'est enregistré dans ce navigateur, pas dans le compte.',
 'Automático' => 'Automatique',
 'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Même page d\'accueil, mêmes chiffres, une peau différente. Choisissez-en une et appuyez sur « Enregistrer », en bas de l\'onglet ; chacune a un lien pour la voir avant de décider.',
 'Los desplegables se abren aquí mismo y nada se guarda hasta que pulses «Guardar», al final de la pestaña.' => 'Les panneaux s\'ouvrent ici même et rien n\'est enregistré avant que vous n\'appuyiez sur « Enregistrer », en bas de l\'onglet.',

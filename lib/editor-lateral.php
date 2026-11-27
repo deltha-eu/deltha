@@ -170,7 +170,9 @@ function editor_lateral_prefs(bool $campos = false): void {
     }
     echo '</p>';
     if ($hk) echo $av[0] . t('Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.') . $av[1];
-    echo ($campos ? '<label>' : '<h4>') . t('Modo hacker') . ($campos ? '</label>' : '</h4>') . '<p class="prefseg">';
+    echo ($campos ? '<label>' : '<h4>') . t('Modo hacker') . ($campos ? '</label>' : '</h4>')
+       . $av[0] . t('Para pantallas de 2400 px o más: la columna de texto se ensancha y la de la derecha se desdobla en dos, con todas las cajas a la vista sin bajar. En pantallas menores no cambia nada; se guarda en este navegador, no en la cuenta.') . $av[1]
+       . '<p class="prefseg">';
     foreach ([['1', t('Activo')], ['0', t('Apagado')]] as [$v, $lbl]) {
         echo ($v === '1') === $hk ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?k=' . $v . '">' . h($lbl) . '</a>';
     }

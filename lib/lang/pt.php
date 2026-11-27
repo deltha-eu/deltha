@@ -1,6 +1,7 @@
 <?php
 /** Português (neutro PT/BR) — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; keep their order. */
 return [
+'Para pantallas de 2400 px o más: la columna de texto se ensancha y la de la derecha se desdobla en dos, con todas las cajas a la vista sin bajar. En pantallas menores no cambia nada; se guarda en este navegador, no en la cuenta.' => 'Para ecrãs de 2400 px ou mais: a coluna de texto alarga-se e a da direita divide-se em duas, com todas as caixas à vista sem descer. Em ecrãs mais pequenos não muda nada; guarda-se neste navegador, não na conta.',
 'Automático' => 'Automático',
 'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Mesma capa, mesmos números, pele diferente. Escolhe uma e carrega em «Guardar», no fim do separador; cada uma tem uma ligação para a veres antes de decidir.',
 'Los desplegables se abren aquí mismo y nada se guarda hasta que pulses «Guardar», al final de la pestaña.' => 'Os painéis abrem-se aqui mesmo e nada é guardado até carregares em «Guardar», no fim do separador.',
