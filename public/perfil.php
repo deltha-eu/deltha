@@ -115,6 +115,10 @@ foreach (['auto' => t('Automático (como el sistema)'), 'light' => t('Claro'), '
     echo "<option value=\"$k\"" . (($u['theme'] ?? 'auto') === $k ? ' selected' : '') . ">" . h($v) . "</option>";
 }
 echo "</select>";
+// plantilla en comunidades y fuentes con la suya (migra-143) y avisos de ayuda: van antes de la lista de skins, que es larga
+$sp = !empty($u['skin_propio']);
+echo "<label>" . t('Plantilla en comunidades y fuentes') . "</label><p class=\"radios\"><label><input type=\"radio\" name=\"skin_propio\" value=\"0\"" . (!$sp ? ' checked' : '') . "> " . t('Verlas como las diseñó quien las creó') . "</label><br><label><input type=\"radio\" name=\"skin_propio\" value=\"1\"" . ($sp ? ' checked' : '') . "> " . t('Usar siempre la mía') . "</label></p><small class=\"hint\">" . t('Algunas comunidades y medios se ven con su propia plantilla. Desde la cabecera de cada una puedes cambiar esto en cualquier momento.') . "</small>";
+echo "<label id=\"avisos\"><input type=\"checkbox\" name=\"help_on\" value=\"1\"" . (ayuda_apagada() ? '' : ' checked') . "> " . t('Avisos de ayuda') . "</label><small class=\"hint\">" . t('Los recuadros grises que explican cada página. Cada uno se puede cerrar con su ×; desmarca esto para que no salga ninguno.') . (count(ayuda_ocultos()) && !ayuda_apagada() ? " <label class=\"inl\"><input type=\"checkbox\" name=\"help_reset\" value=\"1\"> " . t('Volver a mostrar los %d que cerré', count(ayuda_ocultos())) . "</label>" : '') . "</small>";
 // la skin, en un desplegable como el de los menús: se elige aquí y se guarda con el «Guardar» del final (27/11/2026)
 $cur = (string)($u['skin'] ?? ''); if (!isset(DDD_SKINS[$cur])) $cur = '';
 $descs = skin_descs();
@@ -129,10 +133,6 @@ foreach ($descs as $k => $d) {
     echo "<a class=\"ver\" href=\"/?skin=" . ($k === '' ? cfg('skin_default', 'editorial') : $k) . "\">" . t('ver') . "</a></div>";
 }
 echo '</div></details>';
-// plantilla en comunidades y fuentes con la suya (migra-143)
-$sp = !empty($u['skin_propio']);
-echo "<label>" . t('Plantilla en comunidades y fuentes') . "</label><p class=\"radios\"><label><input type=\"radio\" name=\"skin_propio\" value=\"0\"" . (!$sp ? ' checked' : '') . "> " . t('Verlas como las diseñó quien las creó') . "</label><br><label><input type=\"radio\" name=\"skin_propio\" value=\"1\"" . ($sp ? ' checked' : '') . "> " . t('Usar siempre la mía') . "</label></p><small class=\"hint\">" . t('Algunas comunidades y medios se ven con su propia plantilla. Desde la cabecera de cada una puedes cambiar esto en cualquier momento.') . "</small>";
-echo "<label id=\"avisos\"><input type=\"checkbox\" name=\"help_on\" value=\"1\"" . (ayuda_apagada() ? '' : ' checked') . "> " . t('Avisos de ayuda') . "</label><small class=\"hint\">" . t('Los recuadros grises que explican cada página. Cada uno se puede cerrar con su ×; desmarca esto para que no salga ninguno.') . (count(ayuda_ocultos()) && !ayuda_apagada() ? " <label class=\"inl\"><input type=\"checkbox\" name=\"help_reset\" value=\"1\"> " . t('Volver a mostrar los %d que cerré', count(ayuda_ocultos())) . "</label>" : '') . "</small>";
 // el editor de la barra lateral y los menús, dentro de la pestaña y en este mismo formulario (solo los campos):
 // un único «Guardar» al final guarda el tema, la skin, la plantilla, los avisos, las cajas y los menús (27/11/2026)
 $okEd = (string)($_GET['ok'] ?? '');
