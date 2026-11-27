@@ -18,11 +18,13 @@ const DDD_SKIN_MENUS = [
 
 /** Piezas de cada menú lógico, en el orden de Deltha (las que no estén en el catálogo se ignoran).
  *  `usuario` = el desplegable del icono de la cuenta (26/11/2026): esto es lo que sale marcado de fábrica; el resto
- *  de piezas de ese menú (avisos, ajustes, administración) están en el catálogo y se pueden marcar desde /mi-columna. */
+ *  de piezas de ese menú (avisos, ajustes, administración) están en el catálogo y se pueden marcar desde /mi-columna.
+ *  «Ajustes» (/plantilla) solo de fábrica para quien no tiene cuenta: con cuenta, la skin, el tema y el idioma están en el
+ *  perfil (pestaña «Aspecto»), y tenerlo también aquí era un enlace de más (27/11/2026). */
 function menu_grupos(): array {
     return [
         'principal'    => ['medios', 'substacks', 'canales', 'radar', 'foros', 'chat', 'publicar'],
-        'herramientas' => ['temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'misfuentes', 'fuentes', 'ajustes'],
+        'herramientas' => array_merge(['temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'misfuentes', 'fuentes'], user() ? [] : ['ajustes']),
         'usuario'      => ['cuenta_perfil', 'cuenta_moderacion', 'cuenta_admin', 'cuenta_salir'],
         'pie'          => [],
     ];
@@ -178,9 +180,10 @@ function menu_piezas(): array {
         $p['misfuentes'] = ['tipo' => 'medios', 'label' => t('Mis fuentes'), 'grupo' => '', 'zonas' => ['rail', 'top'], 'solo' => 'mis'];
         $p['fuentes'] = ['tipo' => 'medios', 'label' => t('Todas las fuentes'), 'grupo' => '', 'zonas' => ['rail', 'top'], 'solo' => 'todas'];
     }
-    // «Ajustes» (/plantilla) era un enlace fijo al final del desplegable de herramientas; ahora es una pieza más y se
-    // puede ocultar, reordenar o mover a otro menú desde /mi-columna (26/11/2026)
-    $p['ajustes'] = ['tipo' => 'cuenta', 'label' => t('Ajustes'), 'grupo' => '', 'zonas' => ['cuenta', 'top', 'bottom'], 'href' => '/plantilla', 'icon' => 'skin'];
+    // «Ajustes» (/plantilla): era un enlace fijo al final del desplegable de herramientas. Sigue siendo la página donde
+    // alguien **sin cuenta** elige skin, tema e idioma, así que se queda como pieza para quien no ha entrado; con cuenta
+    // sobra, porque todo eso está en el perfil (27/11/2026).
+    if (!user()) $p['ajustes'] = ['tipo' => 'cuenta', 'label' => t('Ajustes'), 'grupo' => '', 'zonas' => ['cuenta', 'top', 'bottom'], 'href' => '/plantilla', 'icon' => 'skin'];
     // menú de la cuenta (26/11/2026): lo que sale al pulsar el icono del usuario. Las claves llevan el prefijo `cuenta_`
     // porque son únicas en toda la tabla (hay piezas con el mismo nombre en otros menús, p. ej. «mensajes» en el rail).
     // `menu` marca que la pieza es de ese menú; por defecto solo se ven las de menu_grupos()['usuario'].
@@ -190,7 +193,7 @@ function menu_piezas(): array {
     $cuenta = [
         'cuenta_perfil'      => [t('Perfil'), 'user', '/perfil'],
         'cuenta_avisos'      => [t('Avisos'), 'bell', '/avisos'],
-        'cuenta_ajustes'     => [t('Ajustes'), 'skin', '/mi-columna'],
+        'cuenta_ajustes'     => [t('Barra lateral y menús'), 'skin', '/mi-columna'],
         'cuenta_moderacion'  => [t('Moderación'), 'shield', '/moderacion'],
         'cuenta_admin'       => [t('Administración'), 'shield', '/admin'],
         'cuenta_salir'       => [t('Desconectar'), 'out', '/salir'],
