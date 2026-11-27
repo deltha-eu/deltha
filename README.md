@@ -120,10 +120,10 @@ Las cajas de la columna derecha (escritorio, `lib/lateral.php`) enseñan lo mism
   marcar y colocar **dentro de un menú** desde el editor (desplegables de herramientas o de la cuenta, o entre los enlaces
   del menú principal); el orden de la lista es el de la pieza. Es el mismo campo en todas partes (`form.menu-search`); en la
   tira del menú principal la cinta deja de ir centrada en absoluto y pasa a ocupar el hueco entre el logo y las
-  herramientas (`.menu-top:has(form.menu-search)`), y el campo se encoge si hace falta; solo en móvil (≤ 720 px) queda la
-  lupa, como antes. Mientras está visible en la barra, el buscador fijo no se pinta (`menu_pieza_en_barra()` cuenta las
-  zonas `top`, `cuenta` y `usuario`), para no tener dos; si se desmarca, vuelve el de la barra. La lupa de móvil de la
-  cabecera sigue siempre.
+  herramientas (`.menu-top:has(form.menu-search)`), y el campo se encoge si hace falta. En móvil (≤ 720 px) la tira se
+  arrastra y no da para el campo: se oculta y reaparece la lupa de la cabecera (`header.top .lupa`), como en el resto de
+  skins. Mientras está visible en la barra, el buscador fijo no se pinta (`menu_pieza_en_barra()` cuenta las
+  zonas `top`, `cuenta` y `usuario`), para no tener dos; si se desmarca, vuelve el de la barra.
   En skins sin menús no existe la pieza y todo queda como estaba.
 - **Skin «John Smith's Special»**: familia `orange`, con barra superior y pie. Declara `rail` y `top`, y cada usuario elige con dos pastillas (`Columna izquierda` · `Barra superior`, `.prefpick`) al principio de la sección «Menús» del editor; en el móvil el menú va siempre arriba. Añade idioma y modos de lectura a `/plantilla` para que no dependan del rail.
 - **Config**: `menu_nuevo` (0/1, interruptor general) y `menu_user_aura`.

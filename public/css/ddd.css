@@ -4353,13 +4353,14 @@ form.menu-search button { width: 26px; height: 26px; border: 0; border-radius: 9
 form.menu-search button:hover { color: var(--fg); background: var(--hover); }
 form.menu-search .i { width: 16px; height: 16px; }
 /* En la tira del menú principal, el mismo campo que tenía la barra. Para que quepa, la tira deja de ir centrada en absoluto y
-   ocupa el hueco entre el logo y las herramientas (27/11/2026); en ventanas medianas se queda la lupa, como antes. */
+   ocupa el hueco entre el logo y las herramientas (27/11/2026). */
 .menubar .menu-top:has(form.menu-search) { position: static; transform: none; max-width: none; flex: 1 1 auto; min-width: 0; }
 .menubar .menu-top form.menu-search { flex: 0 1 190px; min-width: 130px; margin: 0 4px; align-self: center; }
-@media (max-width: 720px) {   /* en móvil, la tira no da para el campo: queda la lupa (y la de la cabecera) */
-  .menubar .menu-top form.menu-search { flex: none; padding: 2px; border: 0; }
-  .menubar .menu-top form.menu-search input { display: none; }
-  .menubar .menu-top form.menu-search button { width: 34px; height: 34px; }
+@media (max-width: 720px) {
+  /* En móvil la tira del menú se arrastra, así que el buscador de dentro no se ve: se oculta y queda la lupa de la cabecera,
+     como en todas las demás skins (27/11/2026). */
+  .menubar .menu-top form.menu-search { display: none; }
+  html[data-menu="top"] header.top .lupa { display: inline-flex; }
 }
 .menubar details.menu-cuenta, .menubar details.menu-user { position: relative; }
 .menubar details.menu-cuenta > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; color: var(--fg); }
