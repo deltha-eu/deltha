@@ -378,8 +378,12 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   cerrados—, **«sin distracciones»** (`?z=`) y **«modo hacker»** (`?k=`); estos dos últimos los pinta
   `editor_lateral_prefs()` y son del navegador, no de la cuenta. Al final, la skin y el editor. La skin se elige en un **desplegable «Skin»** con la lista de siempre (muestra, descripción y «ver»), igual que
   los menús: ya no se sale a `/plantilla` para eso (la página sigue para quien no tiene cuenta y para el enlace del rail).
-  Debajo, otro desplegable, **«Barra lateral y menús»**, con el editor de cajas y menús en la propia página: el código vive
-  en `lib/editor-lateral.php` (`editor_lateral_html()`, con `$campos = true` para pintar solo los campos) y lo comparten
+  Debajo, **dos desplegables**: **«Barra lateral»**, con las cajas de la columna derecha, y **«Menús»**, con las piezas, su
+  orden y la colocación; este último **solo sale si la skin declara posiciones para los menús** (si `menu_layout()` es
+  `null` no hay nada que colocar y no se pinta; con el interruptor `menu_nuevo` apagado el editor del menú de la izquierda
+  sigue saliendo, porque es otra cosa). El código vive
+  en `lib/editor-lateral.php` (`editor_lateral_html()`, con `$campos = true` para pintar solo los campos y `$parte` para
+  pintar solo las cajas o solo los menús) y lo comparten
   esta pestaña y la página `/mi-columna`, que sigue existiendo con un formulario por bloque y su «Guardar». En la pestaña,
   **no hay botón**: `app/columna.js` guarda solo lo que se toca —las casillas y los desplegables del editor y el orden
   (arrastrar o flechas) con `fetch` sobre el mismo formulario (`act=aspecto` → `editor_lateral_guardar_todo()`) y **después

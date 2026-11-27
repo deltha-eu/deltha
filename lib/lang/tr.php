@@ -1,6 +1,7 @@
 <?php
 /** Türkçe — clave = cadena fuente en español (ver lib/i18n.php). %d/%s son marcadores de sprintf; si cambia el orden, van numerados (%1$s). */
 return [
+'Barra lateral' => 'Kenar çubuğu',
 'No se ha podido guardar. Inténtalo otra vez.' => 'Kaydedilemedi. Tekrar dene.',
 'Misma portada, mismos números, distinta piel. Elige una y se guarda al momento; el enlace de cada una la enseña antes de decidir.' => 'Aynı ana sayfa, aynı sayılar, farklı bir görünüm. Birini seç, hemen kaydedilir; her birinde karar vermeden önce görmek için bir bağlantı var.',
 'Sí' => 'Evet',

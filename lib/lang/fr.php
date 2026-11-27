@@ -1,6 +1,7 @@
 <?php
 /** Français — clé = chaîne source en espagnol (voir lib/i18n.php). %d/%s sont des paramètres sprintf ; garder leur ordre. */
 return [
+'Barra lateral' => 'Barre latérale',
 'No se ha podido guardar. Inténtalo otra vez.' => 'Impossible d\'enregistrer. Réessayez.',
 'Misma portada, mismos números, distinta piel. Elige una y se guarda al momento; el enlace de cada una la enseña antes de decidir.' => 'Même page d\'accueil, mêmes chiffres, une peau différente. Choisissez-en une, c\'est enregistré aussitôt ; chacune a un lien pour la voir avant de décider.',
 'Sí' => 'Oui',

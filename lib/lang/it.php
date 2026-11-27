@@ -1,6 +1,7 @@
 <?php
 /** Italiano — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; keep their order. */
 return [
+'Barra lateral' => 'Barra laterale',
 'No se ha podido guardar. Inténtalo otra vez.' => 'Non è stato possibile salvare. Riprova.',
 'Misma portada, mismos números, distinta piel. Elige una y se guarda al momento; el enlace de cada una la enseña antes de decidir.' => 'Stessa home page, stessi numeri, pelle diversa. Scegline una e viene salvata subito; ognuna ha un link per vederla prima di decidere.',
 'Sí' => 'Sì',

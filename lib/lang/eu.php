@@ -1,6 +1,7 @@
 <?php
 /** Euskara — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; numbered forms (%1$s) are used where Basque reorders them. */
 return [
+'Barra lateral' => 'Alboko barra',
 'No se ha podido guardar. Inténtalo otra vez.' => 'Ezin izan da gorde. Saiatu berriro.',
 'Misma portada, mismos números, distinta piel. Elige una y se guarda al momento; el enlace de cada una la enseña antes de decidir.' => 'Portada bera, zenbaki berak, azal desberdina. Aukeratu bat eta berehala gordeko da; bakoitzak esteka bat du erabaki aurretik ikusteko.',
 'Sí' => 'Bai',

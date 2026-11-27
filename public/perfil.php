@@ -144,12 +144,18 @@ foreach ($descs as $k => $d) {
     echo "<a class=\"ver\" href=\"/?skin=" . ($k === '' ? cfg('skin_default', 'editorial') : $k) . "\">" . t('ver') . "</a></div>";
 }
 echo '</div></details>';
-// el editor de la barra lateral y los menús, dentro de la pestaña y en este mismo formulario (solo los campos):
-// un único «Guardar» al final guarda el tema, la skin, la plantilla, los avisos, las cajas y los menús (27/11/2026)
+// dos desplegables: la columna derecha por un lado y los menús por otro, dentro del mismo formulario de la pestaña (27/11/2026)
 $okEd = (string)($_GET['ok'] ?? '');
-echo '<details class="editbox" id="menus"' . (in_array($okEd, ['1', '2', '3', '4', '5', '6', '7'], true) ? ' open' : '') . '><summary>' . t('Barra lateral y menús') . '</summary>';
-editor_lateral_html('/perfil?tab=aspecto', true, false);   // sin los ajustes de lectura: van arriba, antes de las skins
+echo '<details class="editbox" id="columna"' . (in_array($okEd, ['1', '2'], true) ? ' open' : '') . '><summary>' . t('Barra lateral') . '</summary>';
+editor_lateral_html('/perfil?tab=aspecto', true, false, 'cajas');   // sin los ajustes de lectura: van arriba, antes de las skins
 echo '</details>';
+// los menús solo si hay dónde ponerlos: con el interruptor encendido, las skins que no declaran posiciones no los pintan
+$hayMenus = editor_lateral_menus() ? menu_layout() !== null : true;   // apagado = editor del menú de la izquierda
+if ($hayMenus && editor_lateral_puede()) {
+    echo '<details class="editbox" id="menus"' . (in_array($okEd, ['3', '4', '5', '6', '7'], true) ? ' open' : '') . '><summary>' . (editor_lateral_menus() ? t('Menús') : t('Menú de la izquierda')) . '</summary>';
+    editor_lateral_html('/perfil?tab=aspecto', true, false, 'menus');
+    echo '</details>';
+}
 // sin botón: con JS cada cambio se guarda solo (app/columna.js); el botón queda para cuando no hay JS (27/11/2026)
 echo '<noscript><p class="colbtns"><button>' . t('Guardar') . '</button></p></noscript></form>';
 echo '<p class="toast" id="autoguardado" hidden></p>';

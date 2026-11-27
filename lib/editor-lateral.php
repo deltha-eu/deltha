@@ -181,8 +181,10 @@ function editor_lateral_prefs(bool $campos = false): void {
 }
 
 /** Pinta el editor: avisos de «sin distracciones», cajas de la derecha y menús (o el menú de la izquierda). Si la cuenta no
- *  puede personalizar, enseña cómo están las cajas y deja los ajustes de lectura. */
-function editor_lateral_html(string $volver, bool $campos = false, bool $prefs = true): void {
+ *  puede personalizar, enseña cómo están las cajas y deja los ajustes de lectura.
+ *  $parte: 'todo' (una sola tirada, como en /mi-columna), 'cajas' (la columna derecha) o 'menus', que en el perfil van en dos
+ *  desplegables distintos (27/11/2026). */
+function editor_lateral_html(string $volver, bool $campos = false, bool $prefs = true, string $parte = 'todo'): void {
     global $pdo;
     $u = user();
     $puede = editor_lateral_puede($u);
@@ -201,6 +203,7 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
         echo '<p class="notice">' . h(t('Sin distracciones')) . ' · <a href="/cambiar-skin?' . (hacker() ? 'k=0' : 'z=0') . '">' . h(t('Desactivarlo')) . '</a></p>';
     }
 
+    if ($parte !== 'menus') {   // ---- la columna derecha (cajas) ----
     $propio = side_user_order();            // null = sin elegir
     $admin  = side_order();
     $min = (float)cfg('side_user_aura', 10);
@@ -209,7 +212,7 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
         echo "<p class=\"notice\">" . h($min > 0 ? t('Podrás elegirlas cuando llegues a %s de aura. Mientras tanto se ven así:', num_es($min)) : t('Por ahora las cajas las elige la redacción. Se ven así:')) . "</p><ol class=\"colsel ro\">";
         foreach ($admin as $k) echo "<li><b>" . h($mods[$k][0]) . "</b><small>" . h($descr[$k] ?? '') . "</small></li>";
         echo "</ol>";
-        if ($prefs) editor_lateral_prefs($campos);
+        if ($prefs && $parte === 'todo') editor_lateral_prefs($campos);
         return;
     }
     if ($ok) echo "<p class=\"notice\">" . h($ok) . "</p>";
@@ -234,9 +237,14 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
     $pista = t('Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna se pinta en pantallas anchas; ahora mismo la tuya mide %d px.');
     echo '<small class="hint"><span id="pista" data-t="' . h($pista) . '">' . h(str_replace('%d', '—', $pista)) . '</span>' . ($max > 0 ? " " . h(t('Se pintan como mucho %d cajas, las primeras de la lista.', $max)) : '') . '</small>';
     echo "<p class=\"colbtns\">" . ($campos ? '' : "<button>" . t('Guardar') . "</button>") . ($propio !== null ? " <button class=\"link\" name=\"" . ($campos ? 'reset' : 'act') . "\" value=\"restablecer\">" . t('Volver al orden de Deltha') . "</button>" : '') . "</p>" . ($campos ? '</div>' : '</form>');
+    if ($parte === 'cajas') return;
+    }   // ---- fin de la columna derecha ----
 
-    // ---- menús personalizables (migra-216) o, si el interruptor está apagado, el menú de la izquierda de migra-213
+    if (!$puede) return;   // los menús solo se tocan si se pueden personalizar (en el perfil van en su propio desplegable)
+    // ---- menús personalizables (migra-216) o, si el interruptor está apagado, el menú de la izquierda de migra-213.
+    // Con el interruptor encendido pero una skin sin posiciones para los menús no hay nada que colocar: no se pinta (27/11/2026).
     $menuNuevo = editor_lateral_menus();
+    if ($menuNuevo && menu_layout() === null) return;
     if ($menuNuevo) {
         $pz = menu_piezas();
         $lay = menu_layout() ?? [];
@@ -335,5 +343,5 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
     // «Sin distracciones» y «modo hacker»: al final y para todo el mundo (también quien puede personalizar), porque con el menú
     // en la barra superior no hay rail donde estén. En la pestaña «Aspecto» los pinta la página encima de las skins, así que ahí
     // se pide con $prefs = false (27/11/2026).
-    if ($prefs) editor_lateral_prefs($campos);
+    if ($prefs && $parte === 'todo') editor_lateral_prefs($campos);
 }
