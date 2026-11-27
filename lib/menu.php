@@ -23,7 +23,7 @@ function menu_grupos(): array {
     return [
         'principal'    => ['medios', 'substacks', 'canales', 'radar', 'foros', 'chat', 'publicar'],
         'herramientas' => ['temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'misfuentes', 'fuentes', 'ajustes'],
-        'usuario'      => ['cuenta_perfil', 'cuenta_mensajes', 'cuenta_salir'],
+        'usuario'      => ['cuenta_perfil', 'cuenta_mensajes', 'cuenta_moderacion', 'cuenta_admin', 'cuenta_salir'],
         'pie'          => [],
     ];
 }
@@ -175,13 +175,19 @@ function menu_piezas(): array {
         'cuenta_mensajes'    => [t('Mensajes'), 'msg', '/mensajes'],
         'cuenta_avisos'      => [t('Avisos'), 'bell', '/avisos'],
         'cuenta_ajustes'     => [t('Ajustes'), 'skin', '/mi-columna'],
+        'cuenta_moderacion'  => [t('Moderación'), 'shield', '/moderacion'],
         'cuenta_admin'       => [t('Administración'), 'shield', '/admin'],
         'cuenta_salir'       => [t('Desconectar'), 'out', '/salir'],
     ];
     if (!avisos_on()) unset($cuenta['cuenta_avisos']);
+    // moderación y administración (27/11/2026): eran dos enlaces fijos en /perfil; ahora son piezas y cada uno ve la suya
+    if (!user_is_mod($u0)) unset($cuenta['cuenta_moderacion']);
     if (($u0['level'] ?? '') !== 'admin') unset($cuenta['cuenta_admin']);
     foreach ($cuenta as $k => [$lbl, $ic, $href]) {
-        $p[$k] = ['tipo' => 'cuenta', 'label' => $lbl, 'grupo' => '', 'zonas' => ['usuario'], 'menu' => 'usuario', 'href' => $href, 'icon' => $ic];
+        // las dos de arriba se pueden llevar a la barra, al desplegable o al pie desde /mi-columna; el resto, de momento,
+        // solo al menú del icono (o a otro menú lógico, que es lo que ya permitía el desplegable de destino)
+        $zonas = in_array($k, ['cuenta_moderacion', 'cuenta_admin'], true) ? ['usuario', 'cuenta', 'top', 'bottom'] : ['usuario'];
+        $p[$k] = ['tipo' => 'cuenta', 'label' => $lbl, 'grupo' => '', 'zonas' => $zonas, 'menu' => 'usuario', 'href' => $href, 'icon' => $ic];
     }
     return $p;
 }
