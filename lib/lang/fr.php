@@ -1,6 +1,8 @@
 <?php
 /** Français — clé = chaîne source en espagnol (voir lib/i18n.php). %d/%s sont des paramètres sprintf ; garder leur ordre. */
 return [
+'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Même page d\'accueil, mêmes chiffres, une peau différente. Choisissez-en une et appuyez sur « Enregistrer », en bas de l\'onglet ; chacune a un lien pour la voir avant de décider.',
+'Los desplegables se abren aquí mismo y nada se guarda hasta que pulses «Guardar», al final de la pestaña.' => 'Les panneaux s\'ouvrent ici même et rien n\'est enregistré avant que vous n\'appuyiez sur « Enregistrer », en bas de l\'onglet.',
 ' (solo esa página; se guarda aquí). El tema claro/oscuro de arriba se aplica también a estas plantillas.' => ' (cette page seulement ; le choix s\'enregistre ici). Le thème clair/sombre ci-dessus s\'applique aussi à ces gabarits.',
 ' · <a href="/enviar">cambiar enlace</a>' => ' · <a href="/enviar">changer le lien</a>',
 '%d en cola · próximo ciclo en %d min · cada ciclo asciende <b>una</b> a candidatas: la de mayor δ entre las que llevan más de %d min. La estimación supone que no cambian los votos; se recalcula sola cada minuto.' => '%d en file · prochain cycle dans %d min · chaque cycle en fait monter <b>une</b> en Candidates : celle au δ le plus élevé parmi celles de plus de %d min. L\'estimation suppose que les votes ne changent pas ; elle se recalcule chaque minute.',

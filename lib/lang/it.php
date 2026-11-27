@@ -1,6 +1,8 @@
 <?php
 /** Italiano — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; keep their order. */
 return [
+'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Stessa home page, stessi numeri, pelle diversa. Scegline una e premi «Salva», in fondo alla scheda; ognuna ha un link per vederla prima di decidere.',
+'Los desplegables se abren aquí mismo y nada se guarda hasta que pulses «Guardar», al final de la pestaña.' => 'I pannelli si aprono qui e nulla viene salvato finché non premi «Salva», in fondo alla scheda.',
 ' (solo esa página; se guarda aquí). El tema claro/oscuro de arriba se aplica también a estas plantillas.' => ' (solo quella pagina; si salva qui). Il tema chiaro/scuro qui sopra si applica anche a questi stili.',
 ' · <a href="/enviar">cambiar enlace</a>' => ' · <a href="/enviar">cambia link</a>',
 '%d en cola · próximo ciclo en %d min · cada ciclo asciende <b>una</b> a candidatas: la de mayor δ entre las que llevan más de %d min. La estimación supone que no cambian los votos; se recalcula sola cada minuto.' => '%d in coda · prossimo ciclo tra %d min · ogni ciclo ne promuove <b>una</b> a Candidate: quella con il δ più alto tra quelle che hanno più di %d min. La stima presume che i voti non cambino; si ricalcola da sola ogni minuto.',

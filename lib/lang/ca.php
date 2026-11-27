@@ -1,6 +1,8 @@
 <?php
 /** Català — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; keep their order. */
 return [
+'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Mateixa portada, mateixos números, pell diferent. Tria\'n una i prem «Desar» al final de la pestanya; cada una té un enllaç per veure-la abans de decidir.',
+'Los desplegables se abren aquí mismo y nada se guarda hasta que pulses «Guardar», al final de la pestaña.' => 'Els desplegables s\'obren aquí mateix i no es desa res fins que premis «Desar», al final de la pestanya.',
 ' (solo esa página; se guarda aquí). El tema claro/oscuro de arriba se aplica también a estas plantillas.' => ' (només aquesta pàgina; es desa aquí). El tema clar/fosc de dalt s\'aplica també a aquestes plantilles.',
 ' · <a href="/enviar">cambiar enlace</a>' => ' · <a href="/enviar">canviar l\'enllaç</a>',
 '%d en cola · próximo ciclo en %d min · cada ciclo asciende <b>una</b> a candidatas: la de mayor δ entre las que llevan más de %d min. La estimación supone que no cambian los votos; se recalcula sola cada minuto.' => '%d a la cua · proper cicle d\'aquí a %d min · cada cicle en puja <b>una</b> a candidates: la de més δ entre les que porten més de %d min. L\'estimació suposa que no canvien els vots; es recalcula sola cada minut.',

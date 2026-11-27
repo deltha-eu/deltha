@@ -2,6 +2,16 @@
  * flechas sin recargar. Sin JS todo sigue funcionando: las flechas son botones que guardan, y «Guardar» manda el orden del DOM
  * (los input w[] van en el orden de las filas, asi que mover un <li> ya cambia lo que se envia). En movil/tactil el arrastre
  * nativo no va bien: quedan las flechas. */
+/* Sube o baja una fila dentro de su lista (cajas, menú de la izquierda o piezas de un menú) sin recargar: el orden que se
+ * guarda es el del DOM (los input ocultos van en el orden de las filas). Devuelve true si la ha movido. */
+function dddMueve(li, arriba) {
+  var otro = arriba ? li.previousElementSibling : li.nextElementSibling;
+  if (!otro) return false;
+  var ol = li.parentNode;
+  if (arriba) ol.insertBefore(li, otro); else ol.insertBefore(otro, li);
+  return true;
+}
+
 /* Vale para las dos listas de /mi-columna: las cajas de la derecha (#colsel) y el menú de la izquierda (#railsel, migra-213). */
 ['colsel', 'railsel'].forEach(function (id) {
   var ol = document.getElementById(id);
@@ -19,9 +29,7 @@
     }
   }
   function mover(li, arriba) {
-    var otro = arriba ? li.previousElementSibling : li.nextElementSibling;
-    if (!otro) return;
-    if (arriba) ol.insertBefore(li, otro); else ol.insertBefore(otro, li);
+    if (!dddMueve(li, arriba)) return;
     flechas();
     li.classList.add('moved'); setTimeout(function () { li.classList.remove('moved'); }, 350);
   }
@@ -30,7 +38,7 @@
     var b = e.target.closest('.mv button');
     if (!b) return;
     e.preventDefault();
-    mover(b.closest('li'), b.value.indexOf('up:') === 0);
+    mover(b.closest('li'), b.value.indexOf('up:') !== -1);   // up:… (cajas y menús) y rup:… (menú de la izquierda)
   });
   ol.addEventListener('dragstart', function (e) {
     var li = e.target.closest('li');
@@ -70,7 +78,7 @@
   function sincroniza(li, grupo) {
     if (!grupo) return;
     var oculto = li.querySelector('input[type="hidden"]');
-    if (oculto) oculto.name = 'w[' + grupo + '][]';
+    if (oculto) oculto.name = 'mw[' + grupo + '][]';
     var sel = li.querySelector('select');
     if (sel) sel.value = grupo;
     var bs = li.querySelectorAll('.mv button');
@@ -90,6 +98,13 @@
 
   listas.forEach(function (ol) {
     ol.classList.add('dnd');
+    // las flechas mueven la fila sin recargar, igual que en las cajas: se guarda al pulsar «Guardar» (27/11/2026)
+    ol.addEventListener('click', function (e) {
+      var b = e.target.closest('.mv button');
+      if (!b) return;
+      e.preventDefault();
+      if (dddMueve(b.closest('li'), b.value.indexOf('up:') === 0)) flechas();
+    });
     ol.addEventListener('dragstart', function (e) {
       var li = e.target.closest('li');
       if (!li) return;
@@ -145,4 +160,20 @@ if (pista && pista.dataset.t) {
   if (!d) return;
   while (d && d.tagName !== 'DETAILS') d = d.parentElement;
   if (d) d.open = true;
+})();
+
+/* En la pestaña «Aspecto» los bloques plegables («Skin», «Barra lateral y menús») están dentro del único formulario de la
+ * pestaña, que tiene su «Guardar» al final: al guardar se recarga la página y, sin esto, se cerraría lo que estabas tocando.
+ * Se recuerda en esta pestaña del navegador (sessionStorage) cuáles estaban abiertos (27/11/2026). */
+(function () {
+  var cajas = document.querySelectorAll('details.editbox[id]');
+  for (var i = 0; i < cajas.length; i++) {
+    (function (d) {
+      var clave = 'ddd-abierto-' + d.id;
+      try { if (sessionStorage.getItem(clave) === '1') d.open = true; } catch (x) {}
+      d.addEventListener('toggle', function () {
+        try { sessionStorage.setItem(clave, d.open ? '1' : ''); } catch (x) {}
+      });
+    })(cajas[i]);
+  }
 })();

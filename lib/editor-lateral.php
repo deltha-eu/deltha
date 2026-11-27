@@ -2,7 +2,8 @@
 /** lib/editor-lateral.php — el editor de «Barra lateral y menús», sacado de /mi-columna para poder enseñarlo también dentro de
  *  la pestaña «Aspecto» del perfil (27/11/2026) sin cargar otra página. Guarda en users.side_order (cajas de la derecha),
  *  en user_menu (piezas de los menús, migra-216) y en users.rail_order (menú de la izquierda, migra-213). Lo usan /mi-columna
- *  (la página propia sigue existiendo) y /perfil?tab=aspecto (dentro de un <details>).
+ *  (la página propia sigue existiendo, con un formulario por bloque) y /perfil?tab=aspecto (los campos van dentro del único
+ *  formulario de la pestaña: allí no se pintan formularios ni botones de guardar, solo los campos).
  *  $volver = a dónde vuelven los POST, con ?ok=N y su ancla: '/mi-columna' o '/perfil?tab=aspecto'. */
 declare(strict_types=1);
 
@@ -16,109 +17,142 @@ function editor_lateral_url(string $volver, string $extra): string {
     return $volver . (str_contains($volver, '?') ? '&' : '?') . $extra;
 }
 
-/** Guarda lo que llega por POST (cajas, menú de la izquierda o menús) y vuelve a $volver. Sin POST o sin permiso, nada. */
-function editor_lateral_post(string $volver): void {
-    global $pdo;
-    $u = user();
+/** ¿Menús personalizables (interruptor menu_nuevo) o el menú de la izquierda de migra-213? */
+function editor_lateral_menus(): bool { return (string)cfg('menu_nuevo', '0') === '1'; }
+
+/** Guarda las cajas de la derecha (users.side_order): w[] en el orden del DOM y on[k] las marcadas. */
+function editor_lateral_guardar_cajas(): void {
+    global $pdo; $u = user();
     if (!$u || !editor_lateral_puede($u)) return;
     $mods = side_modules();   // las cajas que se pueden marcar
-
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $act = post('act');
-        if ($act === 'rail_restablecer') {
-            try { $pdo->prepare("UPDATE users SET rail_order = NULL WHERE user_id = ?")->execute([(int)$u['user_id']]); } catch (Throwable $e) {}
-            redirect(editor_lateral_url($volver, 'ok=4#menu'));
-        }
-        if ($act === 'rail_guardar') {   // menú de la izquierda: mismo formulario que las cajas (w[] en el orden del DOM, on[k] marcadas)
-            $pz = rail_piezas();
-            $orden = [];
-            foreach ((array)($_POST['w'] ?? []) as $k) { $k = (string)$k; if (isset($pz[$k]) && !in_array($k, $orden, true)) $orden[] = $k; }
-            foreach ($pz as $k => $x) if (!in_array($k, $orden, true)) $orden[] = $k;
-            if (preg_match('/^(up|down):([a-z_]+)$/', post('mv'), $m) && isset($pz[$m[2]])) {
-                $i = array_search($m[2], $orden, true); $j = $m[1] === 'up' ? $i - 1 : $i + 1;
-                if ($i !== false && $j >= 0 && $j < count($orden)) { [$orden[$i], $orden[$j]] = [$orden[$j], $orden[$i]]; }
-            }
-            $csv = implode(',', array_map(fn($k) => (!empty($_POST['on'][$k]) || menu_pieza_fija($k) ? '' : '-') . $k, $orden));   // las fijas no se ocultan
-            try { $pdo->prepare("UPDATE users SET rail_order = ? WHERE user_id = ?")->execute([$csv, (int)$u['user_id']]); } catch (Throwable $e) { /* migra-213 sin aplicar */ }
-            redirect(editor_lateral_url($volver, 'ok=3#menu'));
-        }
-        if ($act === 'menu_guardar') {   // menús personalizables (migra-216): piezas, orden y colocación
-            $grupos = ['principal', 'herramientas', 'usuario'];
-            $vis = []; $orden = ['principal' => [], 'herramientas' => [], 'usuario' => []];
-            foreach ($grupos as $m) {
-                foreach ((array)($_POST['w'][$m] ?? []) as $k) {
-                    $k = (string)$k;
-                    if (!menu_pieza_ubicable($k) || isset($vis[$k])) continue;
-                    $t = (string)($_POST['menu'][$k] ?? $m);
-                    if (!in_array($t, $grupos, true)) $t = $m;
-                    $vis[$k] = !empty($_POST['ver'][$k]);
-                    if (menu_pieza_fija($k)) $vis[$k] = true;   // las «fijas» no se ocultan ni con un POST manipulado (27/11/2026)
-                    $orden[$t][] = $k;
-                }
-            }
-            if (preg_match('/^(up|down):(principal|herramientas|usuario):([a-z_]+)$/', post('mv'), $mm)) {
-                $m = $mm[2]; $k = $mm[3];
-                $i = array_search($k, $orden[$m], true);
-                $j = $mm[1] === 'up' ? (int)$i - 1 : (int)$i + 1;
-                if ($i !== false && $j >= 0 && $j < count($orden[$m])) { [$orden[$m][$i], $orden[$m][$j]] = [$orden[$m][$j], $orden[$m][$i]]; }
-            }
-            $fallo = false;
-            try {
-                $uid = (int)$u['user_id'];
-                $pdo->beginTransaction();
-                // borrar los mismos menús que se van a insertar: si no, la segunda vez choca con la clave primaria
-                // de los grupos que no estaban en la lista (pasó con el menú de la cuenta, 26/11/2026)
-                $in = implode(',', array_fill(0, count($grupos), '?'));
-                $pdo->prepare("DELETE FROM user_menu WHERE user_id = ? AND menu IN ($in)")->execute(array_merge([$uid], $grupos));
-                $ins = $pdo->prepare("INSERT INTO user_menu (user_id, menu, clave, orden, visible) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE orden = VALUES(orden), visible = VALUES(visible)");
-                foreach ($orden as $m => $ks) { $i = 0; foreach ($ks as $k) { $ins->execute([$uid, $m, $k, ++$i, $vis[$k] ? 1 : 0]); } }
-                // espejo en rail_order para la vista lateral (migra-213): el mismo orden, principal primero
-                $actual = rail_orden_actual();
-                $flat = array_merge($orden['principal'], $orden['herramientas']);
-                foreach (DDD_RAIL_ORDEN as $k) if (!in_array($k, $flat, true)) $flat[] = $k;
-                $csv = implode(',', array_map(fn($k) => (($vis[$k] ?? ($actual[$k] ?? true)) ? '' : '-') . $k, $flat));
-                $pdo->prepare("UPDATE users SET rail_order = ? WHERE user_id = ?")->execute([$csv, $uid]);
-                $lugar = (string)post('lugar');
-                $map = $lugar === 'top' ? 'principal=top,herramientas=cuenta,pie=footer' : ($lugar === 'rail' ? 'principal=rail,herramientas=rail,pie=footer' : null);
-                if ($map !== null) $pdo->prepare("UPDATE users SET menu_lugar = ? WHERE user_id = ?")->execute([$map, $uid]);
-                $pdo->commit();
-            } catch (Throwable $e) {
-                if ($pdo->inTransaction()) $pdo->rollBack();
-                $fallo = true;
-                error_log('editor-lateral menu_guardar: ' . $e->getMessage());   // sin esto, un fallo se veía como «Menús guardados»
-            }
-            redirect(editor_lateral_url($volver, 'ok=' . ($fallo ? '7' : '5') . '#menu'));
-        }
-        if ($act === 'menu_restablecer') {
-            try {
-                $pdo->prepare("DELETE FROM user_menu WHERE user_id = ?")->execute([(int)$u['user_id']]);
-                $pdo->prepare("UPDATE users SET menu_lugar = NULL WHERE user_id = ?")->execute([(int)$u['user_id']]);
-            } catch (Throwable $e) {}
-            redirect(editor_lateral_url($volver, 'ok=6#menu'));
-        }
-        if ($act === 'restablecer') {
-            try { $pdo->prepare("UPDATE users SET side_order = NULL WHERE user_id = ?")->execute([(int)$u['user_id']]); } catch (Throwable $e) {}
-            redirect(editor_lateral_url($volver, 'ok=2'));
-        }
-        // orden que llega del formulario (w[] en el orden del DOM) + lo que falte, por si el HTML venía incompleto
-        $orden = [];
-        foreach ((array)($_POST['w'] ?? []) as $k) { $k = (string)$k; if (isset($mods[$k]) && !in_array($k, $orden, true)) $orden[] = $k; }
-        foreach ($mods as $k => $m) if (!in_array($k, $orden, true)) $orden[] = $k;
-        $on = array_values(array_filter($orden, fn($k) => !empty($_POST['on'][$k])));
-        // ↑ / ↓ sin JS: mueve una posición y guarda
-        if (preg_match('/^(up|down):([a-z_]+)$/', post('mv'), $m) && isset($mods[$m[2]])) {
-            $i = array_search($m[2], $orden, true); $j = $m[1] === 'up' ? $i - 1 : $i + 1;
-            if ($i !== false && $j >= 0 && $j < count($orden)) { [$orden[$i], $orden[$j]] = [$orden[$j], $orden[$i]]; }
-            $on = array_values(array_filter($orden, fn($k) => !empty($_POST['on'][$k])));
-        }
-        try { $pdo->prepare("UPDATE users SET side_order = ? WHERE user_id = ?")->execute([implode(',', $on), (int)$u['user_id']]); } catch (Throwable $e) { /* migra-179 sin aplicar */ }
-        redirect(editor_lateral_url($volver, 'ok=1'));
+    // orden que llega del formulario + lo que falte, por si el HTML venía incompleto
+    $orden = [];
+    foreach ((array)($_POST['w'] ?? []) as $k) { $k = (string)$k; if (isset($mods[$k]) && !in_array($k, $orden, true)) $orden[] = $k; }
+    foreach ($mods as $k => $m) if (!in_array($k, $orden, true)) $orden[] = $k;
+    // ↑ / ↓ sin JS: mueve una posición y guarda
+    if (preg_match('/^(up|down):([a-z_]+)$/', post('mv'), $m) && isset($mods[$m[2]])) {
+        $i = array_search($m[2], $orden, true); $j = $m[1] === 'up' ? $i - 1 : $i + 1;
+        if ($i !== false && $j >= 0 && $j < count($orden)) { [$orden[$i], $orden[$j]] = [$orden[$j], $orden[$i]]; }
     }
+    $on = array_values(array_filter($orden, fn($k) => !empty($_POST['on'][$k])));
+    try { $pdo->prepare("UPDATE users SET side_order = ? WHERE user_id = ?")->execute([implode(',', $on), (int)$u['user_id']]); } catch (Throwable $e) { /* migra-179 sin aplicar */ }
+}
+
+/** Guarda el menú de la izquierda (users.rail_order, migra-213): rw[] en el orden del DOM y ron[k] las marcadas. Los campos llevan
+ *  nombre propio (rw/ron, rup/rdown) para que en el «Guardar» único de la pestaña «Aspecto» no se mezclen con los de las
+ *  cajas y los menús, que se envían en el mismo POST y tienen claves parecidas (27/11/2026). */
+function editor_lateral_guardar_rail(): void {
+    global $pdo; $u = user();
+    if (!$u || !editor_lateral_puede($u)) return;
+    $pz = rail_piezas();
+    $orden = [];
+    foreach ((array)($_POST['rw'] ?? []) as $k) { $k = (string)$k; if (isset($pz[$k]) && !in_array($k, $orden, true)) $orden[] = $k; }
+    foreach ($pz as $k => $x) if (!in_array($k, $orden, true)) $orden[] = $k;
+    if (preg_match('/^(rup|rdown):([a-z_]+)$/', post('mv'), $m) && isset($pz[$m[2]])) {
+        $i = array_search($m[2], $orden, true); $j = $m[1] === 'rup' ? $i - 1 : $i + 1;
+        if ($i !== false && $j >= 0 && $j < count($orden)) { [$orden[$i], $orden[$j]] = [$orden[$j], $orden[$i]]; }
+    }
+    $csv = implode(',', array_map(fn($k) => (!empty($_POST['ron'][$k]) || menu_pieza_fija($k) ? '' : '-') . $k, $orden));   // las fijas no se ocultan
+    try { $pdo->prepare("UPDATE users SET rail_order = ? WHERE user_id = ?")->execute([$csv, (int)$u['user_id']]); } catch (Throwable $e) { /* migra-213 sin aplicar */ }
+}
+
+/** Guarda los menús personalizables (migra-216): piezas en mw[grupo][], casillas en ver[k] y destino en menu[k].
+ *  Devuelve false solo si la transacción falló (para no decir «guardado» cuando no lo está). */
+function editor_lateral_guardar_menus(): bool {
+    global $pdo; $u = user();
+    if (!$u || !editor_lateral_puede($u)) return true;
+    $grupos = ['principal', 'herramientas', 'usuario'];
+    $vis = []; $orden = ['principal' => [], 'herramientas' => [], 'usuario' => []];
+    foreach ($grupos as $m) {
+        foreach ((array)($_POST['mw'][$m] ?? []) as $k) {
+            $k = (string)$k;
+            if (!menu_pieza_ubicable($k) || isset($vis[$k])) continue;
+            $t = (string)($_POST['menu'][$k] ?? $m);
+            if (!in_array($t, $grupos, true)) $t = $m;
+            $vis[$k] = !empty($_POST['ver'][$k]);
+            if (menu_pieza_fija($k)) $vis[$k] = true;   // las «fijas» no se ocultan ni con un POST manipulado (27/11/2026)
+            $orden[$t][] = $k;
+        }
+    }
+    if (preg_match('/^(up|down):(principal|herramientas|usuario):([a-z_]+)$/', post('mv'), $mm)) {
+        $m = $mm[2]; $k = $mm[3];
+        $i = array_search($k, $orden[$m], true);
+        $j = $mm[1] === 'up' ? (int)$i - 1 : (int)$i + 1;
+        if ($i !== false && $j >= 0 && $j < count($orden[$m])) { [$orden[$m][$i], $orden[$m][$j]] = [$orden[$m][$j], $orden[$m][$i]]; }
+    }
+    try {
+        $uid = (int)$u['user_id'];
+        $pdo->beginTransaction();
+        // borrar los mismos menús que se van a insertar: si no, la segunda vez choca con la clave primaria
+        // de los grupos que no estaban en la lista (pasó con el menú de la cuenta, 26/11/2026)
+        $in = implode(',', array_fill(0, count($grupos), '?'));
+        $pdo->prepare("DELETE FROM user_menu WHERE user_id = ? AND menu IN ($in)")->execute(array_merge([$uid], $grupos));
+        $ins = $pdo->prepare("INSERT INTO user_menu (user_id, menu, clave, orden, visible) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE orden = VALUES(orden), visible = VALUES(visible)");
+        foreach ($orden as $m => $ks) { $i = 0; foreach ($ks as $k) { $ins->execute([$uid, $m, $k, ++$i, $vis[$k] ? 1 : 0]); } }
+        // espejo en rail_order para la vista lateral (migra-213): el mismo orden, principal primero
+        $actual = rail_orden_actual();
+        $flat = array_merge($orden['principal'], $orden['herramientas']);
+        foreach (DDD_RAIL_ORDEN as $k) if (!in_array($k, $flat, true)) $flat[] = $k;
+        $csv = implode(',', array_map(fn($k) => (($vis[$k] ?? ($actual[$k] ?? true)) ? '' : '-') . $k, $flat));
+        $pdo->prepare("UPDATE users SET rail_order = ? WHERE user_id = ?")->execute([$csv, $uid]);
+        $lugar = (string)post('lugar');
+        $map = $lugar === 'top' ? 'principal=top,herramientas=cuenta,pie=footer' : ($lugar === 'rail' ? 'principal=rail,herramientas=rail,pie=footer' : null);
+        if ($map !== null) $pdo->prepare("UPDATE users SET menu_lugar = ? WHERE user_id = ?")->execute([$map, $uid]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('editor-lateral menu_guardar: ' . $e->getMessage());   // sin esto, un fallo se veía como «Menús guardados»
+        return false;
+    }
+    return true;
+}
+
+/** «Volver al orden de Deltha» de lo que se pida: 'cajas', 'rail' o 'menus'. Vuelve a $volver con su aviso. */
+function editor_lateral_restablecer(string $que, string $volver): void {
+    global $pdo; $u = user();
+    if (!$u || !editor_lateral_puede($u)) return;
+    if ($que === 'cajas') {
+        try { $pdo->prepare("UPDATE users SET side_order = NULL WHERE user_id = ?")->execute([(int)$u['user_id']]); } catch (Throwable $e) {}
+        redirect(editor_lateral_url($volver, 'ok=2'));
+    }
+    if ($que === 'rail') {
+        try { $pdo->prepare("UPDATE users SET rail_order = NULL WHERE user_id = ?")->execute([(int)$u['user_id']]); } catch (Throwable $e) {}
+        redirect(editor_lateral_url($volver, 'ok=4#menu'));
+    }
+    if ($que === 'menus') {
+        try {
+            $pdo->prepare("DELETE FROM user_menu WHERE user_id = ?")->execute([(int)$u['user_id']]);
+            $pdo->prepare("UPDATE users SET menu_lugar = NULL WHERE user_id = ?")->execute([(int)$u['user_id']]);
+        } catch (Throwable $e) {}
+        redirect(editor_lateral_url($volver, 'ok=6#menu'));
+    }
+}
+
+/** El «Guardar» único de la pestaña «Aspecto»: las cajas y los menús (o el menú de la izquierda) de una vez.
+ *  Devuelve true si los menús no se pudieron guardar. */
+function editor_lateral_guardar_todo(): bool {
+    if (!editor_lateral_puede()) return false;
+    editor_lateral_guardar_cajas();
+    if (editor_lateral_menus()) return !editor_lateral_guardar_menus();
+    editor_lateral_guardar_rail();
+    return false;
+}
+
+/** /mi-columna: cada bloque de la página tiene su propio formulario y su propio act. Sin POST o sin permiso, nada. */
+function editor_lateral_post(string $volver): void {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !editor_lateral_puede()) return;
+    $act = post('act');
+    if ($act === 'guardar')          { editor_lateral_guardar_cajas(); redirect(editor_lateral_url($volver, 'ok=1')); }
+    if ($act === 'rail_guardar')     { editor_lateral_guardar_rail(); redirect(editor_lateral_url($volver, 'ok=3#menu')); }
+    if ($act === 'menu_guardar')     redirect(editor_lateral_url($volver, 'ok=' . (editor_lateral_guardar_menus() ? '5' : '7') . '#menu'));
+    if ($act === 'restablecer')      editor_lateral_restablecer('cajas', $volver);
+    if ($act === 'rail_restablecer') editor_lateral_restablecer('rail', $volver);
+    if ($act === 'menu_restablecer') editor_lateral_restablecer('menus', $volver);
 }
 
 /** Pinta el editor: avisos de «sin distracciones», cajas de la derecha y menús (o el menú de la izquierda). Si la cuenta no
  *  puede personalizar, enseña cómo están las cajas y deja los ajustes de lectura. */
-function editor_lateral_html(string $volver): void {
+function editor_lateral_html(string $volver, bool $campos = false): void {
     global $pdo;
     $u = user();
     $puede = editor_lateral_puede($u);
@@ -139,23 +173,24 @@ function editor_lateral_html(string $volver): void {
 
     /** «Sin distracciones» y «modo hacker»: son preferencias del navegador (cookie), no de la cuenta, porque dependen de la
      *  pantalla; aquí se ofrecen igual que en el rail porque con el menú en la barra superior el rail no está (26/11/2026). */
-    $prefOpts = function (): void {
+    $prefOpts = function () use ($campos): void {
         $fz = foco_pref();
         $hk = hacker();
-        echo '<form class="plain" method="get" action="/cambiar-skin">';
+        echo $campos ? '<div class="colsolo">' : '<div>';
         echo '<h3 class="sec grupo" id="lectura">' . t('Sin distracciones') . '</h3>';
         echo '<p class="notice ayuda">' . t('Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.') . '</p>';
-        echo '<div class="skinlist seg">';
+        // se cambian al pulsar (enlace a /cambiar-skin, que vuelve aquí): así no hace falta otro botón de guardar (27/11/2026)
+        echo '<p class="prefseg">';
         foreach ([['', t('Solo en Foros')], ['1', t('Siempre')], ['0', t('Nunca')]] as [$v, $lbl]) {   // pares y no claves: PHP convierte '1' y '0' en enteros
-            echo '<div class="sk"><label><input type="radio" name="z" value="' . $v . '"' . ($v === $fz ? ' checked' : '') . '><span><b>' . h($lbl) . '</b></span></label></div>';
+            echo $v === $fz ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?z=' . $v . '">' . h($lbl) . '</a>';
         }
-        echo '</div>';
+        echo '</p>';
         if ($hk) echo '<p class="notice">' . t('Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.') . '</p>';
-        echo '<h4>' . t('Modo hacker') . '</h4><div class="skinlist seg">';
+        echo '<h4>' . t('Modo hacker') . '</h4><p class="prefseg">';
         foreach ([['1', t('Activo')], ['0', t('Apagado')]] as [$v, $lbl]) {
-            echo '<div class="sk"><label><input type="radio" name="k" value="' . $v . '"' . (($v === '1') === $hk ? ' checked' : '') . '><span><b>' . h($lbl) . '</b></span></label></div>';
+            echo ($v === '1') === $hk ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?k=' . $v . '">' . h($lbl) . '</a>';
         }
-        echo '</div><p class="colbtns"><button>' . t('Guardar') . '</button></p></form>';
+        echo '</p></div>';
     };
 
     $propio = side_user_order();            // null = sin elegir
@@ -175,7 +210,9 @@ function editor_lateral_html(string $volver): void {
     $max = side_max();
     if ($max > 0 && count($sel) > $max) echo "<p class=\"notice\">" . h(t('Has marcado %d cajas y solo se pintan las %d primeras: las demás no salen hasta que las subas o quites otras.', count($sel), $max)) . "</p>";               // lo marcado, en orden; debajo el resto sin marcar
     $lista = $sel; foreach ($mods as $k => $m) if (!in_array($k, $lista, true)) $lista[] = $k;
-    echo "<form class=\"plain colform\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"guardar\">";
+    // En /mi-columna cada bloque tiene su formulario; dentro de «Aspecto» no hay ninguno: los campos van en el de la pestaña,
+    // que tiene un solo «Guardar» al final (27/11/2026).
+    echo $campos ? '<div class="colform colsolo">' : "<form class=\"plain colform\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"guardar\">";
     echo "<ol class=\"colsel\" id=\"colsel\">";
     $n = count($lista); $i = 0;
     foreach ($lista as $k) {
@@ -188,10 +225,10 @@ function editor_lateral_html(string $volver): void {
     echo "</ol>";
     $pista = t('Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna se pinta en pantallas anchas; ahora mismo la tuya mide %d px.');
     echo '<small class="hint"><span id="pista" data-t="' . h($pista) . '">' . h(str_replace('%d', '—', $pista)) . '</span>' . ($max > 0 ? " " . h(t('Se pintan como mucho %d cajas, las primeras de la lista.', $max)) : '') . '</small>';
-    echo "<p class=\"colbtns\"><button>" . t('Guardar') . "</button>" . ($propio !== null ? " <button class=\"link\" name=\"act\" value=\"restablecer\">" . t('Volver al orden de Deltha') . "</button>" : '') . "</p></form>";
+    echo "<p class=\"colbtns\">" . ($campos ? '' : "<button>" . t('Guardar') . "</button>") . ($propio !== null ? " <button class=\"link\" name=\"" . ($campos ? 'reset' : 'act') . "\" value=\"restablecer\">" . t('Volver al orden de Deltha') . "</button>" : '') . "</p>" . ($campos ? '</div>' : '</form>');
 
     // ---- menús personalizables (migra-216) o, si el interruptor está apagado, el menú de la izquierda de migra-213
-    $menuNuevo = (string)cfg('menu_nuevo', '0') === '1';
+    $menuNuevo = editor_lateral_menus();
     if ($menuNuevo) {
         $pz = menu_piezas();
         $lay = menu_layout() ?? [];
@@ -200,7 +237,7 @@ function editor_lateral_html(string $volver): void {
         echo "<h3 class=\"sec grupo\" id=\"menu\">" . t('Menús') . "</h3>";
         echo "<p class=\"notice ayuda\" data-k=\"mi-menu-nuevo\">" . t('Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.') . "</p>";
         if ($okMenu) echo "<p class=\"notice\">" . h($okMenu) . "</p>";
-        echo "<form class=\"plain colform\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"menu_guardar\">";
+        echo $campos ? '<div class="colform colsolo">' : "<form class=\"plain colform\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"menu_guardar\">";
         if (in_array('top', $ubic, true) && in_array('rail', $ubic, true)) {
             $lugar = (string)($lay['principal'] ?? 'rail');
             echo "<label>" . t('Colocación del menú') . "</label><div class=\"skinlist seg\">";
@@ -225,7 +262,7 @@ function editor_lateral_html(string $volver): void {
             foreach ($cl as $k => $ver) {
                 if (!isset($pz[$k])) continue;
                 $i++;
-                echo "<li draggable=\"true\" data-k=\"$k\"><input type=\"hidden\" name=\"w[$m][]\" value=\"$k\">"
+                echo "<li draggable=\"true\" data-k=\"$k\"><input type=\"hidden\" name=\"mw[$m][]\" value=\"$k\">"
                    . "<span class=\"grip\" aria-hidden=\"true\" title=\"" . h(t('arrastra para ordenar')) . "\">⋮⋮</span>"
                    . $casilla($k, $ver)
                    . "<select name=\"menu[$k]\" aria-label=\"" . h(t('Menú')) . "\">";
@@ -246,7 +283,7 @@ function editor_lateral_html(string $volver): void {
             foreach ($cl as $k => $ver) {
                 if (!isset($pz[$k])) continue;
                 $i++;
-                echo "<li draggable=\"true\" data-k=\"$k\"><input type=\"hidden\" name=\"w[usuario][]\" value=\"$k\">"
+                echo "<li draggable=\"true\" data-k=\"$k\"><input type=\"hidden\" name=\"mw[usuario][]\" value=\"$k\">"
                    . "<span class=\"grip\" aria-hidden=\"true\" title=\"" . h(t('arrastra para ordenar')) . "\">⋮⋮</span>"
                    . $casilla($k, $ver)
                    . "<select name=\"menu[$k]\" aria-label=\"" . h(t('Menú')) . "\">";
@@ -259,7 +296,7 @@ function editor_lateral_html(string $volver): void {
             }
             echo "</ol><small class=\"hint\">" . t('Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.') . "</small>";
         }
-        echo "<p class=\"colbtns\"><button>" . t('Guardar') . "</button> <button class=\"link\" name=\"act\" value=\"menu_restablecer\">" . t('Volver al orden de Deltha') . "</button></p></form>";
+        echo "<p class=\"colbtns\">" . ($campos ? '' : "<button>" . t('Guardar') . "</button> ") . "<button class=\"link\" name=\"" . ($campos ? 'reset' : 'act') . "\" value=\"menu_restablecer\">" . t('Volver al orden de Deltha') . "</button></p>" . ($campos ? '</div>' : '</form>');
     } else {
     $pz = rail_piezas();
     $rpropio = rail_user_order();
@@ -267,21 +304,22 @@ function editor_lateral_html(string $volver): void {
     echo "<h3 class=\"sec grupo\" id=\"menu\">" . t('Menú de la izquierda') . "</h3>";
     echo "<p class=\"notice ayuda\" data-k=\"mi-menu\">" . t('El menú de la izquierda (solo en pantallas anchas) se ordena igual: arrastra o usa las flechas, y desmarca lo que no quieras ver. En el móvil no cambia nada.') . "</p>";
     if ($okMenu) echo "<p class=\"notice\">" . h($okMenu) . "</p>";
-    echo "<form class=\"plain colform\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"rail_guardar\">";
+    echo $campos ? '<div class="colform colsolo">' : "<form class=\"plain colform\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"rail_guardar\">";
     echo "<ol class=\"colsel\" id=\"railsel\">";
     $n = count($rord); $i = 0;
     foreach ($rord as $k => $ver) {
         $i++;
-        // las piezas fijas van con la casilla bloqueada y un campo oculto detrás (un checkbox deshabilitado no se envía)
+        // las piezas fijas van con la casilla bloqueada y un campo oculto detrás (un checkbox deshabilitado no se envía).
+        // Los nombres (rw/ron, rup/rdown) son propios para no mezclarse con las cajas en el «Guardar» de la pestaña (27/11/2026).
         $fija = menu_pieza_fija($k);
-        echo "<li draggable=\"true\" data-k=\"$k\"><input type=\"hidden\" name=\"w[]\" value=\"$k\">"
+        echo "<li draggable=\"true\" data-k=\"$k\"><input type=\"hidden\" name=\"rw[]\" value=\"$k\">"
            . "<span class=\"grip\" aria-hidden=\"true\" title=\"" . h(t('arrastra para ordenar')) . "\">⋮⋮</span>"
-           . "<label" . ($fija ? " title=\"" . h(t('Esta pieza no se puede ocultar; sí mover.')) . "\"" : '') . "><input type=\"checkbox\" name=\"on[$k]\" value=\"1\""
+           . "<label" . ($fija ? " title=\"" . h(t('Esta pieza no se puede ocultar; sí mover.')) . "\"" : '') . "><input type=\"checkbox\" name=\"ron[$k]\" value=\"1\""
            . ($fija ? ' checked disabled' : ($ver ? ' checked' : '')) . "> <span><b>" . h($pz[$k][0]) . "</b></span></label>"
-           . ($fija ? "<input type=\"hidden\" name=\"on[$k]\" value=\"1\">" : '')
-           . "<span class=\"mv\"><button name=\"mv\" value=\"up:$k\" title=\"" . h(t('subir')) . "\"" . ($i === 1 ? ' disabled' : '') . ">" . icon('up') . "</button><button name=\"mv\" value=\"down:$k\" title=\"" . h(t('bajar')) . "\"" . ($i === $n ? ' disabled' : '') . ">" . icon('down') . "</button></span></li>";
+           . ($fija ? "<input type=\"hidden\" name=\"ron[$k]\" value=\"1\">" : '')
+           . "<span class=\"mv\"><button name=\"mv\" value=\"rup:$k\" title=\"" . h(t('subir')) . "\"" . ($i === 1 ? ' disabled' : '') . ">" . icon('up') . "</button><button name=\"mv\" value=\"rdown:$k\" title=\"" . h(t('bajar')) . "\"" . ($i === $n ? ' disabled' : '') . ">" . icon('down') . "</button></span></li>";
     }
     echo "</ol>";
-    echo "<p class=\"colbtns\"><button>" . t('Guardar') . "</button>" . ($rpropio !== null ? " <button class=\"link\" name=\"act\" value=\"rail_restablecer\">" . t('Volver al orden de Deltha') . "</button>" : '') . "</p></form>";
+    echo "<p class=\"colbtns\">" . ($campos ? '' : "<button>" . t('Guardar') . "</button>") . ($rpropio !== null ? " <button class=\"link\" name=\"" . ($campos ? 'reset' : 'act') . "\" value=\"rail_restablecer\">" . t('Volver al orden de Deltha') . "</button>" : '') . "</p>" . ($campos ? '</div>' : '</form>');
     }
 }

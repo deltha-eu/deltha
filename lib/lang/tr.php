@@ -1,6 +1,8 @@
 <?php
 /** Türkçe — clave = cadena fuente en español (ver lib/i18n.php). %d/%s son marcadores de sprintf; si cambia el orden, van numerados (%1$s). */
 return [
+'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Aynı ana sayfa, aynı sayılar, farklı bir görünüm. Birini seç ve sekmenin altındaki «Kaydet» düğmesine bas; her birinde karar vermeden önce görmek için bir bağlantı var.',
+'Los desplegables se abren aquí mismo y nada se guarda hasta que pulses «Guardar», al final de la pestaña.' => 'Paneller tam burada açılır ve sekmenin altındaki «Kaydet» düğmesine basana kadar hiçbir şey kaydedilmez.',
 ' (solo esa página; se guarda aquí). El tema claro/oscuro de arriba se aplica también a estas plantillas.' => ' (yalnızca o sayfa; burada kaydedilir). Yukarıdaki açık/koyu tema bu şablonlar için de geçerlidir.',
 ' · <a href="/enviar">cambiar enlace</a>' => ' · <a href="/enviar">bağlantıyı değiştir</a>',
 '%d en cola · próximo ciclo en %d min · cada ciclo asciende <b>una</b> a candidatas: la de mayor δ entre las que llevan más de %d min. La estimación supone que no cambian los votos; se recalcula sola cada minuto.' => '%d kuyrukta · sonraki döngüye %d dk · her döngü <b>bir</b> gönderiyi adaylara yükseltir: %d dakikadan eski olanlar arasında δ değeri en yüksek olanı. Tahmin, oyların değişmediğini varsayar; her dakika kendiliğinden yeniden hesaplanır.',

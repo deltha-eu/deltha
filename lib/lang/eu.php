@@ -1,6 +1,8 @@
 <?php
 /** Euskara — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; numbered forms (%1$s) are used where Basque reorders them. */
 return [
+'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Portada bera, zenbaki berak, azal desberdina. Aukeratu bat eta sakatu «Gorde» fitxaren amaieran; bakoitzak esteka bat du erabaki aurretik ikusteko.',
+'Los desplegables se abren aquí mismo y nada se guarda hasta que pulses «Guardar», al final de la pestaña.' => 'Erlaitzak hemen bertan irekitzen dira eta ez da ezer gordeko fitxaren amaierako «Gorde» sakatu arte.',
 ' (solo esa página; se guarda aquí). El tema claro/oscuro de arriba se aplica también a estas plantillas.' => ' (orri horretan bakarrik; hemen gordetzen da). Goiko gai argia/iluna txantiloi hauei ere aplikatzen zaie.',
 ' · <a href="/enviar">cambiar enlace</a>' => ' · <a href="/enviar">esteka aldatu</a>',
 '%d en cola · próximo ciclo en %d min · cada ciclo asciende <b>una</b> a candidatas: la de mayor δ entre las que llevan más de %d min. La estimación supone que no cambian los votos; se recalcula sola cada minuto.' => '%d ilaran · hurrengo zikloa %d min barru · ziklo bakoitzean <b>bat</b> igotzen da hautagaietara: %d min baino gehiago daramatenen arteko δ handienekoa. Kalkuluak botoak aldatzen ez direla suposatzen du; minutuero berritzen da bere kabuz.',

@@ -1,6 +1,8 @@
 <?php
 /** Galego — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; keep their order. */
 return [
+'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Mesma portada, mesmos números, pel diferente. Escolle unha e preme «Gardar» ao final da pestana; cada unha ten unha ligazón para vela antes de decidir.',
+'Los desplegables se abren aquí mismo y nada se guarda hasta que pulses «Guardar», al final de la pestaña.' => 'Os despregables ábrense aquí mesmo e non se garda nada ata que premas «Gardar», ao final da pestana.',
 ' (solo esa página; se guarda aquí). El tema claro/oscuro de arriba se aplica también a estas plantillas.' => ' (só esa páxina; gárdase aquí). O tema claro/escuro de arriba aplícase tamén a estes modelos.',
 ' · <a href="/enviar">cambiar enlace</a>' => ' · <a href="/enviar">cambiar a ligazón</a>',
 '%d en cola · próximo ciclo en %d min · cada ciclo asciende <b>una</b> a candidatas: la de mayor δ entre las que llevan más de %d min. La estimación supone que no cambian los votos; se recalcula sola cada minuto.' => '%d na cola · próximo ciclo en %d min · cada ciclo ascende <b>unha</b> a candidatas: a de maior δ entre as que levan máis de %d min. A estimación supón que non cambian os votos; recalcúlase soa cada minuto.',
