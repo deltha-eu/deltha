@@ -1,6 +1,10 @@
 <?php
 /** Català — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; keep their order. */
 return [
+'Sí' => 'Sí',
+'La de la comunidad/medio' => 'La de la comunitat/mitjà',
+'La mía' => 'La meva',
+'Los recuadros grises que explican cada página. Cada uno se puede cerrar con su ×; apagados, no sale ninguno.' => 'Els requadres grisos que expliquen cada pàgina. Cada un es pot tancar amb la seva ×; apagats, no en surt cap.',
 'Para pantallas de 2400 px o más: la columna de texto se ensancha y la de la derecha se desdobla en dos, con todas las cajas a la vista sin bajar. En pantallas menores no cambia nada; se guarda en este navegador, no en la cuenta.' => 'Per a pantalles de 2400 px o més: la columna de text s\'eixampla i la de la dreta es desdobla en dues, amb totes les caixes a la vista sense baixar. En pantalles més petites no canvia res; es desa en aquest navegador, no al compte.',
 'Automático' => 'Automàtic',
 'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Mateixa portada, mateixos números, pell diferent. Tria\'n una i prem «Desar» al final de la pestanya; cada una té un enllaç per veure-la abans de decidir.',

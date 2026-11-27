@@ -1,6 +1,10 @@
 <?php
 /** English — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; keep their order. */
 return [
+'Sí' => 'Yes',
+'La de la comunidad/medio' => 'The community\'s/source\'s',
+'La mía' => 'Mine',
+'Los recuadros grises que explican cada página. Cada uno se puede cerrar con su ×; apagados, no sale ninguno.' => 'The grey boxes that explain each page. Each one can be closed with its ×; switched off, none of them show.',
 'Para pantallas de 2400 px o más: la columna de texto se ensancha y la de la derecha se desdobla en dos, con todas las cajas a la vista sin bajar. En pantallas menores no cambia nada; se guarda en este navegador, no en la cuenta.' => 'For screens 2400 px or wider: the text column grows and the right-hand one splits in two, with every box in sight without scrolling. On smaller screens nothing changes; it is saved in this browser, not in the account.',
 'Automático' => 'Automatic',
 'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Same front page, same numbers, a different skin. Pick one and press «Save» at the bottom of the tab; each one has a link to see it before you decide.',

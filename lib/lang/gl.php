@@ -1,6 +1,10 @@
 <?php
 /** Galego — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; keep their order. */
 return [
+'Sí' => 'Si',
+'La de la comunidad/medio' => 'A da comunidade/medio',
+'La mía' => 'A miña',
+'Los recuadros grises que explican cada página. Cada uno se puede cerrar con su ×; apagados, no sale ninguno.' => 'Os recadros grises que explican cada páxina. Cada un pódese pechar coa súa ×; apagados, non sae ningún.',
 'Para pantallas de 2400 px o más: la columna de texto se ensancha y la de la derecha se desdobla en dos, con todas las cajas a la vista sin bajar. En pantallas menores no cambia nada; se guarda en este navegador, no en la cuenta.' => 'Para pantallas de 2400 px ou máis: a columna de texto ensánchase e a da dereita desdóbrase en dúas, con todas as caixas á vista sen baixar. En pantallas máis pequenas non cambia nada; gárdase neste navegador, non na conta.',
 'Automático' => 'Automático',
 'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Mesma portada, mesmos números, pel diferente. Escolle unha e preme «Gardar» ao final da pestana; cada unha ten unha ligazón para vela antes de decidir.',

@@ -40,12 +40,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try { $pdo->prepare("UPDATE users SET twofa = ? WHERE user_id = ?")->execute([post('twofa') === '1' ? 1 : 0, $u['user_id']]); } catch (Throwable $e) { /* migra-095 sin aplicar */ }
             redirect('/perfil?tab=perfil&ok=guardado');
         }
-    } elseif ($act === 'aspecto') {   // tema, skin, plantilla propia en comunidades y fuentes, avisos de ayuda y el editor de la barra lateral
+    } elseif ($act === 'aspecto') {   // skin, y las cajas y menús del editor (tema, plantilla, avisos, sin distracciones y modo hacker se guardan al pulsar)
         if (isset($_POST['theme'])) save_theme_pref(post('theme'));   // el tema se cambia con enlaces; queda por si llega un formulario antiguo
         if (isset($_POST['skin'])) save_skin_pref(post('skin'));   // la skin se elige en un desplegable de la pestaña (27/11/2026)
-        try { $pdo->prepare("UPDATE users SET skin_propio = ? WHERE user_id = ?")->execute([post('skin_propio') === '1' ? 1 : 0, $u['user_id']]); } catch (Throwable $e) { /* migra-143 sin aplicar */ }
-        // avisos de ayuda (migra-181): desmarcada = apagados todos ('*'); marcada = encendidos, y de paso vuelven los cerrados uno a uno
-        if (post('help_on') === '1') { if (ayuda_apagada() || !empty($_POST['help_reset'])) ayuda_guardar([]); } else ayuda_guardar(['*']);
         // un solo «Guardar» al final: con lo de arriba se guardan también las cajas de la derecha y los menús
         // («Volver al orden de Deltha» son botones del mismo formulario y llegan como reset=; redirigen y terminan)
         $reset = ['restablecer' => 'cajas', 'rail_restablecer' => 'rail', 'menu_restablecer' => 'menus'][(string)post('reset')] ?? '';
@@ -117,10 +114,19 @@ foreach (['auto' => t('Automático'), 'light' => t('Claro'), 'dark' => t('Oscuro
     echo $th === $k ? '<b>' . h($v) . '</b>' : '<a href="/cambiar-skin?t=' . $k . '">' . h($v) . '</a>';
 }
 echo "</p>";
-// plantilla en comunidades y fuentes con la suya (migra-143) y avisos de ayuda: van antes de la lista de skins, que es larga
+// plantilla en comunidades y fuentes con la suya (migra-143) y avisos de ayuda: se cambian al pulsar, como el tema
 $sp = !empty($u['skin_propio']);
-echo "<label>" . t('Plantilla en comunidades y fuentes') . "</label><p class=\"radios\"><label><input type=\"radio\" name=\"skin_propio\" value=\"0\"" . (!$sp ? ' checked' : '') . "> " . t('Verlas como las diseñó quien las creó') . "</label><br><label><input type=\"radio\" name=\"skin_propio\" value=\"1\"" . ($sp ? ' checked' : '') . "> " . t('Usar siempre la mía') . "</label></p><small class=\"hint\">" . t('Algunas comunidades y medios se ven con su propia plantilla. Desde la cabecera de cada una puedes cambiar esto en cualquier momento.') . "</small>";
-echo "<label id=\"avisos\"><input type=\"checkbox\" name=\"help_on\" value=\"1\"" . (ayuda_apagada() ? '' : ' checked') . "> " . t('Avisos de ayuda') . "</label><small class=\"hint\">" . t('Los recuadros grises que explican cada página. Cada uno se puede cerrar con su ×; desmarca esto para que no salga ninguno.') . (count(ayuda_ocultos()) && !ayuda_apagada() ? " <label class=\"inl\"><input type=\"checkbox\" name=\"help_reset\" value=\"1\"> " . t('Volver a mostrar los %d que cerré', count(ayuda_ocultos())) . "</label>" : '') . "</small>";
+$apagada = ayuda_apagada();
+echo "<label>" . t('Plantilla en comunidades y fuentes') . "</label><p class=\"prefseg\">";
+foreach ([['0', t('La de la comunidad/medio')], ['1', t('La mía')]] as [$v, $lbl]) {
+    echo ($v === '1') === $sp ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?p=' . $v . '">' . h($lbl) . '</a>';
+}
+echo '</p><small class="hint">' . t('Algunas comunidades y medios se ven con su propia plantilla. Desde la cabecera de cada una puedes cambiar esto en cualquier momento.') . "</small>";
+echo '<label id="avisos">' . t('Avisos de ayuda') . '</label><p class="prefseg">';
+foreach ([['1', t('Sí')], ['0', t('No')]] as [$v, $lbl]) {
+    echo ($v === '1') === !$apagada ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?a=' . $v . '">' . h($lbl) . '</a>';
+}
+echo '</p><small class="hint">' . t('Los recuadros grises que explican cada página. Cada uno se puede cerrar con su ×; apagados, no sale ninguno.') . (count(ayuda_ocultos()) && !$apagada ? ' <a href="/cambiar-skin?a=1">' . t('Volver a mostrar los %d que cerré', count(ayuda_ocultos())) . '</a>' : '') . "</small>";
 // «Sin distracciones» y «modo hacker»: son del navegador, no de la cuenta; se cambian al pulsar. Van aquí, encima de las skins,
 // que es donde se buscan (con la skin JSS el menú está en la barra superior y no hay rail) (27/11/2026)
 editor_lateral_prefs(true);

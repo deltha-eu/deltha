@@ -1,6 +1,10 @@
 <?php
 /** Français — clé = chaîne source en espagnol (voir lib/i18n.php). %d/%s sont des paramètres sprintf ; garder leur ordre. */
 return [
+'Sí' => 'Oui',
+'La de la comunidad/medio' => 'Celle de la communauté/du média',
+'La mía' => 'La mienne',
+'Los recuadros grises que explican cada página. Cada uno se puede cerrar con su ×; apagados, no sale ninguno.' => 'Les encadrés gris qui expliquent chaque page. Chacun se ferme avec son × ; éteints, aucun ne s\'affiche.',
 'Para pantallas de 2400 px o más: la columna de texto se ensancha y la de la derecha se desdobla en dos, con todas las cajas a la vista sin bajar. En pantallas menores no cambia nada; se guarda en este navegador, no en la cuenta.' => 'Pour les écrans de 2400 px ou plus : la colonne de texte s\'élargit et celle de droite se dédouble, avec toutes les boîtes visibles sans défiler. Sur les écrans plus petits rien ne change ; c\'est enregistré dans ce navigateur, pas dans le compte.',
 'Automático' => 'Automatique',
 'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Même page d\'accueil, mêmes chiffres, une peau différente. Choisissez-en une et appuyez sur « Enregistrer », en bas de l\'onglet ; chacune a un lien pour la voir avant de décider.',

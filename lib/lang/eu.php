@@ -1,6 +1,10 @@
 <?php
 /** Euskara — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; numbered forms (%1$s) are used where Basque reorders them. */
 return [
+'Sí' => 'Bai',
+'La de la comunidad/medio' => 'Komunitatearen/medioaren',
+'La mía' => 'Nirea',
+'Los recuadros grises que explican cada página. Cada uno se puede cerrar con su ×; apagados, no sale ninguno.' => 'Orri bakoitza azaltzen duten karratu grisak. Bakoitza bere ×-ekin itxi daiteke; itzalita, bat ere ez da agertzen.',
 'Para pantallas de 2400 px o más: la columna de texto se ensancha y la de la derecha se desdobla en dos, con todas las cajas a la vista sin bajar. En pantallas menores no cambia nada; se guarda en este navegador, no en la cuenta.' => '2400 px edo gehiagoko pantailentzat: testu-zutabea zabaldu egiten da eta eskuinekoa bitan banatzen da, kaxa guztiak jaitsi gabe ikusteko. Pantaila txikiagoetan ez da ezer aldatzen; nabigatzaile honetan gordetzen da, ez kontuan.',
 'Automático' => 'Automatikoa',
 'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Portada bera, zenbaki berak, azal desberdina. Aukeratu bat eta sakatu «Gorde» fitxaren amaieran; bakoitzak esteka bat du erabaki aurretik ikusteko.',
