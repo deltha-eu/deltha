@@ -1,6 +1,7 @@
 <?php
 /** Italiano — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; keep their order. */
 return [
+'Automático' => 'Automatico',
 'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Stessa home page, stessi numeri, pelle diversa. Scegline una e premi «Salva», in fondo alla scheda; ognuna ha un link per vederla prima di decidere.',
 'Los desplegables se abren aquí mismo y nada se guarda hasta que pulses «Guardar», al final de la pestaña.' => 'I pannelli si aprono qui e nulla viene salvato finché non premi «Salva», in fondo alla scheda.',
 ' (solo esa página; se guarda aquí). El tema claro/oscuro de arriba se aplica también a estas plantillas.' => ' (solo quella pagina; si salva qui). Il tema chiaro/scuro qui sopra si applica anche a questi stili.',

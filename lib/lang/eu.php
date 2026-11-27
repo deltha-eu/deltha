@@ -1,6 +1,7 @@
 <?php
 /** Euskara — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; numbered forms (%1$s) are used where Basque reorders them. */
 return [
+'Automático' => 'Automatikoa',
 'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Portada bera, zenbaki berak, azal desberdina. Aukeratu bat eta sakatu «Gorde» fitxaren amaieran; bakoitzak esteka bat du erabaki aurretik ikusteko.',
 'Los desplegables se abren aquí mismo y nada se guarda hasta que pulses «Guardar», al final de la pestaña.' => 'Erlaitzak hemen bertan irekitzen dira eta ez da ezer gordeko fitxaren amaierako «Gorde» sakatu arte.',
 ' (solo esa página; se guarda aquí). El tema claro/oscuro de arriba se aplica también a estas plantillas.' => ' (orri horretan bakarrik; hemen gordetzen da). Goiko gai argia/iluna txantiloi hauei ere aplikatzen zaie.',

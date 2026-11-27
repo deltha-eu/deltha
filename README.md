@@ -371,7 +371,9 @@ defecto `perfil`) y cada guardado hace un `UPDATE` parcial: cambiar el tema no t
 
 - **Mi perfil**: foto, nombre, frase y «mostrar en mi ficha los medios y substacks que sigo»; debajo, el bloque **Acceso**
   (verificación en dos pasos) y el bloque **Cuenta y baja** («Borrar mi cuenta», mismo formulario `/baja` y misma ancla `#baja`).
-- **Aspecto**: tema, «plantilla en comunidades y fuentes», avisos de ayuda (con el «volver a mostrar los N que cerré»),
+- **Aspecto**: tema —**Automático · Claro · Oscuro**, con el mismo mecanismo que los dos modos de lectura: enlaces a
+  `/cambiar-skin?t=…` que guardan al pulsar—, «plantilla en comunidades y fuentes», avisos de ayuda (con el «volver a
+  mostrar los N que cerré»),
   **«Sin distracciones»** y **«modo hacker»** —del navegador, con enlaces a `/cambiar-skin?z=…`/`?k=…` que guardan al
   pulsar: `editor_lateral_prefs()`— y, al final, la skin y el editor. La skin se elige en un **desplegable «Skin»** con la lista de siempre (muestra, descripción y «ver»), igual que
   los menús: ya no se sale a `/plantilla` para eso (la página sigue para quien no tiene cuenta y para el enlace del rail).

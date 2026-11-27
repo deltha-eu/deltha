@@ -1,6 +1,7 @@
 <?php
 /** Galego — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; keep their order. */
 return [
+'Automático' => 'Automático',
 'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Mesma portada, mesmos números, pel diferente. Escolle unha e preme «Gardar» ao final da pestana; cada unha ten unha ligazón para vela antes de decidir.',
 'Los desplegables se abren aquí mismo y nada se guarda hasta que pulses «Guardar», al final de la pestaña.' => 'Os despregables ábrense aquí mesmo e non se garda nada ata que premas «Gardar», ao final da pestana.',
 ' (solo esa página; se guarda aquí). El tema claro/oscuro de arriba se aplica también a estas plantillas.' => ' (só esa páxina; gárdase aquí). O tema claro/escuro de arriba aplícase tamén a estes modelos.',

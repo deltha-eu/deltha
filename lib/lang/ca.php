@@ -1,6 +1,7 @@
 <?php
 /** Català — key = Spanish source string (see lib/i18n.php). %d/%s are sprintf placeholders; keep their order. */
 return [
+'Automático' => 'Automàtic',
 'Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.' => 'Mateixa portada, mateixos números, pell diferent. Tria\'n una i prem «Desar» al final de la pestanya; cada una té un enllaç per veure-la abans de decidir.',
 'Los desplegables se abren aquí mismo y nada se guarda hasta que pulses «Guardar», al final de la pestaña.' => 'Els desplegables s\'obren aquí mateix i no es desa res fins que premis «Desar», al final de la pestanya.',
 ' (solo esa página; se guarda aquí). El tema claro/oscuro de arriba se aplica también a estas plantillas.' => ' (només aquesta pàgina; es desa aquí). El tema clar/fosc de dalt s\'aplica també a aquestes plantilles.',

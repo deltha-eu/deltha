@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('/perfil?tab=perfil&ok=guardado');
         }
     } elseif ($act === 'aspecto') {   // tema, skin, plantilla propia en comunidades y fuentes, avisos de ayuda y el editor de la barra lateral
-        if (isset($_POST['theme'])) save_theme_pref(post('theme'));
+        if (isset($_POST['theme'])) save_theme_pref(post('theme'));   // el tema se cambia con enlaces; queda por si llega un formulario antiguo
         if (isset($_POST['skin'])) save_skin_pref(post('skin'));   // la skin se elige en un desplegable de la pestaña (27/11/2026)
         try { $pdo->prepare("UPDATE users SET skin_propio = ? WHERE user_id = ?")->execute([post('skin_propio') === '1' ? 1 : 0, $u['user_id']]); } catch (Throwable $e) { /* migra-143 sin aplicar */ }
         // avisos de ayuda (migra-181): desmarcada = apagados todos ('*'); marcada = encendidos, y de paso vuelven los cerrados uno a uno
@@ -110,11 +110,13 @@ if (($u['level'] ?? '') !== 'admin') {
 }
 } elseif ($tab === 'aspecto') {   // cómo se ve Deltha para ti
 echo '<form class="plain" method="post"><input type="hidden" name="act" value="aspecto">';
-echo "" . t('<label>Tema</label>') . "<select name=\"theme\">";
-foreach (['auto' => t('Automático (como el sistema)'), 'light' => t('Claro'), 'dark' => t('Oscuro')] as $k => $v) {
-    echo "<option value=\"$k\"" . (($u['theme'] ?? 'auto') === $k ? ' selected' : '') . ">" . h($v) . "</option>";
+// el tema, con el mismo mecanismo que «sin distracciones» y «modo hacker»: se cambia al pulsar y vuelve aquí (27/11/2026)
+$th = in_array((string)($u['theme'] ?? 'auto'), ['light', 'dark'], true) ? (string)$u['theme'] : 'auto';
+echo "" . t('<label>Tema</label>') . "<p class=\"prefseg\">";   // la clave lleva el <label> porque t('Tema') es «tema de un envío» («Topic» en inglés)
+foreach (['auto' => t('Automático'), 'light' => t('Claro'), 'dark' => t('Oscuro')] as $k => $v) {
+    echo $th === $k ? '<b>' . h($v) . '</b>' : '<a href="/cambiar-skin?t=' . $k . '">' . h($v) . '</a>';
 }
-echo "</select>";
+echo "</p>";
 // plantilla en comunidades y fuentes con la suya (migra-143) y avisos de ayuda: van antes de la lista de skins, que es larga
 $sp = !empty($u['skin_propio']);
 echo "<label>" . t('Plantilla en comunidades y fuentes') . "</label><p class=\"radios\"><label><input type=\"radio\" name=\"skin_propio\" value=\"0\"" . (!$sp ? ' checked' : '') . "> " . t('Verlas como las diseñó quien las creó') . "</label><br><label><input type=\"radio\" name=\"skin_propio\" value=\"1\"" . ($sp ? ' checked' : '') . "> " . t('Usar siempre la mía') . "</label></p><small class=\"hint\">" . t('Algunas comunidades y medios se ven con su propia plantilla. Desde la cabecera de cada una puedes cambiar esto en cualquier momento.') . "</small>";
