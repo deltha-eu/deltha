@@ -5,6 +5,7 @@ require __DIR__ . '/../lib/imagen.php';
 require __DIR__ . '/../lib/fuentes.php';
 require __DIR__ . '/../lib/editor-lateral.php';   // el editor de «Barra lateral y menús», que aquí se abre dentro de «Aspecto»
 require_once __DIR__ . '/../lib/mis-fuentes.php';  // el cuerpo de «Mis fuentes», compartido con /mis-fuentes (28/11/2026)
+require_once __DIR__ . '/../lib/proponer-fuente.php';  // el formulario de proponer, que se abre dentro de la pestaña (28/11/2026)
 $u = user();
 if (!$u) redirect('/login');
 $err = null; $ok = null;
@@ -17,6 +18,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // los formularios del editor de la barra lateral (dentro de «Aspecto») guardan y vuelven aquí
     if (in_array($act, ['guardar', 'restablecer', 'rail_guardar', 'rail_restablecer', 'menu_pieza', 'menu_restablecer'], true)) {
         editor_lateral_post('/perfil?tab=aspecto');
+    }
+    if ($act === 'proponer') {   // «Propón un medio o un substack» dentro de «Mis fuentes»: vuelve a la pestaña (28/11/2026)
+        proponer_fuente_pre($pdo, $u, '/perfil?tab=fuentes&v=proponer');
     }
     if ($act === 'perfil') {   // identidad, ficha pública y acceso
         $bio = mb_substr(post('bio'), 0, 160);
@@ -163,7 +167,7 @@ echo '<noscript><p class="colbtns"><button>' . t('Guardar') . '</button></p></no
 echo '<p class="toast" id="autoguardado" hidden></p>';
 echo '<script src="/app/columna.js?v=' . DDD_CSS_VER . '" defer></script>';
 } elseif ($tab === 'fuentes') {   // «Mis fuentes» dentro del perfil (28/11/2026): mismo cuerpo que /mis-fuentes
-mis_fuentes_cuerpo($pdo, $u, $fk, '/perfil?tab=fuentes');
+mis_fuentes_cuerpo($pdo, $u, $fk, '/perfil?tab=fuentes', (string)($_GET['v'] ?? ''));
 } else {   // lectura: qué contenido te llega
 echo '<form class="plain" method="post"><input type="hidden" name="act" value="lectura">';
 echo "<label>" . t('Idioma') . "</label><select name=\"ulang\"><option value=\"\">" . t('El del navegador') . "</option>";

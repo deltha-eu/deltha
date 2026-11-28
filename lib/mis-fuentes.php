@@ -9,11 +9,17 @@ require_once __DIR__ . '/render.php';      // hace(), avatar()
 require_once __DIR__ . '/fuentes.php';
 require_once __DIR__ . '/propuestas.php';  // fadd_puede(), fprop_puede()
 
-function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis-fuentes'): void {
+function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis-fuentes', string $v = ''): void {
     if ($k === '') { echo "<p class=\"end\">" . t('Todavía no hay medios en el catálogo.') . "</p>"; return; }
     // las comunidades del usuario van en la misma fila de tipos que medios, substacks, canales y agregadores (28/11/2026)
     $misCom = $u ? comunidades_seguidas($pdo, $u) : [];
     $mas = $u ? ['comunidad' => [t('Mis comunidades'), count($misCom)]] : [];   // sale siempre que haya sesión, como los demás tipos
+    if ($v === 'proponer' && $k !== 'comunidad') {   // el globo «Propón…» abre el formulario aquí dentro, sin salir del perfil (28/11/2026)
+        echo fuentes_subnav($pdo, $base, $k, true, "<a class=\"todas\" href=\"/fuentes?k=$k\">" . t('Todas las fuentes') . "</a>", $mas);
+        require_once __DIR__ . '/proponer-fuente.php';
+        if ($u) proponer_fuente_cuerpo($pdo, $u);
+        return;
+    }
     if ($k === 'comunidad') {
         echo fuentes_subnav($pdo, $base, $k, true, '<a class="todas" href="/comunidades">' . t('Todas las comunidades') . '</a>', $mas);
         mis_fuentes_comunidades($pdo);
@@ -37,7 +43,9 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
     $lista = fuentes_visibles($pdo, $k);
     usort($lista, fn($a, $b) => strcmp((string)($ult[$b['source_id']] ?? ''), (string)($ult[$a['source_id']] ?? '')));   // la que publicó hace menos, primero
     // ya no se pega una direccion aqui (28/11/2026): para una fuente que no esta en el catalogo, «Propón un medio o un substack»
-    if ($u && fprop_puede($u)) echo '<p class="fprop-cta" id="anadir">' . t('¿Falta alguno? <a href="%s">Propón un medio o un substack</a>.', "/proponer-fuente?k=$k") . '</p>';
+    // dentro del perfil abre el formulario en esta misma pestaña; en la pagina suelta, /proponer-fuente
+    $prop = str_contains($base, '?') ? $base . '&k=' . rawurlencode($k) . '&v=proponer' : "/proponer-fuente?k=$k";
+    if ($u && fprop_puede($u)) echo '<p class="fprop-cta" id="anadir">' . t('¿Falta alguno? <a href="%s">Propón un medio o un substack</a>.', $prop) . '</p>';
     if (!$lista) echo "<p class=\"end\">" . t('Todavía no hay medios en el catálogo.') . "</p>";
     foreach ($lista as $m) echo $fila($m);
 }
