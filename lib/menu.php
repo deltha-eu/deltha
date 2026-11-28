@@ -265,7 +265,9 @@ function menu_rail_pieza(string $k, array $d, string $tab): void {
             rail_dd_pieza($k);
             break;
         case 'medios':
-            rail_medios($d['solo']);
+            // Con menús personalizados la pieza es un enlace suelto, como en la barra superior: sin la lista de fuentes de
+            // debajo, que las otras zonas no tienen (28/11/2026). Las 42 skins clásicas siguen con su bloque de siempre.
+            rail_medios($d['solo'], menu_layout() === null);
             break;
     }
 }

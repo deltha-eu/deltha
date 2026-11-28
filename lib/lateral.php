@@ -222,7 +222,7 @@ function menu_sitefoot(array $lay): void {
  *   - «Mis fuentes» → /mis-fuentes: debajo, los nombres de las que han publicado mas recientemente entre todas las que sigue (de
  *     cualquier tipo, hasta media_max_per_user) o, si no sigue ninguna / no tiene cuenta, las destacadas en admin; y «todas · N».
  *   - «Todas las fuentes» → /fuentes: debajo, un enlace por tipo con cuantas hay en el catalogo (Medios · Substacks · Canales · Agregadores). */
-function rail_medios(string $solo = ''): void {   // $solo: 'mis' | 'todas' | '' (los dos); cada bloque es una pieza del menu (migra-213)
+function rail_medios(string $solo = '', bool $hijos = true): void {   // $solo: 'mis' | 'todas' | '' (los dos); cada bloque es una pieza del menu (migra-213). $hijos = false: solo el enlace, sin la lista de debajo (menús personalizados, 28/11/2026)
     global $pdo; require_once __DIR__ . '/fuentes.php';
     if (!fuentes_on() || !($tipos = fuentes_tipos($pdo))) return;
     $u = user();
@@ -238,16 +238,24 @@ function rail_medios(string $solo = ''): void {   // $solo: 'mis' | 'todas' | ''
     $max = medios_max('medio');
     $list = array_slice($mias, 0, $max);
     $sub = $nm ? t('%d elegidos', $nm) : ($dest ? t('destacados') : t('recientes'));
-    echo "<details class=\"rail-dd medios\" open><summary><a href=\"" . mis_fuentes_url() . "\"" . ($tab === 'misfuentes' ? ' class="on"' : '') . " title=\"" . h(mis_fuentes_title()) . "\">" . icon('news') . "<span>" . h(mis_fuentes_label()) . "<small>" . h($sub) . "</small></span></a></summary><div class=\"list\">";
+    echo "<details class=\"rail-dd medios\" open><summary><a href=\"" . mis_fuentes_url() . "\"" . ($tab === 'misfuentes' ? ' class="on"' : '') . " title=\"" . h(mis_fuentes_title()) . "\">" . icon('news') . "<span>" . h(mis_fuentes_label()) . "<small>" . h($sub) . "</small></span></a></summary>";
+    if ($hijos) {
+    echo "<div class=\"list\">";
     foreach ($list as $m) echo "<a href=\"" . h(fuente_url($m)) . "\"" . ($tab === 'fuente:' . $m['slug'] ? ' class="on"' : '') . ">" . h($m['name']) . "</a>";
     if ($nm > count($list)) echo "<a class=\"more\" href=\"" . mis_fuentes_url() . "\">" . t('todos') . " · $nm</a>";
-    echo "</div></details>";
+    echo "</div>";
+    }
+    echo "</details>";
     }
     if ($solo === 'mis') return;
     $nt = 0; foreach ($tipos as $k => $v) $nt += count(fuentes_visibles($pdo, $k));
-    echo "<details class=\"rail-dd medios todas\" open><summary><a href=\"/fuentes\"" . ($tab === 'fuentes' ? ' class="on"' : '') . " title=\"" . h(t('el catálogo entero, para seguir las que quieras')) . "\">" . icon('agg') . "<span>" . t('Todas las fuentes') . "<small>" . h(t('%d fuentes', $nt)) . "</small></span></a></summary><div class=\"list\">";
+    echo "<details class=\"rail-dd medios todas\" open><summary><a href=\"/fuentes\"" . ($tab === 'fuentes' ? ' class="on"' : '') . " title=\"" . h(t('el catálogo entero, para seguir las que quieras')) . "\">" . icon('agg') . "<span>" . t('Todas las fuentes') . "<small>" . h(t('%d fuentes', $nt)) . "</small></span></a></summary>";
+    if ($hijos) {
+    echo "<div class=\"list\">";
     foreach ($tipos as $k => $v) echo "<a href=\"/fuentes?k=$k\">" . h($k === 'youtube' ? 'YouTube' : t(['medio' => 'Medios', 'newsletter' => 'Substacks', 'agregador' => 'Agregadores'][$k])) . " <small>" . count(fuentes_visibles($pdo, $k)) . "</small></a>";
-    echo "</div></details>";
+    echo "</div>";
+    }
+    echo "</details>";
 }
 
 /** Columna derecha. */

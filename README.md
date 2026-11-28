@@ -136,6 +136,7 @@ Las cajas de la columna derecha (escritorio, `lib/lateral.php`) enseñan lo mism
   zonas `top`, `cuenta` y `usuario`), para no tener dos; si se desmarca, vuelve el de la barra.
   En skins sin menús no existe la pieza y todo queda como estaba.
 - **Skin «John Smith's Special»**: familia `orange`, con barra superior y pie. Declara `rail` y `top`, y cada usuario elige con dos pastillas (`Columna izquierda` · `Barra superior`, `.prefpick`) al principio de la sección «Menús» del editor; en el móvil el menú va siempre arriba. Añade idioma y modos de lectura a `/plantilla` para que no dependan del rail.
+  Con estos menús, «Mi selección» y «Todas las fuentes» son **una pieza suelta** en cualquier zona (icono, rótulo y su subtítulo): en la columna no despliegan la lista de fuentes ni los tipos con sus cuentas, que es cosa solo del rail clásico de las otras skins (`rail_medios(…, $hijos)`; 28/11/2026).
 - **Config**: `menu_nuevo` (0/1, interruptor general) y `menu_user_aura`.
 
 ## Pestañas de arriba en móvil
