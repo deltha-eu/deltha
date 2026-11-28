@@ -1247,4 +1247,13 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
   'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Els menús es canvien amb el ratolí: cal JavaScript.',
   'Todavía no sigues ninguna comunidad.' => 'Encara no segueixes cap comunitat.',
   'Todavía no hay envíos en tus comunidades.' => 'Encara no hi ha enviaments a les teves comunitats.',
+  'Mi contenido' => 'El meu contingut',
+  'Último publicado' => 'Últim publicat',
+  'Alfabético' => 'Alfabètic',
+  'Buscar en lo que sigo' => 'Cerca en el que segueixo',
+  'Todavía no sigues ninguna fuente ni comunidad: <a href="/fuentes">elige fuentes</a> o <a href="/comunidades">comunidades</a>.' => 'Encara no segueixes cap font ni comunitat: <a href="/fuentes">tria fonts</a> o <a href="/comunidades">comunitats</a>.',
+  'No hay nada de ese tipo entre lo que sigues.' => 'No hi ha res d\'aquest tipus entre el que segueixes.',
+  'Lo que publican las fuentes y comunidades que sigues, del más nuevo al más viejo: %d en total.' => 'El que publiquen les fonts i comunitats que segueixes, del més nou al més antic: %d en total.',
+  'No hay nada que coincida con la búsqueda.' => 'No hi ha res que coincideixi amb la cerca.',
+  'Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.' => 'El que publiquen les fonts i comunitats que segueixes, per ordre alfabètic del titular: %d en total.',
 ];

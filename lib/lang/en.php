@@ -1298,4 +1298,13 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
   'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Menus are changed with the mouse: JavaScript is needed.',
   'Todavía no sigues ninguna comunidad.' => 'You are not following any community yet.',
   'Todavía no hay envíos en tus comunidades.' => 'There are no posts in your communities yet.',
+  'Mi contenido' => 'My content',
+  'Último publicado' => 'Last published',
+  'Alfabético' => 'Alphabetical',
+  'Buscar en lo que sigo' => 'Search my subscriptions',
+  'Todavía no sigues ninguna fuente ni comunidad: <a href="/fuentes">elige fuentes</a> o <a href="/comunidades">comunidades</a>.' => 'You do not follow any source or community yet: <a href="/fuentes">choose sources</a> or <a href="/comunidades">communities</a>.',
+  'No hay nada de ese tipo entre lo que sigues.' => 'Nothing of that kind among the ones you follow.',
+  'Lo que publican las fuentes y comunidades que sigues, del más nuevo al más viejo: %d en total.' => 'What the sources and communities you follow publish, newest first: %d in total.',
+  'No hay nada que coincida con la búsqueda.' => 'Nothing matches your search.',
+  'Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.' => 'What the sources and communities you follow publish, alphabetically by headline: %d in total.',
 ];

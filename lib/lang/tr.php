@@ -1267,4 +1267,13 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
   'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Menüler fareyle değiştirilir: JavaScript gerekir.',
   'Todavía no sigues ninguna comunidad.' => 'Henüz hiçbir topluluğu takip etmiyorsun.',
   'Todavía no hay envíos en tus comunidades.' => 'Topluluklarında henüz gönderi yok.',
+  'Mi contenido' => 'İçeriğim',
+  'Último publicado' => 'Son yayımlanan',
+  'Alfabético' => 'Alfabetik',
+  'Buscar en lo que sigo' => 'Takip ettiklerimde ara',
+  'Todavía no sigues ninguna fuente ni comunidad: <a href="/fuentes">elige fuentes</a> o <a href="/comunidades">comunidades</a>.' => 'Henüz hiçbir kaynak veya topluluk takip etmiyorsun: <a href="/fuentes">kaynak seç</a> veya <a href="/comunidades">topluluklar</a>.',
+  'No hay nada de ese tipo entre lo que sigues.' => 'Takip ettiklerin arasında bu türden bir şey yok.',
+  'Lo que publican las fuentes y comunidades que sigues, del más nuevo al más viejo: %d en total.' => 'Takip ettiğin kaynakların ve toplulukların yayımladıkları, en yeniden en eskiye: toplam %d.',
+  'No hay nada que coincida con la búsqueda.' => 'Aramanla eşleşen bir şey yok.',
+  'Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.' => 'Takip ettiğin kaynakların ve toplulukların yayımladıkları, başlığa göre alfabetik: toplam %d.',
 ];

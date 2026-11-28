@@ -1247,4 +1247,13 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
   'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Menüs werden mit der Maus geändert: JavaScript ist erforderlich.',
   'Todavía no sigues ninguna comunidad.' => 'Du folgst noch keiner Community.',
   'Todavía no hay envíos en tus comunidades.' => 'In deinen Communities gibt es noch keine Beiträge.',
+  'Mi contenido' => 'Meine Inhalte',
+  'Último publicado' => 'Zuletzt veröffentlicht',
+  'Alfabético' => 'Alphabetisch',
+  'Buscar en lo que sigo' => 'In meinen Abos suchen',
+  'Todavía no sigues ninguna fuente ni comunidad: <a href="/fuentes">elige fuentes</a> o <a href="/comunidades">comunidades</a>.' => 'Du folgst noch keiner Quelle und keiner Community: <a href="/fuentes">wähle Quellen</a> oder <a href="/comunidades">Communities</a>.',
+  'No hay nada de ese tipo entre lo que sigues.' => 'Nichts von diesem Typ in deinen Abos.',
+  'Lo que publican las fuentes y comunidades que sigues, del más nuevo al más viejo: %d en total.' => 'Was deine Quellen und Communities veröffentlichen, das Neueste zuerst: %d insgesamt.',
+  'No hay nada que coincida con la búsqueda.' => 'Nichts passt zu deiner Suche.',
+  'Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.' => 'Was deine Quellen und Communities veröffentlichen, alphabetisch nach Titel: %d insgesamt.',
 ];

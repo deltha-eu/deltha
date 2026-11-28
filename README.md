@@ -111,13 +111,15 @@ Las cajas de la columna derecha (escritorio, `lib/lateral.php`) enseñan lo mism
   `cuenta_salir` y `publicar`. Vale en los dos editores: el de menús y el del rail, que también las bloquea y las fuerza
   al guardar.
   Con eso, el pie ya no lleva «moderación» ni «admin»: `footer_links()` deja de pintarlos.
-- **Red en /perfil** (`menu_perfil_links()`): las skins que no declaran menñs no pintan esas piezas, así que allí el perfil
-  sigue mostrando «moderación» y «admin» a quien puede verlos; en cuanto una skin entra en `DDD_SKIN_MENUS`, desaparecen
-  del perfil y pasan al menú.
+- **Red en las skins sin menús** (`menu_barra_links()`, 28/11/2026): las skins que no declaran menús no pintan esas piezas,
+  así que «moderación» (con su burbuja), «admin» y «salir» van **al pie de la barra lateral**, junto a los enlaces del
+  sitio —el único bloque que pintan las 42 y donde todas tienen estilos—. Antes estaban en la ficha de `/perfil`, que desde
+  el 28/11/2026 solo lleva «ver perfil público» y «mi contenido». Con menús (johnsmith) los tres son piezas del menú de la
+  cuenta y esto no pinta nada.
 - **Lo que está pendiente, en el menú** (28/11/2026): la pieza «Moderación» lleva una **burbuja con el número** de lo que
   espera decisión —`menu_pieza_pend()`, que suma `mod_pendientes()`: IA (flag/hidden/needs_human), reportes abiertos,
   propuestas de fuentes y fuentes con error—, en el desplegable de la cuenta, en la barra o en el pie según dónde esté la
-  pieza, y también junto al enlace «moderación» de `/perfil` en las skins sin menús. Sin nada pendiente no se pinta; por
+  pieza, y también junto al enlace «moderación» del pie de la barra lateral en las skins sin menús. Sin nada pendiente no se pinta; por
   encima de 99, «99+». «Administración» no lleva burbuja (no tiene cola propia). Los contadores de las pestañas de
   `/moderacion` salen del mismo `mod_pendientes()`, así que no se descuadran; el de IA sigue siendo el de la lista (va
   limitada a 100).
@@ -467,6 +469,25 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
 - Los redirects que apuntaban a las anclas se mudaron con ellas: `ghostear.php` y `render.php` van a
   `/perfil?tab=lectura#ghost`, y `comunidad.php` a `/perfil?tab=lectura#aterrizar`. `#baja` y `#ficha-fuentes` no cambian
   porque la pestaña por defecto es «Mi perfil».
+
+## Mi contenido (`/mi-contenido`, 28/11/2026)
+Pedido por Ángel: la ficha de `/perfil` se queda con dos enlaces —«ver perfil público» y **«Mi contenido»**— y este es el
+sitio donde se ve lo que publica lo que sigues.
+
+- **Solo con sesión** (sin ella, `/login`) y solo para lo que tenga sentido: si no sigues nada, un aviso con enlaces a
+  `/fuentes` y `/comunidades`.
+- **Qué lista**: lo que publican las **fuentes** que sigues (`source_items` de medios, substacks, canales y agregadores,
+  según lo que esté encendido) y los **envíos de las comunidades** que sigues (`stories` en `DDD_COMM_PUBLIC`), todo
+  mezclado. Los dibujos son los de siempre: `fuente_post()` y `story_post()` en modo `compact`.
+- **Filtros**: pestañas por tipo (`Todo`, y solo los tipos en los que sigues algo, más `Comunidades`) y buscador de texto
+  (título y entradilla) que conserva el tipo y el orden. **Orden**: «Último publicado» (de fábrica) o «Alfabético» por el
+  titular; el alfabético lo hace MySQL (`ORDER BY titulo`, collation `_ci`, así que las tildes no mandan al final).
+- **Cómo se pagina sin duplicar código**: las dos mitades viven en tablas distintas, así que se pagina sobre una
+  `UNION ALL` de `(tipo, id, título, fecha)` —con el `COUNT(*)` de la misma unión y `LIMIT/OFFSET`— y después se piden las
+  filas enteras de la página para pintarlas. Un envío que esté en dos comunidades que sigues sale **una vez** (`EXISTS`).
+  20 por página (`config.per_page`), con `paginate()`.
+- **En las skins clásicas** los enlaces «moderación», «admin» y «salir» que había en esa ficha se han mudado al pie de la
+  barra lateral (`menu_barra_links()`), que es el único bloque que pintan las 42 y donde todas tienen estilos.
 
 ## Qué hay
 - `/` las dos portadas (destacadas): `/?portada=medios` y `/?portada=substacks`; sin `?portada=` se abre la última elegida (cookie `ddd_portada`) o la de `config.portada_default` (Medios de serie; admin → Config, migra-202) — con clave activa y sin ella, redirige a `/delta/clave.php` · `/radar.php` (lo que espera portada, por orden de llegada, con δ en vivo, portada de destino y estimación; filtro `?portada=`) · `/foros.php` (la sección Foros, antes Originales: textos propios por foro; no van a portada). `/nuevas.php` y `/candidatas.php` redirigen a `/radar.php`; `/articulos.php` y `/originales.php`, a `/foros.php`

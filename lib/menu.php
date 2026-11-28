@@ -139,14 +139,16 @@ function menu_pieza_pend(string $k): string {
     return "<i class=\"badge\" title=\"" . h(t('%d pendientes de moderar', $n)) . "\">" . ($n > 99 ? '99+' : $n) . "</i>";
 }
 
-/** Enlaces de moderación y administración de /perfil (27/11/2026): solo para las skins que no pintan menús, porque en las
- *  que sí son piezas y se colocan desde /mi-columna. Sirve también con el interruptor menu_nuevo apagado. */
-function menu_perfil_links(): string {
-    if (menu_layout() !== null) return '';
+/** Enlaces de moderación, administración y salida de las skins **sin menús** (28/11/2026): antes iban en la ficha de /perfil,
+ *  que ahora se queda con «ver perfil público» y «mi contenido», así que pasan al pie de la barra lateral —el único sitio
+ *  que pintan las 42 skins clásicas y donde cada una ya tiene estilos—. Con menús (johnsmith) son piezas del menú de la
+ *  cuenta y esto no pinta nada. */
+function menu_barra_links(): string {
+    if (menu_layout() !== null || !user()) return '';
     $o = '';
     if (user_is_mod(user())) $o .= ' · <a href="/moderacion">' . t('moderación') . menu_pieza_pend('cuenta_moderacion') . '</a>';
     if (is_admin())          $o .= ' · <a href="/admin">admin</a>';
-    return $o;
+    return $o . ' · <a href="/salir">' . t('salir') . '</a>';
 }
 
 /** Pestañas de contenido, en una sola definición para las cuatro zonas (tabs-top, rail-top, tabs-bottom,

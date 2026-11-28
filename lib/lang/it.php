@@ -1247,4 +1247,13 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
   'Los menús se cambian con el ratón: hace falta JavaScript.' => 'I menu si cambiano con il mouse: serve JavaScript.',
   'Todavía no sigues ninguna comunidad.' => 'Non segui ancora nessuna comunità.',
   'Todavía no hay envíos en tus comunidades.' => 'Non ci sono ancora invii nelle tue comunità.',
+  'Mi contenido' => 'I miei contenuti',
+  'Último publicado' => 'Ultimo pubblicato',
+  'Alfabético' => 'Alfabetico',
+  'Buscar en lo que sigo' => 'Cerca in ciò che seguo',
+  'Todavía no sigues ninguna fuente ni comunidad: <a href="/fuentes">elige fuentes</a> o <a href="/comunidades">comunidades</a>.' => 'Non segui ancora nessuna fonte né community: <a href="/fuentes">scegli le fonti</a> o le <a href="/comunidades">community</a>.',
+  'No hay nada de ese tipo entre lo que sigues.' => 'Non c\'è niente di questo tipo tra ciò che segui.',
+  'Lo que publican las fuentes y comunidades que sigues, del más nuevo al más viejo: %d en total.' => 'Quello che pubblicano le fonti e le community che segui, dal più recente al più vecchio: %d in totale.',
+  'No hay nada que coincida con la búsqueda.' => 'Niente corrisponde alla ricerca.',
+  'Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.' => 'Quello che pubblicano le fonti e le community che segui, in ordine alfabetico del titolo: %d in totale.',
 ];
