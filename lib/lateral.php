@@ -175,7 +175,7 @@ function menu_pinta_menu(string $menu, string $tab): void {
         }
         if ($d['tipo'] === 'medios') {
             $mis = $d['solo'] === 'mis';
-            echo "<a class=\"src\" href=\"/" . ($mis ? 'mis-fuentes' : 'fuentes') . "\">" . icon($mis ? 'news' : 'agg') . "<span>" . h($d['label']) . "</span></a>";
+            echo "<a class=\"src\" href=\"" . ($mis ? mis_fuentes_url() : '/fuentes') . "\">" . icon($mis ? 'news' : 'agg') . "<span>" . h($d['label']) . "</span></a>";
         }
         if ($d['tipo'] === 'form') {   // buscador como pieza (27/11/2026): mismo campo en el desplegable y en la tira del menú principal
             echo "<form class=\"menu-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";
@@ -238,9 +238,9 @@ function rail_medios(string $solo = ''): void {   // $solo: 'mis' | 'todas' | ''
     $max = medios_max('medio');
     $list = array_slice($mias, 0, $max);
     $sub = $nm ? t('%d elegidos', $nm) : ($dest ? t('destacados') : t('recientes'));
-    echo "<details class=\"rail-dd medios\" open><summary><a href=\"/mis-fuentes\"" . ($tab === 'misfuentes' ? ' class="on"' : '') . " title=\"" . h(t('lo último de las fuentes que sigues')) . "\">" . icon('news') . "<span>" . t('Mis fuentes') . "<small>" . h($sub) . "</small></span></a></summary><div class=\"list\">";
+    echo "<details class=\"rail-dd medios\" open><summary><a href=\"" . mis_fuentes_url() . "\"" . ($tab === 'misfuentes' ? ' class="on"' : '') . " title=\"" . h(mis_fuentes_title()) . "\">" . icon('news') . "<span>" . h(mis_fuentes_label()) . "<small>" . h($sub) . "</small></span></a></summary><div class=\"list\">";
     foreach ($list as $m) echo "<a href=\"" . h(fuente_url($m)) . "\"" . ($tab === 'fuente:' . $m['slug'] ? ' class="on"' : '') . ">" . h($m['name']) . "</a>";
-    if ($nm > count($list)) echo "<a class=\"more\" href=\"/mis-fuentes\">" . t('todos') . " · $nm</a>";
+    if ($nm > count($list)) echo "<a class=\"more\" href=\"" . mis_fuentes_url() . "\">" . t('todos') . " · $nm</a>";
     echo "</div></details>";
     }
     if ($solo === 'mis') return;

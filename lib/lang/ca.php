@@ -1256,4 +1256,5 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
   'Lo que publican las fuentes y comunidades que sigues, del más nuevo al más viejo: %d en total.' => 'El que publiquen les fonts i comunitats que segueixes, del més nou al més antic: %d en total.',
   'No hay nada que coincida con la búsqueda.' => 'No hi ha res que coincideixi amb la cerca.',
   'Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.' => 'El que publiquen les fonts i comunitats que segueixes, per ordre alfabètic del titular: %d en total.',
+  'lo que publican las fuentes y comunidades que sigues' => 'el que publiquen les fonts i comunitats que segueixes',
 ];

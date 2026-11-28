@@ -41,7 +41,7 @@ $url = function (string $t2, string $o2, string $q2 = ''): string {
     return '/mi-contenido' . ($a ? '?' . implode('&amp;', $a) : '');
 };
 
-page_header(t('Mi contenido'));
+page_header(t('Mi contenido'), 'misfuentes');   // la pieza del menú (antes «Mis fuentes») queda encendida aquí
 if (!$mias && !$comIds) {
     echo "<p class=\"end\">" . t('Todavía no sigues ninguna fuente ni comunidad: <a href="/fuentes">elige fuentes</a> o <a href="/comunidades">comunidades</a>.') . "</p>";
     page_footer();

@@ -1292,4 +1292,5 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
   'Lo que publican las fuentes y comunidades que sigues, del más nuevo al más viejo: %d en total.' => 'O que publicam as fontes e comunidades que segues, do mais recente ao mais antigo: %d no total.',
   'No hay nada que coincida con la búsqueda.' => 'Não há nada que corresponda à pesquisa.',
   'Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.' => 'O que publicam as fontes e comunidades que segues, por ordem alfabética do título: %d no total.',
+  'lo que publican las fuentes y comunidades que sigues' => 'o que publicam as fontes e comunidades que segues',
 ];

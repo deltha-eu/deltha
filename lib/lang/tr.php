@@ -1276,4 +1276,5 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
   'Lo que publican las fuentes y comunidades que sigues, del más nuevo al más viejo: %d en total.' => 'Takip ettiğin kaynakların ve toplulukların yayımladıkları, en yeniden en eskiye: toplam %d.',
   'No hay nada que coincida con la búsqueda.' => 'Aramanla eşleşen bir şey yok.',
   'Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.' => 'Takip ettiğin kaynakların ve toplulukların yayımladıkları, başlığa göre alfabetik: toplam %d.',
+  'lo que publican las fuentes y comunidades que sigues' => 'takip ettiğin kaynakların ve toplulukların yayımladıkları',
 ];

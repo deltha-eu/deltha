@@ -2072,7 +2072,7 @@ function nav_tabs(string $tab, string $cls): void {
 function nav_fuentes(string $tab): void {
     global $pdo; require_once __DIR__ . '/fuentes.php';
     $tabs = [];
-    if (fuentes_on() && fuentes_tipos($pdo)) { $tabs['misfuentes'] = ['/mis-fuentes', t('Mis fuentes'), 'news']; $tabs['fuentes'] = ['/fuentes', t('Todas las fuentes'), 'agg']; }
+    if (fuentes_on() && fuentes_tipos($pdo)) { $tabs['misfuentes'] = [mis_fuentes_url(), mis_fuentes_label(), 'news']; $tabs['fuentes'] = ['/fuentes', t('Todas las fuentes'), 'agg']; }
     $tabs['temas'] = ['/temas', t('Temas'), 'tag'];
     $tabs['comunidades'] = ['/comunidades', t('Comunidades'), 'comm'];
     echo "<nav class=\"tabs-fuentes\">";

@@ -179,6 +179,13 @@ function menu_tabs(): array {
     return $t;
 }
 
+/** Adónde lleva la pieza de las fuentes propias, y cómo se llama (28/11/2026). Con sesión es **«Mi contenido»**
+ *  (`/mi-contenido`, lo que publican tus fuentes y comunidades); sin cuenta sigue siendo «Mis fuentes» (`/mis-fuentes`), que
+ *  es el catálogo con el filtro de idiomas: sin perfil es la única forma de filtrarlo, así que a los anónimos no se les toca. */
+function mis_fuentes_url(): string { return user() ? '/mi-contenido' : '/mis-fuentes'; }
+function mis_fuentes_label(): string { return user() ? t('Mi contenido') : t('Mis fuentes'); }
+function mis_fuentes_title(): string { return user() ? t('lo que publican las fuentes y comunidades que sigues') : t('lo último de las fuentes que sigues'); }
+
 /** Piezas del menú, en el orden en que las declara Deltha:
  *  clave => [tipo, rótulo, grupo del rail, zonas admitidas, datos de pintado].
  *  tipo: tab (pestaña con enlace y burbuja) | publicar | dd (desplegable) | medios (bloque de fuentes) |
@@ -202,7 +209,7 @@ function menu_piezas(): array {
     }
     require_once __DIR__ . '/fuentes.php';
     if (fuentes_on() && fuentes_tipos($pdo)) {
-        $p['misfuentes'] = ['tipo' => 'medios', 'label' => t('Mis fuentes'), 'grupo' => '', 'zonas' => ['rail', 'top'], 'solo' => 'mis'];
+        $p['misfuentes'] = ['tipo' => 'medios', 'label' => mis_fuentes_label(), 'grupo' => '', 'zonas' => ['rail', 'top'], 'solo' => 'mis'];
         $p['fuentes'] = ['tipo' => 'medios', 'label' => t('Todas las fuentes'), 'grupo' => '', 'zonas' => ['rail', 'top'], 'solo' => 'todas'];
     }
     // El buscador como pieza (27/11/2026): opcional y oculto de fábrica. Se marca en el editor y se coloca donde se quiera
