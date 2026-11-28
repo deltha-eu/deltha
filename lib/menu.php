@@ -288,7 +288,7 @@ function menu_piezas(): array {
         // además a la columna (28/11/2026), que es donde se pone la campana; el resto, solo al menú del icono.
         $zonas = in_array($k, ['cuenta_moderacion', 'cuenta_admin'], true) ? ['usuario', 'cuenta', 'top', 'bottom']
                : ($k === 'cuenta_avisos' ? ['usuario', 'top', 'rail'] : ['usuario']);
-        $p[$k] = ['tipo' => 'cuenta', 'label' => $lbl, 'grupo' => '', 'zonas' => $zonas, 'menu' => 'usuario', 'href' => $href, 'icon' => $ic, 'fijo' => in_array($k, $fijas, true)];
+        $p[$k] = ['tipo' => 'cuenta', 'label' => $lbl, 'grupo' => $k === 'cuenta_avisos' ? 'top' : '', 'zonas' => $zonas, 'menu' => 'usuario', 'href' => $href, 'icon' => $ic, 'fijo' => in_array($k, $fijas, true)];
     }
     return $p;
 }
@@ -319,6 +319,7 @@ function menu_rail_pieza(string $k, array $d, string $tab): void {
             echo "<form class=\"rail-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";
             break;
         case 'cuenta':   // enlace del menú de la cuenta puesto en la columna (avisos, 28/11/2026): como en el desplegable
+            // va con grupo «top» en el catálogo, así el rail lo envuelve en su <nav> y hereda los estilos de cada skin
             $aqui = rtrim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
             echo "<a href=\"" . h($d['href']) . "\"" . ($aqui === rtrim($d['href'], '/') ? ' class="on"' : '') . ">" . icon($d['icon']) . "<span>" . h($d['label']) . "</span>" . menu_pieza_pend($k) . "</a>";
             break;
