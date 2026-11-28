@@ -284,9 +284,10 @@ function menu_piezas(): array {
     if (($u0['level'] ?? '') !== 'admin') unset($cuenta['cuenta_admin']);
     $fijas = ['cuenta_perfil', 'cuenta_moderacion', 'cuenta_admin', 'cuenta_salir'];   // se pueden mover, no ocultar
     foreach ($cuenta as $k => [$lbl, $ic, $href]) {
-        // las dos de arriba se pueden llevar a la barra, al desplegable o al pie desde /mi-columna; el resto, de momento,
-        // solo al menú del icono (o a otro menú lógico, que es lo que ya permitía el desplegable de destino)
-        $zonas = in_array($k, ['cuenta_moderacion', 'cuenta_admin'], true) ? ['usuario', 'cuenta', 'top', 'bottom'] : ['usuario'];
+        // moderación y administración se pueden llevar a la barra, al desplegable o al pie desde /mi-columna; «Avisos»
+        // además a la columna (28/11/2026), que es donde se pone la campana; el resto, solo al menú del icono.
+        $zonas = in_array($k, ['cuenta_moderacion', 'cuenta_admin'], true) ? ['usuario', 'cuenta', 'top', 'bottom']
+               : ($k === 'cuenta_avisos' ? ['usuario', 'top', 'rail'] : ['usuario']);
         $p[$k] = ['tipo' => 'cuenta', 'label' => $lbl, 'grupo' => '', 'zonas' => $zonas, 'menu' => 'usuario', 'href' => $href, 'icon' => $ic, 'fijo' => in_array($k, $fijas, true)];
     }
     return $p;
@@ -316,6 +317,10 @@ function menu_rail_pieza(string $k, array $d, string $tab): void {
             break;
         case 'form':   // buscador en la columna (28/11/2026): mismo marcado que el buscador fijo, para heredar sus estilos
             echo "<form class=\"rail-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";
+            break;
+        case 'cuenta':   // enlace del menú de la cuenta puesto en la columna (avisos, 28/11/2026): como en el desplegable
+            $aqui = rtrim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
+            echo "<a href=\"" . h($d['href']) . "\"" . ($aqui === rtrim($d['href'], '/') ? ' class="on"' : '') . ">" . icon($d['icon']) . "<span>" . h($d['label']) . "</span>" . menu_pieza_pend($k) . "</a>";
             break;
     }
 }
