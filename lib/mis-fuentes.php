@@ -60,7 +60,7 @@ else $intro = t('Lo último de %s.', $nombres) . ' ' . t('<a href="/login">Entra
 echo "<p class=\"notice ayuda\" data-k=\"mis-fuentes\">$intro</p>";
 // con pocas fuentes seguidas (cinco o menos, de todos los tipos), una ayuda breve en gris de como añadirlas
 if ($u) { $ns = 0; foreach (fuentes_tipos($pdo) as $kk => $v) $ns += count(mis_medios($pdo, $u, $kk)); if ($ns <= 5) echo "<p class=\"end ayuda-fuentes\">" . t('Para tener aquí lo que lees: entra en <a href="/fuentes">Todas las fuentes</a> y pulsa «Seguir» en los medios y substacks que te interesen; también puedes seguirlos desde cualquier noticia suya. Si falta alguno, abre «Seguir y dejar de seguir» aquí abajo y pega su dirección.') . "</p>"; }
-echo fuentes_casilla_idioma();   // el mismo control de idiomas que en el perfil y el catalogo
+if (!$u) echo fuentes_casilla_idioma();   // con cuenta se elige en «Lectura» del perfil (28/11/2026); sin cuenta es la única forma
 
 if ($u && fuentes_on()) {
     $txt = $k === 'newsletter' ? t('Añadir substack') : ($k === 'agregador' ? t('Añadir agregador') : ($k === 'youtube' ? t('Añadir canal') : t('Añadir medio')));

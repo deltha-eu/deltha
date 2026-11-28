@@ -421,7 +421,8 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   comunidades», cada fila con su botón— y debajo lo último publicado en ellas (`story_post()`, sin repetir los envíos que
   están en dos). Si no sigue ninguna se enseñan las diez con más movimiento, como /mis-fuentes hace con los medios.
   `mis_fuentes_k()` acepta ese `k=comunidad` solo con sesión; sin ella la entrada no sale y `?k=comunidad` se queda en
-  el último tipo del catálogo.
+  el último tipo del catálogo. El control «Idiomas: … (cambiar)» de esa página solo se pinta a quien **no** ha entrado: con
+  cuenta se elige en la pestaña «Lectura» (28/11/2026); el catálogo /fuentes lo sigue teniendo.
 - Los redirects que apuntaban a las anclas se mudaron con ellas: `ghostear.php` y `render.php` van a
   `/perfil?tab=lectura#ghost`, y `comunidad.php` a `/perfil?tab=lectura#aterrizar`. `#baja` y `#ficha-fuentes` no cambian
   porque la pestaña por defecto es «Mi perfil».
@@ -442,7 +443,8 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   comunidades», cada fila con su botón— y debajo lo último publicado en ellas (`story_post()`, sin repetir los envíos que
   están en dos). Si no sigue ninguna se enseñan las diez con más movimiento, como /mis-fuentes hace con los medios.
   `mis_fuentes_k()` acepta ese `k=comunidad` solo con sesión; sin ella la entrada no sale y `?k=comunidad` se queda en
-  el último tipo del catálogo.
+  el último tipo del catálogo. El control «Idiomas: … (cambiar)» de esa página solo se pinta a quien **no** ha entrado: con
+  cuenta se elige en la pestaña «Lectura» (28/11/2026); el catálogo /fuentes lo sigue teniendo.
 - Los redirects que apuntaban a las anclas se mudaron con ellas: `ghostear.php` y `render.php` van a
   `/perfil?tab=lectura#ghost`, y `comunidad.php` a `/perfil?tab=lectura#aterrizar`. `#baja` y `#ficha-fuentes` no cambian
   porque la pestaña por defecto es «Mi perfil».
