@@ -158,12 +158,10 @@ function menu_pieza_pend(string $k): string {
 /** Enlaces de moderación, administración y salida de las skins **sin menús** (28/11/2026): antes iban en la ficha de /perfil,
  *  que ahora se queda con «ver perfil público» y «mi contenido», así que pasan al pie de la barra lateral —el único sitio
  *  que pintan las 42 skins clásicas y donde cada una ya tiene estilos—. Con menús (johnsmith) son piezas del menú de la
- *  cuenta y esto no pinta nada, **salvo cuando la barra superior no se dibuja**: si el menú principal está en la columna
- *  (`principal=rail`), el desplegable de la cuenta no existe y sin esta salida un moderador o un admin no podía llegar ni a
- *  /moderacion ni a /admin, ni cerrar sesión (28/11/2026). */
+ *  cuenta y esto no pinta nada: ese menú sale en el desplegable de la barra superior o, si el menú va en la columna, al final
+ *  de la columna (`rail()`), así que nunca se queda sin salida. */
 function menu_barra_links(): string {
-    if (!user()) return '';
-    if (menu_layout() !== null && !empty($GLOBALS['DDD_MENU_TOP'])) return '';
+    if (menu_layout() !== null || !user()) return '';
     $o = '';
     if (user_is_mod(user())) $o .= ' · <a href="/moderacion">' . t('moderación') . menu_pieza_pend('cuenta_moderacion') . '</a>';
     if (is_admin())          $o .= ' · <a href="/admin">admin</a>';

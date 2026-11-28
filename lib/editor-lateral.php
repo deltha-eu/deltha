@@ -374,7 +374,7 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
             foreach ($cl as $k => $ver) echo $fila((string)$k, (bool)$ver, ++$i, $n);
             echo "</ol>";
             echo '<p class="sepadd"><button type="button" class="link" data-sep="' . h($m) . '">' . t('Añadir separador') . '</button></p>';
-            if ($m === 'usuario') echo "<small class=\"hint\">" . t('Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.') . "</small>";
+            if ($m === 'usuario') echo "<small class=\"hint\">" . t('Es lo que sale al pulsar el icono de tu cuenta: en la barra de arriba o al final de la columna.') . "</small>";
         }
         echo "<small class=\"hint\">" . t('El pie de página lleva los enlaces fijos del sitio.') . "</small>";
         echo '<noscript><small class="hint">' . t('Los menús se cambian con el ratón: hace falta JavaScript.') . '</small></noscript>';

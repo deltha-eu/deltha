@@ -4250,6 +4250,7 @@ ol.menulist.dropover { outline: 2px dashed var(--accent); outline-offset: 2px; b
 .menu-top .menu-sep, .menubar .menu-sep { width: 1px; height: 20px; margin: 0 4px; }
 .menubar .list .menu-sep, .rail details.rail-dd .list .menu-sep { width: auto; height: 1px; margin: 6px 12px; }
 .rail.flat nav.rail-bottom { margin-top: 0; padding-top: 0; border-top: 0; }   /* con menús propios el orden es del usuario: sin rayas de grupo */
+.rail nav.rail-user { margin-top: 10px; }   /* menú de la cuenta al final de la columna (28/11/2026): un poco de aire, sin raya */
 .rail.flat details.rail-dd.medios { margin-top: 0; padding-top: 0; border-top: 0 !important; }
 .rail.flat details.rail-dd.skins { margin-top: 0; padding-top: 0; }
 .colsel.menulist li.sep .seplbl { color: var(--muted); font-size: 14px; }

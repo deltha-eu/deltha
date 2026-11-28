@@ -756,7 +756,7 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'Com o modo hacker ativo a coluna continua escondida mesmo que escolhas «Nunca»: desliga o modo hacker para a ver.',
 'Menú de usuario' => 'Menu do utilizador',
 'Usuario' => 'Utilizador',
-'Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.' => 'É o que aparece ao clicar no ícone da tua conta, na barra de cima.',
+'Es lo que sale al pulsar el icono de tu cuenta: en la barra de arriba o al final de la columna.' => 'É o que aparece ao clicar no ícone da tua conta: na barra de cima ou no fim da coluna.',
 'Desconectar' => 'Terminar sessão',
 'Administración' => 'Administração',
 'Activado' => 'Ativado',

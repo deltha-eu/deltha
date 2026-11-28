@@ -720,7 +720,7 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'Mit aktivem Hacker-Modus bleibt die Spalte auch bei «Nunca» ausgeblendet: Schalte den Hacker-Modus aus, um sie zu sehen.',
 'Menú de usuario' => 'Benutzermenü',
 'Usuario' => 'Benutzer',
-'Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.' => 'Das erscheint, wenn du oben in der Leiste auf dein Konto-Symbol klickst.',
+'Es lo que sale al pulsar el icono de tu cuenta: en la barra de arriba o al final de la columna.' => 'Das erscheint beim Klick auf dein Konto-Symbol: in der oberen Leiste oder am Ende der Spalte.',
 'Desconectar' => 'Abmelden',
 'Administración' => 'Verwaltung',
 'Activado' => 'An',

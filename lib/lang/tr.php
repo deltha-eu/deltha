@@ -743,7 +743,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'Hacker modu açıkken «Nunca» seçsen bile sütun gizli kalır: görmek için hacker modunu kapat.',
 'Menú de usuario' => 'Kullanıcı menüsü',
 'Usuario' => 'Kullanıcı',
-'Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.' => 'Üst çubukta hesap simgenize tıkladığınızda açılan menüdür.',
+'Es lo que sale al pulsar el icono de tu cuenta: en la barra de arriba o al final de la columna.' => 'Hesap simgenize tıkladığınızda açılanlar: üst çubukta veya sütunun sonunda.',
 'Desconectar' => 'Çıkış yap',
 'Administración' => 'Yönetim',
 'Activado' => 'Açık',

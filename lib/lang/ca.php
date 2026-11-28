@@ -719,7 +719,7 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'Amb el mode hacker actiu la columna continua amagada encara que triïs «Nunca»: apaga el mode hacker per veure-la.',
 'Menú de usuario' => 'Menú d\'usuari',
 'Usuario' => 'Usuari',
-'Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.' => 'És el que surt en prémer la icona del teu compte, a la barra de dalt.',
+'Es lo que sale al pulsar el icono de tu cuenta: en la barra de arriba o al final de la columna.' => 'És el que surt en prémer la icona del teu compte: a la barra de dalt o al final de la columna.',
 'Desconectar' => 'Tanca la sessió',
 'Administración' => 'Administració',
 'Activado' => 'Activat',

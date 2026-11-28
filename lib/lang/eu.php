@@ -719,7 +719,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'Hacker modua aktibo dagoela zutabea ezkutatuta jarraitzen du «Nunca» aukeratuta ere: itzali hacker modua hura ikusteko.',
 'Menú de usuario' => 'Erabiltzailearen menua',
 'Usuario' => 'Erabiltzailea',
-'Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.' => 'Zure kontuaren ikonoa goiko barran sakatzean agertzen dena da.',
+'Es lo que sale al pulsar el icono de tu cuenta: en la barra de arriba o al final de la columna.' => 'Zure kontuaren ikonoa sakatzean agertzen dena: goiko barran edo zutabearen amaieran.',
 'Desconectar' => 'Amaitu saioa',
 'Administración' => 'Administrazioa',
 'Activado' => 'Aktibatuta',

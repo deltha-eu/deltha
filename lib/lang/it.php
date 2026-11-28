@@ -720,7 +720,7 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'Con la modalità hacker attiva la colonna resta nascosta anche se scegli «Nunca»: disattiva la modalità hacker per vederla.',
 'Menú de usuario' => 'Menu utente',
 'Usuario' => 'Utente',
-'Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.' => 'È quello che compare cliccando l’icona del tuo account nella barra in alto.',
+'Es lo que sale al pulsar el icono de tu cuenta: en la barra de arriba o al final de la columna.' => 'È quello che compare cliccando l’icona del tuo account: nella barra in alto o in fondo alla colonna.',
 'Desconectar' => 'Esci',
 'Administración' => 'Amministrazione',
 'Activado' => 'Attivo',

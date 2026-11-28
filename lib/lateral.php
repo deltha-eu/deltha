@@ -30,6 +30,10 @@ function rail(string $tab): void {
         $pinta();
     }
     if ($abierto !== '') echo "</nav>";
+    // menú de la cuenta en la columna (28/11/2026): con el menú a la izquierda no hay barra superior, y sin esto las piezas
+    // del menú de usuario (Perfil, Moderación, Administración, Desconectar…) no se pintaban en ninguna parte. Van con su
+    // orden, sus visibles y sus separadores, con el mismo HTML que en la barra.
+    if (menu_layout() !== null) { echo "<nav class=\"rail-user\">"; menu_pinta_menu('usuario', $tab); echo "</nav>"; }
     // pie (¿Que es Deltha?, manifiesto, privacidad, normas...) al final del rail: asi las dos columnas laterales terminan igual
     echo "<footer class=\"sidefoot\"><a class=\"ctr\" href=\"https://contralgoritmia.com/\" rel=\"noopener\" title=\"" . t('Manifiesto contralgorítmico') . "\"><img src=\"/img/contralgoritmia.png\" alt=\"" . t('Sello contralgorítmico') . "\"></a><p>" . footer_links() . menu_barra_links() . "</p></footer>";
     echo "</aside>";
