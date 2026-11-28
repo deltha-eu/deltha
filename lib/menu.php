@@ -148,6 +148,12 @@ function menu_user_rows(string $menu): ?array {
  *  (desplegable, columna) va como **burbuja** con el número, igual que los avisos y los mensajes; en el pie de texto de las
  *  skins clásicas (`menu_barra_links()`) va **entre paréntesis**, que es como se leía siempre ahí (19:20). */
 function menu_pieza_pend(string $k, bool $badge = true): string {
+    if ($k === 'cuenta_avisos') {   // avisos sin leer: la misma cuenta que la campana (19:22)
+        if (!user()) return '';
+        require_once __DIR__ . '/avisos.php';
+        $n = avisos_unread();
+        return $n > 0 ? "<i class=\"badge\" title=\"" . h(t('%d sin leer', $n)) . "\">" . ($n > 99 ? '99+' : $n) . "</i>" : '';
+    }
     if ($k !== 'cuenta_moderacion') return '';
     require_once __DIR__ . '/moderacion.php';
     $n = mod_pendientes_total();
