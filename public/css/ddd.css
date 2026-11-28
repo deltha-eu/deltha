@@ -4275,6 +4275,12 @@ p.sepadd { margin: 4px 0 12px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 p.sepadd button.link, form.plain p.sepadd button.link { background: transparent; color: var(--muted); font-weight: 400; padding: 0; border: 0; font-size: 13px; text-decoration: underline; text-underline-offset: 2px; display: inline-flex; align-items: center; gap: 5px; }
 p.sepadd button.link .i, form.plain p.sepadd button.link .i { width: 15px; height: 15px; }
 p.sepadd button.link:hover, form.plain p.sepadd button.link:hover { color: var(--fg); }
+p.sepadd button.link.ico, form.plain p.sepadd button.link.ico { padding: 2px; text-decoration: none; }
+p.sepadd button.link.ico .i, form.plain p.sepadd button.link.ico .i { width: 18px; height: 18px; }
+/* iconos sueltos en los menús (28/11/2026): campana y sobre, sin rótulo, con su burbuja */
+a.menu-ico { display: inline-flex; align-items: center; gap: 8px; }
+.rail nav a.menu-ico { width: 100%; }
+.rail details.rail-user .list a.menu-ico, .menubar .list a.menu-ico { width: 100%; }
 form.plain .colbtns { display: flex; gap: 14px; align-items: center; margin: 6px 0 0; }
 form.plain .colbtns button.link { background: transparent; color: var(--muted); font-weight: 400; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
 /* Pestaña «Aspecto» del perfil: el editor y el selector de skin van dentro del único formulario de la pestaña, que tiene un solo

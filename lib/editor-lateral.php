@@ -347,9 +347,10 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
          * lo que se haya cambiado en otra pestaña (refactor 27/11/2026). */
         $casilla = function (string $k, bool $ver) use ($pz): string {
             $fija = menu_pieza_fija($k);
+            $ico = ($pz[$k]['tipo'] ?? '') === 'icono' ? icon($pz[$k]['icon']) : '';   // icono suelto: se distingue del ítem con texto
             return "<label" . ($fija ? " title=\"" . h(t('Esta pieza no se puede ocultar; sí mover.')) . "\"" : '') . '>'
                  . '<input type="checkbox" data-ver value="' . h($k) . '"' . ($fija ? ' checked disabled' : ($ver ? ' checked' : '')) . '>'
-                 . " <span><b>" . h($pz[$k]['label']) . "</b></span></label>";
+                 . " <span>" . $ico . "<b>" . h($pz[$k]['label']) . "</b></span></label>";
         };
         $fila = function (string $k, bool $ver, int $i, int $n) use ($casilla): string {
             $flechas = '<span class="mv"><button type="button" data-mueve="up" title="' . h(t('subir')) . '"' . ($i === 1 ? ' disabled' : '') . '>' . icon('up') . '</button>'
@@ -369,10 +370,11 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
         echo "<small class=\"hint\">" . t('Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.') . "</small>";
         $listas = ['principal' => t('Principal'), 'herramientas' => t('Herramientas')];
         if (($lay['usuario'] ?? '') === 'usuario') $listas['usuario'] = t('Menú de usuario');   // icono de la cuenta (26/11/2026)
-        // piezas de un clic (28/11/2026): la campana de avisos y el sobre de mensajes se añaden igual que un separador. El botón
-        // sale en cada menú donde la pieza **no esté ya a la vista**: si está en otro menú, la trae a este (no se duplica).
+        // piezas de un clic (28/11/2026): los **iconos sueltos** (campana de avisos, sobre de mensajes), sin texto, con su
+        // burbuja. Las versiones con texto («Avisos», «Mensajes») siguen en las listas y se marcan o arrastran como cualquier
+        // pieza. El botón sale en cada menú donde ese icono no esté ya a la vista.
         $sumar = [];
-        foreach (['cuenta_avisos' => ['bell', 'Avisos'], 'mensajes' => ['msg', 'Mensajes']] as $k2 => [$ic2, $lb2]) if (isset($pz[$k2])) $sumar[$k2] = icon($ic2) . h(t($lb2));
+        foreach (['campana' => 'bell', 'sobre' => 'msg'] as $k2 => $ic2) if (isset($pz[$k2])) $sumar[$k2] = $ic2;
         foreach ($listas as $m => $mn) {
             $cl = array_filter(menu_claves($m), fn($k) => isset($pz[$k]) || menu_es_sep((string)$k), ARRAY_FILTER_USE_KEY);
             echo "<h4>" . h($mn) . "</h4><ol class=\"colsel menulist\" data-grupo=\"$m\">";
@@ -381,7 +383,7 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
             echo "</ol>";
             echo '<p class="sepadd"><button type="button" class="link" data-sep="' . h($m) . '">' . t('Añadir separador') . '</button>';
             $todas = menu_claves($m);
-            foreach ($sumar as $k2 => $txt2) if (empty($todas[$k2])) echo '<button type="button" class="link" data-pieza="' . h($k2) . '" data-menu="' . h($m) . '">' . $txt2 . '</button>';
+            foreach ($sumar as $k2 => $ic2) if (empty($todas[$k2])) echo '<button type="button" class="link ico" data-pieza="' . h($k2) . '" data-menu="' . h($m) . '" title="' . h($pz[$k2]['label']) . '" aria-label="' . h($pz[$k2]['label']) . '">' . icon($ic2) . '</button>';
             echo '</p>';
             if ($m === 'usuario') echo "<small class=\"hint\">" . t('Es lo que sale al pulsar el icono de tu cuenta: en la barra de arriba o al final de la columna.') . "</small>";
         }

@@ -72,12 +72,12 @@ function menu_sep_libre(array $claves): string {
     return 'sep' . ($max + 1);
 }
 
-/** ¿Se puede mover entre menús? Las pestañas, Publicar, los bloques de fuentes, el buscador, las piezas del menú de la cuenta
- *  y los separadores, sí; los desplegables de ajustes (skin, aspecto, idioma…) se quedan en la vista lateral. */
+/** ¿Se puede mover entre menús? Las pestañas, Publicar, los bloques de fuentes, el buscador, las piezas del menú de la cuenta,
+ *  los iconos sueltos y los separadores, sí; los desplegables de ajustes (skin, aspecto, idioma…) se quedan en la vista lateral. */
 function menu_pieza_ubicable(string $k): bool {
     if (menu_es_sep($k)) return true;
     $p = menu_piezas()[$k] ?? null;
-    return $p !== null && in_array($p['tipo'], ['tab', 'publicar', 'medios', 'cuenta', 'form'], true);
+    return $p !== null && in_array($p['tipo'], ['tab', 'publicar', 'medios', 'cuenta', 'form', 'icono'], true);
 }
 
 /** ¿Ese menú pinta esa pieza en la barra superior? Sirve para callar el elemento fijo equivalente: el buscador de la barra.
@@ -148,6 +148,12 @@ function menu_user_rows(string $menu): ?array {
  *  (desplegable, columna) va como **burbuja** con el número, igual que los avisos y los mensajes; en el pie de texto de las
  *  skins clásicas (`menu_barra_links()`) va **entre paréntesis**, que es como se leía siempre ahí (19:20). */
 function menu_pieza_pend(string $k, bool $badge = true): string {
+    if ($k === 'campana' || $k === 'sobre') {   // iconos sueltos (28/11/2026): avisos y privados sin leer
+        if (!user()) return '';
+        if ($k === 'campana') { require_once __DIR__ . '/avisos.php'; $n = avisos_unread(); }
+        else { $n = unread_msgs(); }
+        return $n > 0 ? "<i class=\"badge\" title=\"" . h(t('%d sin leer', $n)) . "\">" . ($n > 99 ? '99+' : $n) . "</i>" : '';
+    }
     if ($k === 'cuenta_avisos') {   // avisos sin leer: la misma cuenta que la campana (19:22)
         if (!user()) return '';
         require_once __DIR__ . '/avisos.php';
@@ -241,6 +247,12 @@ function menu_piezas(): array {
     // dentro de un menú desplegable (herramientas o cuenta); al estar visible ahí, el buscador fijo de la barra desaparece.
     // Con menús propios también vale para la columna (`rail`), y entonces se calla el buscador fijo del rail (28/11/2026).
     if (buscar_on()) $p['buscar'] = ['tipo' => 'form', 'label' => t('Buscar'), 'grupo' => '', 'zonas' => array_merge(['cuenta', 'usuario'], menu_layout() !== null ? ['rail'] : []), 'menu' => 'herramientas', 'icon' => 'search'];
+    // Iconos sueltos (28/11/2026, pedido por Ángel): campana de avisos y sobre de mensajes **sin texto**, con su burbuja, para
+    // ponerlos donde se quiera (columna, barra o desplegable). Las versiones **con texto** siguen siendo `cuenta_avisos`
+    // («Avisos») y `mensajes` («Mensajes»): hay quien quiere el ítem descrito en el menú.
+    $avisosOn = function_exists('avisos_on') ? avisos_on() : false;
+    if ($avisosOn) $p['campana'] = ['tipo' => 'icono', 'label' => t('Avisos'), 'grupo' => '', 'zonas' => ['rail', 'top', 'cuenta', 'usuario'], 'href' => '/avisos', 'icon' => 'bell'];
+    if ((string)cfg('msg_enabled', '1') === '1') $p['sobre'] = ['tipo' => 'icono', 'label' => t('Mensajes'), 'grupo' => '', 'zonas' => ['rail', 'top', 'cuenta', 'usuario'], 'href' => '/mensajes', 'icon' => 'msg'];
     // «Ajustes» (/plantilla): era un enlace fijo al final del desplegable de herramientas. Sigue siendo la página donde
     // alguien **sin cuenta** elige skin, tema e idioma, así que se queda como pieza para quien no ha entrado; con cuenta
     // sobra, porque todo eso está en el perfil (27/11/2026).
@@ -305,6 +317,10 @@ function menu_rail_pieza(string $k, array $d, string $tab): void {
         case 'cuenta':   // campana de avisos, etc. en la columna (28/11/2026): igual que en el desplegable, con su burbuja
             $aqui = rtrim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
             echo "<a href=\"" . h($d['href']) . "\"" . ($aqui === rtrim($d['href'], '/') ? ' class="on"' : '') . ">" . icon($d['icon']) . "<span>" . h($d['label']) . "</span>" . menu_pieza_pend($k) . "</a>";
+            break;
+        case 'icono':   // icono suelto (28/11/2026): campana o sobre, sin rótulo, con la burbuja
+            $aqui2 = rtrim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
+            echo "<a class=\"menu-ico" . ($aqui2 === rtrim($d['href'], '/') ? ' on' : '') . "\" href=\"" . h($d['href']) . "\" title=\"" . h($d['label']) . "\" aria-label=\"" . h($d['label']) . "\">" . icon($d['icon']) . menu_pieza_pend($k) . "</a>";
             break;
     }
 }
