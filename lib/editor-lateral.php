@@ -155,7 +155,9 @@ function editor_lateral_menu_sep(): bool {
         $pdo->beginTransaction();
         [$rows, $vis] = editor_lateral_menu_filas($uid);
         if ($op === 'del') {
-            if (!menu_es_sep($k)) { $pdo->rollBack(); return true; }
+            // se pueden quitar los separadores y los iconos sueltos (campana, sobre): son las piezas que se añaden de un clic
+            $tipo = menu_piezas()[$k]['tipo'] ?? '';
+            if (!menu_es_sep($k) && $tipo !== 'icono') { $pdo->rollBack(); return true; }
             foreach ($rows as $g => $cs) $rows[$g] = array_values(array_filter($cs, fn($x) => $x !== $k));
             unset($vis[$k]);
         } else {
@@ -352,19 +354,24 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
                  . '<input type="checkbox" data-ver value="' . h($k) . '"' . ($fija ? ' checked disabled' : ($ver ? ' checked' : '')) . '>'
                  . " <span>" . $ico . "<b>" . h($pz[$k]['label']) . "</b></span></label>";
         };
-        $fila = function (string $k, bool $ver, int $i, int $n) use ($casilla): string {
+        $fila = function (string $k, bool $ver, int $i, int $n) use ($casilla, $pz): string {
             $flechas = '<span class="mv"><button type="button" data-mueve="up" title="' . h(t('subir')) . '"' . ($i === 1 ? ' disabled' : '') . '>' . icon('up') . '</button>'
                      . '<button type="button" data-mueve="down" title="' . h(t('bajar')) . '"' . ($i === $n ? ' disabled' : '') . '>' . icon('down') . '</button></span>';
-            if (menu_es_sep($k)) {   // separador (28/11/2026): no se oculta, se quita de la lista
+            $esSep = menu_es_sep($k);
+            // se quitan de la lista con una ×, igual que los separadores (28/11/2026): el separador y los iconos sueltos
+            $esIco = !$esSep && (($pz[$k]['tipo'] ?? '') === 'icono');
+            $acciones = '<span class="sepacts">' . $flechas
+                      . (($esSep || $esIco) ? '<button type="button" class="sepdel" data-borra="' . h($k) . '" title="' . h($esSep ? t('Quitar separador') : t('Quitar')) . '">×</button>' : '')
+                      . '</span>';
+            if ($esSep) {   // separador: no se oculta, se quita de la lista
                 return '<li draggable="true" data-k="' . h($k) . '" class="sep">'
                      . '<span class="grip" aria-hidden="true" title="' . h(t('arrastra para ordenar')) . '">⋮⋮</span>'
                      . '<span class="seplbl"><b>' . t('Separador') . '</b></span>'
-                     . '<span class="sepacts">' . $flechas
-                     . '<button type="button" class="sepdel" data-borra="' . h($k) . '" title="' . h(t('Quitar separador')) . '">×</button></span></li>';
+                     . $acciones . '</li>';
             }
             return '<li draggable="true" data-k="' . h($k) . '">'
                  . '<span class="grip" aria-hidden="true" title="' . h(t('arrastra para ordenar')) . '">⋮⋮</span>'
-                 . $casilla($k, $ver) . $flechas . '</li>';
+                 . $casilla($k, $ver) . $acciones . '</li>';
         };
         echo '<div class="menu-edit" data-menu-edit data-url="' . h((string)($_SERVER['REQUEST_URI'] ?? '/perfil?tab=aspecto')) . '">';
         echo "<small class=\"hint\">" . t('Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.') . "</small>";

@@ -1026,6 +1026,7 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'Separador' => 'Separador',
 'Añadir separador' => 'Adicionar um separador',
 'Quitar separador' => 'Remover o separador',
+'Quitar' => 'Remover',
 'Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna se pinta en pantallas anchas; ahora mismo la tuya mide %d px.' => 'Marca as que queres ver e ordena-as arrastando (ou com as setas). A coluna aparece em ecrãs largos; neste momento a tua janela tem %d px de largura.',
 'Volver al orden de Deltha' => 'Voltar à ordem de Deltha',
 'Has marcado %d cajas y solo se pintan las %d primeras: las demás no salen hasta que las subas o quites otras.' => 'Marcaste %d caixas e só se mostram as %d primeiras: as restantes não aparecem até as subires ou desmarcares outras.',

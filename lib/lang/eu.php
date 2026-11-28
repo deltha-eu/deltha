@@ -989,6 +989,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Separador' => 'Bereizlea',
 'Añadir separador' => 'Gehitu bereizlea',
 'Quitar separador' => 'Kendu bereizlea',
+'Quitar' => 'Kendu',
 'Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna se pinta en pantallas anchas; ahora mismo la tuya mide %d px.' => 'Markatu ikusi nahi dituzunak eta ordenatu arrastatuz (edo gezien bidez). Zutabea pantaila zabaletan marrazten da; oraintxe zurea %d px ditu.',
 'Volver al orden de Deltha' => 'Itzuli Deltharen ordenara',
 'Has marcado %d cajas y solo se pintan las %d primeras: las demás no salen hasta que las subas o quites otras.' => '%d kutxa markatu dituzu eta lehen %d bakarrik erakusten dira: gainerakoak ez dira agertuko gora igo edo beste batzuk kendu arte.',

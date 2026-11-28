@@ -990,6 +990,7 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'Separador' => 'Separatore',
 'Añadir separador' => 'Aggiungi un separatore',
 'Quitar separador' => 'Rimuovi il separatore',
+'Quitar' => 'Rimuovi',
 'Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna se pinta en pantallas anchas; ahora mismo la tuya mide %d px.' => 'Spunta quelli che vuoi vedere e ordinali trascinando (o con le frecce). La colonna compare sugli schermi larghi; in questo momento la tua finestra è larga %d px.',
 'Volver al orden de Deltha' => 'Torna all\'ordine di Deltha',
 'Has marcado %d cajas y solo se pintan las %d primeras: las demás no salen hasta que las subas o quites otras.' => 'Hai spuntato %d riquadri e si mostrano solo i primi %d: gli altri non compaiono finché non li sposti in alto o ne togli altri.',

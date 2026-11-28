@@ -989,6 +989,7 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'Separador' => 'Separador',
 'Añadir separador' => 'Engadir un separador',
 'Quitar separador' => 'Retirar o separador',
+'Quitar' => 'Quitar',
 'Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna se pinta en pantallas anchas; ahora mismo la tuya mide %d px.' => 'Marca as que queiras ver e ordénaas arrastrando (ou coas frechas). A columna debúxase en pantallas anchas; agora mesmo a túa mide %d px.',
 'Volver al orden de Deltha' => 'Volver á orde de Deltha',
 'Has marcado %d cajas y solo se pintan las %d primeras: las demás no salen hasta que las subas o quites otras.' => 'Marcaches %d caixas e só se pintan as %d primeiras: as demais non saen ata que as subas ou quites outras.',
