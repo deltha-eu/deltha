@@ -129,14 +129,16 @@ function menu_user_rows(string $menu): ?array {
     return $l = $lay;
 }
 
-/** Burbuja de una pieza que lleva cuenta de lo que está pendiente (28/11/2026). Hoy solo «Moderación», con la suma de
- *  mod_pendientes(): lo que espera decisión en /moderacion. Sin nada pendiente no se pinta nada. */
+/** Cuenta de lo que está pendiente, detrás del rótulo de una pieza del menú (28/11/2026). Hoy solo «Moderación», con la
+ *  suma de mod_pendientes(): lo que espera decisión en /moderacion. Sin nada pendiente no se pinta nada. Va **entre
+ *  paréntesis** como el «moderación (N)» de siempre en el pie, no como burbuja: el rótulo es un enlace de texto y la
+ *  burbuja (`i.badge`, la de los hilos sin leer) es para las pestañas (28/11/2026). */
 function menu_pieza_pend(string $k): string {
     if ($k !== 'cuenta_moderacion') return '';
     require_once __DIR__ . '/moderacion.php';
     $n = mod_pendientes_total();
     if ($n <= 0) return '';
-    return "<i class=\"badge\" title=\"" . h(t('%d pendientes de moderar', $n)) . "\">" . ($n > 99 ? '99+' : $n) . "</i>";
+    return " <span class=\"modpend\" title=\"" . h(t('%d pendientes de moderar', $n)) . "\">(" . ($n > 99 ? '99+' : $n) . ")</span>";
 }
 
 /** Enlaces de moderación, administración y salida de las skins **sin menús** (28/11/2026): antes iban en la ficha de /perfil,
