@@ -19,7 +19,11 @@ function rail(string $tab): void {
     // superior, y las piezas de `usuario` (Perfil, Moderación, Administración, Desconectar…) tienen que ir pegadas a la ficha,
     // no como un bloque suelto al final de la columna. La campana se queda fuera, para que se pueda pulsar sin abrir el menú.
     if ($u && menu_layout() !== null) {
-        echo "<div class=\"who cuenta\"><details class=\"rail-user\"><summary class=\"me\" title=\"" . h(t('perfil')) . "\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span></summary><div class=\"list\">";
+        echo "<div class=\"who cuenta\"><details class=\"rail-user\"><summary class=\"me\" title=\"" . h(t('perfil')) . "\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span>";
+        // burbuja con la suma de lo que hay dentro del menú de la cuenta (28/11/2026)
+        $ncuenta = menu_cuenta_pend();
+        if ($ncuenta > 0) echo "<i class=\"badge\">" . ($ncuenta > 99 ? '99+' : $ncuenta) . "</i>";
+        echo "</summary><div class=\"list\">";
         menu_pinta_menu('usuario', $tab);
         // la campana fija se calla si el usuario ha puesto la pieza «Avisos» a la vista en la columna (28/11/2026)
         echo "</div></details>" . (empty(rail_orden_actual()['cuenta_avisos']) ? avisos_bell('rail-bell') : '') . "</div>";
@@ -224,7 +228,8 @@ function menu_topbar(array $lay, string $tab): void {
     if ($u) {
         $yo = ($u['avatar'] ? "<span class=\"av photo mini\" style=\"background-image:url('/media/avatars/" . h($u['avatar']) . "')\"></span>" : icon('user')) . "<span>" . h($u['login']) . "</span>";
         if (($lay['usuario'] ?? '') === 'usuario') {   // menú del icono de usuario (26/11/2026): piezas elegidas en /mi-columna
-            echo "<details class=\"menu-user\"><summary title=\"" . h(t('perfil')) . "\" aria-label=\"" . h($u['login']) . "\">" . $yo . "</summary><div class=\"list\">";
+            $ncuenta = menu_cuenta_pend();   // suma de las burbujas que lleva dentro (28/11/2026)
+            echo "<details class=\"menu-user\"><summary title=\"" . h(t('perfil')) . "\" aria-label=\"" . h($u['login']) . "\">" . $yo . ($ncuenta > 0 ? "<i class=\"badge\">" . ($ncuenta > 99 ? '99+' : $ncuenta) . "</i>" : '') . "</summary><div class=\"list\">";
             menu_pinta_menu('usuario', $tab);
             echo "</div></details>";
         } else {

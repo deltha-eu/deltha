@@ -143,23 +143,34 @@ function menu_user_rows(string $menu): ?array {
     return $l = $lay;
 }
 
-/** Cuenta de lo que está pendiente, detrás del rótulo de una pieza del menú (28/11/2026). Hoy solo «Moderación», con la
- *  suma de mod_pendientes(): lo que espera decisión en /moderacion. Sin nada pendiente no se pinta nada. Dentro de un menú
+/** Cuántas cosas anuncia una pieza de menú (28/11/2026). Sirve para la burbuja de la propia pieza y, sumando, para la del
+ *  menú de la cuenta. 0 = nada que anunciar. */
+function menu_pieza_num(string $k): int {
+    if (!user()) return 0;
+    if ($k === 'cuenta_avisos') { require_once __DIR__ . '/avisos.php'; return avisos_unread(); }
+    if ($k === 'mensajes') return unread_msgs();
+    if ($k === 'cuenta_moderacion') { require_once __DIR__ . '/moderacion.php'; return mod_pendientes_total(); }
+    return 0;
+}
+
+/** Suma de las burbujas que hay **dentro** del menú de la cuenta, para anunciarlas en la ficha del avatar (28/11/2026). Solo
+ *  cuenta las piezas a la vista (`ver`), así que si una está desmarcada no suma. */
+function menu_cuenta_pend(): int {
+    if (!user()) return 0;
+    $n = 0;
+    foreach (menu_claves('usuario') as $k => $ver) if ($ver) $n += menu_pieza_num((string)$k);
+    return $n;
+}
+
+/** Cuenta de lo que está pendiente, detrás del rótulo de una pieza del menú (28/11/2026). Hoy «Moderación» y «Avisos», con
+ *  la suma de mod_pendientes() y los avisos sin leer. Sin nada pendiente no se pinta nada. Dentro de un menú
  *  (desplegable, columna) va como **burbuja** con el número, igual que los avisos y los mensajes; en el pie de texto de las
  *  skins clásicas (`menu_barra_links()`) va **entre paréntesis**, que es como se leía siempre ahí (19:20). */
 function menu_pieza_pend(string $k, bool $badge = true): string {
-    if ($k === 'cuenta_avisos') {   // avisos sin leer: la misma cuenta que la campana (19:22)
-        if (!user()) return '';
-        require_once __DIR__ . '/avisos.php';
-        $n = avisos_unread();
-        return $n > 0 ? "<i class=\"badge\" title=\"" . h(t('%d sin leer', $n)) . "\">" . ($n > 99 ? '99+' : $n) . "</i>" : '';
-    }
-    if ($k !== 'cuenta_moderacion') return '';
-    require_once __DIR__ . '/moderacion.php';
-    $n = mod_pendientes_total();
+    $n = menu_pieza_num($k);
     if ($n <= 0) return '';
     $num = $n > 99 ? '99+' : (string)$n;
-    $title = h(t('%d pendientes de moderar', $n));
+    $title = h($k === 'cuenta_moderacion' ? t('%d pendientes de moderar', $n) : t('%d sin leer', $n));
     return $badge ? "<i class=\"badge\" title=\"$title\">$num</i>" : " <span class=\"modpend\" title=\"$title\">($num)</span>";
 }
 
