@@ -19,8 +19,10 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
     // las comunidades del usuario van en la misma fila de tipos que medios, substacks, canales y agregadores (28/11/2026)
     $misCom = $u ? comunidades_seguidas($pdo, $u) : [];
     $mas = $u ? ['comunidad' => [t('Mis comunidades'), count($misCom)]] : [];   // sale siempre que haya sesión, como los demás tipos
+    // el enlace «Todas las fuentes» solo en la página suelta (/mis-fuentes): dentro del perfil no pinta nada (28/11/2026)
+    $todasF = str_contains($base, '?') ? '' : "<a class=\"todas\" href=\"/fuentes?k=$k\">" . t('Todas las fuentes') . "</a>";
     if ($v === 'proponer' && $k !== 'comunidad') {   // el globo «Propón…» abre el formulario aquí dentro, sin salir del perfil (28/11/2026)
-        echo fuentes_subnav($pdo, $base, $k, true, "<a class=\"todas\" href=\"/fuentes?k=$k\">" . t('Todas las fuentes') . "</a>", $mas);
+        echo fuentes_subnav($pdo, $base, $k, true, $todasF, $mas);
         require_once __DIR__ . '/proponer-fuente.php';
         if ($u) proponer_fuente_cuerpo($pdo, $u);
         return;
@@ -32,7 +34,7 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
     }
     $ult = fuentes_ultima_noticia($pdo);
     $mias = $u ? mis_medios($pdo, $u, $k) : [];   // las que sigue de este tipo: van las primeras
-    echo fuentes_subnav($pdo, $base, $k, true, "<a class=\"todas\" href=\"/fuentes?k=$k\">" . t('Todas las fuentes') . "</a>", $mas);
+    echo fuentes_subnav($pdo, $base, $k, true, $todasF, $mas);
     if (!$u) {
         echo "<p class=\"notice ayuda\" data-k=\"mis-fuentes\">" . t('<a href="/login">Entra</a> para elegir tus medios.') . "</p>";
         echo fuentes_casilla_idioma();   // sin cuenta es la única forma de filtrar por idioma (28/11/2026)
