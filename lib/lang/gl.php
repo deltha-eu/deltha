@@ -1257,4 +1257,6 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
   'No hay nada que coincida con la búsqueda.' => 'Non hai nada que coincida coa busca.',
   'Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.' => 'O que publican as fontes e comunidades que segues, por orde alfabética do titular: %d en total.',
   'lo que publican las fuentes y comunidades que sigues' => 'o que publican as fontes e comunidades que segues',
+  'Comunidad «%s» creada: ya la sigues.' => 'Comunidade «%s» creada: xa a segues.',
+  'Comunidad creada: ya la sigues.' => 'Comunidade creada: xa a segues.',
 ];

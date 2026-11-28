@@ -1257,4 +1257,6 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
   'No hay nada que coincida con la búsqueda.' => 'Niente corrisponde alla ricerca.',
   'Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.' => 'Quello che pubblicano le fonti e le community che segui, in ordine alfabetico del titolo: %d in totale.',
   'lo que publican las fuentes y comunidades que sigues' => 'quello che pubblicano le fonti e le community che segui',
+  'Comunidad «%s» creada: ya la sigues.' => 'Community «%s» creata: la stai già seguendo.',
+  'Comunidad creada: ya la sigues.' => 'Community creata: la stai già seguendo.',
 ];

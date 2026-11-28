@@ -750,7 +750,7 @@ function comunidad_crear_form(?array $u, int $quota, string $err = '', string $a
     return ($err !== '' ? "<p class=\"error\">" . h($err) . "</p>" : '')
         . "<details class=\"editbox crear-comm\"" . ($abierto ? ' open' : '') . " id=\"crear\">"
         . "<summary>" . t('Crear una comunidad') . " <small>" . (is_admin() ? t('Puedes crear las que quieras.') : t('Puedes crear %d más.', $quota)) . "</small></summary>"
-        . "<form class=\"plain\" method=\"post\" action=\"" . h($accion) . "\" enctype=\"multipart/form-data\">" . t('<label>Nombre</label>') . "<input type=\"text\" name=\"name\" maxlength=\"48\" required placeholder=\"" . t('p. ej. Cine clásico') . "\" value=\"" . h(post('name')) . "\">"
+        . "<form class=\"plain\" method=\"post\" action=\"" . h($accion) . "\" enctype=\"multipart/form-data\"><input type=\"hidden\" name=\"act\" value=\"comunidad_crear\">" . t('<label>Nombre</label>') . "<input type=\"text\" name=\"name\" maxlength=\"48\" required placeholder=\"" . t('p. ej. Cine clásico') . "\" value=\"" . h(post('name')) . "\">"
         . "" . t('<label>De qué va (hasta 200 caracteres)</label>') . "<input type=\"text\" name=\"descr\" maxlength=\"200\" value=\"" . h(post('descr')) . "\">"
         . "" . t('<label>Color</label>') . "<input type=\"color\" name=\"color\" value=\"" . h(post('color') ?: '#534AB7') . "\">"
         . skin_select(post('skin'))
@@ -758,6 +758,40 @@ function comunidad_crear_form(?array $u, int $quota, string $err = '', string $a
         . "<label>" . t('Imagen de fondo') . " <small>" . t('apaisada, se recorta a 4:1; va detrás de la cabecera') . "</small></label><input type=\"file\" name=\"cover\" accept=\"image/*\">"
         . "" . t('<button>Crear</button>') . "</form></details>";
 }
+/** Da de alta la comunidad del POST de `comunidad_crear_form()`. Devuelve `''` si se creó —y deja el slug en `$slug`— o el
+ *  mensaje de error. **No redirige**: decide la página, para poder crear sin salir del perfil (28/11/2026). */
+function comunidad_crear(PDO $pdo, ?array $u, int $quota, ?string &$slug = null): string {
+    require_once __DIR__ . '/imagen.php';
+    $slug = null;
+    if (!$u) return t('Entra para crear una comunidad.');
+    $name = trim(preg_replace('/\s+/', ' ', post('name')));
+    $descr = mb_substr(trim(post('descr')), 0, 200);
+    $color = post('color') ?: '#534AB7';
+    $skin = isset(DDD_SKINS[post('skin')]) ? post('skin') : '';
+    $s = community_slug($name);
+    if ($quota <= 0) return t('No puedes crear más comunidades.');
+    if (mb_strlen($name) < 3 || mb_strlen($name) > 48) return t('El nombre debe tener entre 3 y 48 caracteres.');
+    if (strlen($s) < 2) return t('El nombre necesita letras o números.');
+    if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) return t('Color no válido.');
+    // logo (cuadrado) y fondo (apaisado, 4:1) opcionales, como en «Editar la comunidad» (migra-126): /media/comunidades
+    $img = ['logo' => null, 'cover' => null];
+    foreach ([['logo', 256, 256], ['cover', 1600, 400]] as [$campo, $w, $h]) {
+        if (empty($_FILES[$campo]['name'])) continue;
+        $new = comunidad_imagen_desde_subida($_FILES[$campo], $w, $h);
+        if (!$new) { foreach ($img as $f) if ($f) @unlink(DDD_MEDIA_DIR . '/comunidades/' . $f); return t('No se ha podido leer la imagen (JPG, PNG, WebP o AVIF, hasta %d MB).', (int)round((int)cfg('img_max_bytes', 6000000) / 1000000)); }
+        $img[$campo] = $new;
+    }
+    try {
+        $pdo->prepare("INSERT INTO communities (slug, name, descr, color, skin, logo, cover, owner_id) VALUES (?,?,?,?,?,?,?,?)")->execute([$s, $name, $descr ?: null, $color, $skin, $img['logo'], $img['cover'], $u['user_id']]);
+        try { comunidad_seguir_set($pdo, (int)$u['user_id'], (int)$pdo->lastInsertId(), true); } catch (Throwable $e) {}   // quien la crea, la sigue (migra-142)
+        $slug = $s;
+        return '';
+    } catch (PDOException $e) {
+        foreach ($img as $f) if ($f) @unlink(DDD_MEDIA_DIR . '/comunidades/' . $f);   // no se creó: fuera las imágenes ya guardadas
+        return t('Ya existe una comunidad con ese nombre.');
+    }
+}
+
 function community_link(array $s): string {
     return "<a href=\"/comunidad/" . rawurlencode((string)$s['comm_slug']) . "\">" . h($s['comm_name']) . "</a>";
 }

@@ -14,7 +14,7 @@ function mis_fuentes_alfa(string $s): string {
     return strtr(mb_strtolower($s), ['á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n','à'=>'a','è'=>'e','ì'=>'i','ò'=>'o','ù'=>'u','ç'=>'c']);
 }
 
-function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis-fuentes', string $v = ''): void {
+function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis-fuentes', string $v = '', string $errCom = ''): void {
     if ($k === '') { echo "<p class=\"end\">" . t('Todavía no hay medios en el catálogo.') . "</p>"; return; }
     // las comunidades del usuario van en la misma fila de tipos que medios, substacks, canales y agregadores (28/11/2026)
     $misCom = $u ? comunidades_seguidas($pdo, $u) : [];
@@ -29,8 +29,10 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
     }
     if ($k === 'comunidad') {
         echo fuentes_subnav($pdo, $base, $k, true, '', $mas);   // sin el enlace «Todas las comunidades» (28/11/2026: aquí no pinta nada, como el de «Mis fuentes» en /fuentes)
-        // el formulario de crear una comunidad, como en /comunidades (28/11/2026), pero plegado: envía allí, que es donde se valida y se da de alta
-        if ($u && ($q = community_quota($pdo, $u)) > 0) echo comunidad_crear_form($u, $q);
+        // el formulario de crear una comunidad (28/11/2026): plegado, y se envía a esta misma página para que el resultado —creada
+        // o el error— se vea aquí dentro. `comunidad_crear_form()` ya no pinta nada si no hay sesión o no queda cupo, pero sí el error.
+        $accionCom = $base . (str_contains($base, '?') ? '&' : '?') . 'k=comunidad';
+        echo comunidad_crear_form($u, community_quota($pdo, $u), $errCom, $accionCom);
         mis_fuentes_comunidades($pdo);
         return;
     }

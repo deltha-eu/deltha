@@ -1257,4 +1257,6 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
   'No hay nada que coincida con la búsqueda.' => 'Ez dago bilaketarekin bat datorren ezer.',
   'Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.' => 'Jarraitzen dituzun iturriek eta komunitateek argitaratzen dutena, titularraren ordena alfabetikoan: %d guztira.',
   'lo que publican las fuentes y comunidades que sigues' => 'jarraitzen dituzun iturriek eta komunitateek argitaratzen dutena',
+  'Comunidad «%s» creada: ya la sigues.' => '«%s» komunitatea sortuta: jada jarraitzen duzu.',
+  'Comunidad creada: ya la sigues.' => 'Komunitatea sortuta: jada jarraitzen duzu.',
 ];

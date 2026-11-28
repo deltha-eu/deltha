@@ -1307,4 +1307,6 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
   'No hay nada que coincida con la búsqueda.' => 'Rien ne correspond à votre recherche.',
   'Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.' => 'Ce que publient les sources et communautés que vous suivez, par ordre alphabétique du titre : %d au total.',
   'lo que publican las fuentes y comunidades que sigues' => 'ce que publient les sources et communautés que vous suivez',
+  'Comunidad «%s» creada: ya la sigues.' => 'Communauté « %s » créée : vous la suivez déjà.',
+  'Comunidad creada: ya la sigues.' => 'Communauté créée : vous la suivez déjà.',
 ];

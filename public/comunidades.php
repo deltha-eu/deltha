@@ -9,33 +9,8 @@ $quota = community_quota($pdo, $u);
 $err = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $u) {
-    $name = trim(preg_replace('/\s+/', ' ', post('name')));
-    $descr = mb_substr(trim(post('descr')), 0, 200);
-    $color = post('color') ?: '#534AB7';
-    $skin = isset(DDD_SKINS[post('skin')]) ? post('skin') : '';
-    $slug = community_slug($name);
-    if ($quota <= 0) $err = t('No puedes crear más comunidades.');
-    elseif (mb_strlen($name) < 3 || mb_strlen($name) > 48) $err = t('El nombre debe tener entre 3 y 48 caracteres.');
-    elseif (strlen($slug) < 2) $err = t('El nombre necesita letras o números.');
-    elseif (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) $err = t('Color no válido.');
-    else {
-        // logo (cuadrado) y fondo (apaisado, 4:1) opcionales, como en «Editar la comunidad» (migra-126): /media/comunidades
-        $logo = null; $cover = null;
-        foreach (['logo' => [256, 256], 'cover' => [1600, 400]] as $campo => [$w, $hh]) {
-            if (empty($_FILES[$campo]['name'])) continue;
-            $new = comunidad_imagen_desde_subida($_FILES[$campo], $w, $hh);
-            if (!$new) { $err = t('No se ha podido leer la imagen (JPG, PNG, WebP o AVIF, hasta %d MB).', (int)round((int)cfg('img_max_bytes', 6000000) / 1000000)); break; }
-            $$campo = $new;
-        }
-        if (!$err) {
-            try {
-                $pdo->prepare("INSERT INTO communities (slug, name, descr, color, skin, logo, cover, owner_id) VALUES (?,?,?,?,?,?,?,?)")->execute([$slug, $name, $descr ?: null, $color, $skin, $logo, $cover, $u['user_id']]);
-                try { comunidad_seguir_set($pdo, (int)$u['user_id'], (int)$pdo->lastInsertId(), true); } catch (Throwable $e) {}   // quien la crea, la sigue (migra-142)
-                redirect('/comunidad/' . rawurlencode($slug) . '?nueva=1');
-            } catch (PDOException $e) { $err = t('Ya existe una comunidad con ese nombre.'); }
-        }
-        if ($err) foreach ([$logo, $cover] as $f) if ($f) @unlink(DDD_MEDIA_DIR . '/comunidades/' . $f);   // no se creo: fuera las imagenes ya guardadas
-    }
+    $slug = ''; $err = comunidad_crear($pdo, $u, $quota, $slug);   // la validación y el alta, en un solo sitio (28/11/2026)
+    if ($err === '') redirect('/comunidad/' . rawurlencode((string)$slug) . '?nueva=1');
 }
 
 // dos vistas (12/10/2026, migra-142): «Mis comunidades» (las que sigo) y «Todas»; se abre la ultima usada (cookie ddd_cv)

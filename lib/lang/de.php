@@ -1257,4 +1257,6 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
   'No hay nada que coincida con la búsqueda.' => 'Nichts passt zu deiner Suche.',
   'Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.' => 'Was deine Quellen und Communities veröffentlichen, alphabetisch nach Titel: %d insgesamt.',
   'lo que publican las fuentes y comunidades que sigues' => 'was deine Quellen und Communities veröffentlichen',
+  'Comunidad «%s» creada: ya la sigues.' => 'Community „%s“ erstellt: du folgst ihr schon.',
+  'Comunidad creada: ya la sigues.' => 'Community erstellt: du folgst ihr schon.',
 ];

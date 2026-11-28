@@ -1277,4 +1277,6 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
   'No hay nada que coincida con la búsqueda.' => 'Aramanla eşleşen bir şey yok.',
   'Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.' => 'Takip ettiğin kaynakların ve toplulukların yayımladıkları, başlığa göre alfabetik: toplam %d.',
   'lo que publican las fuentes y comunidades que sigues' => 'takip ettiğin kaynakların ve toplulukların yayımladıkları',
+  'Comunidad «%s» creada: ya la sigues.' => '«%s» topluluğu oluşturuldu: artık takip ediyorsun.',
+  'Comunidad creada: ya la sigues.' => 'Topluluk oluşturuldu: artık takip ediyorsun.',
 ];

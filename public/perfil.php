@@ -8,7 +8,7 @@ require_once __DIR__ . '/../lib/mis-fuentes.php';  // el cuerpo de «Mis fuentes
 require_once __DIR__ . '/../lib/proponer-fuente.php';  // el formulario de proponer, que se abre dentro de la pestaña (28/11/2026)
 $u = user();
 if (!$u) redirect('/login');
-$err = null; $ok = null;
+$err = null; $ok = null; $errCom = '';   // $errCom: lo que ha fallado al crear una comunidad en la pestaña «Mi selección»
 
 $tab = (string)($_GET['tab'] ?? 'perfil');   // una pestaña por formulario (27/11/2026): cada una guarda solo sus columnas
 if (!in_array($tab, ['perfil', 'aspecto', 'lectura', 'fuentes'], true)) $tab = 'perfil';
@@ -21,6 +21,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if ($act === 'proponer') {   // «Propón un medio o un substack» dentro de «Mis fuentes»: vuelve a la pestaña (28/11/2026)
         proponer_fuente_pre($pdo, $u, '/perfil?tab=fuentes&v=proponer');
+    }
+    if ($act === 'comunidad_crear') {   // crear una comunidad desde «Mis comunidades», sin salir del perfil (28/11/2026)
+        $slug = '';
+        $errCom = comunidad_crear($pdo, $u, community_quota($pdo, $u), $slug);
+        if ($errCom === '') redirect('/perfil?tab=fuentes&k=comunidad&ok=creada&c=' . rawurlencode((string)$slug));
     }
     if ($act === 'perfil') {   // identidad, ficha pública y acceso
         $bio = mb_substr(post('bio'), 0, 160);
@@ -66,6 +71,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 if (($_GET['ok'] ?? '') === 'guardado') $ok = t('Perfil guardado.');   // palabra, para no pisar los códigos 1-7 del editor de la barra lateral
 if (isset($_GET['clave'])) $ok = t('Contraseña cambiada: ya has entrado con la nueva.');   // viene de /nueva-clave
+if (($_GET['ok'] ?? '') === 'creada') {   // viene de crear una comunidad en «Mi selección» (28/11/2026)
+    $c = community_by_slug($pdo, (string)($_GET['c'] ?? ''));
+    $ok = $c ? t('Comunidad «%s» creada: ya la sigues.', (string)$c['name']) : t('Comunidad creada: ya la sigues.');
+}
 
 $fk = $tab === 'fuentes' ? mis_fuentes_k($pdo) : '';   // antes de pintar: guarda la cookie del último tipo de fuente
 page_header($tab === 'fuentes' ? mis_fuentes_label() : t('Perfil'), $tab === 'fuentes' ? 'misfuentes' : '');   // «Mi selección» con sesión; la pestaña también enciende la pieza del menú» del menú
@@ -167,7 +176,7 @@ echo '<noscript><p class="colbtns"><button>' . t('Guardar') . '</button></p></no
 echo '<p class="toast" id="autoguardado" hidden></p>';
 echo '<script src="/app/columna.js?v=' . DDD_CSS_VER . '" defer></script>';
 } elseif ($tab === 'fuentes') {   // «Mis fuentes» dentro del perfil (28/11/2026): mismo cuerpo que /mis-fuentes
-mis_fuentes_cuerpo($pdo, $u, $fk, '/perfil?tab=fuentes', (string)($_GET['v'] ?? ''));
+mis_fuentes_cuerpo($pdo, $u, $fk, '/perfil?tab=fuentes', (string)($_GET['v'] ?? ''), $errCom);
 } else {   // lectura: qué contenido te llega
 echo '<form class="plain" method="post"><input type="hidden" name="act" value="lectura">';
 echo "<label>" . t('Idioma') . "</label><select name=\"ulang\"><option value=\"\">" . t('El del navegador') . "</option>";

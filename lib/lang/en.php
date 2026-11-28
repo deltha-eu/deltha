@@ -1308,4 +1308,6 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
   'No hay nada que coincida con la búsqueda.' => 'Nothing matches your search.',
   'Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.' => 'What the sources and communities you follow publish, alphabetically by headline: %d in total.',
   'lo que publican las fuentes y comunidades que sigues' => 'what the sources and communities you follow publish',
+  'Comunidad «%s» creada: ya la sigues.' => 'Community “%s” created: you are following it.',
+  'Comunidad creada: ya la sigues.' => 'Community created: you are following it.',
 ];
