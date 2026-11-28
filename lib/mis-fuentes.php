@@ -47,13 +47,12 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
     };
     // una sola lista con todo el catálogo del tipo: las que ya sigues salen con el globo «Siguiendo» y el resto con «Seguir»
     $lista = fuentes_visibles($pdo, $k);
-    usort($lista, fn($a, $b) => strcmp((string)($ult[$b['source_id']] ?? ''), (string)($ult[$a['source_id']] ?? '')));   // la que publicó hace menos, primero
-    // las que ya sigues, delante y por orden alfabético; el resto sigue por actividad (29/11/2026)
+    usort($lista, fn($a, $b) => strcmp(mis_fuentes_alfa((string)$a['name']), mis_fuentes_alfa((string)$b['name'])));   // todo por orden alfabético
+    // y las que ya sigues, delante (el usort es estable: dentro de cada grupo se queda el alfabético de arriba, 29/11/2026)
     if ($mias) {
         $sig = array_map(fn($m) => (int)$m['source_id'], $mias);
         $mis = []; $resto = [];
         foreach ($lista as $m) { if (in_array((int)$m['source_id'], $sig, true)) $mis[] = $m; else $resto[] = $m; }
-        usort($mis, fn($a, $b) => strcmp(mis_fuentes_alfa((string)$a['name']), mis_fuentes_alfa((string)$b['name'])));
         $lista = array_merge($mis, $resto);
     }
     // ya no se pega una direccion aqui (28/11/2026): para una fuente que no esta en el catalogo, «Propón un medio o un substack»
@@ -80,13 +79,12 @@ function mis_fuentes_comunidades(PDO $pdo): void {
             (SELECT MAX(sc.created) FROM story_communities sc WHERE sc.community_id = c.community_id) AS last
         FROM communities c WHERE c.status = 'ok' ORDER BY c.name")->fetchAll();
     if (!$todas) { echo '<p class="end">' . t('Todavía no hay comunidades.') . '</p>'; return; }
-    usort($todas, fn($a, $b) => strcmp((string)($b['last'] ?? ''), (string)($a['last'] ?? '')));   // las que se movieron hace menos, primero
-    // las que ya sigues, delante y por orden alfabético; el resto sigue por actividad (29/11/2026)
+    usort($todas, fn($a, $b) => strcmp(mis_fuentes_alfa((string)$a['name']), mis_fuentes_alfa((string)$b['name'])));   // todo por orden alfabético
+    // y las que ya sigues, delante (el usort es estable: dentro de cada grupo se queda el alfabético de arriba, 29/11/2026)
     $sig = array_map(fn($c) => (int)$c['community_id'], comunidades_seguidas($pdo, user()));
     if ($sig) {
         $mis = []; $resto = [];
         foreach ($todas as $c) { if (in_array((int)$c['community_id'], $sig, true)) $mis[] = $c; else $resto[] = $c; }
-        usort($mis, fn($a, $b) => strcmp(mis_fuentes_alfa((string)$a['name']), mis_fuentes_alfa((string)$b['name'])));
         $todas = array_merge($mis, $resto);
     }
     foreach ($todas as $c) {
