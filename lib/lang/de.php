@@ -1260,4 +1260,7 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
   'Comunidad «%s» creada: ya la sigues.' => 'Community „%s“ erstellt: du folgst ihr schon.',
   'Comunidad creada: ya la sigues.' => 'Community erstellt: du folgst ihr schon.',
   'Proponer una fuente' => 'Eine Quelle vorschlagen',
+  'Mis propuestas' => 'Meine Vorschläge',
+  'Todavía no has propuesto ninguna fuente.' => 'Du hast noch keine Quelle vorgeschlagen.',
+  'Ver mis propuestas' => 'Meine Vorschläge ansehen',
 ];

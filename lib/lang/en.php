@@ -1311,4 +1311,7 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
   'Comunidad «%s» creada: ya la sigues.' => 'Community “%s” created: you are following it.',
   'Comunidad creada: ya la sigues.' => 'Community created: you are following it.',
   'Proponer una fuente' => 'Suggest a source',
+  'Mis propuestas' => 'My suggestions',
+  'Todavía no has propuesto ninguna fuente.' => 'You have not suggested any source yet.',
+  'Ver mis propuestas' => 'See my suggestions',
 ];

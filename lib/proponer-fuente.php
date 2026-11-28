@@ -101,15 +101,17 @@ function proponer_fuente_cuerpo(PDO $pdo, array $u): void {
         $form .= "<button>" . t('Enviar propuesta') . "</button></form></details>";
     }
 
-    $lista = '';
+    echo $aviso . $form;   // la lista de propuestas tiene su propia pestaña (28/11/2026)
+}
+
+/** «Tus propuestas»: lo que ha propuesto el usuario, con su estado y la respuesta del moderador. '' si no hay ninguna.
+ *  Vive aparte porque desde el 28/11/2026 tiene su propia pestaña en «Mi selección». */
+function proponer_fuente_lista(PDO $pdo, array $u): string {
     $mias = $pdo->prepare("SELECT name, kind, status, reply, created FROM source_proposals WHERE user_id = ? ORDER BY created DESC LIMIT 20");
     $mias->execute([(int)$u['user_id']]);
-    if ($mias = $mias->fetchAll()) {
-        $EST = ['pending' => t('pendiente'), 'ok' => t('aceptada'), 'rejected' => t('rechazada')];
-        $lista = "<h3 class=\"sec\">" . t('Tus propuestas') . "</h3><ul class=\"fprops\">";
-        foreach ($mias as $m) $lista .= "<li><b>" . h($m['name']) . "</b> <span class=\"meta\">· " . h(['medio' => t('Medio'), 'newsletter' => t('Substack o newsletter'), 'youtube' => t('Canal de YouTube'), 'agregador' => t('Agregador o foro')][$m['kind']] ?? $m['kind']) . " · " . h(hace($m['created'])) . " · <span class=\"st-{$m['status']}\">" . h($EST[$m['status']] ?? $m['status']) . "</span>" . ($m['reply'] ? " · " . h($m['reply']) : '') . "</span></li>";
-        $lista .= "</ul>";
-    }
-    // el aviso primero; si acabas de enviar, después el resultado (tus propuestas) y el cajón plegado para proponer otra cosa
-    echo $aviso . ($recien ? $lista . $form : $form . $lista);
+    if (!$mias = $mias->fetchAll()) return '';
+    $EST = ['pending' => t('pendiente'), 'ok' => t('aceptada'), 'rejected' => t('rechazada')];
+    $o = "<ul class=\"fprops\">";
+    foreach ($mias as $m) $o .= "<li><b>" . h($m['name']) . "</b> <span class=\"meta\">· " . h(['medio' => t('Medio'), 'newsletter' => t('Substack o newsletter'), 'youtube' => t('Canal de YouTube'), 'agregador' => t('Agregador o foro')][$m['kind']] ?? $m['kind']) . " · " . h(hace($m['created'])) . " · <span class=\"st-{$m['status']}\">" . h($EST[$m['status']] ?? $m['status']) . "</span>" . ($m['reply'] ? " · " . h($m['reply']) : '') . "</span></li>";
+    return $o . "</ul>";
 }

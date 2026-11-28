@@ -1280,4 +1280,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
   'Comunidad «%s» creada: ya la sigues.' => '«%s» topluluğu oluşturuldu: artık takip ediyorsun.',
   'Comunidad creada: ya la sigues.' => 'Topluluk oluşturuldu: artık takip ediyorsun.',
   'Proponer una fuente' => 'Bir kaynak öner',
+  'Mis propuestas' => 'Önerilerim',
+  'Todavía no has propuesto ninguna fuente.' => 'Henüz hiçbir kaynak önermedin.',
+  'Ver mis propuestas' => 'Önerilerimi gör',
 ];

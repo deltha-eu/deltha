@@ -1296,4 +1296,7 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
   'Comunidad «%s» creada: ya la sigues.' => 'Comunidade «%s» criada: já a segues.',
   'Comunidad creada: ya la sigues.' => 'Comunidade criada: já a segues.',
   'Proponer una fuente' => 'Propor uma fonte',
+  'Mis propuestas' => 'As minhas propostas',
+  'Todavía no has propuesto ninguna fuente.' => 'Ainda não propuseste nenhuma fonte.',
+  'Ver mis propuestas' => 'Ver as minhas propostas',
 ];

@@ -1310,4 +1310,7 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
   'Comunidad «%s» creada: ya la sigues.' => 'Communauté « %s » créée : vous la suivez déjà.',
   'Comunidad creada: ya la sigues.' => 'Communauté créée : vous la suivez déjà.',
   'Proponer una fuente' => 'Proposer une source',
+  'Mis propuestas' => 'Mes propositions',
+  'Todavía no has propuesto ninguna fuente.' => 'Vous n\'avez encore proposé aucune source.',
+  'Ver mis propuestas' => 'Voir mes propositions',
 ];

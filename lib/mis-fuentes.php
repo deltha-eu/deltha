@@ -19,12 +19,25 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
     // las comunidades del usuario van en la misma fila de tipos que medios, substacks, canales y agregadores (28/11/2026)
     $misCom = $u ? comunidades_seguidas($pdo, $u) : [];
     $mas = $u ? ['comunidad' => [t('Mis comunidades'), count($misCom)]] : [];   // sale siempre que haya sesión, como los demás tipos
+    if ($u && fprop_puede($u)) {   // «Mis propuestas» (28/11/2026): las fuentes que ha propuesto y cómo van
+        try { $nPro = (int)$pdo->query("SELECT COUNT(*) FROM source_proposals WHERE user_id = " . (int)$u['user_id'])->fetchColumn(); } catch (Throwable $e) { $nPro = 0; }
+        $mas['propuestas'] = [t('Mis propuestas'), $nPro];
+    }
     // el enlace «Todas las fuentes» solo en la página suelta (/mis-fuentes): dentro del perfil no pinta nada (28/11/2026)
     $todasF = str_contains($base, '?') ? '' : "<a class=\"todas\" href=\"/fuentes?k=$k\">" . t('Todas las fuentes') . "</a>";
-    if ($v === 'proponer' && $k !== 'comunidad') {   // el globo «Propón…» abre el formulario aquí dentro, sin salir del perfil (28/11/2026)
+    if ($v === 'proponer' && $k !== 'comunidad' && $k !== 'propuestas') {   // el globo «Propón…» abre el formulario aquí dentro, sin salir del perfil (28/11/2026)
         echo fuentes_subnav($pdo, $base, $k, true, $todasF, $mas);
         require_once __DIR__ . '/proponer-fuente.php';
         if ($u) proponer_fuente_cuerpo($pdo, $u);
+        if ($u && in_array((string)($_GET['ok'] ?? ''), ['1', '2'], true)) echo "<p class=\"end\"><a href=\"" . h($base . (str_contains($base, '?') ? '&' : '?') . 'k=propuestas') . "\">" . t('Ver mis propuestas') . "</a></p>";
+        return;
+    }
+    if ($k === 'propuestas') {   // «Mis propuestas» (28/11/2026): su propia pestaña, ya no colgando del formulario
+        echo fuentes_subnav($pdo, $base, $k, true, $todasF, $mas);
+        require_once __DIR__ . '/proponer-fuente.php';
+        $lista = $u ? proponer_fuente_lista($pdo, $u) : '';
+        if ($lista === '') echo "<p class=\"end\">" . t('Todavía no has propuesto ninguna fuente.') . "</p>";
+        else echo $lista;
         return;
     }
     if ($k === 'comunidad') {
@@ -72,7 +85,13 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
 /** Tipo que se está viendo en «Mis fuentes»: uno del catálogo o «comunidad» (28/11/2026). Se calcula antes de pintar nada
  *  porque fuentes_tipo_actual() guarda en cookie el último tipo abierto y después ya no puede. */
 function mis_fuentes_k(PDO $pdo): string {
-    return ((string)($_GET['k'] ?? '') === 'comunidad' && user()) ? 'comunidad' : fuentes_tipo_actual($pdo);
+    $k = (string)($_GET['k'] ?? '');
+    if (user() && $k === 'comunidad') return 'comunidad';
+    if (user() && $k === 'propuestas') {   // 28/11/2026: si puede proponer, o si ya propuso algo antes (para poder ver cómo quedó)
+        if (fprop_puede(user())) return 'propuestas';
+        try { $st = $pdo->prepare("SELECT 1 FROM source_proposals WHERE user_id = ? LIMIT 1"); $st->execute([(int)user()['user_id']]); if ($st->fetchColumn()) return 'propuestas'; } catch (Throwable $e) {}
+    }
+    return fuentes_tipo_actual($pdo);
 }
 
 /** Pestaña «Mis comunidades» de «Mis fuentes» (28/11/2026): solo seguir y dejar de seguir, con el mismo dibujo que las

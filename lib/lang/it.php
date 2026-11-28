@@ -1260,4 +1260,7 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
   'Comunidad «%s» creada: ya la sigues.' => 'Community «%s» creata: la stai già seguendo.',
   'Comunidad creada: ya la sigues.' => 'Community creata: la stai già seguendo.',
   'Proponer una fuente' => 'Proponi una fonte',
+  'Mis propuestas' => 'Le mie proposte',
+  'Todavía no has propuesto ninguna fuente.' => 'Non hai ancora proposto nessuna fonte.',
+  'Ver mis propuestas' => 'Vedi le mie proposte',
 ];

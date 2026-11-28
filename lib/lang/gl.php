@@ -1260,4 +1260,7 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
   'Comunidad «%s» creada: ya la sigues.' => 'Comunidade «%s» creada: xa a segues.',
   'Comunidad creada: ya la sigues.' => 'Comunidade creada: xa a segues.',
   'Proponer una fuente' => 'Propoñer unha fonte',
+  'Mis propuestas' => 'As miñas propostas',
+  'Todavía no has propuesto ninguna fuente.' => 'Aínda non propuxeches ningunha fonte.',
+  'Ver mis propuestas' => 'Ver as miñas propostas',
 ];

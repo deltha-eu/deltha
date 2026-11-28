@@ -1260,4 +1260,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
   'Comunidad «%s» creada: ya la sigues.' => '«%s» komunitatea sortuta: jada jarraitzen duzu.',
   'Comunidad creada: ya la sigues.' => 'Komunitatea sortuta: jada jarraitzen duzu.',
   'Proponer una fuente' => 'Iturri bat proposatu',
+  'Mis propuestas' => 'Nire proposamenak',
+  'Todavía no has propuesto ninguna fuente.' => 'Oraindik ez duzu iturririk proposatu.',
+  'Ver mis propuestas' => 'Ikusi nire proposamenak',
 ];
