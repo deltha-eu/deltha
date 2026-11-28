@@ -55,10 +55,10 @@ echo "<nav class=\"sub tipos\">" . ($u ? "<a href=\"/comunidades?v=mias\"" . ($v
 echo "<p class=\"notice ayuda\" data-k=\"comunidades\">" . t('Los <b>temas</b> los pone %s; las <b>comunidades</b> las crea la gente. Un envío tiene siempre un tema y, si quiere, una comunidad; además, quien creó una comunidad puede añadir a ella cualquier envío ya publicado desde su hilo (hasta %d comunidades por envío). Puede crear comunidades quien tenga aura mayor que %s (los moderadores, sin requisito de aura), hasta %d cada uno. Puedes elegir una como página de entrada en <a href="/perfil">tu perfil</a>.', h(cfg('site_name')), (int)cfg('comm_max_per_story', 3), h(num_es(cfg('comm_min_aura', 10))), (int)cfg('comm_max_per_user', 3))
    . ((float)cfg('comm_more_min_aura', 20) > 0 && (int)cfg('comm_max_per_user_more', 6) > (int)cfg('comm_max_per_user', 3) ? ' ' . t('Con aura mayor que %s, hasta %d.', h(num_es(cfg('comm_more_min_aura', 20))), (int)cfg('comm_max_per_user_more', 6)) : '')
    . ((float)cfg('comm_add_min_aura', 20) > 0 ? ' ' . t('Con aura mayor que %s se pueden añadir envíos a cualquier comunidad.', h(num_es(cfg('comm_add_min_aura', 20)))) : '') . "</p>";
-if ($err) echo "<p class=\"error\">" . h($err) . "</p>";
 if ($u && $quota > 0) {
-    echo comunidad_crear_form($u, $quota);   // el mismo formulario que la pestaña «Mis comunidades» del perfil (28/11/2026)
+    echo comunidad_crear_form($u, $quota, (string)$err);   // el mismo formulario que la pestaña «Mis comunidades» del perfil (28/11/2026); el error lo pinta y abre el cajón
 } elseif ($u) {
+    if ($err) echo "<p class=\"error\">" . h($err) . "</p>";   // sin cupo ya no hay formulario, pero el motivo sí se dice
     echo "<p class=\"end\">" . ((float)$u['aura'] <= (float)cfg('comm_min_aura', 10) ? t('Para crear comunidades hace falta aura mayor que %s (tienes %s).', h(num_es(cfg('comm_min_aura', 10))), number_format((float)$u['aura'], 1, ',', '')) : t('Ya has creado tus %d comunidades.', community_max($u))) . "</p>";
 }
 echo "<h3 style=\"padding:20px 16px 0\">" . ($v === 'mias' ? t('Mis comunidades') : t('Todas las comunidades')) . "</h3>";

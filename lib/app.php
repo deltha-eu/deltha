@@ -741,22 +741,22 @@ function community_quota(PDO $pdo, ?array $u): int {
     return is_admin() ? 99 : max(0, $max - (int)$st->fetchColumn());
 }
 /** Formulario de «Crear una comunidad» (/comunidades y, desde el 28/11/2026, la pestaña «Mis comunidades» del perfil).
- *  Envía a $accion, que es la que procesa el alta (hoy siempre /comunidades): así el mismo formulario vale en cualquier
- *  página sin duplicar la validación. $err = mensaje a enseñar encima. */
+ *  Va dentro de un `<details>` (el mismo dibujo que los `details.editbox` del perfil: sin JS, con su triangulito) y sale
+ *  **plegado**; solo se abre si hay un `$err` que enseñar. Envía a `$accion`, que es la que procesa el alta (hoy siempre /comunidades): así el mismo
+ *  formulario vale en cualquier página sin duplicar la validación. `$err` = mensaje que se enseña encima (y abre el cajón). */
 function comunidad_crear_form(?array $u, int $quota, string $err = '', string $accion = '/comunidades'): string {
-    if ($err !== '') $o = "<p class=\"error\">" . h($err) . "</p>";
-    else $o = '';
-    if (!$u || $quota <= 0) return $o;
-    return $o
-        . "<h3 id=\"crear\" style=\"padding:12px 16px 0\"" . t('>Crear una comunidad</h3>')
-        . "<p class=\"meta\" style=\"padding:4px 16px 0\">" . (is_admin() ? t('Puedes crear las que quieras.') : t('Puedes crear %d más.', $quota)) . "</p>"
+    $abierto = $err !== '';   // plegado de origen; solo se abre si hay un error que enseñar
+    if (!$u || $quota <= 0) return $err !== '' ? "<p class=\"error\">" . h($err) . "</p>" : '';
+    return ($err !== '' ? "<p class=\"error\">" . h($err) . "</p>" : '')
+        . "<details class=\"editbox crear-comm\"" . ($abierto ? ' open' : '') . " id=\"crear\">"
+        . "<summary>" . t('Crear una comunidad') . " <small>" . (is_admin() ? t('Puedes crear las que quieras.') : t('Puedes crear %d más.', $quota)) . "</small></summary>"
         . "<form class=\"plain\" method=\"post\" action=\"" . h($accion) . "\" enctype=\"multipart/form-data\">" . t('<label>Nombre</label>') . "<input type=\"text\" name=\"name\" maxlength=\"48\" required placeholder=\"" . t('p. ej. Cine clásico') . "\" value=\"" . h(post('name')) . "\">"
         . "" . t('<label>De qué va (hasta 200 caracteres)</label>') . "<input type=\"text\" name=\"descr\" maxlength=\"200\" value=\"" . h(post('descr')) . "\">"
         . "" . t('<label>Color</label>') . "<input type=\"color\" name=\"color\" value=\"" . h(post('color') ?: '#534AB7') . "\">"
         . skin_select(post('skin'))
         . "<label>" . t('Logo') . " <small>" . t('cuadrado; sustituye al punto de color') . "</small></label><input type=\"file\" name=\"logo\" accept=\"image/*\">"
         . "<label>" . t('Imagen de fondo') . " <small>" . t('apaisada, se recorta a 4:1; va detrás de la cabecera') . "</small></label><input type=\"file\" name=\"cover\" accept=\"image/*\">"
-        . "" . t('<button>Crear</button>') . "</form>";
+        . "" . t('<button>Crear</button>') . "</form></details>";
 }
 function community_link(array $s): string {
     return "<a href=\"/comunidad/" . rawurlencode((string)$s['comm_slug']) . "\">" . h($s['comm_name']) . "</a>";
