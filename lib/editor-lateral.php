@@ -226,10 +226,6 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
     }
     elseif ($code === '1' || $code === '2') $ok = $code === '2' ? t('Vuelves a ver la columna como la tiene Deltha.') : t('Columna guardada.');
 
-    if (foco()) {   // «sin distracciones» (y el modo hacker, que lo implica) oculta la columna derecha a cualquier ancho; con el menú en la barra superior no hay rail donde cambiarlo (26/11/2026). Sin recuadro: es una línea de estado, no un aviso (28/11/2026)
-        echo '<small class="hint">' . h(t('Sin distracciones')) . ' · <a href="/cambiar-skin?' . (hacker() ? 'k=0' : 'z=0') . '">' . h(t('Desactivarlo')) . '</a></small>';
-    }
-
     if ($parte !== 'menus') {   // ---- la columna derecha (cajas) ----
     $propio = side_user_order();            // null = sin elegir
     $admin  = side_order();
