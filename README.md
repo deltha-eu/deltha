@@ -416,10 +416,11 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   `fav-fuente` vuelven a donde estaban (`/anadir-fuente` recibe `volver`). `profile_tabs()` (`lib/render.php`)
   declara las pestañas y las pinta también en `/favoritos` y `/mi-columna` (allí sin ninguna marcada).
   Dentro de la pestaña, la fila de tipos (medios, substacks, canales, agregadores) lleva **siempre** una entrada más con
-  sesión, **«Mis comunidades»** (con su número, `fuentes_subnav(..., )`, 28/11/2026), y funciona igual que los demás
-  tipos: arriba el aviso de a quién sigues, el desplegable «Seguir y dejar de seguir» —«Los que sigues» y «Todas las
-  comunidades», cada fila con su botón— y debajo lo último publicado en ellas (`story_post()`, sin repetir los envíos que
-  están en dos). Si no sigue ninguna se enseñan las diez con más movimiento, como /mis-fuentes hace con los medios.
+  sesión, **«Mis comunidades»** (con su número, `fuentes_subnav(..., )`, 28/11/2026). Cada tipo muestra **solo la
+  gestión de seguir y dejar de seguir** (28/11/2026): «Los que sigues · N» en orden alfabético y el resto del catálogo
+  —«Añadir medio/substack/canal», «Todas las comunidades»—, cada fila con su botón, más el formulario para pegar una
+  dirección en medios/substacks/canales. **No se listan publicaciones**: ni lo que han publicado esas fuentes ni los envíos de
+  las comunidades.
   `mis_fuentes_k()` acepta ese `k=comunidad` solo con sesión; sin ella la entrada no sale y `?k=comunidad` se queda en
   el último tipo del catálogo. El control «Idiomas: … (cambiar)» de esa página solo se pinta a quien **no** ha entrado: con
   cuenta se elige en la pestaña «Lectura» (28/11/2026); el catálogo /fuentes lo sigue teniendo.
@@ -438,10 +439,11 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   `fav-fuente` vuelven a donde estaban (`/anadir-fuente` recibe `volver`). `profile_tabs()` (`lib/render.php`)
   declara las pestañas y las pinta también en `/favoritos` y `/mi-columna` (allí sin ninguna marcada).
   Dentro de la pestaña, la fila de tipos (medios, substacks, canales, agregadores) lleva **siempre** una entrada más con
-  sesión, **«Mis comunidades»** (con su número, `fuentes_subnav(..., )`, 28/11/2026), y funciona igual que los demás
-  tipos: arriba el aviso de a quién sigues, el desplegable «Seguir y dejar de seguir» —«Los que sigues» y «Todas las
-  comunidades», cada fila con su botón— y debajo lo último publicado en ellas (`story_post()`, sin repetir los envíos que
-  están en dos). Si no sigue ninguna se enseñan las diez con más movimiento, como /mis-fuentes hace con los medios.
+  sesión, **«Mis comunidades»** (con su número, `fuentes_subnav(..., )`, 28/11/2026). Cada tipo muestra **solo la
+  gestión de seguir y dejar de seguir** (28/11/2026): «Los que sigues · N» en orden alfabético y el resto del catálogo
+  —«Añadir medio/substack/canal», «Todas las comunidades»—, cada fila con su botón, más el formulario para pegar una
+  dirección en medios/substacks/canales. **No se listan publicaciones**: ni lo que han publicado esas fuentes ni los envíos de
+  las comunidades.
   `mis_fuentes_k()` acepta ese `k=comunidad` solo con sesión; sin ella la entrada no sale y `?k=comunidad` se queda en
   el último tipo del catálogo. El control «Idiomas: … (cambiar)» de esa página solo se pinta a quien **no** ha entrado: con
   cuenta se elige en la pestaña «Lectura» (28/11/2026); el catálogo /fuentes lo sigue teniendo.
