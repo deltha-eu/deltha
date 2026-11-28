@@ -80,7 +80,7 @@ $fk = $tab === 'fuentes' ? mis_fuentes_k($pdo) : '';   // antes de pintar: guard
 page_header($tab === 'fuentes' ? mis_fuentes_label() : t('Perfil'), $tab === 'fuentes' ? 'misfuentes' : '');   // «Mi selección» con sesión; la pestaña también enciende la pieza del menú» del menú
 echo "<div class=\"profile\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<div><h1>" . h($u['login']) . "</h1>";
 if ($u['bio']) echo "<p class=\"bio\">" . h($u['bio']) . "</p>";
-echo "<p class=\"meta\">" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . " · <a href=\"/u/" . rawurlencode($u['login']) . "\">" . t('ver perfil público') . "</a> · <a href=\"/mi-contenido\">" . t('Mi selección') . "</a></p></div></div>";   // 28/11/2026: la ficha se queda con estos dos; el resto, en los menús o (skins sin menús) en el pie de la barra lateral
+echo "<p class=\"meta\">" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . " · <a href=\"/u/" . rawurlencode($u['login']) . "\">" . t('ver perfil público') . "</a></p></div></div>";   // 28/11/2026: sin «Mi selección», que ya está en los menús (y en la pestaña); el resto, en los menús o (skins sin menús) en el pie de la barra lateral
 profile_tabs($tab);
 if ($err) echo "<p class=\"error\">" . h($err) . "</p>";
 if ($ok)  echo "<p class=\"notice\">" . h($ok) . "</p>";

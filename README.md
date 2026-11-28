@@ -114,8 +114,8 @@ Las cajas de la columna derecha (escritorio, `lib/lateral.php`) enseñan lo mism
 - **Red en las skins sin menús** (`menu_barra_links()`, 28/11/2026): las skins que no declaran menús no pintan esas piezas,
   así que «moderación» (con su burbuja), «admin» y «salir» van **al pie de la barra lateral**, junto a los enlaces del
   sitio —el único bloque que pintan las 42 y donde todas tienen estilos—. Antes estaban en la ficha de `/perfil`, que desde
-  el 28/11/2026 solo lleva «ver perfil público» y «mi selección». Con menús (johnsmith) los tres son piezas del menú de la
-  cuenta y esto no pinta nada.
+  el 28/11/2026 se queda solo con «ver perfil público» (el enlace a «Mi selección» se quitó a última hora). Con menús (johnsmith)
+  los tres son piezas del menú de la cuenta y esto no pinta nada.
 - **Lo que está pendiente, en el menú** (28/11/2026): la pieza «Moderación» lleva una **burbuja con el número** de lo que
   espera decisión —`menu_pieza_pend()`, que suma `mod_pendientes()`: IA (flag/hidden/needs_human), reportes abiertos,
   propuestas de fuentes y fuentes con error—, en el desplegable de la cuenta, en la barra o en el pie según dónde esté la
@@ -474,8 +474,8 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   porque la pestaña por defecto es «Mi perfil».
 
 ## Mi selección (`/mi-contenido`, 28/11/2026)
-Pedido por Ángel: la ficha de `/perfil` se queda con dos enlaces —«ver perfil público» y **«Mi selección»**— y este es el
-sitio donde se ve lo que publica lo que sigues.
+Pedido por Ángel: la ficha de `/perfil` se queda con «ver perfil público» (el enlace a «Mi selección» que llevaba al principio se
+quitó después) y este es el sitio donde se ve lo que publica lo que sigues.
 
 - **Solo con sesión** (sin ella, `/login`) y solo para lo que tenga sentido: si no sigues nada, un aviso con enlaces a
   `/fuentes` y `/comunidades`.
