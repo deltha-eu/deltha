@@ -96,7 +96,9 @@ function editor_lateral_menu_guarda(int $uid, array $rows, array $vis): void {
     foreach ($grupos as $g) { $n = 0; foreach ($rows[$g] ?? [] as $c) { if (!menu_pieza_ubicable((string)$c)) continue; $ins->execute([$uid, $g, $c, ++$n, !empty($vis[$c]) ? 1 : 0]); } }   // las claves que ya no existen en el catálogo (p. ej. cuenta_ajustes) se caen al guardar
     $actual = rail_orden_actual();
     $flat = array_merge($rows['principal'] ?? [], $rows['herramientas'] ?? []);
-    foreach (DDD_RAIL_ORDEN as $c) if (!in_array($c, $flat, true)) $flat[] = $c;
+    // lo que está en el menú de la cuenta no va al espejo de la columna: si no, seguía saliendo en el rail (28/11/2026)
+    $enUsuario = array_flip(array_map('strval', $rows['usuario'] ?? []));
+    foreach (DDD_RAIL_ORDEN as $c) if (!in_array($c, $flat, true) && !isset($enUsuario[$c])) $flat[] = $c;
     $csv = implode(',', array_map(fn($c) => (($vis[$c] ?? ($actual[$c] ?? true)) ? '' : '-') . $c, $flat));
     $pdo->prepare("UPDATE users SET rail_order = ? WHERE user_id = ?")->execute([$csv, $uid]);
 }

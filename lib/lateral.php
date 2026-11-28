@@ -97,8 +97,11 @@ const DDD_RAIL_ORDEN = ['medios', 'substacks', 'canales', 'radar', 'foros', 'cha
  *  El catálogo vive en lib/menu.php (26/11/2026); aquí solo se decide el orden y se envuelve cada pieza. */
 function rail_piezas(string $tab = ''): array {
     $p = [];
+    // piezas que el usuario ha movido al menú de la cuenta (28/11/2026): esas no van en la columna, van en su desplegable
+    $enUsuario = menu_layout() !== null ? (menu_user_rows('usuario') ?? []) : [];
     foreach (menu_piezas() as $k => $d) {
         if (!in_array('rail', $d['zonas'], true)) continue;
+        if (array_key_exists((string)$k, $enUsuario)) continue;
         $p[$k] = [$d['label'], $d['grupo'], function () use ($k, $d, $tab) { menu_rail_pieza($k, $d, $tab); }];
     }
     // el buscador como pieza (28/11/2026): en las skins con menús puede ir a la columna, no solo a los desplegables. Se
