@@ -21,8 +21,9 @@ function rail(string $tab): void {
     if ($u && menu_layout() !== null) {
         echo "<div class=\"who cuenta\"><details class=\"rail-user\"><summary class=\"me\" title=\"" . h(t('perfil')) . "\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span>" . menu_cuenta_badge() . "</summary><div class=\"list\">";
         menu_pinta_menu('usuario', $tab);
-        // la campana fija se calla si el usuario ha puesto la pieza «Avisos» a la vista en la columna (28/11/2026)
-        echo "</div></details>" . (empty(rail_orden_actual()['cuenta_avisos']) ? avisos_bell('rail-bell') : '') . "</div>";
+        // sin campana fija al lado del avatar: con menús propios la campana es el anuncio del propio menú de la cuenta
+        // (la burbuja del summary), y tener las dos era una campana de más (28/11/2026)
+        echo "</div></details></div>";
     } else {
     echo "<div class=\"who\">" . ($u ? "<a class=\"me\" href=\"/perfil\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span></a>" . avisos_bell('rail-bell') : "<a class=\"me\" href=\"/login\">" . icon('user') . "<span><b>" . t('entrar') . "</b><small>" . t('o crear una cuenta') . "</small></span></a>") . "</div>";
     }

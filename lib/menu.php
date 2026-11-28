@@ -25,7 +25,7 @@ function menu_grupos(): array {
     return [
         'principal'    => ['medios', 'substacks', 'canales', 'radar', 'foros', 'chat', 'publicar'],
         'herramientas' => array_merge(['temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'misfuentes', 'fuentes'], user() ? [] : ['ajustes']),
-        'usuario'      => ['cuenta_perfil', 'cuenta_moderacion', 'cuenta_admin', 'cuenta_salir'],
+        'usuario'      => ['cuenta_perfil', 'cuenta_avisos', 'cuenta_moderacion', 'cuenta_admin', 'cuenta_salir'],
         'pie'          => [],
     ];
 }
