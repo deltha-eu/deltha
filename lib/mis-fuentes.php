@@ -15,7 +15,7 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
     $url = $base . $sep . 'k=' . $k;
     // las comunidades del usuario van en la misma fila de tipos que medios, substacks, canales y agregadores (28/11/2026)
     $misCom = $u ? comunidades_seguidas($pdo, $u) : [];
-    $mas = $misCom ? ['comunidad' => [t('Mis comunidades'), count($misCom)]] : [];
+    $mas = $u ? ['comunidad' => [t('Mis comunidades'), count($misCom)]] : [];   // sale siempre que haya sesión, como los demás tipos
     if ($k === 'comunidad') {
         echo fuentes_subnav($pdo, $base, $k, true, '<a class="todas" href="/comunidades">' . t('Todas las comunidades') . '</a>', $mas);
         mis_fuentes_comunidades($pdo, $u, $misCom, $base . $sep . 'k=comunidad');
@@ -117,30 +117,53 @@ function mis_fuentes_k(PDO $pdo): string {
     return ((string)($_GET['k'] ?? '') === 'comunidad' && user()) ? 'comunidad' : fuentes_tipo_actual($pdo);
 }
 
-/** Pestaña «Mis comunidades» de «Mis fuentes»: las que sigue, con su botón de seguir/dejar de seguir, y debajo lo último
- *  publicado en ellas (los mismos envíos que en /comunidad/<slug>, sin repetir los que están en dos). */
+/** Pestaña «Mis comunidades» de «Mis fuentes» (28/11/2026): igual que los demás tipos —lista las que sigues, el desplegable
+ *  para seguir y dejar de seguir, y debajo lo último publicado—, pero con comunidades en vez de fuentes. Si no sigue
+ *  ninguna se enseñan las que tienen movimiento más reciente, como hace /mis-fuentes con los medios. */
 function mis_fuentes_comunidades(PDO $pdo, ?array $u, array $misCom, string $url): void {
     $page = page_num(); $per = (int)cfg('per_page', 20); $total = 0; $rows = [];
-    $nombres = implode(', ', array_map(fn($c) => '<a href="/comunidad/' . rawurlencode((string)$c['slug']) . '">' . h((string)$c['name']) . '</a>', array_slice($misCom, 0, 8))) . (count($misCom) > 8 ? '…' : '');
-    echo '<p class="notice ayuda" data-k="mis-comunidades">' . ($misCom ? t('Sigues %d: %s.', count($misCom), $nombres) : t('Todavía no sigues ninguna comunidad.')) . '</p>';
-    if ($misCom) {
-        $ids = array_map(fn($c) => (int)$c['community_id'], $misCom);
-        $in = implode(',', array_fill(0, count($ids), '?'));
-        // cuántos envíos tiene cada una (lo que se ve en su ficha)
-        $n = $pdo->prepare("SELECT sc.community_id, COUNT(DISTINCT sc.story_id) FROM story_communities sc JOIN stories s ON s.story_id = sc.story_id WHERE sc.community_id IN ($in) AND s.status IN " . DDD_COMM_PUBLIC . " GROUP BY sc.community_id");
-        $n->execute($ids);
-        $cnt = [];
-        foreach ($n->fetchAll(PDO::FETCH_NUM) as [$cid, $c]) $cnt[(int)$cid] = (int)$c;
-        foreach ($misCom as $c) {
-            $cid = (int)$c['community_id'];
-            $descr = trim((string)($c['descr'] ?? ''));
-            echo '<div class="fz medio"><a class="fzl" href="/comunidad/' . rawurlencode((string)$c['slug']) . '">'
-               . avatar((float)cfg('aura_anon', 5), (string)$c['name'])
-               . '<span class="fzt"><span class="t">' . h((string)$c['name']) . '</span><br><span class="meta">'
-               . ($descr !== '' ? h($descr) . ' · ' : '') . h(t('%d envíos', $cnt[$cid] ?? 0))
-               . '</span></span></a>' . comunidad_seguir_form($c) . '</div>';
+    // todas las públicas, con lo que han publicado y cuándo se movió cada una por última vez
+    $todas = $pdo->query("SELECT c.*,
+            (SELECT COUNT(*) FROM story_communities sc JOIN stories s ON s.story_id = sc.story_id
+              WHERE sc.community_id = c.community_id AND s.status IN " . DDD_COMM_PUBLIC . ") AS n,
+            (SELECT MAX(sc.created) FROM story_communities sc WHERE sc.community_id = c.community_id) AS last
+        FROM communities c WHERE c.status = 'ok' ORDER BY c.name")->fetchAll();
+    if (!$todas) { echo '<p class="end">' . t('Todavía no hay comunidades.') . '</p>'; return; }
+    $sig = array_map(fn($c) => (int)$c['community_id'], $misCom);
+    $resto = array_values(array_filter($todas, fn($c) => !in_array((int)$c['community_id'], $sig, true)));
+    usort($resto, fn($a, $b) => strcmp((string)($b['last'] ?? ''), (string)($a['last'] ?? '')));   // las que se movieron hace menos, primero
+    $feed = $misCom ?: array_slice($resto, 0, 10);   // sin seguir ninguna, se enseña lo de las diez con más movimiento
+    $enlace = fn(array $c): string => '<a href="/comunidad/' . rawurlencode((string)$c['slug']) . '">' . h((string)$c['name']) . '</a>';
+    $nombres = implode(', ', array_map($enlace, array_slice($feed, 0, 8))) . (count($feed) > 8 ? '…' : '');
+    $intro = $misCom ? t('Sigues %d: %s.', count($misCom), $nombres)
+                     : t('Todavía no sigues ninguno aquí; te enseñamos %s. Pulsa «Seguir» en los que quieras tener aquí.', $nombres);
+    echo '<p class="notice ayuda" data-k="mis-comunidades">' . $intro . '</p>';
+    // la fila de una comunidad: lo mismo que la de una fuente, con su botón de seguir/dejar de seguir
+    $fila = function (array $c) use ($enlace): string {
+        $descr = trim((string)($c['descr'] ?? ''));
+        return '<div class="fz medio"><a class="fzl" href="/comunidad/' . rawurlencode((string)$c['slug']) . '">'
+             . avatar((float)cfg('aura_anon', 5), (string)$c['name'])
+             . '<span class="fzt"><span class="t">' . h((string)$c['name']) . '</span><br><span class="meta">'
+             . ($descr !== '' ? h($descr) . ' · ' : '') . h(t('%d envíos', (int)($c['n'] ?? 0)))
+             . (!empty($c['last']) ? ' · ' . h(hace((string)$c['last'])) : '')
+             . '</span></span></a>' . comunidad_seguir_form($c) . '</div>';
+    };
+    if ($u) {
+        echo '<details class="editbox gestion" id="anadir"' . (!empty($_GET['add']) ? ' open' : '') . '><summary>' . t('Seguir y dejar de seguir') . '</summary>';
+        if ($misCom) {
+            echo '<h3 class="sec">' . t('Los que sigues') . ' · ' . count($misCom) . '</h3>';
+            foreach ($misCom as $c) echo $fila($c);   // comunidades_seguidas() ya viene por nombre
         }
-        // lo último publicado en ellas: primero los identificadores (sin repetir), luego los envíos en ese orden
+        if ($resto) {
+            echo '<h3 class="sec">' . t('Todas las comunidades') . ' · ' . count($resto) . '</h3>';
+            foreach ($resto as $c) echo $fila($c);
+        }
+        echo '</details>';
+    }
+    // lo último publicado en ellas: primero los identificadores (sin repetir los envíos que están en dos), luego los envíos
+    $ids = array_map(fn($c) => (int)$c['community_id'], $feed);
+    if ($ids) {
+        $in = implode(',', array_fill(0, count($ids), '?'));
         $cn = $pdo->prepare("SELECT COUNT(DISTINCT sc.story_id) FROM story_communities sc JOIN stories s ON s.story_id = sc.story_id WHERE sc.community_id IN ($in) AND s.status IN " . DDD_COMM_PUBLIC);
         $cn->execute($ids);
         $total = (int)$cn->fetchColumn();
@@ -157,6 +180,6 @@ function mis_fuentes_comunidades(PDO $pdo, ?array $u, array $misCom, string $url
         }
     }
     foreach ($rows as $s) story_post($pdo, $s, 'compact');
-    if ($misCom && !$rows) echo '<p class="end">' . t('Todavía no hay envíos en tus comunidades.') . '</p>';
+    if (!$rows) echo '<p class="end">' . t('Todavía no hay envíos en tus comunidades.') . '</p>';
     if ($total) paginate($url, $page, $total);
 }
