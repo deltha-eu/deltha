@@ -93,7 +93,7 @@ function editor_lateral_menu_guarda(int $uid, array $rows, array $vis): void {
     $grupos = ['principal', 'herramientas', 'usuario'];
     $pdo->prepare("DELETE FROM user_menu WHERE user_id = ? AND menu IN (?,?,?)")->execute(array_merge([$uid], $grupos));
     $ins = $pdo->prepare("INSERT INTO user_menu (user_id, menu, clave, orden, visible) VALUES (?,?,?,?,?)");
-    foreach ($grupos as $g) { $n = 0; foreach ($rows[$g] ?? [] as $c) { $ins->execute([$uid, $g, $c, ++$n, !empty($vis[$c]) ? 1 : 0]); } }
+    foreach ($grupos as $g) { $n = 0; foreach ($rows[$g] ?? [] as $c) { if (!menu_pieza_ubicable((string)$c)) continue; $ins->execute([$uid, $g, $c, ++$n, !empty($vis[$c]) ? 1 : 0]); } }   // las claves que ya no existen en el catálogo (p. ej. cuenta_ajustes) se caen al guardar
     $actual = rail_orden_actual();
     $flat = array_merge($rows['principal'] ?? [], $rows['herramientas'] ?? []);
     foreach (DDD_RAIL_ORDEN as $c) if (!in_array($c, $flat, true)) $flat[] = $c;

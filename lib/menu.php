@@ -237,10 +237,11 @@ function menu_piezas(): array {
     // Sin «Mensajes»: era la misma página que la pieza `mensajes` del menú de herramientas, y con el reparto de la skin JSS
     // (herramientas dentro del desplegable de la cuenta) salía dos veces en la misma lista (27/11/2026).
     $u0 = user();
+    // Sin «Barra lateral y menús» (/mi-columna): el editor está dentro de la pestaña «Aspecto» del perfil, así que la pieza
+    // era una salida de más (28/11/2026, pedido por Ángel).
     $cuenta = [
         'cuenta_perfil'      => [t('Perfil'), 'user', '/perfil'],
         'cuenta_avisos'      => [t('Avisos'), 'bell', '/avisos'],
-        'cuenta_ajustes'     => [t('Barra lateral y menús'), 'skin', '/mi-columna'],
         'cuenta_moderacion'  => [t('Moderación'), 'shield', '/moderacion'],
         'cuenta_admin'       => [t('Administración'), 'shield', '/admin'],
         'cuenta_salir'       => [t('Desconectar'), 'out', '/salir'],
