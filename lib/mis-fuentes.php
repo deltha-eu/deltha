@@ -26,6 +26,7 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
         return;
     }
     $ult = fuentes_ultima_noticia($pdo);
+    $mias = $u ? mis_medios($pdo, $u, $k) : [];   // las que sigue de este tipo: van las primeras
     echo fuentes_subnav($pdo, $base, $k, true, "<a class=\"todas\" href=\"/fuentes?k=$k\">" . t('Todas las fuentes') . "</a>", $mas);
     if (!$u) {
         echo "<p class=\"notice ayuda\" data-k=\"mis-fuentes\">" . t('<a href="/login">Entra</a> para elegir tus medios.') . "</p>";
@@ -42,6 +43,11 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
     // una sola lista con todo el catálogo del tipo: las que ya sigues salen con el globo «Siguiendo» y el resto con «Seguir»
     $lista = fuentes_visibles($pdo, $k);
     usort($lista, fn($a, $b) => strcmp((string)($ult[$b['source_id']] ?? ''), (string)($ult[$a['source_id']] ?? '')));   // la que publicó hace menos, primero
+    // las que ya sigues, delante del resto (usort es estable: dentro de cada grupo se mantiene el orden de arriba)
+    if ($mias) {
+        $sig = array_map(fn($m) => (int)$m['source_id'], $mias);
+        usort($lista, fn($a, $b) => (int)!in_array((int)$a['source_id'], $sig, true) <=> (int)!in_array((int)$b['source_id'], $sig, true));
+    }
     // ya no se pega una direccion aqui (28/11/2026): para una fuente que no esta en el catalogo, «Propón un medio o un substack»
     // dentro del perfil abre el formulario en esta misma pestaña; en la pagina suelta, /proponer-fuente
     $prop = str_contains($base, '?') ? $base . '&k=' . rawurlencode($k) . '&v=proponer' : "/proponer-fuente?k=$k";
@@ -67,6 +73,9 @@ function mis_fuentes_comunidades(PDO $pdo): void {
         FROM communities c WHERE c.status = 'ok' ORDER BY c.name")->fetchAll();
     if (!$todas) { echo '<p class="end">' . t('Todavía no hay comunidades.') . '</p>'; return; }
     usort($todas, fn($a, $b) => strcmp((string)($b['last'] ?? ''), (string)($a['last'] ?? '')));   // las que se movieron hace menos, primero
+    // las que ya sigues, delante del resto (usort es estable, 28/11/2026)
+    $sig = array_map(fn($c) => (int)$c['community_id'], comunidades_seguidas($pdo, user()));
+    if ($sig) usort($todas, fn($a, $b) => (int)!in_array((int)$a['community_id'], $sig, true) <=> (int)!in_array((int)$b['community_id'], $sig, true));
     foreach ($todas as $c) {
         $descr = trim((string)($c['descr'] ?? ''));
         echo '<div class="fz medio"><a class="fzl" href="/comunidad/' . rawurlencode((string)$c['slug']) . '">'
