@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         editor_lateral_post('/perfil?tab=aspecto');
     }
     if ($act === 'proponer') {   // «Propón un medio o un substack» dentro de «Mis fuentes»: vuelve a la pestaña (28/11/2026)
-        proponer_fuente_pre($pdo, $u, '/perfil?tab=fuentes&v=proponer');
+        proponer_fuente_pre($pdo, $u, '/perfil?tab=fuentes&k=propuestas');   // al enviar se acaba en «Mis propuestas», con el aviso (28/11/2026)
     }
     if ($act === 'comunidad_crear') {   // crear una comunidad desde «Mis comunidades», sin salir del perfil (28/11/2026)
         $slug = '';

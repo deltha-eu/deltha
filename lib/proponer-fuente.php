@@ -71,6 +71,15 @@ function proponer_fuente_pre(PDO $pdo, array $u, string $volver): void {
     proponer_fuente_err($err);
 }
 
+/** Aviso de «propuesta enviada» (`?ok=1|2`), el mismo lo pinte el formulario o la pestaña «Mis propuestas», que es donde se
+ *  acaba después de enviar. '' si no se viene de enviar. */
+function proponer_fuente_aviso(): string {
+    $ok = (string)($_GET['ok'] ?? '');
+    if ($ok === '1') return "<p class=\"notice\">" . t('Gracias. Hemos leído su RSS sin problemas y la propuesta queda pendiente: un moderador la revisará y te avisará por mensaje privado.') . "</p>";
+    if ($ok === '2') return "<p class=\"notice\">" . t('Gracias. No hemos podido leer su RSS, pero la propuesta queda pendiente: un moderador lo revisará y te avisará por mensaje privado.') . "</p>";
+    return '';
+}
+
 /** Pinta el aviso, el formulario y «Tus propuestas» (sin cabecera ni pie). El formulario va dentro de un cajón
  *  (`details.editbox`) y, **cuando acabas de enviar** (`?ok=1|2`), la página enseña primero el resultado —el aviso y tus
  *  propuestas— y deja el formulario plegado para proponer otra cosa (28/11/2026: antes salía el formulario vacío en medio). */
@@ -85,8 +94,7 @@ function proponer_fuente_cuerpo(PDO $pdo, array $u): void {
     if (!$puede) {
         $aviso = "<p class=\"notice\">" . t('Pueden proponer medios y substacks las cuentas con aura %s o más. La tuya es %s: sigue enviando y comentando y podrás hacerlo.', num_pg(lang(), cfg('source_propose_aura', 6)), num_pg(lang(), round((float)$u['aura'], 1))) . "</p>";
     } else {
-        if ($ok === '1') $aviso .= "<p class=\"notice\">" . t('Gracias. Hemos leído su RSS sin problemas y la propuesta queda pendiente: un moderador la revisará y te avisará por mensaje privado.') . "</p>";
-        if ($ok === '2') $aviso .= "<p class=\"notice\">" . t('Gracias. No hemos podido leer su RSS, pero la propuesta queda pendiente: un moderador lo revisará y te avisará por mensaje privado.') . "</p>";
+        $aviso = proponer_fuente_aviso();
         if ($err) $aviso .= "<p class=\"error\">" . h($err) . "</p>";
         // el formulario, en un cajón que arranca abierto salvo que vengas de enviar una propuesta
         $form .= "<details class=\"editbox\" id=\"proponer\"" . ($recien ? '' : ' open') . "><summary>" . t('Proponer una fuente') . "</summary>";

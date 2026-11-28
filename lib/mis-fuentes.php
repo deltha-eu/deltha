@@ -29,12 +29,12 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
         echo fuentes_subnav($pdo, $base, $k, true, $todasF, $mas);
         require_once __DIR__ . '/proponer-fuente.php';
         if ($u) proponer_fuente_cuerpo($pdo, $u);
-        if ($u && in_array((string)($_GET['ok'] ?? ''), ['1', '2'], true)) echo "<p class=\"end\"><a href=\"" . h($base . (str_contains($base, '?') ? '&' : '?') . 'k=propuestas') . "\">" . t('Ver mis propuestas') . "</a></p>";
         return;
     }
     if ($k === 'propuestas') {   // «Mis propuestas» (28/11/2026): su propia pestaña, ya no colgando del formulario
         echo fuentes_subnav($pdo, $base, $k, true, $todasF, $mas);
         require_once __DIR__ . '/proponer-fuente.php';
+        echo proponer_fuente_aviso();   // recién enviada desde aquí: el «gracias» sale encima de la lista (28/11/2026)
         $lista = $u ? proponer_fuente_lista($pdo, $u) : '';
         if ($lista === '') echo "<p class=\"end\">" . t('Todavía no has propuesto ninguna fuente.') . "</p>";
         else echo $lista;

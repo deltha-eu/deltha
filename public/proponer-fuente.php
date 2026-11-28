@@ -11,7 +11,7 @@ require_once __DIR__ . '/../lib/proponer-fuente.php';
 $u = user();
 if (!$u) redirect('/login');
 
-proponer_fuente_pre($pdo, $u, '/proponer-fuente');   // si viene un POST, guarda y vuelve aquí con ?ok=
+proponer_fuente_pre($pdo, $u, '/mis-fuentes?k=propuestas');   // si viene un POST, guarda y acaba en «Mis propuestas», con el aviso (28/11/2026)
 
 page_header(t('Proponer un medio'));
 proponer_fuente_cuerpo($pdo, $u);
