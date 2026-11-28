@@ -9,6 +9,11 @@ require_once __DIR__ . '/render.php';      // hace(), avatar()
 require_once __DIR__ . '/fuentes.php';
 require_once __DIR__ . '/propuestas.php';  // fadd_puede(), fprop_puede()
 
+/** Clave para ordenar por nombre «de diccionario»: sin mayúsculas ni tildes (así «Ácido» cae donde toca y no detrás de la Z). */
+function mis_fuentes_alfa(string $s): string {
+    return strtr(mb_strtolower($s), ['á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n','à'=>'a','è'=>'e','ì'=>'i','ò'=>'o','ù'=>'u','ç'=>'c']);
+}
+
 function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis-fuentes', string $v = ''): void {
     if ($k === '') { echo "<p class=\"end\">" . t('Todavía no hay medios en el catálogo.') . "</p>"; return; }
     // las comunidades del usuario van en la misma fila de tipos que medios, substacks, canales y agregadores (28/11/2026)
@@ -43,10 +48,13 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
     // una sola lista con todo el catálogo del tipo: las que ya sigues salen con el globo «Siguiendo» y el resto con «Seguir»
     $lista = fuentes_visibles($pdo, $k);
     usort($lista, fn($a, $b) => strcmp((string)($ult[$b['source_id']] ?? ''), (string)($ult[$a['source_id']] ?? '')));   // la que publicó hace menos, primero
-    // las que ya sigues, delante del resto (usort es estable: dentro de cada grupo se mantiene el orden de arriba)
+    // las que ya sigues, delante y por orden alfabético; el resto sigue por actividad (29/11/2026)
     if ($mias) {
         $sig = array_map(fn($m) => (int)$m['source_id'], $mias);
-        usort($lista, fn($a, $b) => (int)!in_array((int)$a['source_id'], $sig, true) <=> (int)!in_array((int)$b['source_id'], $sig, true));
+        $mis = []; $resto = [];
+        foreach ($lista as $m) { if (in_array((int)$m['source_id'], $sig, true)) $mis[] = $m; else $resto[] = $m; }
+        usort($mis, fn($a, $b) => strcmp(mis_fuentes_alfa((string)$a['name']), mis_fuentes_alfa((string)$b['name'])));
+        $lista = array_merge($mis, $resto);
     }
     // ya no se pega una direccion aqui (28/11/2026): para una fuente que no esta en el catalogo, «Propón un medio o un substack»
     // dentro del perfil abre el formulario en esta misma pestaña; en la pagina suelta, /proponer-fuente
@@ -73,9 +81,14 @@ function mis_fuentes_comunidades(PDO $pdo): void {
         FROM communities c WHERE c.status = 'ok' ORDER BY c.name")->fetchAll();
     if (!$todas) { echo '<p class="end">' . t('Todavía no hay comunidades.') . '</p>'; return; }
     usort($todas, fn($a, $b) => strcmp((string)($b['last'] ?? ''), (string)($a['last'] ?? '')));   // las que se movieron hace menos, primero
-    // las que ya sigues, delante del resto (usort es estable, 28/11/2026)
+    // las que ya sigues, delante y por orden alfabético; el resto sigue por actividad (29/11/2026)
     $sig = array_map(fn($c) => (int)$c['community_id'], comunidades_seguidas($pdo, user()));
-    if ($sig) usort($todas, fn($a, $b) => (int)!in_array((int)$a['community_id'], $sig, true) <=> (int)!in_array((int)$b['community_id'], $sig, true));
+    if ($sig) {
+        $mis = []; $resto = [];
+        foreach ($todas as $c) { if (in_array((int)$c['community_id'], $sig, true)) $mis[] = $c; else $resto[] = $c; }
+        usort($mis, fn($a, $b) => strcmp(mis_fuentes_alfa((string)$a['name']), mis_fuentes_alfa((string)$b['name'])));
+        $todas = array_merge($mis, $resto);
+    }
     foreach ($todas as $c) {
         $descr = trim((string)($c['descr'] ?? ''));
         echo '<div class="fz medio"><a class="fzl" href="/comunidad/' . rawurlencode((string)$c['slug']) . '">'
