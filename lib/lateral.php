@@ -16,7 +16,7 @@ function rail(string $tab): void {
     echo "<a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a>";
     // (21/10/2026, pedido por Angel) perfil y avisos arriba, bajo el logo: una fila con la cuenta (avatar, nombre, aura) y la campana; antes iban al final
     echo "<div class=\"who\">" . ($u ? "<a class=\"me\" href=\"/perfil\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span></a>" . avisos_bell('rail-bell') : "<a class=\"me\" href=\"/login\">" . icon('user') . "<span><b>" . t('entrar') . "</b><small>" . t('o crear una cuenta') . "</small></span></a>") . "</div>";
-    if (buscar_on()) echo "<form class=\"rail-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";   // buscador (migra-085): solo escritorio; en movil, la lupa de la cabecera
+    if (buscar_on() && (menu_layout() === null || empty(rail_orden_actual()['buscar']))) echo "<form class=\"rail-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";   // buscador (migra-085): solo escritorio; en movil, la lupa de la cabecera. Con menús propios es una pieza más: si está a la vista, este sobra (28/11/2026)
     // Piezas del menu (pestañas, «Publicar», desplegables y fuentes), en el orden de Deltha o en el que haya elegido el usuario en
     // «Mi barra lateral» (migra-213). Las pestañas seguidas del mismo grupo comparten <nav>, asi que con el orden de Deltha el HTML
     // es el de siempre: nav.rail-top, a.pub, nav.rail-bottom, los desplegables y las fuentes.
@@ -92,6 +92,10 @@ function rail_piezas(string $tab = ''): array {
         if (!in_array('rail', $d['zonas'], true)) continue;
         $p[$k] = [$d['label'], $d['grupo'], function () use ($k, $d, $tab) { menu_rail_pieza($k, $d, $tab); }];
     }
+    // el buscador como pieza (28/11/2026): en las skins con menús puede ir a la columna, no solo a los desplegables. Se
+    // pinta con el mismo marcado que el buscador fijo del rail, así hereda sus estilos; el fijo se calla cuando la pieza
+    // está a la vista (ver rail()), igual que en la barra superior con menu_pieza_en_barra().
+    if (menu_layout() !== null && isset(menu_piezas()['buscar'])) { $b = menu_piezas()['buscar']; $p['buscar'] = [$b['label'], '', function () use ($b, $tab) { menu_rail_pieza('buscar', $b, $tab); }]; }
     // separadores (28/11/2026): no son piezas del catálogo, solo existen si el usuario los ha puesto en sus menús. Aquí se
     // ofrecen para que el rail de la skin con menús los pinte en el sitio que toca; en las skins clásicas no hay reparto y
     // no se añaden nunca.
@@ -106,7 +110,7 @@ function rail_parse(string $csv): array {
     $o = [];
     foreach (explode(',', $csv) as $x) {
         $x = trim($x); $ver = !str_starts_with($x, '-'); $k = ltrim($x, '-');
-        if ((in_array($k, DDD_RAIL_ORDEN, true) || menu_es_sep($k)) && !isset($o[$k])) $o[$k] = $ver;   // los separadores no están en DDD_RAIL_ORDEN: solo existen si el usuario los puso
+        if ((in_array($k, DDD_RAIL_ORDEN, true) || menu_es_sep($k) || (menu_layout() !== null && isset(rail_piezas()[$k]))) && !isset($o[$k])) $o[$k] = $ver;   // los separadores y el buscador no están en DDD_RAIL_ORDEN: solo existen si el usuario los puso
     }
     foreach (DDD_RAIL_ORDEN as $i => $k) {
         if (isset($o[$k])) continue;

@@ -282,5 +282,8 @@ function menu_rail_pieza(string $k, array $d, string $tab): void {
             // debajo, que las otras zonas no tienen (28/11/2026). Las 42 skins clásicas siguen con su bloque de siempre.
             rail_medios($d['solo'], menu_layout() === null);
             break;
+        case 'form':   // buscador en la columna (28/11/2026): mismo marcado que el buscador fijo, para heredar sus estilos
+            echo "<form class=\"rail-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";
+            break;
     }
 }
