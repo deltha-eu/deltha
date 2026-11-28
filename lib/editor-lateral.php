@@ -138,9 +138,9 @@ function editor_lateral_menu_pieza(): bool {
     return true;
 }
 
-/** Añadir o quitar un separador en un menú (28/11/2026). Van como filas más en `user_menu` (`DDD_MENU_SEPS`), con la misma
- *  regla: se lee la lista buena, se cambia y se reescribe entera. Como máximo hay tres y son del usuario, no de cada menú
- *  (la clave es parte de la PK), así que el botón desaparece cuando no queda ninguno libre. */
+/** Añadir o quitar un separador en un menú (28/11/2026). Van como filas más en `user_menu` (`sep1`, `sep2`, …), con la misma
+ *  regla: se lee la lista buena, se cambia y se reescribe entera. Sin tope: la clave del nuevo sale de
+ *  `menu_sep_libre()`, así que se pueden poner tantos como se quiera. */
 function editor_lateral_menu_sep(): bool {
     global $pdo; $u = user();
     if (!$u || !editor_lateral_puede($u)) return true;
@@ -157,11 +157,9 @@ function editor_lateral_menu_sep(): bool {
             foreach ($rows as $g => $cs) $rows[$g] = array_values(array_filter($cs, fn($x) => $x !== $k));
             unset($vis[$k]);
         } else {
-            $usadas = [];
-            foreach ($rows as $cs) foreach ($cs as $c) if (menu_es_sep($c)) $usadas[$c] = true;
-            $libre = '';
-            foreach (DDD_MENU_SEPS as $c) if (!isset($usadas[$c])) { $libre = $c; break; }
-            if ($libre === '') { $pdo->rollBack(); return true; }
+            $todas = [];
+            foreach ($rows as $cs) foreach ($cs as $c) $todas[] = (string)$c;
+            $libre = menu_sep_libre($todas);
             $rows[$menu][] = $libre;   // entra al final del menú: luego se arrastra donde se quiera
             $vis[$libre] = true;
         }
@@ -369,15 +367,13 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
         echo "<small class=\"hint\">" . t('Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.') . "</small>";
         $listas = ['principal' => t('Principal'), 'herramientas' => t('Herramientas')];
         if (($lay['usuario'] ?? '') === 'usuario') $listas['usuario'] = t('Menú de usuario');   // icono de la cuenta (26/11/2026)
-        $usados = 0;   // separadores que ya hay (tres en total, no por menú: la clave es parte de la PK de user_menu)
-        foreach (array_keys($listas) as $m) foreach (array_keys(menu_claves($m)) as $k) if (menu_es_sep((string)$k)) $usados++;
         foreach ($listas as $m => $mn) {
             $cl = array_filter(menu_claves($m), fn($k) => isset($pz[$k]) || menu_es_sep((string)$k), ARRAY_FILTER_USE_KEY);
             echo "<h4>" . h($mn) . "</h4><ol class=\"colsel menulist\" data-grupo=\"$m\">";
             $i = 0; $n = count($cl);
             foreach ($cl as $k => $ver) echo $fila((string)$k, (bool)$ver, ++$i, $n);
             echo "</ol>";
-            if ($usados < count(DDD_MENU_SEPS)) echo '<p class="sepadd"><button type="button" class="link" data-sep="' . h($m) . '">' . t('Añadir separador') . '</button></p>';
+            echo '<p class="sepadd"><button type="button" class="link" data-sep="' . h($m) . '">' . t('Añadir separador') . '</button></p>';
             if ($m === 'usuario') echo "<small class=\"hint\">" . t('Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.') . "</small>";
         }
         echo "<small class=\"hint\">" . t('El pie de página lleva los enlaces fijos del sitio.') . "</small>";

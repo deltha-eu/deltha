@@ -59,11 +59,18 @@ function menu_lugar_pref(): array {
     return $p;
 }
 
-/** Separadores de menú (28/11/2026): filas más en `user_menu` con estas claves (`sep1`..`sep3`), sin pieza en el catálogo.
- *  Se añaden y se quitan desde el editor y se pintan como una raya: horizontal en la columna y en los desplegables,
- *  vertical en la barra superior. Tope de 3 por menú porque la clave es parte de la PK de `user_menu`. */
-const DDD_MENU_SEPS = ['sep1', 'sep2', 'sep3'];
-function menu_es_sep(string $k): bool { return in_array($k, DDD_MENU_SEPS, true); }
+/** Separadores de menú (28/11/2026): filas más en `user_menu` con claves `sep1`, `sep2`, `sep3`… **sin tope**, sin pieza en
+ *  el catálogo. Se añaden y se quitan desde el editor y se pintan como una raya: horizontal en la columna y en los
+ *  desplegables, vertical en la barra superior. La clave es `sep` + número (el número libre se calcula al añadir), así que
+ *  cada separador es único en `user_menu` sin necesidad de una columna de identidad. */
+function menu_es_sep(string $k): bool { return (bool)preg_match('/^sep[1-9][0-9]{0,5}$/', $k); }
+
+/** Clave libre para un separador nuevo: la siguiente a la más alta que haya. */
+function menu_sep_libre(array $claves): string {
+    $max = 0;
+    foreach ($claves as $c) if (preg_match('/^sep([1-9][0-9]{0,5})$/', (string)$c, $m)) $max = max($max, (int)$m[1]);
+    return 'sep' . ($max + 1);
+}
 
 /** ¿Se puede mover entre menús? Las pestañas, Publicar, los bloques de fuentes, el buscador, las piezas del menú de la cuenta
  *  y los separadores, sí; los desplegables de ajustes (skin, aspecto, idioma…) se quedan en la vista lateral. */

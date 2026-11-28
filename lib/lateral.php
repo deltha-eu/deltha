@@ -99,7 +99,7 @@ function rail_piezas(string $tab = ''): array {
     // separadores (28/11/2026): no son piezas del catálogo, solo existen si el usuario los ha puesto en sus menús. Aquí se
     // ofrecen para que el rail de la skin con menús los pinte en el sitio que toca; en las skins clásicas no hay reparto y
     // no se añaden nunca.
-    if (menu_layout() !== null) foreach (DDD_MENU_SEPS as $k) $p[$k] = [t('Separador'), '', function () use ($k) { menu_rail_pieza($k, ['tipo' => 'sep'], ''); }];
+    if (menu_layout() !== null) foreach (['principal', 'herramientas', 'usuario'] as $m) foreach (array_keys(menu_user_rows($m) ?? []) as $k) if (menu_es_sep((string)$k)) $p[(string)$k] = [t('Separador'), '', function () use ($k) { menu_rail_pieza((string)$k, ['tipo' => 'sep'], ''); }];
     $o = [];
     foreach (DDD_RAIL_ORDEN as $k) if (isset($p[$k])) $o[$k] = $p[$k];
     return $o + $p;
@@ -110,7 +110,7 @@ function rail_parse(string $csv): array {
     $o = [];
     foreach (explode(',', $csv) as $x) {
         $x = trim($x); $ver = !str_starts_with($x, '-'); $k = ltrim($x, '-');
-        if ((in_array($k, DDD_RAIL_ORDEN, true) || menu_es_sep($k) || (menu_layout() !== null && isset(rail_piezas()[$k]))) && !isset($o[$k])) $o[$k] = $ver;   // los separadores y el buscador no están en DDD_RAIL_ORDEN: solo existen si el usuario los puso
+        if ((in_array($k, DDD_RAIL_ORDEN, true) || menu_es_sep($k) || ($k === 'buscar' && menu_layout() !== null)) && !isset($o[$k])) $o[$k] = $ver;   // los separadores y el buscador no están en DDD_RAIL_ORDEN: solo existen si el usuario los puso
     }
     foreach (DDD_RAIL_ORDEN as $i => $k) {
         if (isset($o[$k])) continue;
