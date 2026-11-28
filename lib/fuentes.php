@@ -222,10 +222,11 @@ function fuentes_orden_guardar(PDO $pdo, string $o): void {
  *  Substacks · …» con cuantas hay en el catalogo (y «todas»). $extra: enlaces adicionales al final (p. ej. «todas»). */
 function fuentes_subnav(PDO $pdo, string $base, string $k, bool $mias, string $extra = ''): string {
     $u = user(); $h = "<nav class=\"sub tipos\">";
+    $sep = str_contains($base, '?') ? '&' : '?';   // «/perfil?tab=fuentes» ya trae «?» (28/11/2026)
     foreach (fuentes_tipos($pdo) as $kk => [$lbl]) {
         $n = $mias ? count(mis_medios($pdo, $u, $kk)) : count(fuentes_visibles($pdo, $kk));
         $txt = $mias ? t($lbl) : ($kk === 'youtube' ? 'YouTube' : t(['medio' => 'Medios', 'newsletter' => 'Substacks', 'agregador' => 'Agregadores'][$kk]));
-        $h .= "<a href=\"$base?k=$kk\"" . ($kk === $k ? ' class="on"' : '') . ">" . h($txt) . ($n ? " <small>$n</small>" : '') . "</a>";
+        $h .= "<a href=\"$base{$sep}k=$kk\"" . ($kk === $k ? ' class="on"' : '') . ">" . h($txt) . ($n ? " <small>$n</small>" : '') . "</a>";
     }
     return $h . $extra . "</nav>";
 }

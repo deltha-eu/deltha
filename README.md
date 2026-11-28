@@ -410,19 +410,25 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   porque los guardados que recargan (la skin) dejarían la página arriba.
 - **Lectura**: idioma de la interfaz, filtro de idiomas de fuentes y envíos, «al abrir Deltha, entrar en…», «seguir hilos
   propios», la lista de silenciados (`#ghost`) y «propón un medio o substack».
-- `Favoritos` y `Mis fuentes` siguen igual; `profile_tabs()` (`lib/render.php`) declara las cinco y las pinta también en
-  `/favoritos`, `/mis-fuentes` y `/mi-columna` (allí sin ninguna marcada).
+- `Favoritos` sigue como página aparte (`/favoritos`). `Mis fuentes` ya no se sale del perfil: es la pestaña
+  `/perfil?tab=fuentes` (28/11/2026), que pinta el mismo cuerpo que `/mis-fuentes` (`lib/mis-fuentes.php`, 
+  `mis_fuentes_cuerpo()`); `/mis-fuentes` sigue existiendo para el menú y para quien no ha entrado. Formularios y
+  `fav-fuente` vuelven a donde estaban (`/anadir-fuente` recibe `volver`). `profile_tabs()` (`lib/render.php`)
+  declara las pestañas y las pinta también en `/favoritos` y `/mi-columna` (allí sin ninguna marcada).
 - Los redirects que apuntaban a las anclas se mudaron con ellas: `ghostear.php` y `render.php` van a
   `/perfil?tab=lectura#ghost`, y `comunidad.php` a `/perfil?tab=lectura#aterrizar`. `#baja` y `#ficha-fuentes` no cambian
   porque la pestaña por defecto es «Mi perfil».
 - **Campos con nombre propio**: como las cajas, el menú de la izquierda y las piezas de los menús viajan en el mismo POST,
-  no comparten nombres — cajas `w[]`/`on[k]`, menú de la izquierda `rw[]`/`ron[k]` con flechas `rup:`/`rdown:`, menús
-  `mw[grupo][]`/`ver[k]`/`menu[k]` con flechas `up:grupo:k`. Sin eso, una ↑ de una pieza del rail movía también la caja
-  que se llamaba igual (27/11/2026). Las flechas de los menús mueven la fila sin recargar, como las de las cajas.
+  no comparten nombres — cajas `w[]`/`on[k]` y menú de la izquierda `rw[]`/`ron[k]` con flechas `rup:`/`rdown:`.
+  Sin eso, una ↑ de una pieza del rail movía también la caja que se llamaba igual (27/11/2026). Las piezas de los menús ya
+  no viajan en ese POST: cada cambio es una petición propia (`act=menu_pieza`, ver «Menús personalizables»).
 - **Lectura**: idioma de la interfaz, filtro de idiomas de fuentes y envíos, «al abrir Deltha, entrar en…», «seguir hilos
   propios», la lista de silenciados (`#ghost`) y «propón un medio o substack».
-- `Favoritos` y `Mis fuentes` siguen igual; `profile_tabs()` (`lib/render.php`) declara las cinco y las pinta también en
-  `/favoritos`, `/mis-fuentes` y `/mi-columna` (allí sin ninguna marcada).
+- `Favoritos` sigue como página aparte (`/favoritos`). `Mis fuentes` ya no se sale del perfil: es la pestaña
+  `/perfil?tab=fuentes` (28/11/2026), que pinta el mismo cuerpo que `/mis-fuentes` (`lib/mis-fuentes.php`, 
+  `mis_fuentes_cuerpo()`); `/mis-fuentes` sigue existiendo para el menú y para quien no ha entrado. Formularios y
+  `fav-fuente` vuelven a donde estaban (`/anadir-fuente` recibe `volver`). `profile_tabs()` (`lib/render.php`)
+  declara las pestañas y las pinta también en `/favoritos` y `/mi-columna` (allí sin ninguna marcada).
 - Los redirects que apuntaban a las anclas se mudaron con ellas: `ghostear.php` y `render.php` van a
   `/perfil?tab=lectura#ghost`, y `comunidad.php` a `/perfil?tab=lectura#aterrizar`. `#baja` y `#ficha-fuentes` no cambian
   porque la pestaña por defecto es «Mi perfil».

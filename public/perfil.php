@@ -4,12 +4,13 @@ require __DIR__ . '/../lib/render.php';
 require __DIR__ . '/../lib/imagen.php';
 require __DIR__ . '/../lib/fuentes.php';
 require __DIR__ . '/../lib/editor-lateral.php';   // el editor de «Barra lateral y menús», que aquí se abre dentro de «Aspecto»
+require_once __DIR__ . '/../lib/mis-fuentes.php';  // el cuerpo de «Mis fuentes», compartido con /mis-fuentes (28/11/2026)
 $u = user();
 if (!$u) redirect('/login');
 $err = null; $ok = null;
 
 $tab = (string)($_GET['tab'] ?? 'perfil');   // una pestaña por formulario (27/11/2026): cada una guarda solo sus columnas
-if (!in_array($tab, ['perfil', 'aspecto', 'lectura'], true)) $tab = 'perfil';
+if (!in_array($tab, ['perfil', 'aspecto', 'lectura', 'fuentes'], true)) $tab = 'perfil';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $act = post('act');
@@ -62,7 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (($_GET['ok'] ?? '') === 'guardado') $ok = t('Perfil guardado.');   // palabra, para no pisar los códigos 1-7 del editor de la barra lateral
 if (isset($_GET['clave'])) $ok = t('Contraseña cambiada: ya has entrado con la nueva.');   // viene de /nueva-clave
 
-page_header(t('Perfil'));
+$fk = $tab === 'fuentes' ? fuentes_tipo_actual($pdo) : '';   // antes de pintar: guarda la cookie del último tipo de fuente
+page_header($tab === 'fuentes' ? t('Mis fuentes') : t('Perfil'), $tab === 'fuentes' ? 'misfuentes' : '');   // la pestaña también enciende la pieza «Mis fuentes» del menú
 echo "<div class=\"profile\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<div><h1>" . h($u['login']) . "</h1>";
 if ($u['bio']) echo "<p class=\"bio\">" . h($u['bio']) . "</p>";
 echo "<p class=\"meta\">" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . " · <a href=\"/u/" . rawurlencode($u['login']) . "\">" . t('ver perfil público') . "</a> · <a href=\"/usuarios\">" . t('usuarios') . "</a> · <a href=\"/comunidades\">" . t('comunidades') . "</a>" . menu_perfil_links() . " · <a href=\"/salir\">" . t('salir') . "</a></p></div></div>";   // moderación y admin: piezas de menú, o aquí si la skin no pinta menús
@@ -160,6 +162,8 @@ if ($hayMenus && editor_lateral_puede()) {
 echo '<noscript><p class="colbtns"><button>' . t('Guardar') . '</button></p></noscript></form>';
 echo '<p class="toast" id="autoguardado" hidden></p>';
 echo '<script src="/app/columna.js?v=' . DDD_CSS_VER . '" defer></script>';
+} elseif ($tab === 'fuentes') {   // «Mis fuentes» dentro del perfil (28/11/2026): mismo cuerpo que /mis-fuentes
+mis_fuentes_cuerpo($pdo, $u, $fk, '/perfil?tab=fuentes');
 } else {   // lectura: qué contenido te llega
 echo '<form class="plain" method="post"><input type="hidden" name="act" value="lectura">';
 echo "<label>" . t('Idioma') . "</label><select name=\"ulang\"><option value=\"\">" . t('El del navegador') . "</option>";

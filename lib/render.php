@@ -382,7 +382,7 @@ function profile_tabs(string $on): void {
     // una pestaña por formulario (27/11/2026): identidad y acceso, aspecto, lectura, y las dos listas
     $tabs = ['perfil' => ['/perfil', t('Mi perfil')], 'aspecto' => ['/perfil?tab=aspecto', t('Aspecto')], 'lectura' => ['/perfil?tab=lectura', t('Lectura')], 'favoritos' => ['/favoritos', t('Favoritos')]];
     require_once __DIR__ . '/fuentes.php';
-    if (fuentes_on() && fuentes_tipos($pdo)) $tabs['misfuentes'] = ['/mis-fuentes', t('Mis fuentes')];
+    if (fuentes_on() && fuentes_tipos($pdo)) $tabs['fuentes'] = ['/perfil?tab=fuentes', t('Mis fuentes')];   // dentro del perfil (28/11/2026)
     echo "<nav class=\"sub\">";
     foreach ($tabs as $k => [$href, $label]) echo "<a href=\"$href\"" . ($k === $on ? ' class="on"' : '') . ">" . h($label) . "</a>";
     echo "</nav>";

@@ -11,4 +11,8 @@ try { $res = fuentes_on() ? fadd_anadir($pdo, $u, $k, (string)post('url')) : ['u
 catch (Throwable $e) { $res = ['manual', '']; }   // p. ej. sin migra-108
 if (isset($res[2]) && in_array($res[2], ['medio', 'newsletter', 'youtube'], true)) $k = $res[2];   // la fuente es de otro grupo (un substack pegado en «Mis medios», un canal…): a su pestaña
 header('Cache-Control: no-store');
-redirect("/mis-fuentes?k=$k&add=1&r=" . $res[0] . ($res[1] !== '' ? '&n=' . rawurlencode($res[1]) : '') . '#anadir');
+// vuelve a donde estaba: /mis-fuentes, o la pestaña «Mis fuentes» del perfil si el formulario lo pide (28/11/2026)
+$volver = trim((string)post('volver'));
+if ($volver === '' || $volver[0] !== '/' || str_starts_with($volver, '//') || preg_match('/[\r\n]/', $volver)) $volver = '/mis-fuentes';
+$sep = str_contains($volver, '?') ? '&' : '?';
+redirect($volver . $sep . "k=$k&add=1&r=" . $res[0] . ($res[1] !== '' ? '&n=' . rawurlencode($res[1]) : '') . '#anadir');
