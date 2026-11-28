@@ -1010,7 +1010,6 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Separador' => 'Ayırıcı',
 'Añadir separador' => 'Ayırıcı ekle',
 'Quitar separador' => 'Ayırıcıyı kaldır',
-'Quitar' => 'Kaldır',
 'Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna se pinta en pantallas anchas; ahora mismo la tuya mide %d px.' => 'Görmek istediklerini işaretle ve sürükleyerek (veya oklarla) sırala. Sütun geniş ekranlarda görünür; şu anda penceren %d px genişliğinde.',
 'Volver al orden de Deltha' => 'Deltha\'nın sırasına dön',
 'Has marcado %d cajas y solo se pintan las %d primeras: las demás no salen hasta que las subas o quites otras.' => '%d kutu işaretledin ve yalnızca ilk %d tanesi gösteriliyor: diğerleri, onları yukarı taşıyana veya başkalarını kaldırana kadar görünmez.',

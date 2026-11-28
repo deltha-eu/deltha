@@ -21,9 +21,8 @@ function rail(string $tab): void {
     if ($u && menu_layout() !== null) {
         echo "<div class=\"who cuenta\"><details class=\"rail-user\"><summary class=\"me\" title=\"" . h(t('perfil')) . "\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span></summary><div class=\"list\">";
         menu_pinta_menu('usuario', $tab);
-        // la campana fija se calla si el usuario ha puesto a la vista la pieza «Avisos» o el icono «campana» (28/11/2026)
-        $ord = rail_orden_actual();
-        echo "</div></details>" . ((empty($ord['cuenta_avisos']) && empty($ord['campana'])) ? avisos_bell('rail-bell') : '') . "</div>";
+        // la campana fija se calla si el usuario ha puesto la pieza «Avisos» a la vista en la columna (28/11/2026)
+        echo "</div></details>" . (empty(rail_orden_actual()['cuenta_avisos']) ? avisos_bell('rail-bell') : '') . "</div>";
     } else {
     echo "<div class=\"who\">" . ($u ? "<a class=\"me\" href=\"/perfil\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span></a>" . avisos_bell('rail-bell') : "<a class=\"me\" href=\"/login\">" . icon('user') . "<span><b>" . t('entrar') . "</b><small>" . t('o crear una cuenta') . "</small></span></a>") . "</div>";
     }
@@ -203,11 +202,6 @@ function menu_pinta_menu(string $menu, string $tab): void {
             $mis = $d['solo'] === 'mis';
             echo "<a class=\"src\" href=\"" . ($mis ? mis_fuentes_url() : '/fuentes') . "\">" . icon($mis ? 'news' : 'agg') . "<span>" . h($d['label']) . "</span></a>";
         }
-        if (($d['tipo'] ?? '') === 'icono') {   // icono suelto (campana, sobre): sin rótulo, con su burbuja (28/11/2026)
-            $aqui2 = rtrim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
-            echo "<a class=\"menu-ico" . ($aqui2 === rtrim($d['href'], '/') ? ' on' : '') . "\" href=\"" . h($d['href']) . "\" title=\"" . h($d['label']) . "\" aria-label=\"" . h($d['label']) . "\">" . icon($d['icon']) . menu_pieza_pend($k) . "</a>";
-            continue;
-        }
         if ($d['tipo'] === 'form') {   // buscador como pieza (27/11/2026): mismo campo en el desplegable y en la tira del menú principal
             echo "<form class=\"menu-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";
         }
@@ -226,7 +220,7 @@ function menu_topbar(array $lay, string $tab): void {
         menu_pinta_menu('herramientas', $tab);
         echo "</div></details>";
     }
-    echo (menu_pieza_en_barra('cuenta_avisos') || menu_pieza_en_barra('campana')) ? '' : avisos_bell('bar');   // si la campana es una pieza a la vista en un menú, esta sobra (28/11/2026)
+    echo menu_pieza_en_barra('cuenta_avisos') ? '' : avisos_bell('bar');   // si la campana es una pieza a la vista en un menú, esta sobra (28/11/2026)
     if ($u) {
         $yo = ($u['avatar'] ? "<span class=\"av photo mini\" style=\"background-image:url('/media/avatars/" . h($u['avatar']) . "')\"></span>" : icon('user')) . "<span>" . h($u['login']) . "</span>";
         if (($lay['usuario'] ?? '') === 'usuario') {   // menú del icono de usuario (26/11/2026): piezas elegidas en /mi-columna

@@ -96,6 +96,8 @@ function editor_lateral_menu_guarda(int $uid, array $rows, array $vis): void {
     foreach ($grupos as $g) { $n = 0; foreach ($rows[$g] ?? [] as $c) { if (!menu_pieza_ubicable((string)$c)) continue; $ins->execute([$uid, $g, $c, ++$n, !empty($vis[$c]) ? 1 : 0]); } }   // las claves que ya no existen en el catálogo (p. ej. cuenta_ajustes) se caen al guardar
     $actual = rail_orden_actual();
     $flat = array_merge($rows['principal'] ?? [], $rows['herramientas'] ?? []);
+    // solo lo que sigue existiendo: una clave retirada del catálogo no debe quedarse en el espejo (28/11/2026)
+    $flat = array_values(array_filter(array_map('strval', $flat), fn($c) => menu_pieza_ubicable($c)));
     // lo que está en el menú de la cuenta no va al espejo de la columna: si no, seguía saliendo en el rail (28/11/2026)
     $enUsuario = array_flip(array_map('strval', $rows['usuario'] ?? []));
     foreach (DDD_RAIL_ORDEN as $c) if (!in_array($c, $flat, true) && !isset($enUsuario[$c])) $flat[] = $c;
@@ -155,9 +157,7 @@ function editor_lateral_menu_sep(): bool {
         $pdo->beginTransaction();
         [$rows, $vis] = editor_lateral_menu_filas($uid);
         if ($op === 'del') {
-            // se pueden quitar los separadores y los iconos sueltos (campana, sobre): son las piezas que se añaden de un clic
-            $tipo = menu_piezas()[$k]['tipo'] ?? '';
-            if (!menu_es_sep($k) && $tipo !== 'icono') { $pdo->rollBack(); return true; }
+            if (!menu_es_sep($k)) { $pdo->rollBack(); return true; }
             foreach ($rows as $g => $cs) $rows[$g] = array_values(array_filter($cs, fn($x) => $x !== $k));
             unset($vis[$k]);
         } else {
@@ -349,49 +349,35 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
          * lo que se haya cambiado en otra pestaña (refactor 27/11/2026). */
         $casilla = function (string $k, bool $ver) use ($pz): string {
             $fija = menu_pieza_fija($k);
-            $ico = ($pz[$k]['tipo'] ?? '') === 'icono' ? icon($pz[$k]['icon']) : '';   // icono suelto: se distingue del ítem con texto
             return "<label" . ($fija ? " title=\"" . h(t('Esta pieza no se puede ocultar; sí mover.')) . "\"" : '') . '>'
                  . '<input type="checkbox" data-ver value="' . h($k) . '"' . ($fija ? ' checked disabled' : ($ver ? ' checked' : '')) . '>'
-                 . " <span>" . $ico . "<b>" . h($pz[$k]['label']) . "</b></span></label>";
+                 . " <span><b>" . h($pz[$k]['label']) . "</b></span></label>";
         };
-        $fila = function (string $k, bool $ver, int $i, int $n) use ($casilla, $pz): string {
+        $fila = function (string $k, bool $ver, int $i, int $n) use ($casilla): string {
             $flechas = '<span class="mv"><button type="button" data-mueve="up" title="' . h(t('subir')) . '"' . ($i === 1 ? ' disabled' : '') . '>' . icon('up') . '</button>'
                      . '<button type="button" data-mueve="down" title="' . h(t('bajar')) . '"' . ($i === $n ? ' disabled' : '') . '>' . icon('down') . '</button></span>';
-            $esSep = menu_es_sep($k);
-            // se quitan de la lista con una ×, igual que los separadores (28/11/2026): el separador y los iconos sueltos
-            $esIco = !$esSep && (($pz[$k]['tipo'] ?? '') === 'icono');
-            $acciones = '<span class="sepacts">' . $flechas
-                      . (($esSep || $esIco) ? '<button type="button" class="sepdel" data-borra="' . h($k) . '" title="' . h($esSep ? t('Quitar separador') : t('Quitar')) . '">×</button>' : '')
-                      . '</span>';
-            if ($esSep) {   // separador: no se oculta, se quita de la lista
+            if (menu_es_sep($k)) {   // separador (28/11/2026): no se oculta, se quita de la lista
                 return '<li draggable="true" data-k="' . h($k) . '" class="sep">'
                      . '<span class="grip" aria-hidden="true" title="' . h(t('arrastra para ordenar')) . '">⋮⋮</span>'
                      . '<span class="seplbl"><b>' . t('Separador') . '</b></span>'
-                     . $acciones . '</li>';
+                     . '<span class="sepacts">' . $flechas
+                     . '<button type="button" class="sepdel" data-borra="' . h($k) . '" title="' . h(t('Quitar separador')) . '">×</button></span></li>';
             }
             return '<li draggable="true" data-k="' . h($k) . '">'
                  . '<span class="grip" aria-hidden="true" title="' . h(t('arrastra para ordenar')) . '">⋮⋮</span>'
-                 . $casilla($k, $ver) . $acciones . '</li>';
+                 . $casilla($k, $ver) . $flechas . '</li>';
         };
         echo '<div class="menu-edit" data-menu-edit data-url="' . h((string)($_SERVER['REQUEST_URI'] ?? '/perfil?tab=aspecto')) . '">';
         echo "<small class=\"hint\">" . t('Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.') . "</small>";
         $listas = ['principal' => t('Principal'), 'herramientas' => t('Herramientas')];
         if (($lay['usuario'] ?? '') === 'usuario') $listas['usuario'] = t('Menú de usuario');   // icono de la cuenta (26/11/2026)
-        // piezas de un clic (28/11/2026): los **iconos sueltos** (campana de avisos, sobre de mensajes), sin texto, con su
-        // burbuja. Las versiones con texto («Avisos», «Mensajes») siguen en las listas y se marcan o arrastran como cualquier
-        // pieza. El botón sale en cada menú donde ese icono no esté ya a la vista.
-        $sumar = [];
-        foreach (['campana' => 'bell', 'sobre' => 'msg'] as $k2 => $ic2) if (isset($pz[$k2])) $sumar[$k2] = $ic2;
         foreach ($listas as $m => $mn) {
             $cl = array_filter(menu_claves($m), fn($k) => isset($pz[$k]) || menu_es_sep((string)$k), ARRAY_FILTER_USE_KEY);
             echo "<h4>" . h($mn) . "</h4><ol class=\"colsel menulist\" data-grupo=\"$m\">";
             $i = 0; $n = count($cl);
             foreach ($cl as $k => $ver) echo $fila((string)$k, (bool)$ver, ++$i, $n);
             echo "</ol>";
-            echo '<p class="sepadd"><button type="button" class="link" data-sep="' . h($m) . '">' . t('Añadir separador') . '</button>';
-            $todas = menu_claves($m);
-            foreach ($sumar as $k2 => $ic2) if (empty($todas[$k2])) echo '<button type="button" class="link ico" data-pieza="' . h($k2) . '" data-menu="' . h($m) . '" title="' . h($pz[$k2]['label']) . '" aria-label="' . h($pz[$k2]['label']) . '">' . icon($ic2) . '</button>';
-            echo '</p>';
+            echo '<p class="sepadd"><button type="button" class="link" data-sep="' . h($m) . '">' . t('Añadir separador') . '</button></p>';
             if ($m === 'usuario') echo "<small class=\"hint\">" . t('Es lo que sale al pulsar el icono de tu cuenta: en la barra de arriba o al final de la columna.') . "</small>";
         }
         echo "<small class=\"hint\">" . t('El pie de página lleva los enlaces fijos del sitio.') . "</small>";

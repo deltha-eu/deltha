@@ -1044,7 +1044,6 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Separador' => 'Divider',
 'Añadir separador' => 'Add divider',
 'Quitar separador' => 'Remove divider',
-'Quitar' => 'Remove',
 'Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna se pinta en pantallas anchas; ahora mismo la tuya mide %d px.' => 'Tick the ones you want to see and order them by dragging (or with the arrows). The column appears on wide screens; your window is %d px wide right now.',
 'Volver al orden de Deltha' => 'Back to Deltha\'s order',
 'Has marcado %d cajas y solo se pintan las %d primeras: las demás no salen hasta que las subas o quites otras.' => 'You have ticked %d boxes and only the first %d are shown: the rest will not appear until you move them up or untick others.',
