@@ -33,33 +33,11 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
         return "<div class=\"fz medio\"><a class=\"fzl\" href=\"" . h(fuente_url($m)) . "\">" . avatar((float)cfg('aura_anon', 5), $m['name']) . "<span class=\"fzt\"><span class=\"t\">" . h($m['name']) . "</span><br><span class=\"meta\">" . $descr
              . (isset($ult[$m['source_id']]) ? " · " . h(hace($ult[$m['source_id']])) : '') . "</span></span></a>" . fuente_fav_form($m) . "</div>";
     };
-    $txt = $k === 'newsletter' ? t('Añadir substack') : ($k === 'agregador' ? t('Añadir agregador') : ($k === 'youtube' ? t('Añadir canal') : t('Añadir medio')));
     // una sola lista con todo el catálogo del tipo: las que ya sigues salen con el globo «Siguiendo» y el resto con «Seguir»
     $lista = fuentes_visibles($pdo, $k);
     usort($lista, fn($a, $b) => strcmp((string)($ult[$b['source_id']] ?? ''), (string)($ult[$a['source_id']] ?? '')));   // la que publicó hace menos, primero
-    echo '<div id="anadir">';    // añadirse una fuente que no esta en el catalogo pegando su direccion (migra-108, /anadir-fuente); arriba, el resultado del ultimo intento
-    if ($u && $k !== 'agregador') {
-        $rn = h((string)($_GET['n'] ?? ''));
-        $R = ['ok'     => t('Añadido: ya sigues %s. Lo leeremos en unos minutos; al catálogo público entrará cuando lo revise un moderador.', "<b>$rn</b>"),
-              'ya'     => t('Ya estaba en Deltha: ahora sigues %s.', "<b>$rn</b>"),
-              'manual' => t('Ha habido un problema al incorporar esa fuente. Queda apuntada y un moderador la añadirá a mano; te avisará por mensaje.'),
-              'pend'   => t('Esa fuente ya está pendiente de que un moderador la añada.'),
-              'url'    => t('Esa dirección no es válida.'),
-              'bloq'   => t('Ese medio está bloqueado en este sitio (%s): no se admiten sus enlaces.', $rn),
-              'noyt'   => t('Eso no es un canal de YouTube.'),
-              'tope'   => t('Has propuesto muchas fuentes hoy; vuelve mañana.'),
-              'off'    => t('Esa fuente está desactivada en este sitio.')];
-        $r = (string)($_GET['r'] ?? '');
-        if (isset($R[$r])) echo "<p class=\"" . (in_array($r, ['ok', 'ya', 'manual', 'pend'], true) ? 'notice' : 'error') . "\">" . $R[$r] . "</p>";
-        if (fadd_puede($u)) {
-            echo "<form class=\"plain\" method=\"post\" action=\"/anadir-fuente\"><input type=\"hidden\" name=\"k\" value=\"$k\"><input type=\"hidden\" name=\"volver\" value=\"$base\">"
-               . "<label>" . ($k === 'youtube' ? t('¿No está en el catálogo? Pega la dirección del canal y lo añadimos a los tuyos.') : t('¿No está en el catálogo? Pega la dirección de su web o de su RSS y lo añadimos a los tuyos.')) . "</label>"
-               . "<input type=\"url\" name=\"url\" required maxlength=\"200\" placeholder=\"https://…\"><button>" . h($txt) . "</button></form>";
-        } else echo "<p class=\"notice ayuda\" data-k=\"mis-fuentes-aura\">" . t('Con aura %s o más podrás añadir aquí fuentes que no estén en el catálogo; la tuya es %s.', num_pg(lang(), cfg('source_add_aura', 5)), num_pg(lang(), round((float)$u['aura'], 1))) . "</p>";
-    }
-
-    if ($u && fprop_puede($u)) echo '<p class="fprop-cta">' . t('¿Falta alguno? <a href="%s">Propón un medio o un substack</a>.', "/proponer-fuente?k=$k") . '</p>';
-    echo '</div>';
+    // ya no se pega una direccion aqui (28/11/2026): para una fuente que no esta en el catalogo, «Propón un medio o un substack»
+    if ($u && fprop_puede($u)) echo '<p class="fprop-cta" id="anadir">' . t('¿Falta alguno? <a href="%s">Propón un medio o un substack</a>.', "/proponer-fuente?k=$k") . '</p>';
     if (!$lista) echo "<p class=\"end\">" . t('Todavía no hay medios en el catálogo.') . "</p>";
     foreach ($lista as $m) echo $fila($m);
 }

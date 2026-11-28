@@ -419,7 +419,8 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   sesión, **«Mis comunidades»** (con su número, `fuentes_subnav(..., )`, 28/11/2026). Cada tipo muestra **solo la
   gestión de seguir y dejar de seguir** (28/11/2026): una lista con todo el catálogo del tipo —lo que publicó más
   recientemente primero— y en cada fila el globo «Seguir» o «Siguiendo» (`form.seguir`, el mismo del catálogo). **Encima de
-  la lista**, el formulario para pegar una dirección (medios, substacks y canales) y «Propón un medio o un substack». Sin aviso de a
+  la lista**, solo «¿Falta alguno? Propón un medio o un substack» (el formulario de pegar una dirección se quitó el 28/11/2026;
+  `/anadir-fuente` sigue respondiendo, pero ya no hay nada que lo enlace). Sin aviso de a
   quién sigues y **sin publicaciones**: ni lo que han publicado esas fuentes ni los envíos de las comunidades. Sin sesión
   la lista sale sin globos, con el aviso «Entra para elegir tus medios».
   `mis_fuentes_k()` acepta ese `k=comunidad` solo con sesión; sin ella la entrada no sale y `?k=comunidad` se queda en
@@ -443,7 +444,8 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   sesión, **«Mis comunidades»** (con su número, `fuentes_subnav(..., )`, 28/11/2026). Cada tipo muestra **solo la
   gestión de seguir y dejar de seguir** (28/11/2026): una lista con todo el catálogo del tipo —lo que publicó más
   recientemente primero— y en cada fila el globo «Seguir» o «Siguiendo» (`form.seguir`, el mismo del catálogo). **Encima de
-  la lista**, el formulario para pegar una dirección (medios, substacks y canales) y «Propón un medio o un substack». Sin aviso de a
+  la lista**, solo «¿Falta alguno? Propón un medio o un substack» (el formulario de pegar una dirección se quitó el 28/11/2026;
+  `/anadir-fuente` sigue respondiendo, pero ya no hay nada que lo enlace). Sin aviso de a
   quién sigues y **sin publicaciones**: ni lo que han publicado esas fuentes ni los envíos de las comunidades. Sin sesión
   la lista sale sin globos, con el aviso «Entra para elegir tus medios».
   `mis_fuentes_k()` acepta ese `k=comunidad` solo con sesión; sin ella la entrada no sale y `?k=comunidad` se queda en
