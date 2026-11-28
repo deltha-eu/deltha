@@ -15,7 +15,16 @@ function rail(string $tab): void {
     echo "<aside class=\"rail" . (menu_layout() !== null ? ' flat' : '') . "\">";
     echo "<a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a>";
     // (21/10/2026, pedido por Angel) perfil y avisos arriba, bajo el logo: una fila con la cuenta (avatar, nombre, aura) y la campana; antes iban al final
+    // Con menús propios (28/11/2026) el avatar abre el **menú de la cuenta** en el sitio: con el menú en la columna no hay barra
+    // superior, y las piezas de `usuario` (Perfil, Moderación, Administración, Desconectar…) tienen que ir pegadas a la ficha,
+    // no como un bloque suelto al final de la columna. La campana se queda fuera, para que se pueda pulsar sin abrir el menú.
+    if ($u && menu_layout() !== null) {
+        echo "<div class=\"who\"><details class=\"rail-user\"><summary class=\"me\" title=\"" . h(t('perfil')) . "\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span></summary><div class=\"list\">";
+        menu_pinta_menu('usuario', $tab);
+        echo "</div></details>" . avisos_bell('rail-bell') . "</div>";
+    } else {
     echo "<div class=\"who\">" . ($u ? "<a class=\"me\" href=\"/perfil\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span></a>" . avisos_bell('rail-bell') : "<a class=\"me\" href=\"/login\">" . icon('user') . "<span><b>" . t('entrar') . "</b><small>" . t('o crear una cuenta') . "</small></span></a>") . "</div>";
+    }
     if (buscar_on() && (menu_layout() === null || empty(rail_orden_actual()['buscar']))) echo "<form class=\"rail-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";   // buscador (migra-085): solo escritorio; en movil, la lupa de la cabecera. Con menús propios es una pieza más: si está a la vista, este sobra (28/11/2026)
     // Piezas del menu (pestañas, «Publicar», desplegables y fuentes), en el orden de Deltha o en el que haya elegido el usuario en
     // «Mi barra lateral» (migra-213). Las pestañas seguidas del mismo grupo comparten <nav>, asi que con el orden de Deltha el HTML
@@ -30,10 +39,6 @@ function rail(string $tab): void {
         $pinta();
     }
     if ($abierto !== '') echo "</nav>";
-    // menú de la cuenta en la columna (28/11/2026): con el menú a la izquierda no hay barra superior, y sin esto las piezas
-    // del menú de usuario (Perfil, Moderación, Administración, Desconectar…) no se pintaban en ninguna parte. Van con su
-    // orden, sus visibles y sus separadores, con el mismo HTML que en la barra.
-    if (menu_layout() !== null) { echo "<nav class=\"rail-user\">"; menu_pinta_menu('usuario', $tab); echo "</nav>"; }
     // pie (¿Que es Deltha?, manifiesto, privacidad, normas...) al final del rail: asi las dos columnas laterales terminan igual
     echo "<footer class=\"sidefoot\"><a class=\"ctr\" href=\"https://contralgoritmia.com/\" rel=\"noopener\" title=\"" . t('Manifiesto contralgorítmico') . "\"><img src=\"/img/contralgoritmia.png\" alt=\"" . t('Sello contralgorítmico') . "\"></a><p>" . footer_links() . menu_barra_links() . "</p></footer>";
     echo "</aside>";
