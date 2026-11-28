@@ -386,11 +386,9 @@ try {
 $TABS = ['ia' => 'IA', 'reportes' => 'Reportes', 'fuentes' => 'Fuentes', 'errores' => 'Errores', 'votos' => 'Votos', 'temas' => 'Temas', 'dominios' => 'Correos', 'medios' => 'Medios bloqueados', 'registro' => 'Registro'];
 $tab = (string)($_GET['t'] ?? $_POST['t'] ?? 'ia');
 if (!isset($TABS[$tab])) $tab = 'ia';
-// pendientes en la pestaña: lo que espera decision (señalado por la IA, reportes abiertos, propuestas de fuentes)
-$pend = ['ia' => count($q)];
-try { $pend['reportes'] = (int)$pdo->query("SELECT (SELECT COUNT(DISTINCT r.comment_id) FROM comment_reports r JOIN comments c ON c.comment_id = r.comment_id WHERE r.status = 'open' AND c.status = 'ok' AND c.deleted = 0) + (SELECT COUNT(DISTINCT r.msg_id) FROM chat_reports r JOIN chat c ON c.msg_id = r.msg_id WHERE r.status = 'open' AND c.status = 'ok' AND c.deleted = 0)")->fetchColumn(); } catch (Throwable $e) { $pend['reportes'] = 0; }
-try { $pend['fuentes'] = (int)$pdo->query("SELECT COUNT(*) FROM source_proposals WHERE status = 'pending'")->fetchColumn(); } catch (Throwable $e) { $pend['fuentes'] = 0; }
-try { $pend['errores'] = (int)$pdo->query("SELECT COUNT(*) FROM sources WHERE status = 'ok' AND last_error IS NOT NULL AND last_error <> '' AND last_error NOT LIKE '%" . DDD_ERROR_FEED_ANTIGUO . "%'")->fetchColumn(); } catch (Throwable $e) { $pend['errores'] = 0; }   // sin las del feed antiguo: esas tienen su vista y no son una avería (30/10/2026)
+// pendientes en la pestaña: lo que espera decision (señalado por la IA, reportes abiertos, propuestas de fuentes, fuentes con error)
+$pend = mod_pendientes();
+$pend['ia'] = count($q);   // la lista de arriba va limitada a 100: el contador de la pestaña es el de lo que se ve
 page_header('Moderación');
 echo "<div class=\"admin\"><h1>Moderación</h1>";
 echo "<nav class=\"tabs\">";

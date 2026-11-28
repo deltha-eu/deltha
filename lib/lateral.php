@@ -170,7 +170,7 @@ function menu_pinta_menu(string $menu, string $tab): void {
         if ($d['tipo'] === 'cuenta') {   // menú del icono de usuario (26/11/2026)
             $aqui = rtrim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
             $on = $aqui === rtrim($d['href'], '/');
-            echo "<a href=\"" . h($d['href']) . "\"" . ($on ? ' class="on"' : '') . ">" . icon($d['icon']) . "<span>" . h($d['label']) . "</span></a>";
+            echo "<a href=\"" . h($d['href']) . "\"" . ($on ? ' class="on"' : '') . ">" . icon($d['icon']) . "<span>" . h($d['label']) . "</span>" . menu_pieza_pend($k) . "</a>";
             continue;
         }
         if ($d['tipo'] === 'medios') {

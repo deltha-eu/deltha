@@ -4372,6 +4372,9 @@ form.menu-search .i { width: 16px; height: 16px; }
 .menubar details.menu-cuenta .list a:hover, .menubar details.menu-user .list a:hover { background: var(--hover); }
 .menubar details.menu-cuenta .list a .i, .menubar details.menu-user .list a .i { width: 18px; height: 18px; color: var(--muted); }
 .menubar details.menu-cuenta .list a.on, .menubar details.menu-user .list a.on { color: var(--accent); font-weight: 700; }
+/* lo que espera en una pieza del menú (hoy «Moderación»): burbuja a la derecha del rótulo, en el desplegable y en el pie (28/11/2026) */
+.menubar details.menu-cuenta .list a .badge, .menubar details.menu-user .list a .badge, .sitefoot .foot-menu a .badge { margin-left: auto; font-style: normal; font-family: var(--sans); font-size: 10px; font-weight: 700; line-height: 1; padding: 3px 6px; border-radius: 999px; background: var(--accent); color: var(--bg); }
+.sitefoot .foot-menu a .badge { margin-left: 4px; }
 .menubar .bell { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 6px; color: var(--fg); position: relative; }
 .menubar .bell > span { display: none; }
 .menubar .bell .i { width: 20px; height: 20px; }

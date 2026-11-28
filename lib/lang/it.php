@@ -600,6 +600,7 @@ return [
 // pagina de cookies y JS, y moderacion a la vista en /procesos
 'Cookies y JavaScript' => 'Cookie e JavaScript',
 'Moderación' => 'Moderazione',
+'%d pendientes de moderar' => '%d in attesa di moderazione',
 'comentario' => 'commento',
 'chat' => 'chat',
 'oculto mientras lo miran' => 'nascosto mentre lo esaminano',

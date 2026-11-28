@@ -129,12 +129,22 @@ function menu_user_rows(string $menu): ?array {
     return $l = $lay;
 }
 
+/** Burbuja de una pieza que lleva cuenta de lo que está pendiente (28/11/2026). Hoy solo «Moderación», con la suma de
+ *  mod_pendientes(): lo que espera decisión en /moderacion. Sin nada pendiente no se pinta nada. */
+function menu_pieza_pend(string $k): string {
+    if ($k !== 'cuenta_moderacion') return '';
+    require_once __DIR__ . '/moderacion.php';
+    $n = mod_pendientes_total();
+    if ($n <= 0) return '';
+    return "<i class=\"badge\" title=\"" . h(t('%d pendientes de moderar', $n)) . "\">" . ($n > 99 ? '99+' : $n) . "</i>";
+}
+
 /** Enlaces de moderación y administración de /perfil (27/11/2026): solo para las skins que no pintan menús, porque en las
  *  que sí son piezas y se colocan desde /mi-columna. Sirve también con el interruptor menu_nuevo apagado. */
 function menu_perfil_links(): string {
     if (menu_layout() !== null) return '';
     $o = '';
-    if (user_is_mod(user())) $o .= ' · <a href="/moderacion">' . t('moderación') . '</a>';
+    if (user_is_mod(user())) $o .= ' · <a href="/moderacion">' . t('moderación') . menu_pieza_pend('cuenta_moderacion') . '</a>';
     if (is_admin())          $o .= ' · <a href="/admin">admin</a>';
     return $o;
 }

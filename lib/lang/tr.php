@@ -632,6 +632,7 @@ return [
 '%d comentarios' => '%d yorum',
 'Cookies y JavaScript' => 'Çerezler ve JavaScript',
 'Moderación' => 'Moderasyon',
+'%d pendientes de moderar' => '%d moderasyon bekliyor',
 'comentario' => 'yorum',
 'chat' => 'sohbet',
 'oculto mientras lo miran' => 'incelenirken gizli',

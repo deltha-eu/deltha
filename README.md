@@ -114,6 +114,13 @@ Las cajas de la columna derecha (escritorio, `lib/lateral.php`) enseñan lo mism
 - **Red en /perfil** (`menu_perfil_links()`): las skins que no declaran menñs no pintan esas piezas, así que allí el perfil
   sigue mostrando «moderación» y «admin» a quien puede verlos; en cuanto una skin entra en `DDD_SKIN_MENUS`, desaparecen
   del perfil y pasan al menú.
+- **Lo que está pendiente, en el menú** (28/11/2026): la pieza «Moderación» lleva una **burbuja con el número** de lo que
+  espera decisión —`menu_pieza_pend()`, que suma `mod_pendientes()`: IA (flag/hidden/needs_human), reportes abiertos,
+  propuestas de fuentes y fuentes con error—, en el desplegable de la cuenta, en la barra o en el pie según dónde esté la
+  pieza, y también junto al enlace «moderación» de `/perfil` en las skins sin menús. Sin nada pendiente no se pinta; por
+  encima de 99, «99+». «Administración» no lleva burbuja (no tiene cola propia). Los contadores de las pestañas de
+  `/moderacion` salen del mismo `mod_pendientes()`, así que no se descuadran; el de IA sigue siendo el de la lista (va
+  limitada a 100).
 - **Ubicaciones**: `rail` (columna), `top` (barra a todo el ancho), `cuenta` (desplegable de la barra), `bottom` y `footer`. Cada skin declara las que sabe pintar en `DDD_SKIN_MENUS` (`lib/menu.php`); sin entrada, no hay ningún cambio.
 - **Preferencias**: `user_menu` (piezas y orden por menú y usuario) y `users.menu_lugar` (`principal=top,herramientas=cuenta,pie=footer`). Sin filas se parte de `users.rail_order`; al guardar en `/mi-columna` también se actualiza `rail_order` para que la vista lateral coincida. Umbral `menu_user_aura` (si falta, el de las cajas) y mods/admin siempre.
 - **Editar los menús** (refactor 27/11/2026): cada cambio —arrastrar, flechas o la casilla— es una petición de **una sola pieza** (`act=menu_pieza`, con `k` y `menu`+`pos`, o `k` y `ver`). El servidor lee el reparto de la base, aplica el cambio y lo vuelve a escribir entero, sembrando antes `user_menu` si es la primera vez; la página **nunca** manda el estado de los menús, así que no puede reordenar nada por su cuenta ni devolver los otros menús a como estaban en esa pestaña. Pasar una pieza a otro menú es soltarla en la otra lista; rozarla al ordenar no la mueve, y soltarla donde estaba no manda nada. Necesita JavaScript (sin él, las listas solo se ven).

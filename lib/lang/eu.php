@@ -599,6 +599,7 @@ return [
 // pagina de cookies y JS, y moderacion a la vista en /procesos
 'Cookies y JavaScript' => 'Cookieak eta JavaScript',
 'Moderación' => 'Moderazioa',
+'%d pendientes de moderar' => '%d moderatzeko zain',
 'comentario' => 'iruzkina',
 'chat' => 'txata',
 'oculto mientras lo miran' => 'ezkutatuta begiratu bitartean',

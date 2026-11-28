@@ -639,6 +639,7 @@ return [
 // pagina de cookies y JS, y moderacion a la vista en /procesos
 'Cookies y JavaScript' => 'Cookies and JavaScript',
 'Moderación' => 'Moderation',
+'%d pendientes de moderar' => '%d awaiting moderation',
 'comentario' => 'comment',
 'chat' => 'chat',
 'oculto mientras lo miran' => 'hidden while it is reviewed',
