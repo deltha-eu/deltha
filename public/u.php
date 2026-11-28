@@ -29,8 +29,7 @@ if (!in_array($tab, ['comentarios', 'medios', 'substacks'], true) || (isset($fk[
 $sigue = [];
 if ($verF) foreach ($fk as $tt => $kk) if (fuente_kind_on($kk)) $sigue[$tt] = mis_medios($pdo, ['user_id' => $uid], $kk);
 $base = "/u/" . rawurlencode($p['login']);
-echo "<p class=\"meta\">" . t('aura') . " " . number_format((float)$p['aura'], 1, ',', '') . " · " . t('desde') . " " . date('M Y', strtotime($p['created'])) . ($p['last_seen'] ? " · " . h(t('último acceso %s', hace($p['last_seen']))) : '')
-   . " · <a class=\"cnt\" href=\"$base\">" . t('%d envíos', $nPub) . "</a> · <a class=\"cnt\" href=\"$base?t=comentarios\">" . t('%d comentarios', $nCom) . "</a>";
+echo "<p class=\"meta\">" . t('aura') . " " . number_format((float)$p['aura'], 1, ',', '') . " · " . t('desde') . " " . date('M Y', strtotime($p['created'])) . ($p['last_seen'] ? " · " . h(t('último acceso %s', hace($p['last_seen']))) : '');   // sin «N envíos · N comentarios»: ya están las pestañas justo debajo (28/11/2026, pedido por Ángel)
 if ($own) echo " · " . t('<a href="/perfil">editar</a>') . "";
 if (!$own && user() && (string)cfg('msg_enabled', '1') === '1') echo " · <a href=\"/mensajes?u=" . rawurlencode($p['login']) . "\">" . t('enviar mensaje') . "</a>";
 $canMod = modedit_puede($p);   // moderadores: usuarios normales; admin: cualquiera (lib/usuarios.php)
