@@ -70,6 +70,37 @@ function editor_lateral_menu_seed(int $uid): void {
     }
 }
 
+/** Filas guardadas de los tres menús del editor, ya sembradas: [menú => [claves en orden], clave => se ve]. */
+function editor_lateral_menu_filas(int $uid): array {
+    global $pdo;
+    editor_lateral_menu_seed($uid);
+    $rows = ['principal' => [], 'herramientas' => [], 'usuario' => []];
+    $vis = [];
+    $st = $pdo->prepare("SELECT menu, clave, visible FROM user_menu WHERE user_id = ? ORDER BY menu, orden, clave");
+    $st->execute([$uid]);
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        if (!isset($rows[$r['menu']])) continue;
+        $rows[$r['menu']][] = (string)$r['clave'];
+        $vis[(string)$r['clave']] = (int)$r['visible'] === 1;
+    }
+    return [$rows, $vis];
+}
+
+/** Escribe los tres menús del usuario y su espejo en rail_order (la columna de las skins con menú). Los separadores van
+ *  también en el espejo: así el rail los pinta donde toca (28/11/2026). */
+function editor_lateral_menu_guarda(int $uid, array $rows, array $vis): void {
+    global $pdo;
+    $grupos = ['principal', 'herramientas', 'usuario'];
+    $pdo->prepare("DELETE FROM user_menu WHERE user_id = ? AND menu IN (?,?,?)")->execute(array_merge([$uid], $grupos));
+    $ins = $pdo->prepare("INSERT INTO user_menu (user_id, menu, clave, orden, visible) VALUES (?,?,?,?,?)");
+    foreach ($grupos as $g) { $n = 0; foreach ($rows[$g] ?? [] as $c) { $ins->execute([$uid, $g, $c, ++$n, !empty($vis[$c]) ? 1 : 0]); } }
+    $actual = rail_orden_actual();
+    $flat = array_merge($rows['principal'] ?? [], $rows['herramientas'] ?? []);
+    foreach (DDD_RAIL_ORDEN as $c) if (!in_array($c, $flat, true)) $flat[] = $c;
+    $csv = implode(',', array_map(fn($c) => (($vis[$c] ?? ($actual[$c] ?? true)) ? '' : '-') . $c, $flat));
+    $pdo->prepare("UPDATE users SET rail_order = ? WHERE user_id = ?")->execute([$csv, $uid]);
+}
+
 /** Un cambio del editor de menús: una sola pieza. `menu` + `pos` la mueven (de menú y de sitio), `ver` la marca o la
  *  oculta. La lista buena es la de la base: se lee entera, se aplica el cambio y se vuelve a escribir entera, así que
  *  ninguna pestaña puede reenviar un estado viejo ni pisar lo que no ha tocado. */
@@ -85,16 +116,7 @@ function editor_lateral_menu_pieza(): bool {
     try {
         $uid = (int)$u['user_id'];
         $pdo->beginTransaction();
-        editor_lateral_menu_seed($uid);
-        $rows = ['principal' => [], 'herramientas' => [], 'usuario' => []];
-        $vis = [];
-        $st = $pdo->prepare("SELECT menu, clave, visible FROM user_menu WHERE user_id = ? ORDER BY menu, orden, clave");
-        $st->execute([$uid]);
-        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
-            if (!in_array($r['menu'], $grupos, true)) continue;
-            $rows[$r['menu']][] = (string)$r['clave'];
-            $vis[(string)$r['clave']] = (int)$r['visible'] === 1;
-        }
+        [$rows, $vis] = editor_lateral_menu_filas($uid);
         $movida = false;
         if (in_array($destino, $grupos, true) && $pos !== '' && is_numeric($pos)) {
             foreach ($grupos as $g) $rows[$g] = array_values(array_filter($rows[$g], fn($x) => $x !== $k));
@@ -106,19 +128,48 @@ function editor_lateral_menu_pieza(): bool {
         if ($movida) $vis[$k] = $vis[$k] ?? true;      // una pieza que se mueve no se oculta sola
         if (menu_pieza_fija($k)) $vis[$k] = true;      // «Perfil» y compañía: se mueven, pero no se ocultan
         if (!$movida && $ver === '') { $pdo->rollBack(); return true; }   // nada que hacer
-        $pdo->prepare("DELETE FROM user_menu WHERE user_id = ? AND menu IN (?,?,?)")->execute(array_merge([$uid], $grupos));
-        $ins = $pdo->prepare("INSERT INTO user_menu (user_id, menu, clave, orden, visible) VALUES (?,?,?,?,?)");
-        foreach ($grupos as $g) { $n = 0; foreach ($rows[$g] as $c) { $ins->execute([$uid, $g, $c, ++$n, !empty($vis[$c]) ? 1 : 0]); } }
-        // espejo en rail_order para la vista lateral (migra-213): principal y herramientas primero
-        $actual = rail_orden_actual();
-        $flat = array_merge($rows['principal'], $rows['herramientas']);
-        foreach (DDD_RAIL_ORDEN as $c) if (!in_array($c, $flat, true)) $flat[] = $c;
-        $csv = implode(',', array_map(fn($c) => (($vis[$c] ?? ($actual[$c] ?? true)) ? '' : '-') . $c, $flat));
-        $pdo->prepare("UPDATE users SET rail_order = ? WHERE user_id = ?")->execute([$csv, $uid]);
+        editor_lateral_menu_guarda($uid, $rows, $vis);
         $pdo->commit();
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         error_log('editor-lateral menu_pieza: ' . $e->getMessage());
+        return false;
+    }
+    return true;
+}
+
+/** Añadir o quitar un separador en un menú (28/11/2026). Van como filas más en `user_menu` (`DDD_MENU_SEPS`), con la misma
+ *  regla: se lee la lista buena, se cambia y se reescribe entera. Como máximo hay tres y son del usuario, no de cada menú
+ *  (la clave es parte de la PK), así que el botón desaparece cuando no queda ninguno libre. */
+function editor_lateral_menu_sep(): bool {
+    global $pdo; $u = user();
+    if (!$u || !editor_lateral_puede($u)) return true;
+    $menu = trim((string)post('menu'));
+    $op = (string)post('op');
+    $k = trim((string)post('k'));
+    if ($op !== 'del' && !in_array($menu, ['principal', 'herramientas', 'usuario'], true)) return true;   // al quitar solo hace falta la clave
+    try {
+        $uid = (int)$u['user_id'];
+        $pdo->beginTransaction();
+        [$rows, $vis] = editor_lateral_menu_filas($uid);
+        if ($op === 'del') {
+            if (!menu_es_sep($k)) { $pdo->rollBack(); return true; }
+            foreach ($rows as $g => $cs) $rows[$g] = array_values(array_filter($cs, fn($x) => $x !== $k));
+            unset($vis[$k]);
+        } else {
+            $usadas = [];
+            foreach ($rows as $cs) foreach ($cs as $c) if (menu_es_sep($c)) $usadas[$c] = true;
+            $libre = '';
+            foreach (DDD_MENU_SEPS as $c) if (!isset($usadas[$c])) { $libre = $c; break; }
+            if ($libre === '') { $pdo->rollBack(); return true; }
+            $rows[$menu][] = $libre;   // entra al final del menú: luego se arrastra donde se quiera
+            $vis[$libre] = true;
+        }
+        editor_lateral_menu_guarda($uid, $rows, $vis);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('editor-lateral menu_sep: ' . $e->getMessage());
         return false;
     }
     return true;
@@ -172,6 +223,7 @@ function editor_lateral_post(string $volver): void {
     if ($act === 'guardar')          { editor_lateral_guardar_cajas(); redirect(editor_lateral_url($volver, 'ok=1')); }
     if ($act === 'rail_guardar')     { editor_lateral_guardar_rail(); redirect(editor_lateral_url($volver, 'ok=3#menu')); }
     if ($act === 'menu_pieza')       { redirect(editor_lateral_url($volver, 'ok=' . (editor_lateral_menu_pieza() ? '5' : '7') . '#menu')); }
+    if ($act === 'menu_sep')         { redirect(editor_lateral_url($volver, 'ok=' . (editor_lateral_menu_sep() ? '5' : '7') . '#menu')); }
     if ($act === 'restablecer')      editor_lateral_restablecer('cajas', $volver);
     if ($act === 'rail_restablecer') editor_lateral_restablecer('rail', $volver);
     if ($act === 'menu_restablecer') editor_lateral_restablecer('menus', $volver);
@@ -300,22 +352,32 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
                  . " <span><b>" . h($pz[$k]['label']) . "</b></span></label>";
         };
         $fila = function (string $k, bool $ver, int $i, int $n) use ($casilla): string {
+            $flechas = '<span class="mv"><button type="button" data-mueve="up" title="' . h(t('subir')) . '"' . ($i === 1 ? ' disabled' : '') . '>' . icon('up') . '</button>'
+                     . '<button type="button" data-mueve="down" title="' . h(t('bajar')) . '"' . ($i === $n ? ' disabled' : '') . '>' . icon('down') . '</button></span>';
+            if (menu_es_sep($k)) {   // separador (28/11/2026): no se oculta, se quita de la lista
+                return '<li draggable="true" data-k="' . h($k) . '" class="sep">'
+                     . '<span class="grip" aria-hidden="true" title="' . h(t('arrastra para ordenar')) . '">⋮⋮</span>'
+                     . '<span class="seplbl"><b>' . t('Separador') . '</b></span>'
+                     . '<span class="sepacts">' . $flechas
+                     . '<button type="button" class="sepdel" data-borra="' . h($k) . '" title="' . h(t('Quitar separador')) . '">×</button></span></li>';
+            }
             return '<li draggable="true" data-k="' . h($k) . '">'
                  . '<span class="grip" aria-hidden="true" title="' . h(t('arrastra para ordenar')) . '">⋮⋮</span>'
-                 . $casilla($k, $ver)
-                 . '<span class="mv"><button type="button" data-mueve="up" title="' . h(t('subir')) . '"' . ($i === 1 ? ' disabled' : '') . '>' . icon('up') . '</button>'
-                 . '<button type="button" data-mueve="down" title="' . h(t('bajar')) . '"' . ($i === $n ? ' disabled' : '') . '>' . icon('down') . '</button></span></li>';
+                 . $casilla($k, $ver) . $flechas . '</li>';
         };
         echo '<div class="menu-edit" data-menu-edit data-url="' . h((string)($_SERVER['REQUEST_URI'] ?? '/perfil?tab=aspecto')) . '">';
         echo "<small class=\"hint\">" . t('Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.') . "</small>";
         $listas = ['principal' => t('Principal'), 'herramientas' => t('Herramientas')];
         if (($lay['usuario'] ?? '') === 'usuario') $listas['usuario'] = t('Menú de usuario');   // icono de la cuenta (26/11/2026)
+        $usados = 0;   // separadores que ya hay (tres en total, no por menú: la clave es parte de la PK de user_menu)
+        foreach (array_keys($listas) as $m) foreach (array_keys(menu_claves($m)) as $k) if (menu_es_sep((string)$k)) $usados++;
         foreach ($listas as $m => $mn) {
-            $cl = array_filter(menu_claves($m), fn($k) => isset($pz[$k]), ARRAY_FILTER_USE_KEY);
+            $cl = array_filter(menu_claves($m), fn($k) => isset($pz[$k]) || menu_es_sep((string)$k), ARRAY_FILTER_USE_KEY);
             echo "<h4>" . h($mn) . "</h4><ol class=\"colsel menulist\" data-grupo=\"$m\">";
             $i = 0; $n = count($cl);
             foreach ($cl as $k => $ver) echo $fila((string)$k, (bool)$ver, ++$i, $n);
             echo "</ol>";
+            if ($usados < count(DDD_MENU_SEPS)) echo '<p class="sepadd"><button type="button" class="link" data-sep="' . h($m) . '">' . t('Añadir separador') . '</button></p>';
             if ($m === 'usuario') echo "<small class=\"hint\">" . t('Es lo que sale al pulsar el icono de tu cuenta, en la barra de arriba.') . "</small>";
         }
         echo "<small class=\"hint\">" . t('El pie de página lleva los enlaces fijos del sitio.') . "</small>";

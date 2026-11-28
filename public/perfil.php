@@ -16,7 +16,7 @@ if (!in_array($tab, ['perfil', 'aspecto', 'lectura', 'fuentes'], true)) $tab = '
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $act = post('act');
     // los formularios del editor de la barra lateral (dentro de «Aspecto») guardan y vuelven aquí
-    if (in_array($act, ['guardar', 'restablecer', 'rail_guardar', 'rail_restablecer', 'menu_pieza', 'menu_restablecer'], true)) {
+    if (in_array($act, ['guardar', 'restablecer', 'rail_guardar', 'rail_restablecer', 'menu_pieza', 'menu_sep', 'menu_restablecer'], true)) {
         editor_lateral_post('/perfil?tab=aspecto');
     }
     if ($act === 'proponer') {   // «Propón un medio o un substack» dentro de «Mis fuentes»: vuelve a la pestaña (28/11/2026)

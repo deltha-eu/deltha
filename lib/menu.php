@@ -59,9 +59,16 @@ function menu_lugar_pref(): array {
     return $p;
 }
 
-/** ¿Se puede mover entre menús? Las pestañas, Publicar, los bloques de fuentes, el buscador y las piezas del menú de la cuenta,
- *  sí; los desplegables de ajustes (skin, aspecto, idioma…) se quedan en la vista lateral. */
+/** Separadores de menú (28/11/2026): filas más en `user_menu` con estas claves (`sep1`..`sep3`), sin pieza en el catálogo.
+ *  Se añaden y se quitan desde el editor y se pintan como una raya: horizontal en la columna y en los desplegables,
+ *  vertical en la barra superior. Tope de 3 por menú porque la clave es parte de la PK de `user_menu`. */
+const DDD_MENU_SEPS = ['sep1', 'sep2', 'sep3'];
+function menu_es_sep(string $k): bool { return in_array($k, DDD_MENU_SEPS, true); }
+
+/** ¿Se puede mover entre menús? Las pestañas, Publicar, los bloques de fuentes, el buscador, las piezas del menú de la cuenta
+ *  y los separadores, sí; los desplegables de ajustes (skin, aspecto, idioma…) se quedan en la vista lateral. */
 function menu_pieza_ubicable(string $k): bool {
+    if (menu_es_sep($k)) return true;
     $p = menu_piezas()[$k] ?? null;
     return $p !== null && in_array($p['tipo'], ['tab', 'publicar', 'medios', 'cuenta', 'form'], true);
 }
@@ -258,6 +265,7 @@ function menu_rail_pieza(string $k, array $d, string $tab): void {
     // Idioma): en la barra superior no existen y sus ajustes están en el perfil («Aspecto» y «Lectura») y en /plantilla
     // (28/11/2026). Las 42 skins clásicas no tienen reparto propio y siguen con los suyos.
     if ($d['tipo'] === 'dd' && menu_layout() !== null) return;
+    if (menu_es_sep($k)) { echo '<span class="menu-sep" aria-hidden="true"></span>'; return; }   // raya horizontal: la columna es una lista
     switch ($d['tipo']) {
         case 'tab':
             echo nav_tab_a($k, $d['def'], $tab);

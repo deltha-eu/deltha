@@ -89,13 +89,21 @@ function dddMueve(li, arriba) {
     });
     return f;
   }
-  function manda(datos) {
+  function manda(datos, act) {
     var cuerpo = new URLSearchParams();
-    cuerpo.set('act', 'menu_pieza');
+    cuerpo.set('act', act || 'menu_pieza');
     Object.keys(datos).forEach(function (k) { if (datos[k] !== '' && datos[k] != null) cuerpo.set(k, datos[k]); });
     fetch(url, { method: 'POST', body: cuerpo, credentials: 'same-origin', redirect: 'manual' })
       .then(function () { location.reload(); }, function () { /* se queda como está: se puede reintentar */ });
   }
+
+  // separadores: «Añadir separador» al final de cada menú y la × de cada fila (28/11/2026)
+  zona.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sep]');
+    if (b) { manda({ menu: b.getAttribute('data-sep'), op: 'add' }, 'menu_sep'); return; }
+    var d = e.target.closest('[data-borra]');
+    if (d) manda({ k: d.getAttribute('data-borra'), op: 'del' }, 'menu_sep');
+  });
 
   listas.forEach(function (ol) {
     ol.classList.add('dnd');

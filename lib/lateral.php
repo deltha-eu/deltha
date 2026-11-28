@@ -10,7 +10,9 @@ require_once __DIR__ . '/render.php';   // story_query_base(), avatar()
 /** Columna izquierda. */
 function rail(string $tab): void {
     $u = user();
-    echo "<aside class=\"rail\">";
+    // «flat» (28/11/2026): con menús propios el orden lo pone el usuario, así que sobran las rayas que el rail clásico pinta
+    // al cambiar de grupo (nav.rail-bottom, los bloques de fuentes): ahora los separadores, si los quiere, los pone él.
+    echo "<aside class=\"rail" . (menu_layout() !== null ? ' flat' : '') . "\">";
     echo "<a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a>";
     // (21/10/2026, pedido por Angel) perfil y avisos arriba, bajo el logo: una fila con la cuenta (avatar, nombre, aura) y la campana; antes iban al final
     echo "<div class=\"who\">" . ($u ? "<a class=\"me\" href=\"/perfil\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span></a>" . avisos_bell('rail-bell') : "<a class=\"me\" href=\"/login\">" . icon('user') . "<span><b>" . t('entrar') . "</b><small>" . t('o crear una cuenta') . "</small></span></a>") . "</div>";
@@ -90,6 +92,10 @@ function rail_piezas(string $tab = ''): array {
         if (!in_array('rail', $d['zonas'], true)) continue;
         $p[$k] = [$d['label'], $d['grupo'], function () use ($k, $d, $tab) { menu_rail_pieza($k, $d, $tab); }];
     }
+    // separadores (28/11/2026): no son piezas del catálogo, solo existen si el usuario los ha puesto en sus menús. Aquí se
+    // ofrecen para que el rail de la skin con menús los pinte en el sitio que toca; en las skins clásicas no hay reparto y
+    // no se añaden nunca.
+    if (menu_layout() !== null) foreach (DDD_MENU_SEPS as $k) $p[$k] = [t('Separador'), '', function () use ($k) { menu_rail_pieza($k, ['tipo' => 'sep'], ''); }];
     $o = [];
     foreach (DDD_RAIL_ORDEN as $k) if (isset($p[$k])) $o[$k] = $p[$k];
     return $o + $p;
@@ -100,7 +106,7 @@ function rail_parse(string $csv): array {
     $o = [];
     foreach (explode(',', $csv) as $x) {
         $x = trim($x); $ver = !str_starts_with($x, '-'); $k = ltrim($x, '-');
-        if (in_array($k, DDD_RAIL_ORDEN, true) && !isset($o[$k])) $o[$k] = $ver;
+        if ((in_array($k, DDD_RAIL_ORDEN, true) || menu_es_sep($k)) && !isset($o[$k])) $o[$k] = $ver;   // los separadores no están en DDD_RAIL_ORDEN: solo existen si el usuario los puso
     }
     foreach (DDD_RAIL_ORDEN as $i => $k) {
         if (isset($o[$k])) continue;
@@ -163,7 +169,10 @@ function menu_claves(string $menu): array {
 function menu_pinta_menu(string $menu, string $tab): void {
     $pz = menu_piezas();
     foreach (menu_claves($menu) as $k => $ver) {
-        if (!$ver || !isset($pz[$k])) continue;
+        if (!$ver) continue;
+        $k = (string)$k;
+        if (menu_es_sep($k)) { echo '<span class="menu-sep" aria-hidden="true"></span>'; continue; }   // separador: raya (vertical en la barra, horizontal en los desplegables)
+        if (!isset($pz[$k])) continue;
         $d = $pz[$k];
         if ($d['tipo'] === 'tab') { echo nav_tab_a($k, $d['def'], $tab); continue; }
         if ($d['tipo'] === 'publicar') { echo "<a class=\"pub\" href=\"/enviar\">" . icon('plus') . "<span>" . t('Publicar') . "</span></a>"; continue; }
