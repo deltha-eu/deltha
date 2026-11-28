@@ -219,9 +219,10 @@ function fuentes_orden_guardar(PDO $pdo, string $o): void {
     catch (Throwable $e) {}   // sin migra-207
 }
 /** Sub-navegacion por tipo: en /mis-fuentes «Mis medios · Mis substacks · …» con cuantas sigue de cada uno; en /fuentes «Medios ·
- *  Substacks · …» con cuantas hay en el catalogo (y «todas»). $extra: enlaces adicionales al final (p. ej. «todas»). */
-function fuentes_subnav(PDO $pdo, string $base, string $k, bool $mias, string $extra = '', array $mas = []): string {
-    $u = user(); $h = "<nav class=\"sub tipos\">";
+ *  Substacks · …» con cuantas hay en el catalogo. $pre: enlaces antes de los tipos (p. ej. «Todas»); $extra: al final (p. ej. «Mis
+ *  fuentes»). Todo va alineado a la izquierda (28/11/2026: antes los dos últimos se empujaban a la derecha con CSS). */
+function fuentes_subnav(PDO $pdo, string $base, string $k, bool $mias, string $extra = '', array $mas = [], string $pre = ''): string {
+    $u = user(); $h = "<nav class=\"sub tipos\">" . $pre;
     $sep = str_contains($base, '?') ? '&' : '?';   // «/perfil?tab=fuentes» ya trae «?» (28/11/2026)
     foreach (fuentes_tipos($pdo) as $kk => [$lbl]) {
         $n = $mias ? count(mis_medios($pdo, $u, $kk)) : count(fuentes_visibles($pdo, $kk));

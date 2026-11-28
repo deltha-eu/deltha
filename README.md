@@ -425,7 +425,7 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   `fav-fuente` vuelven a donde estaban (`/anadir-fuente` recibe `volver`). `profile_tabs()` (`lib/render.php`)
   declara las pestañas y las pinta también en `/favoritos` y `/mi-columna` (allí sin ninguna marcada).
   Dentro de la pestaña, la fila de tipos (medios, substacks, canales, agregadores) lleva **siempre** una entrada más con
-  sesión, **«Mis comunidades»** (con su número, `fuentes_subnav(..., )`, 28/11/2026). Cada tipo muestra **solo la
+  sesión, **«Mis comunidades»** (con su número, `fuentes_subnav(..., )`, 28/11/2026; la fila va toda a la izquierda, con «Todas» delante y el enlace de salida al final). Cada tipo muestra **solo la
   gestión de seguir y dejar de seguir** (28/11/2026): una lista con todo el catálogo del tipo —todo por orden alfabético
   de nombre, delante las que ya sigues (29/11/2026)— y en cada fila el globo
   «Seguir» o «Siguiendo» (`form.seguir`, el mismo del catálogo). **Encima de
@@ -453,7 +453,7 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   `fav-fuente` vuelven a donde estaban (`/anadir-fuente` recibe `volver`). `profile_tabs()` (`lib/render.php`)
   declara las pestañas y las pinta también en `/favoritos` y `/mi-columna` (allí sin ninguna marcada).
   Dentro de la pestaña, la fila de tipos (medios, substacks, canales, agregadores) lleva **siempre** una entrada más con
-  sesión, **«Mis comunidades»** (con su número, `fuentes_subnav(..., )`, 28/11/2026). Cada tipo muestra **solo la
+  sesión, **«Mis comunidades»** (con su número, `fuentes_subnav(..., )`, 28/11/2026; la fila va toda a la izquierda, con «Todas» delante y el enlace de salida al final). Cada tipo muestra **solo la
   gestión de seguir y dejar de seguir** (28/11/2026): una lista con todo el catálogo del tipo —todo por orden alfabético
   de nombre, delante las que ya sigues (29/11/2026)— y en cada fila el globo
   «Seguir» o «Siguiendo» (`form.seguir`, el mismo del catálogo). **Encima de

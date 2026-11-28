@@ -35,7 +35,7 @@ else { $o = fuentes_orden_guardado($pdo); if (!isset($ORDENES[$o])) $o = ''; }  
 $DIAS = ['hoy' => 1, 'semana' => 7, 'mes' => 30];
 $qo = $o !== '' ? "&amp;o=$o" : '';   // para conservar el orden en los demas enlaces
 page_header(t('Todas las fuentes'), 'fuentes');
-echo fuentes_subnav($pdo, '/fuentes', $k, false, "<a class=\"todas" . ($k === '' ? ' on' : '') . "\" href=\"/fuentes?todas=1\">" . t('Todas') . "</a> <a class=\"mias\" href=\"/mis-fuentes" . ($k ? "?k=$k" : '') . "\">" . t('Mis fuentes') . "</a>");
+echo fuentes_subnav($pdo, '/fuentes', $k, false, "<a class=\"mias\" href=\"/mis-fuentes" . ($k ? "?k=$k" : '') . "\">" . t('Mis fuentes') . "</a>", [], "<a class=\"todas" . ($k === '' ? ' on' : '') . "\" href=\"/fuentes?todas=1\">" . t('Todas') . "</a>");   // «Todas» primero y «Mis fuentes» al final, todo a la izquierda (28/11/2026)
 // sin <h1>: page_header() ya pinta el titulo en la cabecera (salia repetido)
 echo "<p class=\"notice ayuda\" data-k=\"fuentes\">" . t('Medios, substacks y canales con RSS que puedes leer con el aspecto de Deltha. Cada noticia lleva un botón para proponerla en el radar. Pulsa «Seguir» en los que quieras, sin límite: los tendrás en «Mis fuentes».') . ($u ? '' : ' ' . t('<a href="/login">Entra</a> para elegir tus medios.'))
    . ($k !== 'agregador' ? ' ' . (fprop_puede($u) ? t('Con aura %s o más puedes proponer medios y substacks nuevos; la tuya es %s.', num_pg(lang(), cfg('source_propose_aura', 6)), num_pg(lang(), round((float)$u['aura'], 1)))
