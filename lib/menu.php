@@ -254,6 +254,10 @@ function menu_piezas(): array {
 
 /** Pinta una pieza en el rail. Replica exactamente el HTML de rail_piezas() de antes del catálogo. */
 function menu_rail_pieza(string $k, array $d, string $tab): void {
+    // Con menús propios la columna no lleva los desplegables de ajustes (Skin, Aspecto, Sin distracciones, Modo hacker,
+    // Idioma): en la barra superior no existen y sus ajustes están en el perfil («Aspecto» y «Lectura») y en /plantilla
+    // (28/11/2026). Las 42 skins clásicas no tienen reparto propio y siguen con los suyos.
+    if ($d['tipo'] === 'dd' && menu_layout() !== null) return;
     switch ($d['tipo']) {
         case 'tab':
             echo nav_tab_a($k, $d['def'], $tab);
