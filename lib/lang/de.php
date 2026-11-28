@@ -1259,4 +1259,5 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
   'lo que publican las fuentes y comunidades que sigues' => 'was deine Quellen und Communities veröffentlichen',
   'Comunidad «%s» creada: ya la sigues.' => 'Community „%s“ erstellt: du folgst ihr schon.',
   'Comunidad creada: ya la sigues.' => 'Community erstellt: du folgst ihr schon.',
+  'Proponer una fuente' => 'Eine Quelle vorschlagen',
 ];

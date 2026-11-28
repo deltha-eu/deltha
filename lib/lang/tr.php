@@ -1279,4 +1279,5 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
   'lo que publican las fuentes y comunidades que sigues' => 'takip ettiğin kaynakların ve toplulukların yayımladıkları',
   'Comunidad «%s» creada: ya la sigues.' => '«%s» topluluğu oluşturuldu: artık takip ediyorsun.',
   'Comunidad creada: ya la sigues.' => 'Topluluk oluşturuldu: artık takip ediyorsun.',
+  'Proponer una fuente' => 'Bir kaynak öner',
 ];

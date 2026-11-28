@@ -1259,4 +1259,5 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
   'lo que publican las fuentes y comunidades que sigues' => 'el que publiquen les fonts i comunitats que segueixes',
   'Comunidad «%s» creada: ya la sigues.' => 'Comunitat «%s» creada: ja la segueixes.',
   'Comunidad creada: ya la sigues.' => 'Comunitat creada: ja la segueixes.',
+  'Proponer una fuente' => 'Proposar una font',
 ];

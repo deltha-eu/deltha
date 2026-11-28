@@ -71,36 +71,45 @@ function proponer_fuente_pre(PDO $pdo, array $u, string $volver): void {
     proponer_fuente_err($err);
 }
 
-/** Pinta el aviso, el formulario y «Tus propuestas» (sin cabecera ni pie). */
+/** Pinta el aviso, el formulario y «Tus propuestas» (sin cabecera ni pie). El formulario va dentro de un cajón
+ *  (`details.editbox`) y, **cuando acabas de enviar** (`?ok=1|2`), la página enseña primero el resultado —el aviso y tus
+ *  propuestas— y deja el formulario plegado para proponer otra cosa (28/11/2026: antes salía el formulario vacío en medio). */
 function proponer_fuente_cuerpo(PDO $pdo, array $u): void {
     $puede = fprop_puede($u);
     $err = proponer_fuente_err();
     $TIPOS = proponer_fuente_tipos();
     $f = proponer_fuente_campos();
     $ok = (string)($_GET['ok'] ?? '');
+    $recien = $ok === '1' || $ok === '2';
+    $aviso = ''; $form = '';
     if (!$puede) {
-        echo "<p class=\"notice\">" . t('Pueden proponer medios y substacks las cuentas con aura %s o más. La tuya es %s: sigue enviando y comentando y podrás hacerlo.', num_pg(lang(), cfg('source_propose_aura', 6)), num_pg(lang(), round((float)$u['aura'], 1))) . "</p>";
+        $aviso = "<p class=\"notice\">" . t('Pueden proponer medios y substacks las cuentas con aura %s o más. La tuya es %s: sigue enviando y comentando y podrás hacerlo.', num_pg(lang(), cfg('source_propose_aura', 6)), num_pg(lang(), round((float)$u['aura'], 1))) . "</p>";
     } else {
-        if ($ok === '1') echo "<p class=\"notice\">" . t('Gracias. Hemos leído su RSS sin problemas y la propuesta queda pendiente: un moderador la revisará y te avisará por mensaje privado.') . "</p>";
-        if ($ok === '2') echo "<p class=\"notice\">" . t('Gracias. No hemos podido leer su RSS, pero la propuesta queda pendiente: un moderador lo revisará y te avisará por mensaje privado.') . "</p>";
-        if ($err) echo "<p class=\"error\">" . h($err) . "</p>";
-        echo "<p class=\"notice ayuda\" data-k=\"proponer-fuente\">" . str_replace('href="/medios"', 'href="/fuentes"', t('Propón un medio o un substack que tenga RSS. No se añade directamente: un moderador comprueba que su RSS se lee bien antes de que entre en el <a href="/medios">catálogo</a>.')) . (count($TIPOS) > 2 ? ' ' . t('También canales de YouTube (la dirección del canal basta) y agregadores o foros con RSS.') : '') . "</p>";
-        echo "<form class=\"plain\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"proponer\">";
-        echo "<label>" . t('Tipo') . "</label><select name=\"kind\">"; foreach ($TIPOS as $tk => $tl) echo "<option value=\"$tk\"" . ($f['kind'] === $tk ? ' selected' : '') . ">" . h($tl) . "</option>"; echo "</select>";
-        echo "<label>" . t('Nombre') . "</label><input type=\"text\" name=\"name\" maxlength=\"48\" required value=\"" . h($f['name']) . "\">";
-        echo "<label>" . t('Web') . "</label><input type=\"url\" name=\"home\" required value=\"" . h($f['home']) . "\" placeholder=\"https://…\">";
-        echo "<label>" . t('RSS (opcional)') . "</label><input type=\"url\" name=\"feed\" value=\"" . h($f['feed']) . "\" placeholder=\"https://…/feed\"><small class=\"hint\">" . t('Si lo dejas vacío, lo buscamos en la web.') . "</small>";
-        echo "<label>" . t('Descripción (opcional)') . "</label><input type=\"text\" name=\"descr\" maxlength=\"200\" value=\"" . h($f['descr']) . "\" placeholder=\"" . h(t('De qué trata, en una línea')) . "\">";
-        echo "<label>" . t('Nota para moderación (opcional)') . "</label><textarea name=\"note\" maxlength=\"500\">" . h($f['note']) . "</textarea>";
-        echo "<button>" . t('Enviar propuesta') . "</button></form>";
+        if ($ok === '1') $aviso .= "<p class=\"notice\">" . t('Gracias. Hemos leído su RSS sin problemas y la propuesta queda pendiente: un moderador la revisará y te avisará por mensaje privado.') . "</p>";
+        if ($ok === '2') $aviso .= "<p class=\"notice\">" . t('Gracias. No hemos podido leer su RSS, pero la propuesta queda pendiente: un moderador lo revisará y te avisará por mensaje privado.') . "</p>";
+        if ($err) $aviso .= "<p class=\"error\">" . h($err) . "</p>";
+        // el formulario, en un cajón que arranca abierto salvo que vengas de enviar una propuesta
+        $form .= "<details class=\"editbox\" id=\"proponer\"" . ($recien ? '' : ' open') . "><summary>" . t('Proponer una fuente') . "</summary>";
+        $form .= "<p class=\"notice ayuda\" data-k=\"proponer-fuente\">" . str_replace('href="/medios"', 'href="/fuentes"', t('Propón un medio o un substack que tenga RSS. No se añade directamente: un moderador comprueba que su RSS se lee bien antes de que entre en el <a href="/medios">catálogo</a>.')) . (count($TIPOS) > 2 ? ' ' . t('También canales de YouTube (la dirección del canal basta) y agregadores o foros con RSS.') : '') . "</p>";
+        $form .= "<form class=\"plain\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"proponer\">";
+        $form .= "<label>" . t('Tipo') . "</label><select name=\"kind\">"; foreach ($TIPOS as $tk => $tl) $form .= "<option value=\"$tk\"" . ($f['kind'] === $tk ? ' selected' : '') . ">" . h($tl) . "</option>"; $form .= "</select>";
+        $form .= "<label>" . t('Nombre') . "</label><input type=\"text\" name=\"name\" maxlength=\"48\" required value=\"" . h($f['name']) . "\">";
+        $form .= "<label>" . t('Web') . "</label><input type=\"url\" name=\"home\" required value=\"" . h($f['home']) . "\" placeholder=\"https://…\">";
+        $form .= "<label>" . t('RSS (opcional)') . "</label><input type=\"url\" name=\"feed\" value=\"" . h($f['feed']) . "\" placeholder=\"https://…/feed\"><small class=\"hint\">" . t('Si lo dejas vacío, lo buscamos en la web.') . "</small>";
+        $form .= "<label>" . t('Descripción (opcional)') . "</label><input type=\"text\" name=\"descr\" maxlength=\"200\" value=\"" . h($f['descr']) . "\" placeholder=\"" . h(t('De qué trata, en una línea')) . "\">";
+        $form .= "<label>" . t('Nota para moderación (opcional)') . "</label><textarea name=\"note\" maxlength=\"500\">" . h($f['note']) . "</textarea>";
+        $form .= "<button>" . t('Enviar propuesta') . "</button></form></details>";
     }
 
+    $lista = '';
     $mias = $pdo->prepare("SELECT name, kind, status, reply, created FROM source_proposals WHERE user_id = ? ORDER BY created DESC LIMIT 20");
     $mias->execute([(int)$u['user_id']]);
     if ($mias = $mias->fetchAll()) {
         $EST = ['pending' => t('pendiente'), 'ok' => t('aceptada'), 'rejected' => t('rechazada')];
-        echo "<h3 class=\"sec\">" . t('Tus propuestas') . "</h3><ul class=\"fprops\">";
-        foreach ($mias as $m) echo "<li><b>" . h($m['name']) . "</b> <span class=\"meta\">· " . h(['medio' => t('Medio'), 'newsletter' => t('Substack o newsletter'), 'youtube' => t('Canal de YouTube'), 'agregador' => t('Agregador o foro')][$m['kind']] ?? $m['kind']) . " · " . h(hace($m['created'])) . " · <span class=\"st-{$m['status']}\">" . h($EST[$m['status']] ?? $m['status']) . "</span>" . ($m['reply'] ? " · " . h($m['reply']) : '') . "</span></li>";
-        echo "</ul>";
+        $lista = "<h3 class=\"sec\">" . t('Tus propuestas') . "</h3><ul class=\"fprops\">";
+        foreach ($mias as $m) $lista .= "<li><b>" . h($m['name']) . "</b> <span class=\"meta\">· " . h(['medio' => t('Medio'), 'newsletter' => t('Substack o newsletter'), 'youtube' => t('Canal de YouTube'), 'agregador' => t('Agregador o foro')][$m['kind']] ?? $m['kind']) . " · " . h(hace($m['created'])) . " · <span class=\"st-{$m['status']}\">" . h($EST[$m['status']] ?? $m['status']) . "</span>" . ($m['reply'] ? " · " . h($m['reply']) : '') . "</span></li>";
+        $lista .= "</ul>";
     }
+    // el aviso primero; si acabas de enviar, después el resultado (tus propuestas) y el cajón plegado para proponer otra cosa
+    echo $aviso . ($recien ? $lista . $form : $form . $lista);
 }

@@ -1295,4 +1295,5 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
   'lo que publican las fuentes y comunidades que sigues' => 'o que publicam as fontes e comunidades que segues',
   'Comunidad «%s» creada: ya la sigues.' => 'Comunidade «%s» criada: já a segues.',
   'Comunidad creada: ya la sigues.' => 'Comunidade criada: já a segues.',
+  'Proponer una fuente' => 'Propor uma fonte',
 ];

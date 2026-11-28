@@ -1259,4 +1259,5 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
   'lo que publican las fuentes y comunidades que sigues' => 'quello che pubblicano le fonti e le community che segui',
   'Comunidad «%s» creada: ya la sigues.' => 'Community «%s» creata: la stai già seguendo.',
   'Comunidad creada: ya la sigues.' => 'Community creata: la stai già seguendo.',
+  'Proponer una fuente' => 'Proponi una fonte',
 ];

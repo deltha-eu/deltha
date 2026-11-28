@@ -1259,4 +1259,5 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
   'lo que publican las fuentes y comunidades que sigues' => 'jarraitzen dituzun iturriek eta komunitateek argitaratzen dutena',
   'Comunidad «%s» creada: ya la sigues.' => '«%s» komunitatea sortuta: jada jarraitzen duzu.',
   'Comunidad creada: ya la sigues.' => 'Komunitatea sortuta: jada jarraitzen duzu.',
+  'Proponer una fuente' => 'Iturri bat proposatu',
 ];

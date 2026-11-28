@@ -1309,4 +1309,5 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
   'lo que publican las fuentes y comunidades que sigues' => 'ce que publient les sources et communautés que vous suivez',
   'Comunidad «%s» creada: ya la sigues.' => 'Communauté « %s » créée : vous la suivez déjà.',
   'Comunidad creada: ya la sigues.' => 'Communauté créée : vous la suivez déjà.',
+  'Proponer una fuente' => 'Proposer une source',
 ];
