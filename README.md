@@ -420,7 +420,7 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
 - **Lectura**: idioma de la interfaz, filtro de idiomas de fuentes y envíos, «al abrir Deltha, entrar en…», «seguir hilos
   propios», la lista de silenciados (`#ghost`) y «propón un medio o substack».
 - `Favoritos` sigue como página aparte (`/favoritos`). `Mis fuentes` ya no se sale del perfil: es la pestaña
-  `/perfil?tab=fuentes` (28/11/2026), que pinta el mismo cuerpo que `/mis-fuentes` (`lib/mis-fuentes.php`, 
+  `/perfil?tab=fuentes` (28/11/2026; rotulada **«Mi selección»** desde el 28/11/2026 por la tarde), que pinta el mismo cuerpo que `/mis-fuentes` (`lib/mis-fuentes.php`, 
   `mis_fuentes_cuerpo()`); `/mis-fuentes` sigue existiendo para quien no ha entrado, pero **con sesión la pieza del menú y el bloque del rail ya no llevan aquí**: se llaman «Mi selección» y van a `/mi-contenido` (`mis_fuentes_url()`/`mis_fuentes_label()` en `lib/menu.php`; sin cuenta se quedan como estaban, porque esa página es el catálogo con el filtro de idiomas). Formularios y
   `fav-fuente` vuelven a donde estaban (`/anadir-fuente` recibe `volver`). `profile_tabs()` (`lib/render.php`)
   declara las pestañas y las pinta también en `/favoritos` y `/mi-columna` (allí sin ninguna marcada).
@@ -448,7 +448,7 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
 - **Lectura**: idioma de la interfaz, filtro de idiomas de fuentes y envíos, «al abrir Deltha, entrar en…», «seguir hilos
   propios», la lista de silenciados (`#ghost`) y «propón un medio o substack».
 - `Favoritos` sigue como página aparte (`/favoritos`). `Mis fuentes` ya no se sale del perfil: es la pestaña
-  `/perfil?tab=fuentes` (28/11/2026), que pinta el mismo cuerpo que `/mis-fuentes` (`lib/mis-fuentes.php`, 
+  `/perfil?tab=fuentes` (28/11/2026; rotulada **«Mi selección»** desde el 28/11/2026 por la tarde), que pinta el mismo cuerpo que `/mis-fuentes` (`lib/mis-fuentes.php`, 
   `mis_fuentes_cuerpo()`); `/mis-fuentes` sigue existiendo para quien no ha entrado, pero **con sesión la pieza del menú y el bloque del rail ya no llevan aquí**: se llaman «Mi selección» y van a `/mi-contenido` (`mis_fuentes_url()`/`mis_fuentes_label()` en `lib/menu.php`; sin cuenta se quedan como estaban, porque esa página es el catálogo con el filtro de idiomas). Formularios y
   `fav-fuente` vuelven a donde estaban (`/anadir-fuente` recibe `volver`). `profile_tabs()` (`lib/render.php`)
   declara las pestañas y las pinta también en `/favoritos` y `/mi-columna` (allí sin ninguna marcada).

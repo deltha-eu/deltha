@@ -18,6 +18,6 @@ $u = user();
 header('Cache-Control: private, no-cache');   // depende de cookies (sesion, ddd_srclang, ddd_fk)
 $k = mis_fuentes_k($pdo);                     // el tipo del catálogo o «comunidad», antes de pintar (guarda la cookie)
 
-page_header(t('Mis fuentes'), 'misfuentes');
+page_header(mis_fuentes_label(), 'misfuentes');   // con sesión «Mi selección»; sin cuenta, «Mis fuentes» (como la franja y el rail)
 mis_fuentes_cuerpo($pdo, $u, $k, '/mis-fuentes');
 page_footer();

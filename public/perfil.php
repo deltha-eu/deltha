@@ -68,7 +68,7 @@ if (($_GET['ok'] ?? '') === 'guardado') $ok = t('Perfil guardado.');   // palabr
 if (isset($_GET['clave'])) $ok = t('Contraseña cambiada: ya has entrado con la nueva.');   // viene de /nueva-clave
 
 $fk = $tab === 'fuentes' ? mis_fuentes_k($pdo) : '';   // antes de pintar: guarda la cookie del último tipo de fuente
-page_header($tab === 'fuentes' ? t('Mis fuentes') : t('Perfil'), $tab === 'fuentes' ? 'misfuentes' : '');   // la pestaña también enciende la pieza «Mis fuentes» del menú
+page_header($tab === 'fuentes' ? mis_fuentes_label() : t('Perfil'), $tab === 'fuentes' ? 'misfuentes' : '');   // «Mi selección» con sesión; la pestaña también enciende la pieza del menú» del menú
 echo "<div class=\"profile\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<div><h1>" . h($u['login']) . "</h1>";
 if ($u['bio']) echo "<p class=\"bio\">" . h($u['bio']) . "</p>";
 echo "<p class=\"meta\">" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . " · <a href=\"/u/" . rawurlencode($u['login']) . "\">" . t('ver perfil público') . "</a> · <a href=\"/mi-contenido\">" . t('Mi selección') . "</a></p></div></div>";   // 28/11/2026: la ficha se queda con estos dos; el resto, en los menús o (skins sin menús) en el pie de la barra lateral
