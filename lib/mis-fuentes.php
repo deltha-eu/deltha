@@ -34,6 +34,11 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
     }
     if ($k === 'propuestas') {   // «Mis propuestas» (28/11/2026): su propia pestaña, ya no colgando del formulario
         echo fuentes_subnav($pdo, $base, $k, true, $todasF, $mas);
+        // el globo para proponer vive AQUÍ, en la pestaña de propuestas (28/11/2026): en los tipos ya no sale
+        if ($u && fprop_puede($u)) {
+            $prop = str_contains($base, '?') ? $base . '&amp;v=proponer' : '/proponer-fuente';   // &amp; porque va dentro de un atributo sin escapar
+            echo '<p class="fprop-cta" id="anadir">' . t('¿Falta alguno? <a href="%s">Propón un medio o un substack</a>.', $prop) . '</p>';
+        }
         require_once __DIR__ . '/proponer-fuente.php';
         $lista = $u ? proponer_fuente_lista($pdo, $u) : '';
         if ($lista === '') echo "<p class=\"end\">" . t('Todavía no has propuesto ninguna fuente.') . "</p>";
@@ -74,10 +79,7 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
         foreach ($lista as $m) { if (in_array((int)$m['source_id'], $sig, true)) $mis[] = $m; else $resto[] = $m; }
         $lista = array_merge($mis, $resto);
     }
-    // ya no se pega una direccion aqui (28/11/2026): para una fuente que no esta en el catalogo, «Propón un medio o un substack»
-    // dentro del perfil abre el formulario en esta misma pestaña; en la pagina suelta, /proponer-fuente
-    $prop = str_contains($base, '?') ? $base . '&k=' . rawurlencode($k) . '&v=proponer' : "/proponer-fuente?k=$k";
-    if ($u && fprop_puede($u)) echo '<p class="fprop-cta" id="anadir">' . t('¿Falta alguno? <a href="%s">Propón un medio o un substack</a>.', $prop) . '</p>';
+    // el globo de proponer está en la pestaña «Mis propuestas» (28/11/2026): en los tipos ya no se pinta
     if (!$lista) echo "<p class=\"end\">" . t('Todavía no hay medios en el catálogo.') . "</p>";
     foreach ($lista as $m) echo $fila($m);
 }
