@@ -29,6 +29,8 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
     }
     if ($k === 'comunidad') {
         echo fuentes_subnav($pdo, $base, $k, true, '', $mas);   // sin el enlace «Todas las comunidades» (28/11/2026: aquí no pinta nada, como el de «Mis fuentes» en /fuentes)
+        // el formulario de crear una comunidad, como en /comunidades (28/11/2026): envía allí, que es donde se valida y se da de alta
+        if ($u && ($q = community_quota($pdo, $u)) > 0) echo comunidad_crear_form($u, $q);
         mis_fuentes_comunidades($pdo);
         return;
     }
