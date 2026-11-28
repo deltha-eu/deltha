@@ -415,6 +415,10 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   `mis_fuentes_cuerpo()`); `/mis-fuentes` sigue existiendo para el menú y para quien no ha entrado. Formularios y
   `fav-fuente` vuelven a donde estaban (`/anadir-fuente` recibe `volver`). `profile_tabs()` (`lib/render.php`)
   declara las pestañas y las pinta también en `/favoritos` y `/mi-columna` (allí sin ninguna marcada).
+  Dentro de la pestaña, la fila de tipos (medios, substacks, canales, agregadores) lleva una entrada más, **«Mis
+  comunidades»**, cuando el usuario sigue alguna (`fuentes_subnav(..., )`, 28/11/2026): lista las que sigue con su botón
+  de seguir/dejar de seguir y, debajo, lo último publicado en ellas (`story_post()`, sin repetir los envíos que están en dos).
+  `mis_fuentes_k()` acepta ese `k=comunidad` solo con sesión; sin ella se queda en el último tipo del catálogo.
 - Los redirects que apuntaban a las anclas se mudaron con ellas: `ghostear.php` y `render.php` van a
   `/perfil?tab=lectura#ghost`, y `comunidad.php` a `/perfil?tab=lectura#aterrizar`. `#baja` y `#ficha-fuentes` no cambian
   porque la pestaña por defecto es «Mi perfil».
@@ -429,6 +433,10 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   `mis_fuentes_cuerpo()`); `/mis-fuentes` sigue existiendo para el menú y para quien no ha entrado. Formularios y
   `fav-fuente` vuelven a donde estaban (`/anadir-fuente` recibe `volver`). `profile_tabs()` (`lib/render.php`)
   declara las pestañas y las pinta también en `/favoritos` y `/mi-columna` (allí sin ninguna marcada).
+  Dentro de la pestaña, la fila de tipos (medios, substacks, canales, agregadores) lleva una entrada más, **«Mis
+  comunidades»**, cuando el usuario sigue alguna (`fuentes_subnav(..., )`, 28/11/2026): lista las que sigue con su botón
+  de seguir/dejar de seguir y, debajo, lo último publicado en ellas (`story_post()`, sin repetir los envíos que están en dos).
+  `mis_fuentes_k()` acepta ese `k=comunidad` solo con sesión; sin ella se queda en el último tipo del catálogo.
 - Los redirects que apuntaban a las anclas se mudaron con ellas: `ghostear.php` y `render.php` van a
   `/perfil?tab=lectura#ghost`, y `comunidad.php` a `/perfil?tab=lectura#aterrizar`. `#baja` y `#ficha-fuentes` no cambian
   porque la pestaña por defecto es «Mi perfil».

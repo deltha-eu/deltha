@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (($_GET['ok'] ?? '') === 'guardado') $ok = t('Perfil guardado.');   // palabra, para no pisar los códigos 1-7 del editor de la barra lateral
 if (isset($_GET['clave'])) $ok = t('Contraseña cambiada: ya has entrado con la nueva.');   // viene de /nueva-clave
 
-$fk = $tab === 'fuentes' ? fuentes_tipo_actual($pdo) : '';   // antes de pintar: guarda la cookie del último tipo de fuente
+$fk = $tab === 'fuentes' ? mis_fuentes_k($pdo) : '';   // antes de pintar: guarda la cookie del último tipo de fuente
 page_header($tab === 'fuentes' ? t('Mis fuentes') : t('Perfil'), $tab === 'fuentes' ? 'misfuentes' : '');   // la pestaña también enciende la pieza «Mis fuentes» del menú
 echo "<div class=\"profile\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<div><h1>" . h($u['login']) . "</h1>";
 if ($u['bio']) echo "<p class=\"bio\">" . h($u['bio']) . "</p>";

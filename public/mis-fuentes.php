@@ -16,7 +16,7 @@ require_once __DIR__ . '/../lib/mis-fuentes.php';
 
 $u = user();
 header('Cache-Control: private, no-cache');   // depende de cookies (sesion, ddd_srclang, ddd_fk)
-$k = fuentes_tipo_actual($pdo);               // antes de pintar nada: guarda la cookie del ultimo tipo abierto
+$k = mis_fuentes_k($pdo);                     // el tipo del catálogo o «comunidad», antes de pintar (guarda la cookie)
 
 page_header(t('Mis fuentes'), 'misfuentes');
 mis_fuentes_cuerpo($pdo, $u, $k, '/mis-fuentes');

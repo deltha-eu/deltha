@@ -1244,4 +1244,6 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — edició especial: menú a la barra superior (o a la columna, tu tries), paper i tinta, titulars de diari i el taronja d\'Orange',
 'Barra lateral y menús' => 'Barra lateral i menús',
   'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Els menús es canvien amb el ratolí: cal JavaScript.',
+  'Todavía no sigues ninguna comunidad.' => 'Encara no segueixes cap comunitat.',
+  'Todavía no hay envíos en tus comunidades.' => 'Encara no hi ha enviaments a les teves comunitats.',
 ];

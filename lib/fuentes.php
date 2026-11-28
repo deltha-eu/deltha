@@ -220,7 +220,7 @@ function fuentes_orden_guardar(PDO $pdo, string $o): void {
 }
 /** Sub-navegacion por tipo: en /mis-fuentes «Mis medios · Mis substacks · …» con cuantas sigue de cada uno; en /fuentes «Medios ·
  *  Substacks · …» con cuantas hay en el catalogo (y «todas»). $extra: enlaces adicionales al final (p. ej. «todas»). */
-function fuentes_subnav(PDO $pdo, string $base, string $k, bool $mias, string $extra = ''): string {
+function fuentes_subnav(PDO $pdo, string $base, string $k, bool $mias, string $extra = '', array $mas = []): string {
     $u = user(); $h = "<nav class=\"sub tipos\">";
     $sep = str_contains($base, '?') ? '&' : '?';   // «/perfil?tab=fuentes» ya trae «?» (28/11/2026)
     foreach (fuentes_tipos($pdo) as $kk => [$lbl]) {
@@ -228,6 +228,8 @@ function fuentes_subnav(PDO $pdo, string $base, string $k, bool $mias, string $e
         $txt = $mias ? t($lbl) : ($kk === 'youtube' ? 'YouTube' : t(['medio' => 'Medios', 'newsletter' => 'Substacks', 'agregador' => 'Agregadores'][$kk]));
         $h .= "<a href=\"$base{$sep}k=$kk\"" . ($kk === $k ? ' class="on"' : '') . ">" . h($txt) . ($n ? " <small>$n</small>" : '') . "</a>";
     }
+    // tipos que no son fuentes del catálogo pero van en la misma fila (las comunidades del usuario, 28/11/2026): [etiqueta, número]
+    foreach ($mas as $kk => [$txt, $n]) $h .= "<a href=\"$base{$sep}k=" . rawurlencode((string)$kk) . "\"" . ($kk === $k ? ' class="on"' : '') . ">" . h($txt) . ($n ? " <small>" . (int)$n . "</small>" : '') . "</a>";
     return $h . $extra . "</nav>";
 }
 

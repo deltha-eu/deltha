@@ -1244,4 +1244,6 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange' => 'John Smith\'s Special — Sonderausgabe: Menü in der oberen Leiste (oder in der Spalte, du entscheidest), Papier und Tinte, Zeitungsüberschriften und das Orange von Orange',
 'Barra lateral y menús' => 'Seitenleiste und Menüs',
   'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Menüs werden mit der Maus geändert: JavaScript ist erforderlich.',
+  'Todavía no sigues ninguna comunidad.' => 'Du folgst noch keiner Community.',
+  'Todavía no hay envíos en tus comunidades.' => 'In deinen Communities gibt es noch keine Beiträge.',
 ];
