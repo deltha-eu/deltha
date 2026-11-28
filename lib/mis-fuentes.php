@@ -37,8 +37,6 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
     // una sola lista con todo el catálogo del tipo: las que ya sigues salen con el globo «Siguiendo» y el resto con «Seguir»
     $lista = fuentes_visibles($pdo, $k);
     usort($lista, fn($a, $b) => strcmp((string)($ult[$b['source_id']] ?? ''), (string)($ult[$a['source_id']] ?? '')));   // la que publicó hace menos, primero
-    if (!$lista) echo "<p class=\"end\">" . t('Todavía no hay medios en el catálogo.') . "</p>";
-    foreach ($lista as $m) echo $fila($m);
     echo '<div id="anadir">';    // añadirse una fuente que no esta en el catalogo pegando su direccion (migra-108, /anadir-fuente); arriba, el resultado del ultimo intento
     if ($u && $k !== 'agregador') {
         $rn = h((string)($_GET['n'] ?? ''));
@@ -62,6 +60,8 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
 
     if ($u && fprop_puede($u)) echo '<p class="fprop-cta">' . t('¿Falta alguno? <a href="%s">Propón un medio o un substack</a>.', "/proponer-fuente?k=$k") . '</p>';
     echo '</div>';
+    if (!$lista) echo "<p class=\"end\">" . t('Todavía no hay medios en el catálogo.') . "</p>";
+    foreach ($lista as $m) echo $fila($m);
 }
 
 /** Tipo que se está viendo en «Mis fuentes»: uno del catálogo o «comunidad» (28/11/2026). Se calcula antes de pintar nada
