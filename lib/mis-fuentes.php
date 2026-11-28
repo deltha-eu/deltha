@@ -16,46 +16,30 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
     $mas = $u ? ['comunidad' => [t('Mis comunidades'), count($misCom)]] : [];   // sale siempre que haya sesión, como los demás tipos
     if ($k === 'comunidad') {
         echo fuentes_subnav($pdo, $base, $k, true, '<a class="todas" href="/comunidades">' . t('Todas las comunidades') . '</a>', $mas);
-        mis_fuentes_comunidades($pdo, $u, $misCom);
+        mis_fuentes_comunidades($pdo);
         return;
     }
-
-$mias = $u ? mis_medios($pdo, $u, $k) : [];      // todas las que sigue de este tipo, tambien en otro idioma (aqui se gestionan)
-$fuentes = ultimo_fuentes($pdo, $u, $k);          // las que se enseñan: las suyas (en su idioma) o las destacadas / recientes
-$ult = fuentes_ultima_noticia($pdo);
-
-echo fuentes_subnav($pdo, $base, $k, true, "<a class=\"todas\" href=\"/fuentes?k=$k\">" . t('Todas las fuentes') . "</a>", $mas);
-
-// --- cabecera del tipo: a quien sigue (o que se le enseña) y el desplegable de gestion
-$fila = function (array $m) use ($ult): string {
-    $descr = h((string)$m['descr'] ?: source_of($m['home']));
-    if (($m['lang'] ?? '') !== '' && $m['lang'] !== lang()) $descr = "<b>" . h(strtoupper($m['lang'])) . "</b> · " . $descr;
-    return "<div class=\"fz medio\"><a class=\"fzl\" href=\"" . h(fuente_url($m)) . "\">" . avatar((float)cfg('aura_anon', 5), $m['name']) . "<span class=\"fzt\"><span class=\"t\">" . h($m['name']) . "</span><br><span class=\"meta\">" . $descr
-         . (isset($ult[$m['source_id']]) ? " · " . h(hace($ult[$m['source_id']])) : '') . "</span></span></a>" . fuente_fav_form($m) . "</div>";
-};
-$nombres = implode(', ', array_map(fn($m) => "<a href=\"" . h(fuente_url($m)) . "\">" . h($m['name']) . "</a>", array_slice($fuentes, 0, 8))) . (count($fuentes) > 8 ? '…' : '');
-if (!$fuentes) $intro = t('Todavía no hay medios en el catálogo.');
-elseif ($mias) $intro = t('Sigues %d: %s.', count($mias), $nombres);
-elseif ($u) $intro = t('Todavía no sigues ninguno aquí; te enseñamos %s. Pulsa «Seguir» en los que quieras tener aquí.', $nombres);
-else $intro = t('<a href="/login">Entra</a> para elegir tus medios.');
-echo "<p class=\"notice ayuda\" data-k=\"mis-fuentes\">$intro</p>";
-if (!$u) echo fuentes_casilla_idioma();   // con cuenta se elige en «Lectura» del perfil (28/11/2026); sin cuenta es la única forma
-
-if (fuentes_on()) {
-    $txt = $k === 'newsletter' ? t('Añadir substack') : ($k === 'agregador' ? t('Añadir agregador') : ($k === 'youtube' ? t('Añadir canal') : t('Añadir medio')));
-    if ($u && $mias) {
-        echo "<h3 class=\"sec\">" . t('Los que sigues') . " · " . count($mias) . "</h3>";
-        // orden alfabetico por nombre, sin mayusculas ni tildes (24/11/2026): es una lista para gestionar, no un feed de novedades
-        $llano = fn(string $t): string => strtr(mb_strtolower($t), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n', 'à' => 'a', 'è' => 'e', 'ì' => 'i', 'ò' => 'o', 'ù' => 'u', 'â' => 'a', 'ê' => 'e', 'î' => 'i', 'ô' => 'o', 'û' => 'u', 'ã' => 'a', 'õ' => 'o', 'ç' => 'c', 'ä' => 'a', 'ö' => 'o', 'ß' => 'ss']);
-        $lst = $mias; usort($lst, fn($a, $b) => strcmp($llano((string)$a['name']), $llano((string)$b['name'])));
-        foreach ($lst as $m) echo $fila($m);
+    $ult = fuentes_ultima_noticia($pdo);
+    echo fuentes_subnav($pdo, $base, $k, true, "<a class=\"todas\" href=\"/fuentes?k=$k\">" . t('Todas las fuentes') . "</a>", $mas);
+    if (!$u) {
+        echo "<p class=\"notice ayuda\" data-k=\"mis-fuentes\">" . t('<a href="/login">Entra</a> para elegir tus medios.') . "</p>";
+        echo fuentes_casilla_idioma();   // sin cuenta es la única forma de filtrar por idioma (28/11/2026)
     }
-    // los del catalogo que aun no sigue (respeta el filtro de idiomas), el que ha publicado mas recientemente primero
-    $ids = array_column($mias, 'source_id');
-    $resto = array_values(array_filter(fuentes_visibles($pdo, $k), fn($m) => !in_array($m['source_id'], $ids)));
-    usort($resto, fn($a, $b) => strcmp((string)($ult[$b['source_id']] ?? ''), (string)($ult[$a['source_id']] ?? '')));
-    if ($u) echo "<h3 class=\"sec\">" . h($txt) . " · " . count($resto) . "</h3>";
-    // añadirse una fuente que no esta en el catalogo pegando su direccion (migra-108, /anadir-fuente); arriba, el resultado del ultimo intento
+    if (!fuentes_on()) return;
+    // la fila de una fuente: nombre, de qué va y el globo de seguir/dejar de seguir (lo pone fuente_fav_form)
+    $fila = function (array $m) use ($ult): string {
+        $descr = h((string)$m['descr'] ?: source_of($m['home']));
+        if (($m['lang'] ?? '') !== '' && $m['lang'] !== lang()) $descr = "<b>" . h(strtoupper($m['lang'])) . "</b> · " . $descr;
+        return "<div class=\"fz medio\"><a class=\"fzl\" href=\"" . h(fuente_url($m)) . "\">" . avatar((float)cfg('aura_anon', 5), $m['name']) . "<span class=\"fzt\"><span class=\"t\">" . h($m['name']) . "</span><br><span class=\"meta\">" . $descr
+             . (isset($ult[$m['source_id']]) ? " · " . h(hace($ult[$m['source_id']])) : '') . "</span></span></a>" . fuente_fav_form($m) . "</div>";
+    };
+    $txt = $k === 'newsletter' ? t('Añadir substack') : ($k === 'agregador' ? t('Añadir agregador') : ($k === 'youtube' ? t('Añadir canal') : t('Añadir medio')));
+    // una sola lista con todo el catálogo del tipo: las que ya sigues salen con el globo «Siguiendo» y el resto con «Seguir»
+    $lista = fuentes_visibles($pdo, $k);
+    usort($lista, fn($a, $b) => strcmp((string)($ult[$b['source_id']] ?? ''), (string)($ult[$a['source_id']] ?? '')));   // la que publicó hace menos, primero
+    if (!$lista) echo "<p class=\"end\">" . t('Todavía no hay medios en el catálogo.') . "</p>";
+    foreach ($lista as $m) echo $fila($m);
+    echo '<div id="anadir">';    // añadirse una fuente que no esta en el catalogo pegando su direccion (migra-108, /anadir-fuente); arriba, el resultado del ultimo intento
     if ($u && $k !== 'agregador') {
         $rn = h((string)($_GET['n'] ?? ''));
         $R = ['ok'     => t('Añadido: ya sigues %s. Lo leeremos en unos minutos; al catálogo público entrará cuando lo revise un moderador.', "<b>$rn</b>"),
@@ -75,10 +59,9 @@ if (fuentes_on()) {
                . "<input type=\"url\" name=\"url\" required maxlength=\"200\" placeholder=\"https://…\"><button>" . h($txt) . "</button></form>";
         } else echo "<p class=\"notice ayuda\" data-k=\"mis-fuentes-aura\">" . t('Con aura %s o más podrás añadir aquí fuentes que no estén en el catálogo; la tuya es %s.', num_pg(lang(), cfg('source_add_aura', 5)), num_pg(lang(), round((float)$u['aura'], 1))) . "</p>";
     }
-    if (!$resto && $u) echo "<p class=\"end\">" . t('Ya sigues todos los del catálogo.') . "</p>";
-    foreach ($resto as $m) echo $fila($m);
-    if ($u && fprop_puede($u)) echo "<p class=\"fprop-cta\">" . t('¿Falta alguno? <a href="%s">Propón un medio o un substack</a>.', "/proponer-fuente?k=$k") . "</p>";
-}
+
+    if ($u && fprop_puede($u)) echo '<p class="fprop-cta">' . t('¿Falta alguno? <a href="%s">Propón un medio o un substack</a>.', "/proponer-fuente?k=$k") . '</p>';
+    echo '</div>';
 }
 
 /** Tipo que se está viendo en «Mis fuentes»: uno del catálogo o «comunidad» (28/11/2026). Se calcula antes de pintar nada
@@ -87,9 +70,9 @@ function mis_fuentes_k(PDO $pdo): string {
     return ((string)($_GET['k'] ?? '') === 'comunidad' && user()) ? 'comunidad' : fuentes_tipo_actual($pdo);
 }
 
-/** Pestaña «Mis comunidades» de «Mis fuentes» (28/11/2026): solo sirve para seguir y dejar de seguir, igual que las de
- *  medios, substacks, canales y agregadores —«Los que sigues» y «Todas las comunidades»—, sin lista de publicaciones. */
-function mis_fuentes_comunidades(PDO $pdo, ?array $u, array $misCom): void {
+/** Pestaña «Mis comunidades» de «Mis fuentes» (28/11/2026): solo seguir y dejar de seguir, con el mismo dibujo que las
+ *  fuentes —una lista con todas las comunidades públicas y el globo «Seguir» o «Siguiendo» en cada una—, sin publicaciones. */
+function mis_fuentes_comunidades(PDO $pdo): void {
     // todas las públicas, con lo que han publicado y cuándo se movió cada una por última vez
     $todas = $pdo->query("SELECT c.*,
             (SELECT COUNT(*) FROM story_communities sc JOIN stories s ON s.story_id = sc.story_id
@@ -97,31 +80,14 @@ function mis_fuentes_comunidades(PDO $pdo, ?array $u, array $misCom): void {
             (SELECT MAX(sc.created) FROM story_communities sc WHERE sc.community_id = c.community_id) AS last
         FROM communities c WHERE c.status = 'ok' ORDER BY c.name")->fetchAll();
     if (!$todas) { echo '<p class="end">' . t('Todavía no hay comunidades.') . '</p>'; return; }
-    $sig = array_map(fn($c) => (int)$c['community_id'], $misCom);
-    $resto = array_values(array_filter($todas, fn($c) => !in_array((int)$c['community_id'], $sig, true)));
-    usort($resto, fn($a, $b) => strcmp((string)($b['last'] ?? ''), (string)($a['last'] ?? '')));   // las que se movieron hace menos, primero
-    $enlace = fn(array $c): string => '<a href="/comunidad/' . rawurlencode((string)$c['slug']) . '">' . h((string)$c['name']) . '</a>';
-    $lista = $misCom ?: array_slice($resto, 0, 8);
-    $nombres = implode(', ', array_map($enlace, array_slice($lista, 0, 8))) . (count($lista) > 8 ? '…' : '');
-    $intro = $misCom ? t('Sigues %d: %s.', count($misCom), $nombres)
-                     : t('Todavía no sigues ninguno aquí; te enseñamos %s. Pulsa «Seguir» en los que quieras tener aquí.', $nombres);
-    echo '<p class="notice ayuda" data-k="mis-comunidades">' . $intro . '</p>';
-    // la fila de una comunidad: lo mismo que la de una fuente, con su botón de seguir/dejar de seguir
-    $fila = function (array $c): string {
+    usort($todas, fn($a, $b) => strcmp((string)($b['last'] ?? ''), (string)($a['last'] ?? '')));   // las que se movieron hace menos, primero
+    foreach ($todas as $c) {
         $descr = trim((string)($c['descr'] ?? ''));
-        return '<div class="fz medio"><a class="fzl" href="/comunidad/' . rawurlencode((string)$c['slug']) . '">'
-             . avatar((float)cfg('aura_anon', 5), (string)$c['name'])
-             . '<span class="fzt"><span class="t">' . h((string)$c['name']) . '</span><br><span class="meta">'
-             . ($descr !== '' ? h($descr) . ' · ' : '') . h(t('%d envíos', (int)($c['n'] ?? 0)))
-             . (!empty($c['last']) ? ' · ' . h(hace((string)$c['last'])) : '')
-             . '</span></span></a>' . comunidad_seguir_form($c) . '</div>';
-    };
-    if ($misCom) {
-        echo '<h3 class="sec">' . t('Los que sigues') . ' · ' . count($misCom) . '</h3>';
-        foreach ($misCom as $c) echo $fila($c);   // comunidades_seguidas() ya viene por nombre
-    }
-    if ($resto) {
-        echo '<h3 class="sec">' . t('Todas las comunidades') . ' · ' . count($resto) . '</h3>';
-        foreach ($resto as $c) echo $fila($c);
+        echo '<div class="fz medio"><a class="fzl" href="/comunidad/' . rawurlencode((string)$c['slug']) . '">'
+           . avatar((float)cfg('aura_anon', 5), (string)$c['name'])
+           . '<span class="fzt"><span class="t">' . h((string)$c['name']) . '</span><br><span class="meta">'
+           . ($descr !== '' ? h($descr) . ' · ' : '') . h(t('%d envíos', (int)($c['n'] ?? 0)))
+           . (!empty($c['last']) ? ' · ' . h(hace((string)$c['last'])) : '')
+           . '</span></span></a>' . comunidad_seguir_form($c) . '</div>';
     }
 }
