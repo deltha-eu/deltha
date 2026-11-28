@@ -26,7 +26,7 @@ function mis_fuentes_cuerpo(PDO $pdo, ?array $u, string $k, string $base = '/mis
         return;
     }
     if ($k === 'comunidad') {
-        echo fuentes_subnav($pdo, $base, $k, true, '<a class="todas" href="/comunidades">' . t('Todas las comunidades') . '</a>', $mas);
+        echo fuentes_subnav($pdo, $base, $k, true, '', $mas);   // sin el enlace «Todas las comunidades» (28/11/2026: aquí no pinta nada, como el de «Mis fuentes» en /fuentes)
         mis_fuentes_comunidades($pdo);
         return;
     }
