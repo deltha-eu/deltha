@@ -19,7 +19,7 @@ function rail(string $tab): void {
     // superior, y las piezas de `usuario` (Perfil, Moderación, Administración, Desconectar…) tienen que ir pegadas a la ficha,
     // no como un bloque suelto al final de la columna. La campana se queda fuera, para que se pueda pulsar sin abrir el menú.
     if ($u && menu_layout() !== null) {
-        echo "<div class=\"who\"><details class=\"rail-user\"><summary class=\"me\" title=\"" . h(t('perfil')) . "\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span></summary><div class=\"list\">";
+        echo "<div class=\"who cuenta\"><details class=\"rail-user\"><summary class=\"me\" title=\"" . h(t('perfil')) . "\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span></summary><div class=\"list\">";
         menu_pinta_menu('usuario', $tab);
         echo "</div></details>" . avisos_bell('rail-bell') . "</div>";
     } else {

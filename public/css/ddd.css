@@ -4250,7 +4250,10 @@ ol.menulist.dropover { outline: 2px dashed var(--accent); outline-offset: 2px; b
 .menu-top .menu-sep, .menubar .menu-sep { width: 1px; height: 20px; margin: 0 4px; }
 .menubar .list .menu-sep, .rail details.rail-dd .list .menu-sep { width: auto; height: 1px; margin: 6px 12px; }
 .rail.flat nav.rail-bottom { margin-top: 0; padding-top: 0; border-top: 0; }   /* con menús propios el orden es del usuario: sin rayas de grupo */
-/* menú de la cuenta colgando de la ficha (28/11/2026): el avatar es el <summary>, la lista sale debajo */
+/* menú de la cuenta colgando de la ficha (28/11/2026): el avatar es el <summary>, la lista sale debajo. La fila `.who` va
+   alineada arriba para que la campana no se vaya al medio cuando el menú está abierto (19:05). */
+.rail .who.cuenta { align-items: flex-start; }
+.rail .who.cuenta .bell { margin-top: 7px; }   /* la campana queda a la altura del avatar, y no se mueve al abrir el menú */
 .rail details.rail-user { flex: 1; min-width: 0; }
 .rail details.rail-user > summary { list-style: none; cursor: pointer; }
 .rail details.rail-user > summary::-webkit-details-marker { display: none; }
