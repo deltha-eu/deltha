@@ -4256,8 +4256,10 @@ ol.menulist.dropover { outline: 2px dashed var(--accent); outline-offset: 2px; b
 .rail .who.cuenta .bell { margin-top: 7px; }   /* la campana queda a la altura del avatar, y no se mueve al abrir el menú */
 .rail details.rail-user > summary .badge { margin-left: auto; }
 .menubar details.menu-user > summary .badge { margin-left: 6px; }
-/* la burbuja del avatar (suma de lo que hay dentro del menú de la cuenta, 28/11/2026): misma pastilla que las demás */
+/* la burbuja del avatar (suma de lo que hay dentro del menú de la cuenta, 28/11/2026): misma pastilla que las demás, con la campana */
 .rail details.rail-user > summary .badge, .menubar details.menu-user > summary .badge { font-style: normal; font-family: var(--sans); font-size: 10px; font-weight: 700; line-height: 1; background: var(--accent); color: var(--bg); border-radius: 999px; padding: 3px 6px; min-width: 16px; box-sizing: border-box; text-align: center; }
+i.badge-cuenta { display: inline-flex; align-items: center; gap: 3px; }
+i.badge-cuenta .i { width: 11px; height: 11px; flex: none; }
 .rail details.rail-user { flex: 1; min-width: 0; }
 .rail details.rail-user > summary { list-style: none; cursor: pointer; }
 .rail details.rail-user > summary::-webkit-details-marker { display: none; }

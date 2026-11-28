@@ -162,6 +162,13 @@ function menu_cuenta_pend(): int {
     return $n;
 }
 
+/** Burbuja del menú de la cuenta: una campana con la suma de lo que lleva dentro (28/11/2026). Sin nada, no se pinta. */
+function menu_cuenta_badge(): string {
+    $n = menu_cuenta_pend();
+    if ($n <= 0) return '';
+    return "<i class=\"badge badge-cuenta\" title=\"" . h(t('%d sin leer', $n)) . "\">" . icon('bell') . ($n > 99 ? '99+' : $n) . "</i>";
+}
+
 /** Cuenta de lo que está pendiente, detrás del rótulo de una pieza del menú (28/11/2026). Hoy «Moderación» y «Avisos», con
  *  la suma de mod_pendientes() y los avisos sin leer. Sin nada pendiente no se pinta nada. Dentro de un menú
  *  (desplegable, columna) va como **burbuja** con el número, igual que los avisos y los mensajes; en el pie de texto de las
