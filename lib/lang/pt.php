@@ -1283,7 +1283,7 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
   'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Os menus mudam-se com o rato: é preciso JavaScript.',
   'Todavía no sigues ninguna comunidad.' => 'Ainda não segues nenhuma comunidade.',
   'Todavía no hay envíos en tus comunidades.' => 'Ainda não há envios nas tuas comunidades.',
-  'Mi contenido' => 'O meu conteúdo',
+  'Mi selección' => 'A minha seleção',
   'Último publicado' => 'Último publicado',
   'Alfabético' => 'Alfabético',
   'Buscar en lo que sigo' => 'Pesquisar no que sigo',

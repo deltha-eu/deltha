@@ -86,7 +86,7 @@ Los recuadros grises que explican una página van como `<p class="notice ayuda" 
 Las cajas de la columna derecha (escritorio, `lib/lateral.php`) enseñan lo mismo a todo el mundo; lo que elige cada cuenta es cuáles ve y en qué orden. Admin → Lateral fija el orden por defecto (`config.side_order`) y, con aura ≥ `side_user_aura` (10; moderadores y admin siempre), cada usuario guarda el suyo en `/mi-columna` (pestaña «Barra lateral y menús» del perfil; `users.side_order`, claves separadas por comas, NULL = el de admin). Sin JS: casillas, flechas ↑/↓ que guardan y «Guardar»; con `/app/columna.js`, además arrastrar y soltar (API nativa, sin librerías). Cajas de lo que ya está dentro de Deltha, añadidas con la migración: `usuarios` (últimos envíos de personas, sin agentes), `radar`, `medios_deltha` (noticias ya enviadas cuya fuente está en el catálogo), `comentarios_foros` y `comentarios_noticias` (los últimos revelados, aunque repitan hilo). Se pintan como mucho `side_max` cajas (10; migra-180), las primeras del orden en vigor. Clave nueva en `side_modules()` + función `side_<clave>()` = caja nueva en admin y en `/mi-columna`.
 
 ## Menú de la izquierda por usuario (migra-213)
-24/11/2026, pedido por Ángel: «Quiero que la barra lateral izquierda se pueda reordenar como la derecha. Mismas condiciones». Cada **pieza** del rail —cada pestaña (Medios, Substacks, Canales, Radar, Foros, Chat, Temas, Comunidades, Usuarios, Procesos, Estadísticas, Analítica, Mensajes), el botón «Publicar», los desplegables (Skin, Aspecto, Sin distracciones, Modo hacker, Idioma) y los bloques de tu contenido («Mi contenido» con sesión, «Mis fuentes» sin ella) y «Todas las fuentes»— se puede mover u ocultar desde **«Barra lateral y menús»** (`/mi-columna`, sección «Menú de la izquierda», debajo de las cajas): mismas casillas, flechas ↑/↓ (sin JS, cada una guarda) y arrastrar y soltar (`/app/columna.js`, que ahora atiende las dos listas). Misma regla que las cajas de la derecha: aura ≥ `side_user_aura`; moderadores y admin, siempre.
+24/11/2026, pedido por Ángel: «Quiero que la barra lateral izquierda se pueda reordenar como la derecha. Mismas condiciones». Cada **pieza** del rail —cada pestaña (Medios, Substacks, Canales, Radar, Foros, Chat, Temas, Comunidades, Usuarios, Procesos, Estadísticas, Analítica, Mensajes), el botón «Publicar», los desplegables (Skin, Aspecto, Sin distracciones, Modo hacker, Idioma) y los bloques de tu contenido («Mi selección» con sesión, «Mis fuentes» sin ella) y «Todas las fuentes»— se puede mover u ocultar desde **«Barra lateral y menús»** (`/mi-columna`, sección «Menú de la izquierda», debajo de las cajas): mismas casillas, flechas ↑/↓ (sin JS, cada una guarda) y arrastrar y soltar (`/app/columna.js`, que ahora atiende las dos listas). Misma regla que las cajas de la derecha: aura ≥ `side_user_aura`; moderadores y admin, siempre.
 
 - `users.rail_order`: claves en orden, separadas por comas, con «-» delante las ocultas; `NULL` = el orden de Deltha (`DDD_RAIL_ORDEN`, en `lib/lateral.php`). Una pieza que no estaba al guardar (una sección nueva, o una apagada entonces: Canales, Analítica) entra detrás de la que la precede en el orden de Deltha y a la vista (`rail_parse()`), para que nadie se quede sin ver lo que se añada.
 - `rail()` pinta las piezas con `rail_piezas()` en el orden de `rail_orden_actual()`; las pestañas seguidas del mismo grupo comparten `<nav class="rail-top|rail-bottom">`, así que con el orden de Deltha el HTML es el de siempre y las skins no cambian. `nav_tabs()` se partió en `nav_tabs_def()` (qué pestañas) y `nav_tab_a()` (una pestaña).
@@ -114,7 +114,7 @@ Las cajas de la columna derecha (escritorio, `lib/lateral.php`) enseñan lo mism
 - **Red en las skins sin menús** (`menu_barra_links()`, 28/11/2026): las skins que no declaran menús no pintan esas piezas,
   así que «moderación» (con su burbuja), «admin» y «salir» van **al pie de la barra lateral**, junto a los enlaces del
   sitio —el único bloque que pintan las 42 y donde todas tienen estilos—. Antes estaban en la ficha de `/perfil`, que desde
-  el 28/11/2026 solo lleva «ver perfil público» y «mi contenido». Con menús (johnsmith) los tres son piezas del menú de la
+  el 28/11/2026 solo lleva «ver perfil público» y «mi selección». Con menús (johnsmith) los tres son piezas del menú de la
   cuenta y esto no pinta nada.
 - **Lo que está pendiente, en el menú** (28/11/2026): la pieza «Moderación» lleva una **burbuja con el número** de lo que
   espera decisión —`menu_pieza_pend()`, que suma `mod_pendientes()`: IA (flag/hidden/needs_human), reportes abiertos,
@@ -421,7 +421,7 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   propios», la lista de silenciados (`#ghost`) y «propón un medio o substack».
 - `Favoritos` sigue como página aparte (`/favoritos`). `Mis fuentes` ya no se sale del perfil: es la pestaña
   `/perfil?tab=fuentes` (28/11/2026), que pinta el mismo cuerpo que `/mis-fuentes` (`lib/mis-fuentes.php`, 
-  `mis_fuentes_cuerpo()`); `/mis-fuentes` sigue existiendo para quien no ha entrado, pero **con sesión la pieza del menú y el bloque del rail ya no llevan aquí**: se llaman «Mi contenido» y van a `/mi-contenido` (`mis_fuentes_url()`/`mis_fuentes_label()` en `lib/menu.php`; sin cuenta se quedan como estaban, porque esa página es el catálogo con el filtro de idiomas). Formularios y
+  `mis_fuentes_cuerpo()`); `/mis-fuentes` sigue existiendo para quien no ha entrado, pero **con sesión la pieza del menú y el bloque del rail ya no llevan aquí**: se llaman «Mi selección» y van a `/mi-contenido` (`mis_fuentes_url()`/`mis_fuentes_label()` en `lib/menu.php`; sin cuenta se quedan como estaban, porque esa página es el catálogo con el filtro de idiomas). Formularios y
   `fav-fuente` vuelven a donde estaban (`/anadir-fuente` recibe `volver`). `profile_tabs()` (`lib/render.php`)
   declara las pestañas y las pinta también en `/favoritos` y `/mi-columna` (allí sin ninguna marcada).
   Dentro de la pestaña, la fila de tipos (medios, substacks, canales, agregadores) lleva **siempre** una entrada más con
@@ -449,7 +449,7 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   propios», la lista de silenciados (`#ghost`) y «propón un medio o substack».
 - `Favoritos` sigue como página aparte (`/favoritos`). `Mis fuentes` ya no se sale del perfil: es la pestaña
   `/perfil?tab=fuentes` (28/11/2026), que pinta el mismo cuerpo que `/mis-fuentes` (`lib/mis-fuentes.php`, 
-  `mis_fuentes_cuerpo()`); `/mis-fuentes` sigue existiendo para quien no ha entrado, pero **con sesión la pieza del menú y el bloque del rail ya no llevan aquí**: se llaman «Mi contenido» y van a `/mi-contenido` (`mis_fuentes_url()`/`mis_fuentes_label()` en `lib/menu.php`; sin cuenta se quedan como estaban, porque esa página es el catálogo con el filtro de idiomas). Formularios y
+  `mis_fuentes_cuerpo()`); `/mis-fuentes` sigue existiendo para quien no ha entrado, pero **con sesión la pieza del menú y el bloque del rail ya no llevan aquí**: se llaman «Mi selección» y van a `/mi-contenido` (`mis_fuentes_url()`/`mis_fuentes_label()` en `lib/menu.php`; sin cuenta se quedan como estaban, porque esa página es el catálogo con el filtro de idiomas). Formularios y
   `fav-fuente` vuelven a donde estaban (`/anadir-fuente` recibe `volver`). `profile_tabs()` (`lib/render.php`)
   declara las pestañas y las pinta también en `/favoritos` y `/mi-columna` (allí sin ninguna marcada).
   Dentro de la pestaña, la fila de tipos (medios, substacks, canales, agregadores) lleva **siempre** una entrada más con
@@ -470,8 +470,8 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   `/perfil?tab=lectura#ghost`, y `comunidad.php` a `/perfil?tab=lectura#aterrizar`. `#baja` y `#ficha-fuentes` no cambian
   porque la pestaña por defecto es «Mi perfil».
 
-## Mi contenido (`/mi-contenido`, 28/11/2026)
-Pedido por Ángel: la ficha de `/perfil` se queda con dos enlaces —«ver perfil público» y **«Mi contenido»**— y este es el
+## Mi selección (`/mi-contenido`, 28/11/2026)
+Pedido por Ángel: la ficha de `/perfil` se queda con dos enlaces —«ver perfil público» y **«Mi selección»**— y este es el
 sitio donde se ve lo que publica lo que sigues.
 
 - **Solo con sesión** (sin ella, `/login`) y solo para lo que tenga sentido: si no sigues nada, un aviso con enlaces a

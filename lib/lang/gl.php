@@ -1247,7 +1247,7 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
   'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Os menús cámbianse co rato: fai falta JavaScript.',
   'Todavía no sigues ninguna comunidad.' => 'Aínda non segues ningunha comunidade.',
   'Todavía no hay envíos en tus comunidades.' => 'Aínda non hai envíos nas túas comunidades.',
-  'Mi contenido' => 'O meu contido',
+  'Mi selección' => 'A miña selección',
   'Último publicado' => 'Último publicado',
   'Alfabético' => 'Alfabético',
   'Buscar en lo que sigo' => 'Buscar no que sigo',

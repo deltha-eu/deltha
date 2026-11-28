@@ -1267,7 +1267,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
   'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Menüler fareyle değiştirilir: JavaScript gerekir.',
   'Todavía no sigues ninguna comunidad.' => 'Henüz hiçbir topluluğu takip etmiyorsun.',
   'Todavía no hay envíos en tus comunidades.' => 'Topluluklarında henüz gönderi yok.',
-  'Mi contenido' => 'İçeriğim',
+  'Mi selección' => 'Seçkim',
   'Último publicado' => 'Son yayımlanan',
   'Alfabético' => 'Alfabetik',
   'Buscar en lo que sigo' => 'Takip ettiklerimde ara',

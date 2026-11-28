@@ -1298,7 +1298,7 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
   'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Menus are changed with the mouse: JavaScript is needed.',
   'Todavía no sigues ninguna comunidad.' => 'You are not following any community yet.',
   'Todavía no hay envíos en tus comunidades.' => 'There are no posts in your communities yet.',
-  'Mi contenido' => 'My content',
+  'Mi selección' => 'My selection',
   'Último publicado' => 'Last published',
   'Alfabético' => 'Alphabetical',
   'Buscar en lo que sigo' => 'Search my subscriptions',

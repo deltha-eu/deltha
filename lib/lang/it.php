@@ -1247,7 +1247,7 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
   'Los menús se cambian con el ratón: hace falta JavaScript.' => 'I menu si cambiano con il mouse: serve JavaScript.',
   'Todavía no sigues ninguna comunidad.' => 'Non segui ancora nessuna comunità.',
   'Todavía no hay envíos en tus comunidades.' => 'Non ci sono ancora invii nelle tue comunità.',
-  'Mi contenido' => 'I miei contenuti',
+  'Mi selección' => 'La mia selezione',
   'Último publicado' => 'Ultimo pubblicato',
   'Alfabético' => 'Alfabetico',
   'Buscar en lo que sigo' => 'Cerca in ciò che seguo',

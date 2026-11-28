@@ -1247,7 +1247,7 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
   'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Menüs werden mit der Maus geändert: JavaScript ist erforderlich.',
   'Todavía no sigues ninguna comunidad.' => 'Du folgst noch keiner Community.',
   'Todavía no hay envíos en tus comunidades.' => 'In deinen Communities gibt es noch keine Beiträge.',
-  'Mi contenido' => 'Meine Inhalte',
+  'Mi selección' => 'Meine Auswahl',
   'Último publicado' => 'Zuletzt veröffentlicht',
   'Alfabético' => 'Alphabetisch',
   'Buscar en lo que sigo' => 'In meinen Abos suchen',

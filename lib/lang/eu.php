@@ -1247,7 +1247,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
   'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Menuak saguarekin aldatzen dira: JavaScript behar da.',
   'Todavía no sigues ninguna comunidad.' => 'Oraindik ez duzu komunitaterik jarraitzen.',
   'Todavía no hay envíos en tus comunidades.' => 'Oraindik ez dago bidalketarik zure komunitateetan.',
-  'Mi contenido' => 'Nire edukia',
+  'Mi selección' => 'Nire hautaketa',
   'Último publicado' => 'Azken argitaratua',
   'Alfabético' => 'Alfabetikoa',
   'Buscar en lo que sigo' => 'Bilatu jarraitzen dudanean',

@@ -1247,7 +1247,7 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
   'Los menús se cambian con el ratón: hace falta JavaScript.' => 'Els menús es canvien amb el ratolí: cal JavaScript.',
   'Todavía no sigues ninguna comunidad.' => 'Encara no segueixes cap comunitat.',
   'Todavía no hay envíos en tus comunidades.' => 'Encara no hi ha enviaments a les teves comunitats.',
-  'Mi contenido' => 'El meu contingut',
+  'Mi selección' => 'La meva selecció',
   'Último publicado' => 'Últim publicat',
   'Alfabético' => 'Alfabètic',
   'Buscar en lo que sigo' => 'Cerca en el que segueixo',
