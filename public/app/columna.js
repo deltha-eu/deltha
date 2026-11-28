@@ -97,12 +97,15 @@ function dddMueve(li, arriba) {
       .then(function () { location.reload(); }, function () { /* se queda como está: se puede reintentar */ });
   }
 
-  // separadores: «Añadir separador» al final de cada menú y la × de cada fila (28/11/2026)
+  // separadores y piezas de un clic (28/11/2026): «Añadir separador» al final de cada menú, la × de cada fila, y los botones
+  // que suman la campana de avisos o el sobre de mensajes a ese menú (misma acción `menu_pieza`, al final de la lista).
   zona.addEventListener('click', function (e) {
     var b = e.target.closest('[data-sep]');
     if (b) { manda({ menu: b.getAttribute('data-sep'), op: 'add' }, 'menu_sep'); return; }
     var d = e.target.closest('[data-borra]');
-    if (d) manda({ k: d.getAttribute('data-borra'), op: 'del' }, 'menu_sep');
+    if (d) { manda({ k: d.getAttribute('data-borra'), op: 'del' }, 'menu_sep'); return; }
+    var p = e.target.closest('[data-pieza]');
+    if (p) manda({ k: p.getAttribute('data-pieza'), menu: p.getAttribute('data-menu'), pos: 9999, ver: '1' });
   });
 
   listas.forEach(function (ol) {

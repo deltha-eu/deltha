@@ -239,7 +239,8 @@ function menu_piezas(): array {
     }
     // El buscador como pieza (27/11/2026): opcional y oculto de fábrica. Se marca en el editor y se coloca donde se quiera
     // dentro de un menú desplegable (herramientas o cuenta); al estar visible ahí, el buscador fijo de la barra desaparece.
-    if (buscar_on()) $p['buscar'] = ['tipo' => 'form', 'label' => t('Buscar'), 'grupo' => '', 'zonas' => ['cuenta', 'usuario'], 'menu' => 'herramientas', 'icon' => 'search'];
+    // Con menús propios también vale para la columna (`rail`), y entonces se calla el buscador fijo del rail (28/11/2026).
+    if (buscar_on()) $p['buscar'] = ['tipo' => 'form', 'label' => t('Buscar'), 'grupo' => '', 'zonas' => array_merge(['cuenta', 'usuario'], menu_layout() !== null ? ['rail'] : []), 'menu' => 'herramientas', 'icon' => 'search'];
     // «Ajustes» (/plantilla): era un enlace fijo al final del desplegable de herramientas. Sigue siendo la página donde
     // alguien **sin cuenta** elige skin, tema e idioma, así que se queda como pieza para quien no ha entrado; con cuenta
     // sobra, porque todo eso está en el perfil (27/11/2026).
@@ -265,9 +266,12 @@ function menu_piezas(): array {
     if (($u0['level'] ?? '') !== 'admin') unset($cuenta['cuenta_admin']);
     $fijas = ['cuenta_perfil', 'cuenta_moderacion', 'cuenta_admin', 'cuenta_salir'];   // se pueden mover, no ocultar
     foreach ($cuenta as $k => [$lbl, $ic, $href]) {
-        // las dos de arriba se pueden llevar a la barra, al desplegable o al pie desde /mi-columna; el resto, de momento,
-        // solo al menú del icono (o a otro menú lógico, que es lo que ya permitía el desplegable de destino)
-        $zonas = in_array($k, ['cuenta_moderacion', 'cuenta_admin'], true) ? ['usuario', 'cuenta', 'top', 'bottom'] : ['usuario'];
+        // las de arriba (moderación, administración y avisos) se pueden llevar a la barra, al pie, al desplegable o a la
+        // columna desde /mi-columna; el resto, de momento, solo al menú del icono (o a otro menú lógico, que es lo que ya
+        // permitía el desplegable de destino). «Avisos» entra en la columna el 28/11/2026, para poder poner la campana donde
+        // se quiera (si está a la vista, la campana fija del rail y de la barra se callan).
+        $zonas = in_array($k, ['cuenta_moderacion', 'cuenta_admin'], true) ? ['usuario', 'cuenta', 'top', 'bottom']
+               : ($k === 'cuenta_avisos' ? ['usuario', 'top', 'rail'] : ['usuario']);
         $p[$k] = ['tipo' => 'cuenta', 'label' => $lbl, 'grupo' => '', 'zonas' => $zonas, 'menu' => 'usuario', 'href' => $href, 'icon' => $ic, 'fijo' => in_array($k, $fijas, true)];
     }
     return $p;
@@ -297,6 +301,10 @@ function menu_rail_pieza(string $k, array $d, string $tab): void {
             break;
         case 'form':   // buscador en la columna (28/11/2026): mismo marcado que el buscador fijo, para heredar sus estilos
             echo "<form class=\"rail-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";
+            break;
+        case 'cuenta':   // campana de avisos, etc. en la columna (28/11/2026): igual que en el desplegable, con su burbuja
+            $aqui = rtrim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
+            echo "<a href=\"" . h($d['href']) . "\"" . ($aqui === rtrim($d['href'], '/') ? ' class="on"' : '') . ">" . icon($d['icon']) . "<span>" . h($d['label']) . "</span>" . menu_pieza_pend($k) . "</a>";
             break;
     }
 }

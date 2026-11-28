@@ -21,7 +21,8 @@ function rail(string $tab): void {
     if ($u && menu_layout() !== null) {
         echo "<div class=\"who cuenta\"><details class=\"rail-user\"><summary class=\"me\" title=\"" . h(t('perfil')) . "\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span></summary><div class=\"list\">";
         menu_pinta_menu('usuario', $tab);
-        echo "</div></details>" . avisos_bell('rail-bell') . "</div>";
+        // la campana fija se calla si el usuario ha puesto la pieza «Avisos» a la vista en la columna (28/11/2026)
+        echo "</div></details>" . (empty(rail_orden_actual()['cuenta_avisos']) ? avisos_bell('rail-bell') : '') . "</div>";
     } else {
     echo "<div class=\"who\">" . ($u ? "<a class=\"me\" href=\"/perfil\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span></a>" . avisos_bell('rail-bell') : "<a class=\"me\" href=\"/login\">" . icon('user') . "<span><b>" . t('entrar') . "</b><small>" . t('o crear una cuenta') . "</small></span></a>") . "</div>";
     }
@@ -104,10 +105,6 @@ function rail_piezas(string $tab = ''): array {
         if (array_key_exists((string)$k, $enUsuario)) continue;
         $p[$k] = [$d['label'], $d['grupo'], function () use ($k, $d, $tab) { menu_rail_pieza($k, $d, $tab); }];
     }
-    // el buscador como pieza (28/11/2026): en las skins con menús puede ir a la columna, no solo a los desplegables. Se
-    // pinta con el mismo marcado que el buscador fijo del rail, así hereda sus estilos; el fijo se calla cuando la pieza
-    // está a la vista (ver rail()), igual que en la barra superior con menu_pieza_en_barra().
-    if (menu_layout() !== null && isset(menu_piezas()['buscar'])) { $b = menu_piezas()['buscar']; $p['buscar'] = [$b['label'], '', function () use ($b, $tab) { menu_rail_pieza('buscar', $b, $tab); }]; }
     // separadores (28/11/2026): no son piezas del catálogo, solo existen si el usuario los ha puesto en sus menús. Aquí se
     // ofrecen para que el rail de la skin con menús los pinte en el sitio que toca; en las skins clásicas no hay reparto y
     // no se añaden nunca.
@@ -122,7 +119,10 @@ function rail_parse(string $csv): array {
     $o = [];
     foreach (explode(',', $csv) as $x) {
         $x = trim($x); $ver = !str_starts_with($x, '-'); $k = ltrim($x, '-');
-        if ((in_array($k, DDD_RAIL_ORDEN, true) || menu_es_sep($k) || ($k === 'buscar' && menu_layout() !== null)) && !isset($o[$k])) $o[$k] = $ver;   // los separadores y el buscador no están en DDD_RAIL_ORDEN: solo existen si el usuario los puso
+        // DDD_RAIL_ORDEN, los separadores (`sep<n>`) y, con menús propios, cualquier pieza del catálogo que se pueda poner en la
+        // columna (el buscador, la campana de avisos…): esas no están en DDD_RAIL_ORDEN y sin esto el espejo las tiraba.
+        $enRail = menu_layout() !== null && in_array('rail', (menu_piezas()[$k]['zonas'] ?? []), true);
+        if ((in_array($k, DDD_RAIL_ORDEN, true) || menu_es_sep($k) || $enRail) && !isset($o[$k])) $o[$k] = $ver;
     }
     foreach (DDD_RAIL_ORDEN as $i => $k) {
         if (isset($o[$k])) continue;
@@ -220,7 +220,7 @@ function menu_topbar(array $lay, string $tab): void {
         menu_pinta_menu('herramientas', $tab);
         echo "</div></details>";
     }
-    echo avisos_bell('bar');
+    echo menu_pieza_en_barra('cuenta_avisos') ? '' : avisos_bell('bar');   // si la campana es una pieza a la vista en un menú, esta sobra (28/11/2026)
     if ($u) {
         $yo = ($u['avatar'] ? "<span class=\"av photo mini\" style=\"background-image:url('/media/avatars/" . h($u['avatar']) . "')\"></span>" : icon('user')) . "<span>" . h($u['login']) . "</span>";
         if (($lay['usuario'] ?? '') === 'usuario') {   // menú del icono de usuario (26/11/2026): piezas elegidas en /mi-columna

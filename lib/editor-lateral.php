@@ -369,13 +369,21 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
         echo "<small class=\"hint\">" . t('Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.') . "</small>";
         $listas = ['principal' => t('Principal'), 'herramientas' => t('Herramientas')];
         if (($lay['usuario'] ?? '') === 'usuario') $listas['usuario'] = t('Menú de usuario');   // icono de la cuenta (26/11/2026)
+        // piezas de un clic (28/11/2026): la campana de avisos y el sobre de mensajes se añaden igual que un separador. Solo se
+        // ofrecen si la pieza existe en el catálogo y **no está a la vista en ningún menú**; si ya se ve en otro, se arrastra.
+        $visibles = [];
+        foreach (array_keys($listas) as $m2) foreach (menu_claves($m2) as $k2 => $v2) if ($v2) $visibles[(string)$k2] = true;
+        $sumar = [];
+        foreach (['cuenta_avisos' => ['bell', 'Avisos'], 'mensajes' => ['msg', 'Mensajes']] as $k2 => [$ic2, $lb2]) if (isset($pz[$k2]) && !isset($visibles[$k2])) $sumar[$k2] = icon($ic2) . h(t($lb2));
         foreach ($listas as $m => $mn) {
             $cl = array_filter(menu_claves($m), fn($k) => isset($pz[$k]) || menu_es_sep((string)$k), ARRAY_FILTER_USE_KEY);
             echo "<h4>" . h($mn) . "</h4><ol class=\"colsel menulist\" data-grupo=\"$m\">";
             $i = 0; $n = count($cl);
             foreach ($cl as $k => $ver) echo $fila((string)$k, (bool)$ver, ++$i, $n);
             echo "</ol>";
-            echo '<p class="sepadd"><button type="button" class="link" data-sep="' . h($m) . '">' . t('Añadir separador') . '</button></p>';
+            echo '<p class="sepadd"><button type="button" class="link" data-sep="' . h($m) . '">' . t('Añadir separador') . '</button>';
+            foreach ($sumar as $k2 => $txt2) echo '<button type="button" class="link" data-pieza="' . h($k2) . '" data-menu="' . h($m) . '">' . $txt2 . '</button>';
+            echo '</p>';
             if ($m === 'usuario') echo "<small class=\"hint\">" . t('Es lo que sale al pulsar el icono de tu cuenta: en la barra de arriba o al final de la columna.') . "</small>";
         }
         echo "<small class=\"hint\">" . t('El pie de página lleva los enlaces fijos del sitio.') . "</small>";
