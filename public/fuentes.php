@@ -35,7 +35,7 @@ else { $o = fuentes_orden_guardado($pdo); if (!isset($ORDENES[$o])) $o = ''; }  
 $DIAS = ['hoy' => 1, 'semana' => 7, 'mes' => 30];
 $qo = $o !== '' ? "&amp;o=$o" : '';   // para conservar el orden en los demas enlaces
 page_header(t('Todas las fuentes'), 'fuentes');
-echo fuentes_subnav($pdo, '/fuentes', $k, false, "<a class=\"mias\" href=\"/mis-fuentes" . ($k ? "?k=$k" : '') . "\">" . t('Mis fuentes') . "</a>", [], "<a class=\"todas" . ($k === '' ? ' on' : '') . "\" href=\"/fuentes?todas=1\">" . t('Todas') . "</a>");   // «Todas» primero y «Mis fuentes» al final, todo a la izquierda (28/11/2026)
+echo fuentes_subnav($pdo, '/fuentes', $k, false, '', [], "<a class=\"todas" . ($k === '' ? ' on' : '') . "\" href=\"/fuentes?todas=1\">" . t('Todas') . "</a>");   // sin enlace a «Mis fuentes» (28/11/2026: no pinta nada aquí, esa página es la del perfil); todo a la izquierda
 // sin <h1>: page_header() ya pinta el titulo en la cabecera (salia repetido)
 echo "<p class=\"notice ayuda\" data-k=\"fuentes\">" . t('Medios, substacks y canales con RSS que puedes leer con el aspecto de Deltha. Cada noticia lleva un botón para proponerla en el radar. Pulsa «Seguir» en los que quieras, sin límite: los tendrás en «Mis fuentes».') . ($u ? '' : ' ' . t('<a href="/login">Entra</a> para elegir tus medios.'))
    . ($k !== 'agregador' ? ' ' . (fprop_puede($u) ? t('Con aura %s o más puedes proponer medios y substacks nuevos; la tuya es %s.', num_pg(lang(), cfg('source_propose_aura', 6)), num_pg(lang(), round((float)$u['aura'], 1)))
@@ -67,6 +67,9 @@ foreach ($ORDENES as $ok => $lbl) echo "<a href=\"/fuentes?$qb&amp;o=" . ($ok !=
 echo "</nav>";
 $segs = $o === 'seguidores' ? fuentes_seguidores($pdo) : [];
 $envs = isset($DIAS[$o]) ? fuentes_envios($pdo, $DIAS[$o]) : [];
+// las que ya sigue el usuario, delante en cada grupo (28/11/2026); dentro de cada parte se queda el orden elegido
+$miasIds = [];
+if ($u) foreach (array_keys($GRUPOS) as $gk) foreach (mis_medios($pdo, $u, $gk) as $mm) $miasIds[(int)$mm['source_id']] = true;
 if (fprop_puede($u)) echo "<p class=\"fprop-cta\">" . t('¿Falta alguno? <a href="%s">Propón un medio o un substack</a>.', '/proponer-fuente' . ($k ? "?k=$k" : '')) . "</p>";   // aura >= source_propose_aura
 $hallados = 0; $solo = count($kinds) === 1;
 foreach ($kinds as $kind) {
@@ -85,6 +88,12 @@ foreach ($kinds as $kind) {
     if ($o === 'seguidores') usort($lista, fn($a, $b) => ($segs[$b['source_id']] ?? 0) <=> ($segs[$a['source_id']] ?? 0));
     elseif (isset($DIAS[$o])) usort($lista, fn($a, $b) => ($envs[$b['source_id']] ?? 0) <=> ($envs[$a['source_id']] ?? 0));
     elseif ($o === 'nuevas') usort($lista, fn($a, $b) => [(string)($b['listed_at'] ?? ''), (int)$b['source_id']] <=> [(string)($a['listed_at'] ?? ''), (int)$a['source_id']]);   // sin fecha de alta (anteriores a la migra-196): detras, por orden de creacion
+    // y las que ya sigues, delante (partir la lista no reordena nada dentro de cada parte)
+    if ($miasIds) {
+        $seguidas = []; $resto = [];
+        foreach ($lista as $m) { if (isset($miasIds[(int)$m['source_id']])) $seguidas[] = $m; else $resto[] = $m; }
+        $lista = array_merge($seguidas, $resto);
+    }
     foreach ($lista as $m) {
         $descr = $kind === 'agregador' ? t('portada, populares y nuevas, solo lectura') : h((string)$m['descr'] ?: source_of($m['home']));
         if (($m['lang'] ?? '') !== '' && $m['lang'] !== lang()) $descr = "<b>" . h(strtoupper($m['lang'])) . "</b> · " . $descr;   // otro idioma: se avisa

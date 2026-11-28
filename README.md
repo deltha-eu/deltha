@@ -249,7 +249,7 @@ Cualquier registrado marca un hilo para seguimiento con la opción **«Seguir» 
 ## Caja «Últimos medios añadidos» (12/11/2026, migra-196)
 Caja nueva de la columna derecha (`side_medios_nuevos()`, clave `medios_nuevos`): los **ocho últimos medios, substacks y canales** dados de alta en el catálogo público, cada uno con su tipo y hace cuánto entró, enlazados a su página (`/fuente/slug`); «todos» lleva a `/fuentes`.
 
-13/11/2026. `/fuentes` se puede **ordenar** (`?o=`, fila «ordenar por» bajo los idiomas; conserva tipo, idioma y búsqueda): última noticia (por defecto), `seguidores` (`user_media`, `fuentes_seguidores()`), `nuevas` (`sources.listed_at`, las más recientes primero; las anteriores a la migra-196 van detrás) y `hoy` | `semana` | `mes`: las fuentes con más envíos a Deltha en 1, 7 o 30 días (`fuentes_envios()`: por el dominio de la web de la fuente contra `stories.source`; los canales de YouTube, por el vídeo contra lo que el canal tiene en `source_items`). La cifra por la que se ordena sale en negrita en cada fila.
+13/11/2026. `/fuentes` se puede **ordenar** (`?o=`, fila «ordenar por» bajo los idiomas; conserva tipo, idioma y búsqueda): última noticia (por defecto), `seguidores` (`user_media`, `fuentes_seguidores()`), `nuevas` (`sources.listed_at`, las más recientes primero; las anteriores a la migra-196 van detrás) y `hoy` | `semana` | `mes`: las fuentes con más envíos a Deltha en 1, 7 o 30 días (`fuentes_envios()`: por el dominio de la web de la fuente contra `stories.source`; los canales de YouTube, por el vídeo contra lo que el canal tiene en `source_items`). La cifra por la que se ordena sale en negrita en cada fila. Además, **las que ya sigues salen las primeras de su grupo** (28/11/2026, `mis_medios()`), partiendo la lista después de ordenarla: dentro de cada parte se queda el orden elegido. La fila de tipos ya no lleva el enlace «Mis fuentes»: esa página es la del perfil.
 
 13/11/2026. **Uso de las relacionadas** (`sql/migra-200-relacionadas-uso.sql`): `related_daily` suma por día cuántas veces se enseña la caja «Relacionadas» de un hilo y cuántas se pulsa una de sus noticias (`rel_cuenta()` en `lib/contadores.php`, con la misma huella y filtros que las lecturas). Los enlaces de la caja llevan `?rel=<hilo de origen>`: `/hilo` apunta el clic y redirige a la dirección limpia (no cuenta como página vista). Se ve en `/analitica`, «Uso de las relacionadas» (porcentaje de ayer, del mes y del año).
 - **Fecha de alta**: `sources.listed_at`, que pone `fuente_alta_marca()` al crear la fuente desde admin → Fuentes o desde moderación (alta directa y propuesta aceptada) y al publicar la que un usuario se había añadido para sí (`listed` 0 → 1). Solo la primera vez. Las fuentes anteriores a la migración no la tienen: salen detrás, por orden de creación (`source_id`), y sin «hace…».
@@ -425,7 +425,7 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   `fav-fuente` vuelven a donde estaban (`/anadir-fuente` recibe `volver`). `profile_tabs()` (`lib/render.php`)
   declara las pestañas y las pinta también en `/favoritos` y `/mi-columna` (allí sin ninguna marcada).
   Dentro de la pestaña, la fila de tipos (medios, substacks, canales, agregadores) lleva **siempre** una entrada más con
-  sesión, **«Mis comunidades»** (con su número, `fuentes_subnav(..., )`, 28/11/2026; la fila va toda a la izquierda, con «Todas» delante y el enlace de salida al final). Cada tipo muestra **solo la
+  sesión, **«Mis comunidades»** (con su número, `fuentes_subnav(..., )`, 28/11/2026; la fila va toda a la izquierda y con «Todas» delante). Cada tipo muestra **solo la
   gestión de seguir y dejar de seguir** (28/11/2026): una lista con todo el catálogo del tipo —todo por orden alfabético
   de nombre, delante las que ya sigues (29/11/2026)— y en cada fila el globo
   «Seguir» o «Siguiendo» (`form.seguir`, el mismo del catálogo). **Encima de
@@ -453,7 +453,7 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   `fav-fuente` vuelven a donde estaban (`/anadir-fuente` recibe `volver`). `profile_tabs()` (`lib/render.php`)
   declara las pestañas y las pinta también en `/favoritos` y `/mi-columna` (allí sin ninguna marcada).
   Dentro de la pestaña, la fila de tipos (medios, substacks, canales, agregadores) lleva **siempre** una entrada más con
-  sesión, **«Mis comunidades»** (con su número, `fuentes_subnav(..., )`, 28/11/2026; la fila va toda a la izquierda, con «Todas» delante y el enlace de salida al final). Cada tipo muestra **solo la
+  sesión, **«Mis comunidades»** (con su número, `fuentes_subnav(..., )`, 28/11/2026; la fila va toda a la izquierda y con «Todas» delante). Cada tipo muestra **solo la
   gestión de seguir y dejar de seguir** (28/11/2026): una lista con todo el catálogo del tipo —todo por orden alfabético
   de nombre, delante las que ya sigues (29/11/2026)— y en cada fila el globo
   «Seguir» o «Siguiendo» (`form.seguir`, el mismo del catálogo). **Encima de
