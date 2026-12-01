@@ -1,9 +1,10 @@
 <?php
-/** /reportar?id=N — reportar un comentario a los moderadores. Cualquiera puede (registrado o anonimo);
- *  un reporte por persona y comentario (registrados por user_id; anonimos por huella HMAC ip+comentario, no reversible). */
+/** /reportar?id=N — reportar un comentario a los moderadores. Solo con cuenta (27/11/2026: los anonimos, y con ellos
+ *  los rastreadores, van a /login antes de tocar la base de datos); un reporte por persona y comentario (user_id). */
 require __DIR__ . '/../lib/app.php';
 require __DIR__ . '/../lib/render.php';
 require __DIR__ . '/../lib/moderacion.php';
+if (!user()) redirect('/login');
 
 // un mensaje del Chat (?chat=N) o un comentario de un hilo (?id=N)
 $chat = (int)($_GET['chat'] ?? post('chat'));
@@ -31,10 +32,8 @@ $REASONS = report_reasons();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $reason = isset($REASONS[post('reason')]) ? post('reason') : 'otro';
     $u = user();
-    global $DDD_SECRET;
-    $fp = $u ? null : substr(hash_hmac('sha256', client_ip() . '|rep|' . ($chat ? 'chat' : '') . $id, $DDD_SECRET), 0, 16);
     try {
-        $pdo->prepare("INSERT INTO $table ($col, user_id, fp, reason) VALUES (?,?,?,?)")->execute([$id, $u ? $u['user_id'] : null, $fp, $reason]);
+        $pdo->prepare("INSERT INTO $table ($col, user_id, fp, reason) VALUES (?,?,?,?)")->execute([$id, $u['user_id'], null, $reason]);
     } catch (PDOException $e) { /* ya lo habia reportado: silencio, mismo resultado */ }
     mod_enqueue($pdo, $chat ? 'chat' : 'comment', $id, 1);   // si la IA aun no lo ha visto, pasa delante (su opinion sale en moderacion)
     redirect($back . (str_contains($back, '?') ? '&' : '?') . 'reportado=1');
