@@ -104,6 +104,10 @@ Las cajas de la columna derecha (escritorio, `lib/lateral.php`) enseñan lo mism
 - **Moderación y administración** (27/11/2026): eran dos enlaces fijos en `/perfil`; ahora son piezas del catálogo
   (`cuenta_moderacion`, que solo ve quien modera —nivel o `mod_aura`—, y `cuenta_admin`, solo el admin) y se colocan,
   reordenan u ocultan como las demás: de fábrica en el menú del icono, y de ahí a Principal o Herramientas.
+- **«Aspecto» en el menú** (01/12/2026): la pieza `cuenta_aspecto` → `/perfil?tab=aspecto` lleva directa a la pestaña de aspecto
+  del perfil (skin, tema, modos de lectura y el editor de menús). Sale en la lista del menú de usuario del editor **sin marcar**,
+  para ponerla donde se quiera (columna, barra o desplegable). El estado «activo» de estas piezas lo decide `menu_href_on()`,
+  que compara también los parámetros del enlace (si no, «Aspecto» se marcaría estando en «Mi perfil»).
 - **Piezas que no se ocultan** (27/11/2026): en el catálogo, `'fijo' => true` deja mover y reordenar la pieza pero no
   esconderla: en /mi-columna la casilla sale bloqueada y marcada, y «Guardar» la fuerza aunque llegue desmarcada (un
   checkbox `disabled` no se envía). Son las que no deben poder desaparecer: `cuenta_perfil` (en la barra el icono de la

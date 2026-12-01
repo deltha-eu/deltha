@@ -181,6 +181,19 @@ function menu_pieza_pend(string $k, bool $badge = true): string {
     return $badge ? "<i class=\"badge\" title=\"$title\">$num</i>" : " <span class=\"modpend\" title=\"$title\">($num)</span>";
 }
 
+/** ¿Ese enlace de un menú es la página que se está viendo? Compara la ruta y, si el enlace lleva parámetros (`?tab=aspecto`),
+ *  también esos, para que «Aspecto» no se marque estando en «Mi perfil» (01/12/2026). */
+function menu_href_on(string $href): bool {
+    $h = parse_url($href);
+    $ruta = rtrim((string)($h['path'] ?? '/'), '/');
+    if ($ruta === '') $ruta = '/';
+    $aqui = rtrim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
+    if ($ruta !== ($aqui === '' ? '/' : $aqui)) return false;
+    parse_str((string)($h['query'] ?? ''), $q);
+    foreach ($q as $k => $v) if ((string)($_GET[$k] ?? '') !== (string)$v) return false;
+    return true;
+}
+
 /** Enlaces de moderación, administración y salida de las skins **sin menús** (28/11/2026): antes iban en la ficha de /perfil,
  *  que ahora se queda con «ver perfil público» y «mi contenido», así que pasan al pie de la barra lateral —el único sitio
  *  que pintan las 42 skins clásicas y donde cada una ya tiene estilos—. Con menús (johnsmith) son piezas del menú de la
@@ -273,6 +286,7 @@ function menu_piezas(): array {
     // era una salida de más (28/11/2026, pedido por Ángel).
     $cuenta = [
         'cuenta_perfil'      => [t('Perfil'), 'user', '/perfil'],
+        'cuenta_aspecto'     => [t('Aspecto'), 'theme', '/perfil?tab=aspecto'],
         'cuenta_avisos'      => [t('Avisos'), 'bell', '/avisos'],
         'cuenta_moderacion'  => [t('Moderación'), 'shield', '/moderacion'],
         'cuenta_admin'       => [t('Administración'), 'shield', '/admin'],
@@ -284,11 +298,12 @@ function menu_piezas(): array {
     if (($u0['level'] ?? '') !== 'admin') unset($cuenta['cuenta_admin']);
     $fijas = ['cuenta_perfil', 'cuenta_moderacion', 'cuenta_admin', 'cuenta_salir'];   // se pueden mover, no ocultar
     foreach ($cuenta as $k => [$lbl, $ic, $href]) {
-        // moderación y administración se pueden llevar a la barra, al desplegable o al pie desde /mi-columna; «Avisos»
-        // además a la columna (28/11/2026), que es donde se pone la campana; el resto, solo al menú del icono.
+        // moderación y administración se pueden llevar a la barra, al desplegable o al pie desde /mi-columna; «Avisos» y
+        // «Aspecto» además a la columna (28/11/2026 y 01/12/2026); el resto, solo al menú del icono.
         $zonas = in_array($k, ['cuenta_moderacion', 'cuenta_admin'], true) ? ['usuario', 'cuenta', 'top', 'bottom']
-               : ($k === 'cuenta_avisos' ? ['usuario', 'top', 'rail'] : ['usuario']);
-        $p[$k] = ['tipo' => 'cuenta', 'label' => $lbl, 'grupo' => $k === 'cuenta_avisos' ? 'top' : '', 'zonas' => $zonas, 'menu' => 'usuario', 'href' => $href, 'icon' => $ic, 'fijo' => in_array($k, $fijas, true)];
+               : (in_array($k, ['cuenta_avisos', 'cuenta_aspecto'], true) ? ['usuario', 'top', 'rail'] : ['usuario']);
+        $top = in_array($k, ['cuenta_avisos', 'cuenta_aspecto'], true);   // en la columna van dentro del <nav>, como las pestañas
+        $p[$k] = ['tipo' => 'cuenta', 'label' => $lbl, 'grupo' => $top ? 'top' : '', 'zonas' => $zonas, 'menu' => 'usuario', 'href' => $href, 'icon' => $ic, 'fijo' => in_array($k, $fijas, true)];
     }
     return $p;
 }
@@ -320,8 +335,7 @@ function menu_rail_pieza(string $k, array $d, string $tab): void {
             break;
         case 'cuenta':   // enlace del menú de la cuenta puesto en la columna (avisos, 28/11/2026): como en el desplegable
             // va con grupo «top» en el catálogo, así el rail lo envuelve en su <nav> y hereda los estilos de cada skin
-            $aqui = rtrim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
-            echo "<a href=\"" . h($d['href']) . "\"" . ($aqui === rtrim($d['href'], '/') ? ' class="on"' : '') . ">" . icon($d['icon']) . "<span>" . h($d['label']) . "</span>" . menu_pieza_pend($k) . "</a>";
+            echo "<a href=\"" . h($d['href']) . "\"" . (menu_href_on($d['href']) ? ' class="on"' : '') . ">" . icon($d['icon']) . "<span>" . h($d['label']) . "</span>" . menu_pieza_pend($k) . "</a>";
             break;
     }
 }
