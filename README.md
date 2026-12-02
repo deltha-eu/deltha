@@ -495,9 +495,12 @@ quitó después) y este es el sitio donde se ve lo que publica lo que sigues.
   según lo que esté encendido), los **envíos de las comunidades** que sigues (`stories` en `DDD_COMM_PUBLIC`) y los **hilos de
   los foros** que sigues (02/12/2026: `user_forums`, los mismos de la burbuja de `/foros`, solo los foros que esa persona puede
   ver), todo mezclado. Los dibujos son los de siempre: `fuente_post()` y `story_post()` en modo `compact`.
-- **Filtros**: pestañas por tipo (`Todo`, y solo los tipos en los que sigues algo, más `Comunidades` y `Foros`) y buscador de texto
-  (título y entradilla) que conserva el tipo y el orden. **Orden**: «Último publicado» (de fábrica) o «Alfabético» por el
+- **Filtros**: pestañas por tipo (`Todo`, y solo los tipos en los que sigues algo) y buscador de texto
+  (título y entradilla) que conserva el tipo y el orden. Las tres últimas van siempre en este orden: **Comunidades · Foros ·
+  Agregadores** (02/12/2026, pedido de Ángel). **Orden**: «Último publicado» (de fábrica) o «Alfabético» por el
   titular; el alfabético lo hace MySQL (`ORDER BY titulo`, collation `_ci`, así que las tildes no mandan al final).
+- **Los hilos de foro, sin flechas**: en los foros no se vota, así que `story_post()` acepta un cuarto parámetro
+  (`$votos`) y aquí se llama con `false` para ellos; los envíos de comunidades siguen con sus flechas.
 - **Cómo se pagina sin duplicar código**: las tres partes viven en dos tablas (`source_items` y `stories`), así que se
   pagina sobre una `UNION ALL` de `(tipo, id, título, fecha)` —con el `COUNT(*)` de la misma unión y `LIMIT/OFFSET`— y
   después se piden las filas enteras de la página para pintarlas. Un envío que esté en dos comunidades que sigues sale **una

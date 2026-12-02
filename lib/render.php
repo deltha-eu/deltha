@@ -73,7 +73,9 @@ function source_link(array $s): string {
 }
 
 /** Post de timeline. $mode: full (portadas, originales) | compact (radar) */
-function story_post(PDO $pdo, array $s, string $mode = "full"): void {
+/** Un envío (o un hilo de foro) en una lista. $mode: 'full' | 'compact'. $votos = false deja fuera las flechas: en los foros
+ *  no se vota, así que en «Mi selección» los hilos van sin ellas (02/12/2026). */
+function story_post(PDO $pdo, array $s, string $mode = "full", bool $votos = true): void {
     $rev = (int)$s['revealed'] === 1 || $s['content_type'] === 'article' || ghost_over($s['sent_date']);   // los hilos de foro, sin velo (20/10/2026)
     $author = display_name(['login' => $s['login'], 'alias' => $s['author_alias'], 'user_id' => $s['user_id']], $rev);
     $aura = $s['user_id'] ? (float)($s['author_aura'] ?? cfg('aura_start', 5)) : (float)cfg('aura_anon', 5);
@@ -122,7 +124,7 @@ function story_post(PDO $pdo, array $s, string $mode = "full"): void {
     }
     echo "<div class=\"actions\">";
     echo "<a href=\"$hrefC\">" . icon('reply') . "<span>{$s['comments']}</span></a>";
-    vote_widget($s);
+    if ($votos) vote_widget($s);
     echo story_contadores($s);   // lecturas y clics al medio (migra-120)
     echo mod_edit_link($s) . own_edit_link($s);   // mods y admin: «editar» a un clic; el autor, en plazo, tambien
     echo fav_link($s);   // guardar desde el propio listado (24/11/2026, propuesta de un usuario): sin guardar, solo el icono; guardado, icono relleno y «guardado»

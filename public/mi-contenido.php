@@ -116,9 +116,11 @@ $sent = fuente_ya_enviadas($pdo, array_map(fn($i) => (string)($i['url'] ?? ''), 
 // ---- filtros y buscador (misma vista, otros parámetros): tipos como pestañas, orden como segunda fila, buscador debajo
 echo "<nav class=\"sub\">";
 echo "<a href=\"" . $url('', $o, $q) . "\"" . ($t === '' ? ' class="on"' : '') . ">" . t('Todo') . "</a>";
-foreach ($kindsMios as $k) if (isset($ETIQUETAS[$k])) echo "<a href=\"" . $url($k, $o, $q) . "\"" . ($k === $t ? ' class="on"' : '') . ">" . h($ETIQUETAS[$k]) . "</a>";
+// las tres últimas, siempre en este orden: Comunidades · Foros · Agregadores (02/12/2026)
+foreach ($kindsMios as $k) if ($k !== 'agregador' && isset($ETIQUETAS[$k])) echo "<a href=\"" . $url($k, $o, $q) . "\"" . ($k === $t ? ' class="on"' : '') . ">" . h($ETIQUETAS[$k]) . "</a>";
 if ($comIds) echo "<a href=\"" . $url('comunidad', $o, $q) . "\"" . ($t === 'comunidad' ? ' class="on"' : '') . ">" . h($ETIQUETAS['comunidad']) . "</a>";
 if ($forIds) echo "<a href=\"" . $url('foro', $o, $q) . "\"" . ($t === 'foro' ? ' class="on"' : '') . ">" . h($ETIQUETAS['foro']) . "</a>";
+if (in_array('agregador', $kindsMios, true)) echo "<a href=\"" . $url('agregador', $o, $q) . "\"" . ($t === 'agregador' ? ' class="on"' : '') . ">" . h($ETIQUETAS['agregador']) . "</a>";
 echo "</nav>";
 echo "<nav class=\"sub fecha\"><span class=\"meta\">" . t('ordenar por') . "</span>";
 echo "<a href=\"" . $url($t, 'fecha', $q) . "\"" . ($o === 'fecha' ? ' class="on"' : '') . ">" . t('Último publicado') . "</a>";
@@ -145,7 +147,7 @@ foreach ($claves as $c) {
     } else {
         $s = $stories[(int)$c['id']] ?? null;
         if (!$s) continue;
-        story_post($pdo, $s, 'compact');
+        story_post($pdo, $s, 'compact', $c['tipo'] !== 'h');   // los hilos de foro, sin flechas: en los foros no se vota
     }
     $n++;
 }
