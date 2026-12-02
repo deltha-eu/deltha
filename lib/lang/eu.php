@@ -1204,4 +1204,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Has llegado al máximo de %d envíos al día. Podrás enviar más cuando pasen 24 horas desde los primeros.' => 'Eguneko gehienezko %d bidalketetara iritsi zara. Gehiago bidali ahal izango dituzu lehenengoetatik 24 ordu igarotzean.',
 'Has llegado al máximo de %d envíos al día a la portada de Substacks. Hoy aún puedes enviar noticias de medios, hasta %d en total.' => 'Substacks azalera eguneko gehienezko %d bidalketetara iritsi zara. Gaur oraindik hedabideetako albisteak bidal ditzakezu, guztira %d arte.',
 'Has llegado al máximo de %d envíos al día a la portada de Medios. Hoy aún puedes enviar substacks, hasta %d en total.' => 'Hedabideen azalera eguneko gehienezko %d bidalketetara iritsi zara. Gaur oraindik substackak bidal ditzakezu, guztira %d arte.',
+// Tope por persona y fuente (migra-217, 02/12/2026)
+'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'Iturri beretik albiste bakarra bidal daiteke %d minutuan behin. Hurrengoa (%s) %d minutu barru bidali ahal izango duzu.',
+'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'Azken 24 orduetan %d albiste bidali dituzu iturri beretik (%s), pertsonako eta iturriko gehienekoa. Saiatu beste iturri bateko albiste batekin.',
 ];

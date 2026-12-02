@@ -11,6 +11,8 @@
  *     Las fuentes del catalogo (Mis medios / Mis substacks) estan exentas: ahi cinco al dia se queda corto y no son el problema.
  *   - send_person_per_day (15), send_person_per_day_medios (10), send_person_per_day_substacks (10): tope diario por persona
  *     (migra-214, 24/11/2026): en 24 h, 15 noticias como mucho, y de ellas no mas de 10 a Medios ni mas de 10 a Substacks.
+ *   - send_person_source_gap_min (60), send_person_source_per_day (3): tope por persona y fuente (migra-217, 02/12/2026): una misma
+ *     persona no puede repetir fuente (stories.pub_key) hasta pasados 60 minutos, ni enviar mas de 3 de esa fuente en 24 h.
  *   0 = sin tope. Todo en admin -> Config.
  */
 declare(strict_types=1);
@@ -111,6 +113,33 @@ function envio_tope_dia(PDO $pdo, ?array $u, string $anonKey, ?string $url = nul
                     ? t('Has llegado al máximo de %d envíos al día a la portada de Substacks. Hoy aún puedes enviar noticias de medios, hasta %d en total.', $maxP[$p], $maxT)
                     : t('Has llegado al máximo de %d envíos al día a la portada de Medios. Hoy aún puedes enviar substacks, hasta %d en total.', $maxP[$p], $maxT);
         }
+    } catch (Throwable $e) {}   // sin las columnas de la migra-155 no hay tope
+    return null;
+}
+
+/** Tope por persona y fuente (migra-217, 02/12/2026; pedido por Angel: «no se pueden repetir envios de la misma fuente hasta pasada
+ *  una hora y nunca mas de tres en 24», por el mismo usuario). La fuente es el publicador (stories.pub_key: dominio sin www o canal
+ *  de YouTube); en las plataformas compartidas (x.com, medium.com…) no hay clave y no se aplica. A diferencia del tope diario del
+ *  publicador, aqui no hay exencion para las fuentes del catalogo: lo que se limita es que una persona insista con el mismo medio.
+ *  Cuenta por user_id o, sin cuenta, por huella (anon_key); cuentan todos sus envios de enlaces de las ultimas 24 h, tambien los
+ *  descartados. El admin no tiene tope y los agentes no pasan por aqui. send_person_source_gap_min (60) = minutos entre dos envios
+ *  de la misma fuente; send_person_source_per_day (3) = maximo en 24 h; 0 = sin ese tope. Devuelve el error o null. */
+function envio_tope_persona_fuente(PDO $pdo, ?array $u, string $anonKey, ?string $pubKey): ?string {
+    if ($pubKey === null || (!$u && $anonKey === '')) return null;
+    if ($u && ($u['level'] ?? '') === 'admin') return null;
+    $gap = (int)cfg('send_person_source_gap_min', 60);
+    $max = (int)cfg('send_person_source_per_day', 3);
+    if ($gap <= 0 && $max <= 0) return null;
+    try {
+        $st = $pdo->prepare("SELECT COUNT(*), TIMESTAMPDIFF(SECOND, MAX(sent_date), NOW()) FROM stories WHERE " . ($u ? "user_id = ?" : "anon_key = ?")
+            . " AND pub_key = ? AND content_type = 'link' AND sent_date >= NOW() - INTERVAL 1 DAY");
+        $st->execute([$u ? (int)$u['user_id'] : $anonKey, $pubKey]);
+        [$n, $hace] = $st->fetch(PDO::FETCH_NUM);
+        $n = (int)$n;
+        if ($n < 1) return null;
+        if ($max > 0 && $n >= $max) return t('Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.', $n, h(envio_pub_nombre($pubKey)));
+        $falta = $gap * 60 - max(0, (int)$hace);
+        if ($gap > 0 && $falta > 0) return t('De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.', $gap, h(envio_pub_nombre($pubKey)), (int)ceil($falta / 60));
     } catch (Throwable $e) {}   // sin las columnas de la migra-155 no hay tope
     return null;
 }
