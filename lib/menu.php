@@ -130,7 +130,7 @@ function menu_user_rows(string $menu): ?array {
     static $l = false;
     if ($l !== false) return $l;
     $l = null;
-    if ((string)cfg('menu_nuevo', '0') !== '1') return $l;   // interruptor: apagado = como siempre
+    if ((string)cfg('menu_nuevo', '1') !== '1') return $l;   // interruptor: apagado = como siempre
     $skin = skin();
     if (!isset(DDD_SKIN_MENUS[$skin])) return $l;
     $cfg = DDD_SKIN_MENUS[$skin];

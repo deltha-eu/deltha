@@ -1135,7 +1135,7 @@ INSERT INTO config (ckey, cvalue, descr) VALUES
 ('comm_max_per_user_more', '6', 'Comunidades que puede crear quien supera comm_more_min_aura (y los moderadores)'),
 ('side_order',          'ciclo,temas,comunidades,votadas,agregadores,medios,substacks,youtube', 'Modulos de la columna derecha (escritorio), en orden; lo que no este no se pinta'),
 ('side_user_aura',      '10',   'Aura desde la que cada usuario elige y ordena las cajas de la columna derecha en /mi-columna (0 = nadie; moderadores y admin, siempre)'),
-('menu_nuevo',          '0',    'Menus personalizados (migra-218): 0 = camino de siempre (rail); 1 = reparto por skin y preferencias del usuario'),
+('menu_nuevo',          '1',    'Menus personalizados (migra-218): 1 = reparto por skin y preferencias del usuario; 0 = camino de siempre (rail)'),
 ('menu_user_aura',      '10',   'Aura desde la que cada usuario elige y ordena los menus (0 = nadie; moderadores y admin, siempre)'),
 ('portada_default',     'medios', 'Portada que ve quien entra por primera vez, sin haber elegido ninguna: medios | substacks | canales (despues manda la ultima que abrio)'),
 ('side_max',            '10',   'Cuantas cajas se pintan como mucho en la columna derecha (las N primeras del orden en vigor, de admin o del usuario); 0 = sin tope'),

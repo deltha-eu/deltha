@@ -17,8 +17,11 @@ function editor_lateral_url(string $volver, string $extra): string {
     return $volver . (str_contains($volver, '?') ? '&' : '?') . $extra;
 }
 
-/** ¿Menús personalizables (interruptor menu_nuevo) o el menú de la izquierda de migra-213? */
-function editor_lateral_menus(): bool { return (string)cfg('menu_nuevo', '0') === '1'; }
+/** ¿Menús personalizables (migra-218) o el menú de la izquierda de migra-213? Los menús propios solo existen donde la
+ *  skin declara posiciones (`DDD_SKIN_MENUS`) y el interruptor está encendido; en las demás skins se sigue editando el
+ *  menú de la izquierda de siempre. Sin esto, con el interruptor de fábrica encendido, 42 skins se quedaban sin editor
+ *  (02/12/2026). */
+function editor_lateral_menus(): bool { return (string)cfg('menu_nuevo', '1') === '1' && menu_layout() !== null; }
 
 /** Guarda las cajas de la derecha (users.side_order): w[] en el orden del DOM y on[k] las marcadas. */
 function editor_lateral_guardar_cajas(): void {

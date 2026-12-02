@@ -164,9 +164,8 @@ $okEd = (string)($_GET['ok'] ?? '');
 echo '<details class="editbox" id="columna"' . (in_array($okEd, ['1', '2'], true) ? ' open' : '') . '><summary>' . t('Barra lateral') . '</summary>';
 editor_lateral_html('/perfil?tab=aspecto', true, false, 'cajas');   // sin los ajustes de lectura: van arriba, antes de las skins
 echo '</details>';
-// los menús solo si hay dónde ponerlos: con el interruptor encendido, las skins que no declaran posiciones no los pintan
-$hayMenus = editor_lateral_menus() ? menu_layout() !== null : true;   // apagado = editor del menú de la izquierda
-if ($hayMenus && editor_lateral_puede()) {
+// los menús propios solo donde la skin declara posiciones; en las demás skins se edita el «Menú de la izquierda» de siempre
+if (editor_lateral_puede()) {
     echo '<details class="editbox" id="menus"' . (in_array($okEd, ['3', '4', '5', '6', '7'], true) ? ' open' : '') . '><summary>' . (editor_lateral_menus() ? t('Menús') : t('Menú de la izquierda')) . '</summary>';
     editor_lateral_html('/perfil?tab=aspecto', true, false, 'menus');
     echo '</details>';
