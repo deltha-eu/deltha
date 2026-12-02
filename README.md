@@ -93,7 +93,7 @@ Las cajas de la columna derecha (escritorio, `lib/lateral.php`) enseñan lo mism
 - Solo escritorio: las pestañas de arriba y el muelle del móvil no cambian. No hay tope de piezas ni orden por defecto editable en admin (el de Deltha es fijo en el código).
 - Para añadir una pieza: clave en `DDD_RAIL_ORDEN` y entrada en `rail_piezas()`.
 
-## Menús personalizables y menú superior por skin (migra-216)
+## Menús personalizables y menú superior por skin (migra-218)
 26/11/2026. Todo lo anterior sigue igual: con `config.menu_nuevo = 0` (por defecto) **o** con una skin que no declare reparto, `page_header()` llama a `rail()` como siempre y el HTML es idéntico (comprobado con snapshots de 126 páginas: 3 perfiles × 3 skins × 14 URLs).
 
 - **Catálogo**: `lib/menu.php` describe cada pieza (`menu_piezas()`) y las pestañas (`menu_tabs()`); `nav_tabs_def()`, `rail_piezas()` y la sección de menús de `/mi-columna` leen de ahí. Para añadir una pieza: entrada en `menu_piezas()` (y en `DDD_RAIL_ORDEN` si debe salir en el rail).

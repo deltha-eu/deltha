@@ -1,4 +1,4 @@
--- migra-216 (26/11/2026), rama feature/menus-personalizados: menús personalizables.
+-- migra-218 (26/11/2026, renumerada el 02/12/2026: main ya tenia la 216 y la 217), rama feature/menus-personalizados: menus personalizables.
 --  · user_menu: qué piezas tiene cada menú lógico (principal | herramientas | pie) y en qué orden, por usuario.
 --    Sin filas = lo que salga de rail_order (migra-213) o del orden de Deltha.
 --  · users.menu_lugar: en qué ubicación va cada menú ('principal=top,herramientas=cuenta,pie=footer').
@@ -19,9 +19,9 @@ CREATE TABLE IF NOT EXISTS user_menu (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET @ya = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'menu_lugar');
-SET @sql = IF(@ya = 0, "ALTER TABLE users ADD COLUMN menu_lugar VARCHAR(160) COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'reparto de menus elegido por el usuario: principal=top,herramientas=cuenta,pie=footer (migra-216); NULL = el de la skin' AFTER rail_order", "SELECT 'users.menu_lugar ya presente'");
+SET @sql = IF(@ya = 0, "ALTER TABLE users ADD COLUMN menu_lugar VARCHAR(160) COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'reparto de menus elegido por el usuario: principal=top,herramientas=cuenta,pie=footer (migra-218); NULL = el de la skin' AFTER rail_order", "SELECT 'users.menu_lugar ya presente'");
 PREPARE st FROM @sql; EXECUTE st; DEALLOCATE PREPARE st;
 
 INSERT IGNORE INTO config (ckey, cvalue, descr) VALUES
-('menu_nuevo',      '0',  'Menus personalizados (migra-216): 0 = camino de siempre (rail); 1 = reparto por skin y preferencias del usuario'),
+('menu_nuevo',      '0',  'Menus personalizados (migra-218): 0 = camino de siempre (rail); 1 = reparto por skin y preferencias del usuario'),
 ('menu_user_aura',  '10', 'Aura desde la que cada usuario elige y ordena los menus (0 = nadie; moderadores y admin, siempre)');

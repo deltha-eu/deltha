@@ -1,6 +1,6 @@
 <?php
 /** /mi-columna — «Barra lateral y menús» como página propia (migra-179, 06/11/2026): cajas de la columna derecha (users.side_order),
- *  menús personalizables (user_menu, migra-216) y menú de la izquierda (users.rail_order, migra-213). El editor vive en
+ *  menús personalizables (user_menu, migra-218) y menú de la izquierda (users.rail_order, migra-213). El editor vive en
  *  lib/editor-lateral.php desde el 27/11/2026, porque la pestaña «Aspecto» del perfil lo enseña dentro de un desplegable; esta
  *  página se queda para los enlaces de siempre y para quien prefiera la dirección suelta. */
 require __DIR__ . '/../lib/app.php';

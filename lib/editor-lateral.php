@@ -1,7 +1,7 @@
 <?php
 /** lib/editor-lateral.php — el editor de «Barra lateral y menús», sacado de /mi-columna para poder enseñarlo también dentro de
  *  la pestaña «Aspecto» del perfil (27/11/2026) sin cargar otra página. Guarda en users.side_order (cajas de la derecha),
- *  en user_menu (piezas de los menús, migra-216) y en users.rail_order (menú de la izquierda, migra-213). Lo usan /mi-columna
+ *  en user_menu (piezas de los menús, migra-218) y en users.rail_order (menú de la izquierda, migra-213). Lo usan /mi-columna
  *  (la página propia sigue existiendo, con un formulario por bloque) y /perfil?tab=aspecto (los campos van dentro del único
  *  formulario de la pestaña: allí no se pintan formularios ni botones de guardar, solo los campos).
  *  $volver = a dónde vuelven los POST, con ?ok=N y su ancla: '/mi-columna' o '/perfil?tab=aspecto'. */
@@ -320,7 +320,7 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
     }   // ---- fin de la columna derecha ----
 
     if (!$puede) return;   // los menús solo se tocan si se pueden personalizar (en el perfil van en su propio desplegable)
-    // ---- menús personalizables (migra-216) o, si el interruptor está apagado, el menú de la izquierda de migra-213.
+    // ---- menús personalizables (migra-218) o, si el interruptor está apagado, el menú de la izquierda de migra-213.
     // Con el interruptor encendido pero una skin sin posiciones para los menús no hay nada que colocar: no se pinta (27/11/2026).
     $menuNuevo = editor_lateral_menus();
     if ($menuNuevo && menu_layout() === null) return;

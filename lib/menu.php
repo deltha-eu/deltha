@@ -51,7 +51,7 @@ function menu_lugar_pref(): array {
         $st = $GLOBALS['pdo']->prepare("SELECT menu_lugar FROM users WHERE user_id = ?");
         $st->execute([(int)$u['user_id']]);
         $v = (string)$st->fetchColumn();
-    } catch (Throwable $e) { return $p; }   // migra-216 sin aplicar
+    } catch (Throwable $e) { return $p; }   // migra-218 sin aplicar
     foreach (explode(',', $v) as $x) {
         [$m, $z] = array_pad(explode('=', trim($x), 2), 2, '');
         if ($m !== '' && $z !== '') $p[$m] = $z;
@@ -119,7 +119,7 @@ function menu_user_rows(string $menu): ?array {
         $st = $GLOBALS['pdo']->prepare("SELECT clave, visible FROM user_menu WHERE user_id = ? AND menu = ? ORDER BY orden, clave");
         $st->execute([(int)$u['user_id'], $menu]);
         $rows = $st->fetchAll();
-    } catch (Throwable $e) { return null; }   // migra-216 sin aplicar
+    } catch (Throwable $e) { return null; }   // migra-218 sin aplicar
     if (!$rows) return null;
     $out = [];
     foreach ($rows as $r) $out[(string)$r['clave']] = (int)$r['visible'] === 1;

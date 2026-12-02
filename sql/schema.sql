@@ -951,7 +951,7 @@ CREATE TABLE `users` (
   `fuentes_orden` varchar(12) NOT NULL DEFAULT '' COMMENT 'ultimo orden elegido en /fuentes; vacio = ultima noticia (migra-207)',
   `side_order` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'cajas de la columna derecha elegidas por el usuario, en orden (migra-179); NULL = las de config.side_order',
   `rail_order` varchar(400) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'menu de la izquierda elegido por el usuario: claves en orden, con - delante las ocultas (migra-213); NULL = el de Deltha',
-  `menu_lugar` varchar(160) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'reparto de menus elegido por el usuario: principal=top,herramientas=cuenta,pie=footer (migra-216); NULL = el de la skin',
+  `menu_lugar` varchar(160) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'reparto de menus elegido por el usuario: principal=top,herramientas=cuenta,pie=footer (migra-218); NULL = el de la skin',
   `help_hidden` varchar(1500) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT 'avisos de ayuda cerrados (migra-181): claves separadas por comas; * = todos apagados',
   `aura` decimal(6,3) NOT NULL DEFAULT '5.000',
   `aura_suelo` decimal(8,3) NOT NULL DEFAULT '0.000',
@@ -966,7 +966,7 @@ CREATE TABLE `users` (
   KEY `ix_last_seen` (`last_seen`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Menús personalizables (migra-216)
+-- Menús personalizables (migra-218)
 CREATE TABLE `user_menu` (
   `user_id` int unsigned NOT NULL,
   `menu` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'principal | herramientas | pie',
@@ -1135,7 +1135,7 @@ INSERT INTO config (ckey, cvalue, descr) VALUES
 ('comm_max_per_user_more', '6', 'Comunidades que puede crear quien supera comm_more_min_aura (y los moderadores)'),
 ('side_order',          'ciclo,temas,comunidades,votadas,agregadores,medios,substacks,youtube', 'Modulos de la columna derecha (escritorio), en orden; lo que no este no se pinta'),
 ('side_user_aura',      '10',   'Aura desde la que cada usuario elige y ordena las cajas de la columna derecha en /mi-columna (0 = nadie; moderadores y admin, siempre)'),
-('menu_nuevo',          '0',    'Menus personalizados (migra-216): 0 = camino de siempre (rail); 1 = reparto por skin y preferencias del usuario'),
+('menu_nuevo',          '0',    'Menus personalizados (migra-218): 0 = camino de siempre (rail); 1 = reparto por skin y preferencias del usuario'),
 ('menu_user_aura',      '10',   'Aura desde la que cada usuario elige y ordena los menus (0 = nadie; moderadores y admin, siempre)'),
 ('portada_default',     'medios', 'Portada que ve quien entra por primera vez, sin haber elegido ninguna: medios | substacks | canales (despues manda la ultima que abrio)'),
 ('side_max',            '10',   'Cuantas cajas se pintan como mucho en la columna derecha (las N primeras del orden en vigor, de admin o del usuario); 0 = sin tope'),
