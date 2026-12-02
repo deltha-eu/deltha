@@ -1271,4 +1271,10 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 // Tope por persona y fuente (migra-217, 02/12/2026)
 'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'Iturri beretik albiste bakarra bidal daiteke %d minutuan behin. Hurrengoa (%s) %d minutu barru bidali ahal izango duzu.',
 'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'Azken 24 orduetan %d albiste bidali dituzu iturri beretik (%s), pertsonako eta iturriko gehienekoa. Saiatu beste iturri bateko albiste batekin.',
+// Foros: lista con pestañas, «Mis foros» y «Todos los foros» (02/12/2026)
+'Mis foros' => 'Nire foroak',
+'Todos los foros' => 'Foro guztiak',
+'%d hilos' => '%d hari',
+'Todavía no sigues ningún foro: pulsa «Seguir» en los que te interesen de <a href="/foros?v=todos">Todos los foros</a>.' => 'Oraindik ez duzu fororik jarraitzen: sakatu «Jarraitu» interesatzen zaizkizunei hemen: <a href="/foros?v=todos">Foro guztiak</a>.',
+'Todavía no hay foros.' => 'Oraindik ez dago fororik.',
 ];

@@ -1271,4 +1271,10 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 // Tope por persona y fuente (migra-217, 02/12/2026)
 'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'Dalla stessa fonte si può inviare una sola notizia ogni %d minuti. Potrai inviarne un\'altra da %s tra %d min.',
 'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'Hai già inviato %d notizie da %s nelle ultime 24 ore, il massimo per persona e fonte. Prova con un\'altra fonte.',
+// Foros: lista con pestañas, «Mis foros» y «Todos los foros» (02/12/2026)
+'Mis foros' => 'I miei forum',
+'Todos los foros' => 'Tutti i forum',
+'%d hilos' => '%d discussioni',
+'Todavía no sigues ningún foro: pulsa «Seguir» en los que te interesen de <a href="/foros?v=todos">Todos los foros</a>.' => 'Non segui ancora nessun forum: premi «Segui» su quelli che ti interessano in <a href="/foros?v=todos">Tutti i forum</a>.',
+'Todavía no hay foros.' => 'Non ci sono ancora forum.',
 ];

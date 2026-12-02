@@ -1321,4 +1321,10 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
 // Tope por persona y fuente (migra-217, 02/12/2026)
 'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'On ne peut envoyer qu\'un article d\'une même source toutes les %d minutes. Vous pourrez en envoyer un autre de %s dans %d min.',
 'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'Vous avez déjà envoyé %d articles de %s au cours des dernières 24 heures, le maximum par personne et par source. Essayez avec une autre source.',
+// Foros: lista con pestañas, «Mis foros» y «Todos los foros» (02/12/2026)
+'Mis foros' => 'Mes forums',
+'Todos los foros' => 'Tous les forums',
+'%d hilos' => '%d fils',
+'Todavía no sigues ningún foro: pulsa «Seguir» en los que te interesen de <a href="/foros?v=todos">Todos los foros</a>.' => 'Vous ne suivez encore aucun forum : appuyez sur « Suivre » sur ceux qui vous intéressent dans <a href="/foros?v=todos">Tous les forums</a>.',
+'Todavía no hay foros.' => 'Il n\\\'y a pas encore de forums.',
 ];

@@ -1322,4 +1322,10 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 // Tope por persona y fuente (migra-217, 02/12/2026)
 'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'Only one story from the same source can be submitted every %d minutes. You can submit another from %s in %d min.',
 'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'You have already submitted %d stories from %s in the last 24 hours, the maximum per person and source. Try one from another source.',
+// Foros: lista con pestañas, «Mis foros» y «Todos los foros» (02/12/2026)
+'Mis foros' => 'My forums',
+'Todos los foros' => 'All forums',
+'%d hilos' => '%d threads',
+'Todavía no sigues ningún foro: pulsa «Seguir» en los que te interesen de <a href="/foros?v=todos">Todos los foros</a>.' => 'You are not following any forum yet: press “Follow” on the ones you like in <a href="/foros?v=todos">All forums</a>.',
+'Todavía no hay foros.' => 'There are no forums yet.',
 ];

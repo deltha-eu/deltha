@@ -1271,4 +1271,10 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 // Tope por persona y fuente (migra-217, 02/12/2026)
 'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'Von derselben Quelle kann nur alle %d Minuten eine Nachricht eingesendet werden. Die nächste (%s) ist in %d Min. möglich.',
 'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'Du hast in den letzten 24 Stunden bereits %d Nachrichten aus derselben Quelle (%s) eingesendet, das Maximum pro Person und Quelle. Versuch es mit einer anderen Quelle.',
+// Foros: lista con pestañas, «Mis foros» y «Todos los foros» (02/12/2026)
+'Mis foros' => 'Meine Foren',
+'Todos los foros' => 'Alle Foren',
+'%d hilos' => '%d Threads',
+'Todavía no sigues ningún foro: pulsa «Seguir» en los que te interesen de <a href="/foros?v=todos">Todos los foros</a>.' => 'Du folgst noch keinem Forum: drücke „Folgen“ bei denen unter <a href="/foros?v=todos">Alle Foren</a>, die dich interessieren.',
+'Todavía no hay foros.' => 'Es gibt noch keine Foren.',
 ];

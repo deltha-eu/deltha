@@ -1291,4 +1291,10 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 // Tope por persona y fuente (migra-217, 02/12/2026)
 'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'Aynı kaynaktan %d dakikada yalnızca bir haber gönderilebilir. Bir sonrakini (%s) %d dakika sonra gönderebilirsin.',
 'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'Son 24 saatte aynı kaynaktan %d haber gönderdin (%s); kişi ve kaynak başına sınır bu. Başka bir kaynaktan bir haber dene.',
+// Foros: lista con pestañas, «Mis foros» y «Todos los foros» (02/12/2026)
+'Mis foros' => 'Forumlarım',
+'Todos los foros' => 'Tüm forumlar',
+'%d hilos' => '%d konu',
+'Todavía no sigues ningún foro: pulsa «Seguir» en los que te interesen de <a href="/foros?v=todos">Todos los foros</a>.' => 'Henüz hiçbir forumu takip etmiyorsun: ilgilendiklerinde <a href="/foros?v=todos">Tüm forumlar</a> listesinde «Takip et» düğmesine bas.',
+'Todavía no hay foros.' => 'Henüz forum yok.',
 ];

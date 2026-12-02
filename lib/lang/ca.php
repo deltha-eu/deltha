@@ -1271,4 +1271,10 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 // Tope por persona y fuente (migra-217, 02/12/2026)
 'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'D\'una mateixa font només es pot enviar una notícia cada %d minuts. En podràs enviar una altra de %s d\'aquí a %d min.',
 'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'Ja has enviat %d notícies de %s en les últimes 24 hores, el màxim per persona i font. Prova amb una d\'una altra font.',
+// Foros: lista con pestañas, «Mis foros» y «Todos los foros» (02/12/2026)
+'Mis foros' => 'Els meus fòrums',
+'Todos los foros' => 'Tots els fòrums',
+'%d hilos' => '%d fils',
+'Todavía no sigues ningún foro: pulsa «Seguir» en los que te interesen de <a href="/foros?v=todos">Todos los foros</a>.' => 'Encara no segueixes cap fòrum: prem «Segueix» als que t\\\'interessin de <a href="/foros?v=todos">Tots els fòrums</a>.',
+'Todavía no hay foros.' => 'Encara no hi ha fòrums.',
 ];
