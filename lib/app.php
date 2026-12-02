@@ -1489,30 +1489,6 @@ function hilos_primer_nuevo(PDO $pdo, array $sids): array {
     } catch (Throwable $e) {}   // sin migra-170
     return $out;
 }
-/** A donde lleva «Foros» en el menu cuando hay hilos sin leer (18/11/2026; antes siempre a /foros, el primer foro, tuviera o no lo nuevo):
- *  con un solo hilo sin leer, a su primer mensaje nuevo; con varios, al foro que los tiene (el primero por orden de pestañas), donde
- *  cada hilo sin leer enlaza a su primer mensaje nuevo. Sin nada pendiente, null. Se guarda en la misma cache de sesion que el recuento. */
-function foros_sin_leer_href(): ?string {
-    global $pdo;
-    $m = foros_sin_leer();
-    if (!$m || !($u = user())) return null;
-    $c = $_SESSION['ddd_foros_nl'] ?? [];
-    if (array_key_exists('ir', $c)) return $c['ir'];
-    $ir = null;
-    foreach (foros() as $f) if (!empty($m[(int)$f['forum_id']])) { $ir = foro_url($f); break; }
-    if (array_sum($m) === 1) {
-        try {
-            $st = $pdo->prepare("SELECT s.story_id FROM stories s JOIN user_forums uf ON uf.forum_id = s.forum_id AND uf.user_id = ?"
-                . " LEFT JOIN story_reads r ON r.story_id = s.story_id AND r.user_id = ?"
-                . " WHERE s.content_type = 'article' AND s.status IN ('nuevas','destacadas') AND s.last_activity > uf.created"
-                . " AND (r.read_at IS NULL OR s.last_activity > r.read_at)" . foros_reads_sql() . stories_mylang_sql() . foros_cerrados_sql() . " LIMIT 1");
-            $st->execute([$u['user_id'], $u['user_id']]);
-            if ($sid = (int)$st->fetchColumn()) { $cid = hilos_primer_nuevo($pdo, [$sid])[$sid] ?? 0; $ir = "/hilo/$sid" . ($cid ? "#c$cid" : ''); }
-        } catch (Throwable $e) {}
-    }
-    if (isset($_SESSION['ddd_foros_nl'])) $_SESSION['ddd_foros_nl']['ir'] = $ir;
-    return $ir;
-}
 /** Apunta que el usuario actual acaba de leer un hilo de foro (al pintar /hilo/N). */
 function story_read_mark(PDO $pdo, array $s): void {
     $u = user(); if (!$u || ($s['content_type'] ?? '') !== 'article') return;
@@ -2094,7 +2070,8 @@ function nav_tab_a(string $k, array $def, string $tab): string {
     if ($href === null) return "<span class=\"soon\" title=\"" . t('pronto') . "\">" . icon($ic) . "<span>" . h($label) . "</span></span>";
     $n = $k === 'mensajes' ? unread_msgs() : ($k === 'foros' ? foros_sin_leer_total() : 0);   // Foros: hilos sin leer en los foros seguidos (migra-170)
     $badge = $n > 0 ? "<i class=\"badge\" title=\"" . ($k === 'foros' ? h(t('%d hilos sin leer', $n)) : '') . "\">" . ($n > 99 ? '99+' : $n) . "</i>" : '';
-    if ($k === 'foros' && $n > 0 && ($ir = foros_sin_leer_href())) $href = $ir;   // con algo sin leer, «Foros» lleva a lo nuevo (18/11/2026)
+    // «Foros» lleva siempre a /foros, la lista (02/12/2026): antes, con algo sin leer, saltaba al foro (o al hilo) que lo tenía
+    return "<a href=\"" . h($href) . "\"" . ($k === $tab ? ' class="on"' : '') . ">" . icon($ic) . "<span>" . h($label) . "</span>" . $badge . "</a>";   // la burbuja, detras del rotulo (en el rail queda a la derecha y el rotulo alineado)
     return "<a href=\"" . h($href) . "\"" . ($k === $tab ? ' class="on"' : '') . ">" . icon($ic) . "<span>" . h($label) . "</span>" . $badge . "</a>";   // la burbuja, detras del rotulo (en el rail queda a la derecha y el rotulo alineado)
 }
 function nav_tabs(string $tab, string $cls): void {
