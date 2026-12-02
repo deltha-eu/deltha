@@ -1424,15 +1424,6 @@ function foro(string $slug): ?array { return foros(true)[$slug] ?? null; }
 /** El foro de un envio (por stories.forum_id); null para los enlaces y los originales anteriores a la migracion. */
 function foro_de(array $s): ?array { $id = (int)($s['forum_id'] ?? 0); if (!$id) return null; foreach (foros(true) as $f) if ((int)$f['forum_id'] === $id) return $f; return null; }
 function foro_url(array $f): string { return '/foros?f=' . rawurlencode((string)$f['slug']); }
-/** Pestaña de /foros que se abre sin ?v= : la última usada (cookie ddd_fv); sin cookie, «mios» si sigue alguno y si no «todos».
- *  Sin sesión siempre «todos» (no hay foros seguidos) y no se escribe cookie. La lista de hilos de cada foro sigue en /foros?f=slug. */
-function foros_vista(): string {
-    $v = (string)($_GET['v'] ?? '');
-    if (!in_array($v, ['mios', 'todos'], true)) { $v = (string)($_COOKIE['ddd_fv'] ?? ''); if (!in_array($v, ['mios', 'todos'], true)) $v = foros_seguidos() ? 'mios' : 'todos'; }
-    if (!user()) return 'todos';
-    if (($_COOKIE['ddd_fv'] ?? '') !== $v && !headers_sent()) pref_cookie('ddd_fv', $v);
-    return $v;
-}
 
 /* ---- seguir foros e hilos sin leer (migra-170, 25/10/2026) ----------------------------------------------------------------
  * user_forums: foros que sigue cada persona (Deltha por defecto). story_reads: ultima lectura de cada hilo. Un hilo cuenta como
