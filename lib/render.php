@@ -193,7 +193,7 @@ function comment_block(array $c, bool $has_next = false, ?array $parent = null, 
     if ($can_reply && !$del) $acts[] = "<a href=\"/hilo/{$c['story_id']}?" . (($hv = (string)($GLOBALS['DDD_HILO_V'] ?? '')) !== '' ? "v=$hv&amp;" : '') . "r={$c['comment_id']}#responder\">" . icon('reply') . "<span>" . t('Responder') . "</span></a>";
     if (!$del && !is_mod() && can_edit_own_comment($c)) $acts[] = "<a class=\"modlink\" href=\"/editar-comentario?id={$c['comment_id']}\" title=\"" . t('puedes corregirlo durante %d min', (int)cfg('comment_edit_minutes', 10)) . "\">" . t('editar') . "</a>";
     if (!$del) $acts[] = "<a class=\"share\" href=\"" . h(abs_url("/hilo/{$c['story_id']}#c{$c['comment_id']}")) . "\" data-share data-copied=\"" . h(t('enlace copiado')) . "\" title=\"" . h(t('copiar el enlace a este comentario')) . "\">" . icon('share') . "<span>" . t('compartir') . "</span></a>";   // enlace directo al comentario (02/11/2026): con JS copia o abre el menu nativo
-    if (!$del) $acts[] = "<a class=\"replink\" href=\"/reportar?id={$c['comment_id']}\" title=\"" . t('avisar a los moderadores') . "\">" . t('reportar') . "</a>";
+    if (!$del && user()) $acts[] = "<a class=\"replink\" href=\"/reportar?id={$c['comment_id']}\" rel=\"nofollow\" title=\"" . t('avisar a los moderadores') . "\">" . t('reportar') . "</a>";
     if (!$del && ($gl = ghost_link((int)($c['user_id'] ?? 0), $c['login'] ?? null, shown($c, $revealed))) !== '') $acts[] = $gl;   // solo con el nombre ya revelado
     if (is_mod() && !$del) $acts[] = "<a class=\"modlink\" href=\"/editar-comentario?id={$c['comment_id']}\">" . t('editar · eliminar') . "</a>";
     if ($acts || !$del) {

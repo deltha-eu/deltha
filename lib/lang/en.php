@@ -179,6 +179,8 @@ return [
 'Esto es todo lo que hay ahora.' => 'That is all there is for now.',
 'Flujo — fotos al lado, más noticias en pantalla' => 'Flow — photos on the side, more stories per screen',
 'Foto' => 'Photo',
+'Foto %d de %d' => 'Photo %d of %d',
+'Elige la foto' => 'Choose the photo',
 'Gracias: el comentario queda avisado a los moderadores.' => 'Thanks: the comment has been flagged to the moderators.',
 'Guardado.' => 'Saved.',
 'hace %d d' => '%dd ago',
@@ -1190,7 +1192,7 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Clics que llevan a un medio, un substack o un canal, divididos entre los visitantes del mismo periodo: cuánto se pulsa además de mirar titulares.' => 'Clicks that lead to a media outlet, a Substack or a channel, divided by the visitors in the same period: how much people click through rather than just scan headlines.',
 'Uso de las relacionadas' => 'Use of related stories',
 '%s clics de %s veces mostradas' => '%s clicks out of %s times shown',
-'De las veces que se enseña la caja «Relacionadas» bajo un envío, en cuántas se pulsa una de sus noticias. Se mide desde el 13/11/2026.' => 'Of the times the “Related” box is shown under a submission, how often one of its stories is clicked. Measured since 13/11/2026.',
+'De las veces que se enseña la caja «Relacionadas» bajo un envío, en cuántas se pulsa alguna de sus noticias: una caja con dos noticias pulsadas cuenta una vez. Se mide desde el 27/11/2026.' => 'Of the times the “Related” box is shown under a submission, how often one of its stories is clicked: a box with two clicked stories counts once. Measured since 27/11/2026.',
 'Con más de %s de aura verás aquí la analítica completa: cualquier rango de fechas con páginas, procedencia, países y dispositivos.' => 'With an aura above %s you will see the full analytics here: any date range with pages, referrers, countries and devices.',
 'Con aura %s o más verás también lo que se está leyendo ahora y el día de hoy.' => 'With an aura of %s or more you will also see what is being read right now and today’s figures.',
 'Ver la analítica completa' => 'See the full analytics',
@@ -1317,4 +1319,7 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
   'Mis propuestas' => 'My suggestions',
   'Todavía no has propuesto ninguna fuente.' => 'You have not suggested any source yet.',
   'Ver mis propuestas' => 'See my suggestions',
+// Tope por persona y fuente (migra-217, 02/12/2026)
+'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'Only one story from the same source can be submitted every %d minutes. You can submit another from %s in %d min.',
+'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'You have already submitted %d stories from %s in the last 24 hours, the maximum per person and source. Try one from another source.',
 ];

@@ -179,6 +179,8 @@ return [
 'Esto es todo lo que hay ahora.' => 'Hau da oraingoz dagoen guztia.',
 'Flujo — fotos al lado, más noticias en pantalla' => 'Fluxua — argazkiak alboan, albiste gehiago pantailan',
 'Foto' => 'Argazkia',
+'Foto %d de %d' => '%2$d argazkitik %1$d',
+'Elige la foto' => 'Aukeratu argazkia',
 'Gracias: el comentario queda avisado a los moderadores.' => 'Eskerrik asko: iruzkina moderatzaileei jakinarazi zaie.',
 'Guardado.' => 'Gordeta.',
 'hace %d d' => 'duela %d e',
@@ -1135,7 +1137,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Clics que llevan a un medio, un substack o un canal, divididos entre los visitantes del mismo periodo: cuánto se pulsa además de mirar titulares.' => 'Hedabide, substack edo kanal batera daramaten klikak, aldi bereko bisitarien artean zatituta: titularrak begiratzeaz gain zenbat sakatzen den.',
 'Uso de las relacionadas' => 'Erlazionatuen erabilera',
 '%s clics de %s veces mostradas' => '%s klik, %s aldiz erakutsita',
-'De las veces que se enseña la caja «Relacionadas» bajo un envío, en cuántas se pulsa una de sus noticias. Se mide desde el 13/11/2026.' => 'Bidalketa baten azpian «Erlazionatuak» kutxa erakusten den aldietatik, zenbatetan sakatzen den bertako albisteren bat. 2026/11/13tik neurtzen da.',
+'De las veces que se enseña la caja «Relacionadas» bajo un envío, en cuántas se pulsa alguna de sus noticias: una caja con dos noticias pulsadas cuenta una vez. Se mide desde el 27/11/2026.' => 'Bidalketa baten azpian «Erlazionatuak» kutxa erakusten den aldietatik, zenbatetan sakatzen den bertako albisteren bat: bi albiste sakatu dituen kutxak behin balio du. 2026/11/27tik neurtzen da.',
 'Con más de %s de aura verás aquí la analítica completa: cualquier rango de fechas con páginas, procedencia, países y dispositivos.' => '%s baino aura handiagoarekin analitika osoa ikusiko duzu hemen: edozein data-tarte, orriekin, jatorriarekin, herrialdeekin eta gailuekin.',
 'Con aura %s o más verás también lo que se está leyendo ahora y el día de hoy.' => '%s edo gehiagoko aurarekin, orain irakurtzen ari dena eta gaurko eguna ere ikusiko dituzu.',
 'Ver la analítica completa' => 'Ikusi analitika osoa',
@@ -1266,4 +1268,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
   'Mis propuestas' => 'Nire proposamenak',
   'Todavía no has propuesto ninguna fuente.' => 'Oraindik ez duzu iturririk proposatu.',
   'Ver mis propuestas' => 'Ikusi nire proposamenak',
+// Tope por persona y fuente (migra-217, 02/12/2026)
+'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'Iturri beretik albiste bakarra bidal daiteke %d minutuan behin. Hurrengoa (%s) %d minutu barru bidali ahal izango duzu.',
+'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'Azken 24 orduetan %d albiste bidali dituzu iturri beretik (%s), pertsonako eta iturriko gehienekoa. Saiatu beste iturri bateko albiste batekin.',
 ];

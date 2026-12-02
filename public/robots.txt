@@ -42,6 +42,7 @@ Disallow: /votar
 Disallow: /ir
 Disallow: /comentar
 Disallow: /enviar
+Disallow: /reportar
 Disallow: /salir
 Disallow: /delta/clave.php
 Disallow: /activar

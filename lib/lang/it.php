@@ -179,6 +179,8 @@ return [
 'Esto es todo lo que hay ahora.' => 'Questo è tutto quello che c\'è per ora.',
 'Flujo — fotos al lado, más noticias en pantalla' => 'Flusso — foto a lato, più notizie sullo schermo',
 'Foto' => 'Foto',
+'Foto %d de %d' => 'Foto %d di %d',
+'Elige la foto' => 'Scegli la foto',
 'Gracias: el comentario queda avisado a los moderadores.' => 'Grazie: il commento è stato segnalato ai moderatori.',
 'Guardado.' => 'Salvato.',
 'hace %d d' => '%d g fa',
@@ -1136,7 +1138,7 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'Clics que llevan a un medio, un substack o un canal, divididos entre los visitantes del mismo periodo: cuánto se pulsa además de mirar titulares.' => 'Clic che portano a una testata, un substack o un canale, divisi per i visitatori dello stesso periodo: quanto si clicca oltre a guardare i titoli.',
 'Uso de las relacionadas' => 'Uso delle correlate',
 '%s clics de %s veces mostradas' => '%s clic su %s volte mostrate',
-'De las veces que se enseña la caja «Relacionadas» bajo un envío, en cuántas se pulsa una de sus noticias. Se mide desde el 13/11/2026.' => 'Delle volte in cui il riquadro «Correlate» viene mostrato sotto un invio, in quante si clicca su una delle sue notizie. Si misura dal 13/11/2026.',
+'De las veces que se enseña la caja «Relacionadas» bajo un envío, en cuántas se pulsa alguna de sus noticias: una caja con dos noticias pulsadas cuenta una vez. Se mide desde el 27/11/2026.' => 'Delle volte in cui il riquadro «Correlate» viene mostrato sotto un invio, in quante si clicca su una delle sue notizie: un riquadro con due notizie cliccate conta una volta. Si misura dal 27/11/2026.',
 'Con más de %s de aura verás aquí la analítica completa: cualquier rango de fechas con páginas, procedencia, países y dispositivos.' => 'Con più di %s di aura vedrai qui l’analitica completa: qualsiasi intervallo di date con pagine, provenienza, paesi e dispositivi.',
 'Con aura %s o más verás también lo que se está leyendo ahora y el día de hoy.' => 'Con aura %s o più vedrai anche che cosa si sta leggendo adesso e la giornata di oggi.',
 'Ver la analítica completa' => 'Vedi l’analitica completa',
@@ -1266,4 +1268,7 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
   'Mis propuestas' => 'Le mie proposte',
   'Todavía no has propuesto ninguna fuente.' => 'Non hai ancora proposto nessuna fonte.',
   'Ver mis propuestas' => 'Vedi le mie proposte',
+// Tope por persona y fuente (migra-217, 02/12/2026)
+'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'Dalla stessa fonte si può inviare una sola notizia ogni %d minuti. Potrai inviarne un\'altra da %s tra %d min.',
+'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'Hai già inviato %d notizie da %s nelle ultime 24 ore, il massimo per persona e fonte. Prova con un\'altra fonte.',
 ];

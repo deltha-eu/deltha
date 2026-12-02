@@ -179,6 +179,8 @@ return [
 'Esto es todo lo que hay ahora.' => 'Isto é todo o que hai agora.',
 'Flujo — fotos al lado, más noticias en pantalla' => 'Fluxo — fotos ao lado, máis noticias en pantalla',
 'Foto' => 'Foto',
+'Foto %d de %d' => 'Foto %d de %d',
+'Elige la foto' => 'Escolle a foto',
 'Gracias: el comentario queda avisado a los moderadores.' => 'Grazas: o comentario queda avisado aos moderadores.',
 'Guardado.' => 'Gardado.',
 'hace %d d' => 'hai %d d',
@@ -1135,7 +1137,7 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'Clics que llevan a un medio, un substack o un canal, divididos entre los visitantes del mismo periodo: cuánto se pulsa además de mirar titulares.' => 'Clics que levan a un medio, un substack ou unha canle, divididos entre os visitantes do mesmo período: canto se preme ademais de mirar titulares.',
 'Uso de las relacionadas' => 'Uso das relacionadas',
 '%s clics de %s veces mostradas' => '%s clics de %s veces mostradas',
-'De las veces que se enseña la caja «Relacionadas» bajo un envío, en cuántas se pulsa una de sus noticias. Se mide desde el 13/11/2026.' => 'Das veces que se amosa a caixa «Relacionadas» baixo un envío, en cantas se preme unha das súas noticias. Mídese desde o 13/11/2026.',
+'De las veces que se enseña la caja «Relacionadas» bajo un envío, en cuántas se pulsa alguna de sus noticias: una caja con dos noticias pulsadas cuenta una vez. Se mide desde el 27/11/2026.' => 'Das veces que se amosa a caixa «Relacionadas» baixo un envío, en cantas se preme algunha das súas noticias: unha caixa con dúas noticias premidas conta unha vez. Mídese desde o 27/11/2026.',
 'Con más de %s de aura verás aquí la analítica completa: cualquier rango de fechas con páginas, procedencia, países y dispositivos.' => 'Con máis de %s de aura verás aquí a analítica completa: calquera rango de datas con páxinas, procedencia, países e dispositivos.',
 'Con aura %s o más verás también lo que se está leyendo ahora y el día de hoy.' => 'Con aura %s ou máis verás tamén o que se está a ler agora e o día de hoxe.',
 'Ver la analítica completa' => 'Ver a analítica completa',
@@ -1266,4 +1268,7 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
   'Mis propuestas' => 'As miñas propostas',
   'Todavía no has propuesto ninguna fuente.' => 'Aínda non propuxeches ningunha fonte.',
   'Ver mis propuestas' => 'Ver as miñas propostas',
+// Tope por persona y fuente (migra-217, 02/12/2026)
+'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'Dunha mesma fonte só se pode enviar unha nova cada %d minutos. Poderás enviar outra de %s dentro de %d min.',
+'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'Xa enviaches %d novas de %s nas últimas 24 horas, o máximo por persoa e fonte. Proba cunha doutra fonte.',
 ];
