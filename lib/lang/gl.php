@@ -1204,4 +1204,7 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'Has llegado al máximo de %d envíos al día. Podrás enviar más cuando pasen 24 horas desde los primeros.' => 'Chegaches ao máximo de %d envíos ao día. Poderás enviar máis cando pasen 24 horas desde os primeiros.',
 'Has llegado al máximo de %d envíos al día a la portada de Substacks. Hoy aún puedes enviar noticias de medios, hasta %d en total.' => 'Chegaches ao máximo de %d envíos ao día á portada de Substacks. Hoxe aínda podes enviar novas de medios, ata %d en total.',
 'Has llegado al máximo de %d envíos al día a la portada de Medios. Hoy aún puedes enviar substacks, hasta %d en total.' => 'Chegaches ao máximo de %d envíos ao día á portada de Medios. Hoxe aínda podes enviar substacks, ata %d en total.',
+// Tope por persona y fuente (migra-217, 02/12/2026)
+'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'Dunha mesma fonte só se pode enviar unha nova cada %d minutos. Poderás enviar outra de %s dentro de %d min.',
+'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'Xa enviaches %d novas de %s nas últimas 24 horas, o máximo por persoa e fonte. Proba cunha doutra fonte.',
 ];

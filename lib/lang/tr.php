@@ -1225,4 +1225,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Has llegado al máximo de %d envíos al día. Podrás enviar más cuando pasen 24 horas desde los primeros.' => 'Günlük en fazla %d gönderi sınırına ulaştın. İlk gönderilerinin üzerinden 24 saat geçince yenilerini gönderebilirsin.',
 'Has llegado al máximo de %d envíos al día a la portada de Substacks. Hoy aún puedes enviar noticias de medios, hasta %d en total.' => 'Substacks ana sayfası için günlük en fazla %d gönderi sınırına ulaştın. Bugün hâlâ medya haberleri gönderebilirsin, toplamda %d taneye kadar.',
 'Has llegado al máximo de %d envíos al día a la portada de Medios. Hoy aún puedes enviar substacks, hasta %d en total.' => 'Medya ana sayfası için günlük en fazla %d gönderi sınırına ulaştın. Bugün hâlâ substack gönderebilirsin, toplamda %d taneye kadar.',
+// Tope por persona y fuente (migra-217, 02/12/2026)
+'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'Aynı kaynaktan %d dakikada yalnızca bir haber gönderilebilir. Bir sonrakini (%s) %d dakika sonra gönderebilirsin.',
+'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'Son 24 saatte aynı kaynaktan %d haber gönderdin (%s); kişi ve kaynak başına sınır bu. Başka bir kaynaktan bir haber dene.',
 ];

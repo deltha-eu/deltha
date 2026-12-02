@@ -109,6 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // tope diario del publicador (dominio o canal de YouTube): si ya esta lleno, se dice aqui y no se pasa al paso 2
             $f['pub'] = envio_pub_key($f['url'], $m['channel'] ?? null);
             if ($te = envio_tope_publicador($pdo, $f['pub'])) { $err = $te; $step = '1'; }
+            elseif ($tf = envio_tope_persona_fuente($pdo, user(), (string)$anonKey, $f['pub'])) { $err = $tf; $step = '1'; }   // misma persona y misma fuente: una por hora, tres al dia (migra-217)
             else $aviso = envio_aviso_publicador($pdo, $f['pub']);
         }
         if (!$err) $step = '2';
@@ -123,6 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             else { $mm = extraer_meta($f['url'], false); $f['pub'] = envio_pub_key($f['url'], $mm['channel'] ?? null); }
         }
         if ($te = envio_tope_publicador($pdo, $f['pub'])) $err = $te;
+        elseif ($tf = envio_tope_persona_fuente($pdo, user(), (string)$anonKey, $f['pub'])) $err = $tf;
         $f['lang'] = lang_post();   // idioma elegido ('' = detectar)
         $f['title']   = mb_substr(titulo_normalizar(texto_plano(post('title'))), 0, 200);     // sin etiquetas HTML (08/10/2026); sin gritos (16/11/2026)
         $f['content'] = mb_substr(texto_plano(post('content')), 0, 2000);

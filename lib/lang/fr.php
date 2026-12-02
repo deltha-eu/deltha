@@ -1255,4 +1255,7 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
 'Has llegado al máximo de %d envíos al día. Podrás enviar más cuando pasen 24 horas desde los primeros.' => 'Vous avez atteint le maximum de %d envois par jour. Vous pourrez en envoyer d\'autres 24 heures après les premiers.',
 'Has llegado al máximo de %d envíos al día a la portada de Substacks. Hoy aún puedes enviar noticias de medios, hasta %d en total.' => 'Vous avez atteint le maximum de %d envois par jour vers la une Substacks. Aujourd\'hui, vous pouvez encore envoyer des articles de médias, jusqu\'à %d au total.',
 'Has llegado al máximo de %d envíos al día a la portada de Medios. Hoy aún puedes enviar substacks, hasta %d en total.' => 'Vous avez atteint le maximum de %d envois par jour vers la une Médias. Aujourd\'hui, vous pouvez encore envoyer des substacks, jusqu\'à %d au total.',
+// Tope por persona y fuente (migra-217, 02/12/2026)
+'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'On ne peut envoyer qu\'un article d\'une même source toutes les %d minutes. Vous pourrez en envoyer un autre de %s dans %d min.',
+'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'Vous avez déjà envoyé %d articles de %s au cours des dernières 24 heures, le maximum par personne et par source. Essayez avec une autre source.',
 ];

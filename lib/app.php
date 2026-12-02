@@ -1079,6 +1079,8 @@ function page_body(array $pg): string {
         '{sendhour}' => (string)(int)cfg('send_user_per_hour', 10),
         '{sendanon}' => (string)(int)cfg('send_anon_per_hour', 3),
         '{senddom}'  => (string)(int)cfg('send_domain_per_day', 5),
+        '{sendsrcgap}' => (string)(int)cfg('send_person_source_gap_min', 60),   // migra-217: misma persona y misma fuente
+        '{sendsrcday}' => (string)(int)cfg('send_person_source_per_day', 3),
         // parametros del algoritmo (pagina «Como funciona el δ»)
         '{cycle}'    => (string)(int)cfg('cycle_minutes', 5),
         '{minage}'   => (string)(int)cfg('delta_min_age_min', 30),

@@ -1205,4 +1205,7 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'Has llegado al máximo de %d envíos al día. Podrás enviar más cuando pasen 24 horas desde los primeros.' => 'Du hast das Maximum von %d Einsendungen pro Tag erreicht. Weitere sind möglich, sobald seit deinen ersten 24 Stunden vergangen sind.',
 'Has llegado al máximo de %d envíos al día a la portada de Substacks. Hoy aún puedes enviar noticias de medios, hasta %d en total.' => 'Du hast das Maximum von %d Einsendungen pro Tag für die Substacks-Titelseite erreicht. Heute kannst du noch Nachrichten aus Medien einsenden, insgesamt bis zu %d.',
 'Has llegado al máximo de %d envíos al día a la portada de Medios. Hoy aún puedes enviar substacks, hasta %d en total.' => 'Du hast das Maximum von %d Einsendungen pro Tag für die Medien-Titelseite erreicht. Heute kannst du noch Substacks einsenden, insgesamt bis zu %d.',
+// Tope por persona y fuente (migra-217, 02/12/2026)
+'De una misma fuente solo se puede enviar una noticia cada %d minutos. Podrás enviar otra de %s dentro de %d min.' => 'Von derselben Quelle kann nur alle %d Minuten eine Nachricht eingesendet werden. Die nächste (%s) ist in %d Min. möglich.',
+'Ya has enviado %d noticias de %s en las últimas 24 horas, el máximo por persona y fuente. Prueba con una de otra fuente.' => 'Du hast in den letzten 24 Stunden bereits %d Nachrichten aus derselben Quelle (%s) eingesendet, das Maximum pro Person und Quelle. Versuch es mit einer anderen Quelle.',
 ];
