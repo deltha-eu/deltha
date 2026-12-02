@@ -1,27 +1,32 @@
-/* /mi-columna: ordenar las cajas de la columna derecha arrastrando (API nativa de drag and drop, sin librerias) y con las
- * flechas sin recargar. Sin JS todo sigue funcionando: las flechas son botones que guardan, y «Guardar» manda el orden del DOM
- * (los input w[] van en el orden de las filas, asi que mover un <li> ya cambia lo que se envia). En movil/tactil el arrastre
- * nativo no va bien: quedan las flechas. */
-/* Sube o baja una fila dentro de su lista (cajas, menú de la izquierda o piezas de un menú) sin recargar: el orden que se
- * guarda es el del DOM (los input ocultos van en el orden de las filas). Devuelve true si la ha movido. */
+/* Editor de «Barra lateral y menús» (/perfil?tab=aspecto): arrastrar, las flechas y los separadores solo mueven las filas
+ * del DOM; lo que se guarda viaja en el formulario de la pestaña y se manda con su «Guardar» (02/12/2026: se quitó el
+ * guardado automático, que recargaba la página a media interacción y hacía desmarcar la pieza de al lado).
+ * Campos ocultos que se envían:
+ *   cajas de la derecha:  w[] (orden) y on[k] (marcadas)
+ *   menús:                mw[grupo][] (orden de cada lista), ver[k] (marcadas) y menu[k] (menú de destino)
+ *   menú de la izquierda: rw[] (orden) y ron[k] (marcadas)
+ * Al mover una fila de menú se resincronizan sus campos, porque puede cambiar de lista. Sin JS quedan el desplegable de
+ * destino y las flechas, que mandan el formulario. */
+
+/* Mueve una fila un puesto dentro de su lista. Devuelve true si la ha movido. */
 function dddMueve(li, arriba) {
   var otro = arriba ? li.previousElementSibling : li.nextElementSibling;
   if (!otro) return false;
   var ol = li.parentNode;
   if (arriba) ol.insertBefore(li, otro); else ol.insertBefore(otro, li);
-  if (window.dddGuardarPronto) window.dddGuardarPronto();   // pestaña «Aspecto» del perfil: el orden se guarda solo
   return true;
 }
 
-/* Vale para las dos listas de /mi-columna: las cajas de la derecha (#colsel) y el menú de la izquierda (#railsel, migra-213). */
+/* Cajas de la derecha (#colsel) y menú de la izquierda (#railsel): listas simples, el orden que se guarda es el del DOM y
+ * las marcadas son sus casillas. */
 ['colsel', 'railsel'].forEach(function (id) {
   var ol = document.getElementById(id);
   if (!ol) return;
   ol.classList.add('dnd');
   var dragging = null;
 
-  function flechas() {   // la primera no sube, la ultima no baja
-    var lis = ol.querySelectorAll('li');
+  function flechas() {   // la primera no sube, la última no baja
+    var lis = ol.children;
     for (var i = 0; i < lis.length; i++) {
       var b = lis[i].querySelectorAll('.mv button');
       if (b.length < 2) continue;
@@ -38,8 +43,8 @@ function dddMueve(li, arriba) {
   ol.addEventListener('click', function (e) {
     var b = e.target.closest('.mv button');
     if (!b) return;
-    e.preventDefault();
-    mover(b.closest('li'), b.value.indexOf('up:') !== -1);   // up:… (cajas y menús) y rup:… (menú de la izquierda)
+    e.preventDefault();   // las flechas son «submit» para quien no tiene JS; con JS solo mueven
+    mover(b.closest('li'), b.value.indexOf('up:') !== -1);   // up:… (cajas) y rup:… (menú de la izquierda)
   });
   ol.addEventListener('dragstart', function (e) {
     var li = e.target.closest('li');
@@ -56,81 +61,89 @@ function dddMueve(li, arriba) {
     var li = e.target.closest('li');
     if (!li || li === dragging) return;
     var r = li.getBoundingClientRect();
-    var despues = (e.clientY - r.top) > r.height / 2;
-    ol.insertBefore(dragging, despues ? li.nextSibling : li);
+    ol.insertBefore(dragging, (e.clientY - r.top) > r.height / 2 ? li.nextSibling : li);
   });
   ol.addEventListener('drop', function (e) { e.preventDefault(); });
   ol.addEventListener('dragend', function () {
     if (dragging) dragging.classList.remove('dragging');
     dragging = null;
     flechas();
-    if (window.dddGuardarPronto) window.dddGuardarPronto();
   });
   flechas();
 });
 
-/* Menús: cada cambio (mover, ordenar, marcar) es una petición con UNA pieza: su clave, el menú de destino y su posición,
- * o su clave y si se ve. La página no manda nunca el estado de los menús, así que no puede reordenar nada por su cuenta
- * ni devolver los otros menús a como estaban en esta pestaña (refactor 27/11/2026). La lista buena es la de la base. */
+/* Menús: tres listas (ol.menulist[data-grupo]) y una fila puede pasar de una a otra. Después de cada movimiento se
+ * resincronizan los campos de la fila: mw[grupo][] (su lista), menu[k] (el desplegable de destino) y las flechas
+ * (up|down:grupo:clave). */
 (function () {
-  var zona = document.querySelector('[data-menu-edit]');
-  if (!zona) return;
-  var listas = [].slice.call(zona.querySelectorAll('ol.menulist[data-grupo]'));
+  var listas = [].slice.call(document.querySelectorAll('ol.menulist[data-grupo]'));
   if (!listas.length) return;
-  var url = zona.getAttribute('data-url') || location.href;
-  var arrastrada = null, origen = null, antes = null;
+  var plantilla = document.getElementById('sepplantilla');
+  var arrastrada = null, origen = null;
 
-  function grupo(li) { return (li.parentNode && li.parentNode.dataset.grupo) || ''; }
-  function posicion(li) { return Array.prototype.indexOf.call(li.parentNode.children, li); }
-  function foto() {   // qué piezas hay en cada menú, en orden: para saber si el arrastre ha cambiado algo
-    var f = {};
-    listas.forEach(function (o) {
-      f[o.dataset.grupo] = [].map.call(o.querySelectorAll('li'), function (l) { return l.dataset.k; }).join(',');
+  function sincroniza() {
+    listas.forEach(function (ol) {
+      var g = ol.dataset.grupo;
+      var lis = ol.children;
+      for (var i = 0; i < lis.length; i++) {
+        var li = lis[i], k = li.dataset.k;
+        var oc = li.querySelector('input[type=hidden][name^="mw["]');
+        if (oc) oc.name = 'mw[' + g + '][]';
+        var sel = li.querySelector('select[name^="menu["]');
+        if (sel) sel.value = g;
+        var b = li.querySelectorAll('.mv button');
+        if (b[0]) { b[0].value = 'up:' + g + ':' + k; b[0].disabled = i === 0; }
+        if (b[1]) { b[1].value = 'down:' + g + ':' + k; b[1].disabled = i === lis.length - 1; }
+      }
     });
-    return f;
-  }
-  function manda(datos, act) {
-    var cuerpo = new URLSearchParams();
-    cuerpo.set('act', act || 'menu_pieza');
-    Object.keys(datos).forEach(function (k) { if (datos[k] !== '' && datos[k] != null) cuerpo.set(k, datos[k]); });
-    fetch(url, { method: 'POST', body: cuerpo, credentials: 'same-origin', redirect: 'manual' })
-      .then(function () { location.reload(); }, function () { /* se queda como está: se puede reintentar */ });
   }
 
-  // separadores: «Añadir separador» al final de cada menú y la × de cada fila (28/11/2026)
-  zona.addEventListener('click', function (e) {
+  function sepLibre() {   // sep1, sep2… sin repetir ninguno de los que ya hay en pantalla
+    var max = 0;
+    listas.forEach(function (ol) {
+      for (var i = 0; i < ol.children.length; i++) {
+        var m = /^sep(\d+)$/.exec(ol.children[i].dataset.k || '');
+        if (m) max = Math.max(max, parseInt(m[1], 10));
+      }
+    });
+    return 'sep' + (max + 1);
+  }
+  function anadeSep(g) {   // clona el molde del final del editor (los textos van traducidos desde PHP)
+    var ol = document.querySelector('ol.menulist[data-grupo="' + g + '"]');
+    if (!ol || !plantilla) return;
+    var li = plantilla.content.firstElementChild.cloneNode(true);
+    li.dataset.k = sepLibre();
+    li.querySelector('input[type=hidden]').value = li.dataset.k;
+    ol.appendChild(li);
+    sincroniza();
+  }
+
+  // separadores: «Añadir separador» y la × de cada fila (se guardan al pulsar «Guardar»)
+  document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-sep]');
-    if (b) { manda({ menu: b.getAttribute('data-sep'), op: 'add' }, 'menu_sep'); return; }
-    var d = e.target.closest('[data-borra]');
-    if (d) manda({ k: d.getAttribute('data-borra'), op: 'del' }, 'menu_sep');
+    if (b) { anadeSep(b.getAttribute('data-sep')); return; }
+    var x = e.target.closest('.sepdel');
+    if (x) { var li = x.closest('li'); if (li) { li.parentNode.removeChild(li); sincroniza(); } }
   });
 
   listas.forEach(function (ol) {
     ol.classList.add('dnd');
-    // flechas: mueven la pieza un puesto dentro de su menú
     ol.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-mueve]');
+      var b = e.target.closest('.mv button');
       if (!b || b.disabled) return;
       var li = b.closest('li');
-      if (!li || !ol.contains(li)) return;
-      var i = posicion(li), j = b.getAttribute('data-mueve') === 'up' ? i - 1 : i + 1;
-      if (j < 0 || j >= ol.querySelectorAll('li').length) return;
-      manda({ k: li.dataset.k, menu: grupo(li), pos: j });
-    });
-    // casilla: se ve o no se ve. La clave va en el propio value y no hay nombre de campo: no viaja en ningún formulario.
-    ol.addEventListener('change', function (e) {
-      var c = e.target;
-      if (!c || c.type !== 'checkbox') return;
-      var li = c.closest('li');
       if (!li) return;
-      manda({ k: li.dataset.k, ver: c.checked ? '1' : '0' });
+      e.preventDefault();   // con JS solo mueve; sin JS el botón manda el formulario
+      if (dddMueve(li, b.value.indexOf('up:') !== -1)) {
+        sincroniza();
+        li.classList.add('moved'); setTimeout(function () { li.classList.remove('moved'); }, 350);
+      }
     });
     ol.addEventListener('dragstart', function (e) {
       var li = e.target.closest('li');
       if (!li) return;
       arrastrada = li;
       origen = ol;
-      antes = foto();
       li.classList.add('dragging');
       e.dataTransfer.effectAllowed = 'move';
       try { e.dataTransfer.setData('text/plain', li.dataset.k); } catch (x) {}
@@ -150,32 +163,28 @@ function dddMueve(li, arriba) {
     ol.addEventListener('drop', function (e) {
       if (!arrastrada) return;
       e.preventDefault();
-      if (ol !== origen) {   // soltada en otro menú: entra en el hueco donde se suelta
-        var li = e.target.closest('li');
-        if (li) {
-          var r = li.getBoundingClientRect();
-          ol.insertBefore(arrastrada, (e.clientY - r.top) > r.height / 2 ? li.nextSibling : li);
-        } else ol.appendChild(arrastrada);
-      } else if (!e.target.closest('li')) ol.appendChild(arrastrada);   // al hueco de la lista: al final
+      var li = e.target.closest('li');
+      if (li && li !== arrastrada) {
+        var r = li.getBoundingClientRect();
+        ol.insertBefore(arrastrada, (e.clientY - r.top) > r.height / 2 ? li.nextSibling : li);
+      } else if (ol !== origen) ol.appendChild(arrastrada);   // soltada en otra lista, en su hueco: al final
     });
     ol.addEventListener('dragend', function () {
       listas.forEach(function (o) { o.classList.remove('dropover'); });
       if (!arrastrada) return;
       arrastrada.classList.remove('dragging');
-      var li = arrastrada, ahora = foto(), igual = true;
       arrastrada = null;
       origen = null;
-      Object.keys(antes || {}).forEach(function (g) { if ((antes[g] || '') !== (ahora[g] || '')) igual = false; });
-      antes = null;
-      if (igual) return;   // soltarla donde estaba no manda nada
-      manda({ k: li.dataset.k, menu: grupo(li), pos: posicion(li) });
+      sincroniza();
     });
   });
+  sincroniza();
 })();
+
+/* El ancho real de la ventana, junto a la pista de la columna. Sirve para saber por qué no se ven las cajas: si el número
+ * no llega al ancho que pide la skin, es la ventana; si llega, es «sin distracciones» o el zoom. */
 var pista = document.getElementById('pista');
 if (pista && pista.dataset.t) {
-  /* /mi-columna: el ancho real de la ventana, junto a la pista de la columna. Sirve para saber por qué no se ven las cajas:
-   * si el número no llega al ancho que pide la skin, es la ventana; si llega, es «sin distracciones» o el zoom. */
   var pintaPista = function () {
     pista.textContent = pista.dataset.t.replace('%d', Math.round(window.innerWidth));
   };
@@ -183,8 +192,8 @@ if (pista && pista.dataset.t) {
   window.addEventListener('resize', pintaPista);
 }
 
-/* El editor también vive dentro de un <details> en /perfil?tab=aspecto (27/11/2026): si se llega con #menus o #colsel en
- * la dirección, se abre para que se vea lo que se ha pedido. Y al revés: el ancla del guardado no abre nada por sí sola. */
+/* El editor vive dentro de un <details> en /perfil?tab=aspecto: si se llega con #menus o #colsel en la dirección, se abre
+ * para que se vea lo que se ha pedido. */
 (function () {
   var id = (location.hash || '').replace('#', '');
   if (!id) return;
@@ -194,9 +203,8 @@ if (pista && pista.dataset.t) {
   if (d) d.open = true;
 })();
 
-/* En la pestaña «Aspecto» los bloques plegables («Skin», «Barra lateral y menús») están dentro del único formulario de la
- * pestaña, que tiene su «Guardar» al final: al guardar se recarga la página y, sin esto, se cerraría lo que estabas tocando.
- * Se recuerda en esta pestaña del navegador (sessionStorage) cuáles estaban abiertos (27/11/2026). */
+/* Los desplegables abiertos se recuerdan en esta pestaña del navegador (sessionStorage): al guardar se recarga la página y,
+ * sin esto, se cerraría lo que estabas tocando. */
 (function () {
   var cajas = document.querySelectorAll('details.editbox[id]');
   for (var i = 0; i < cajas.length; i++) {
@@ -208,43 +216,4 @@ if (pista && pista.dataset.t) {
       });
     })(cajas[i]);
   }
-})();
-
-/* Pestaña «Aspecto» del perfil: allí no hay botón de guardar (va en <noscript>). Lo que se toca se guarda solo y
- * después la página se recarga en el mismo sitio: casi todo lo que se guarda lo pinta el servidor (la skin, la colocación del
- * menú, las cajas de la columna, los menús de arriba), así que sin recargar el cambio no se vería. Los desplegables vuelven
- * a abrirse solos (sessionStorage, más arriba) y el navegador conserva la posición del scroll (27/11/2026). */
-(function () {
-  var form = document.querySelector('form[data-auto]');
-  if (!form) return;
-  var aviso = document.getElementById('autoguardado');
-  var enCurso = false, espera = null;
-  function dice(txt) {
-    if (!aviso || !txt) return;
-    aviso.textContent = txt;
-    aviso.hidden = false;
-    clearTimeout(dice._t);
-    dice._t = setTimeout(function () { aviso.hidden = true; }, 4000);
-  }
-  function guarda() {
-    if (enCurso) return;
-    enCurso = true;
-    // Las piezas de los menús ya no van en este formulario: cada una se guarda sola con `menu_pieza` (refactor 27/11/2026).
-    var fd = new FormData(form);
-    fetch(form.getAttribute('action') || location.href, {
-      method: 'POST', body: fd, credentials: 'same-origin', redirect: 'manual'
-    }).then(function () {
-      location.reload();
-    }, function () {
-      enCurso = false;
-      dice(form.dataset.fallo);
-    });
-  }
-  window.dddGuardarPronto = function () { clearTimeout(espera); espera = setTimeout(guarda, 400); };
-  form.addEventListener('change', function (e) {
-    var t = e.target;
-    if (!t) return;
-    if (t.closest && t.closest('[data-menu-edit]')) return;   // las piezas de los menús van sueltas, no con este formulario
-    if (t.tagName === 'SELECT' || t.type === 'checkbox' || t.type === 'radio') window.dddGuardarPronto();
-  });
 })();

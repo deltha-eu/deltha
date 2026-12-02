@@ -16,7 +16,7 @@ if (!in_array($tab, ['perfil', 'aspecto', 'lectura', 'fuentes'], true)) $tab = '
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $act = post('act');
     // los formularios del editor de la barra lateral (dentro de «Aspecto») guardan y vuelven aquí
-    if (in_array($act, ['guardar', 'restablecer', 'rail_guardar', 'rail_restablecer', 'menu_pieza', 'menu_sep', 'menu_restablecer'], true)) {
+    if (in_array($act, ['guardar', 'restablecer', 'rail_guardar', 'rail_restablecer', 'menu_restablecer'], true)) {
         editor_lateral_post('/perfil?tab=aspecto');
     }
     if ($act === 'proponer') {   // «Propón un medio o un substack» dentro de «Mis fuentes»: vuelve a la pestaña (28/11/2026)
@@ -121,7 +121,7 @@ if (($u['level'] ?? '') !== 'admin') {
     echo "<button class=\"danger\">" . t('Borrar la cuenta para siempre') . "</button></form></details>";
 }
 } elseif ($tab === 'aspecto') {   // cómo se ve Deltha para ti
-echo '<form class="plain" method="post" data-auto data-fallo="' . h(t('No se ha podido guardar. Inténtalo otra vez.')) . '"><input type="hidden" name="act" value="aspecto">';
+echo '<form class="plain" method="post"><input type="hidden" name="act" value="aspecto">';
 // el tema, con el mismo mecanismo que «sin distracciones» y «modo hacker»: se cambia al pulsar y vuelve aquí (27/11/2026)
 $th = in_array((string)($u['theme'] ?? 'auto'), ['light', 'dark'], true) ? (string)$u['theme'] : 'auto';
 echo "" . t('<label>Tema</label>') . "<p class=\"prefseg\">";   // la clave lleva el <label> porque t('Tema') es «tema de un envío» («Topic» en inglés)
@@ -149,7 +149,7 @@ editor_lateral_prefs();
 $cur = (string)($u['skin'] ?? ''); if (!isset(DDD_SKINS[$cur])) $cur = '';
 $descs = skin_descs();
 echo '<details class="editbox" id="skins"><summary>' . t('Skin') . ' · ' . h($cur !== '' ? DDD_SKINS[$cur] : $descs['']) . '</summary>';
-echo '<small class="hint">' . t('Misma portada, mismos números, distinta piel. Elige una y se guarda al momento; el enlace de cada una la enseña antes de decidir.') . '</small><div class="skinlist">';
+echo '<small class="hint">' . t('Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.') . '</small><div class="skinlist">';
 foreach ($descs as $k => $d) {
     if ($k !== '' && !isset(DDD_SKINS[$k])) continue;
     [$name, $desc] = $k === '' ? [t('La del sitio'), t('Ahora, %s; cambia si el sitio cambia', DDD_SKINS[cfg('skin_default', 'editorial')])] : [DDD_SKINS[$k], array_pad(explode(' — ', $d, 2), 2, '')[1]];
@@ -170,9 +170,8 @@ if (editor_lateral_puede()) {
     editor_lateral_html('/perfil?tab=aspecto', 'menus');
     echo '</details>';
 }
-// sin botón: con JS cada cambio se guarda solo (app/columna.js); el botón queda para cuando no hay JS (27/11/2026)
-echo '<noscript><p class="colbtns"><button>' . t('Guardar') . '</button></p></noscript></form>';
-echo '<p class="toast" id="autoguardado" hidden></p>';
+// un solo «Guardar» al final, como antes del guardado automático (02/12/2026): lo que se ordena o marca no se manda hasta pulsarlo
+echo '<p class="colbtns"><button>' . t('Guardar') . '</button></p></form>';
 echo '<script src="/app/columna.js?v=' . DDD_CSS_VER . '" defer></script>';
 } elseif ($tab === 'fuentes') {   // «Mis fuentes» dentro del perfil (28/11/2026): mismo cuerpo que /mis-fuentes
 mis_fuentes_cuerpo($pdo, $u, $fk, '/perfil?tab=fuentes', (string)($_GET['v'] ?? ''), $errCom);

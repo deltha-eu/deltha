@@ -108,76 +108,40 @@ function editor_lateral_menu_guarda(int $uid, array $rows, array $vis): void {
     $pdo->prepare("UPDATE users SET rail_order = ? WHERE user_id = ?")->execute([$csv, $uid]);
 }
 
-/** Un cambio del editor de menús: una sola pieza. `menu` + `pos` la mueven (de menú y de sitio), `ver` la marca o la
- *  oculta. La lista buena es la de la base: se lee entera, se aplica el cambio y se vuelve a escribir entera, así que
- *  ninguna pestaña puede reenviar un estado viejo ni pisar lo que no ha tocado. */
-function editor_lateral_menu_pieza(): bool {
+/** Guarda los menús del editor: piezas en `mw[grupo][]` (orden de cada lista), casillas en `ver[k]` y destino en
+ *  `menu[k]`; `mv` = `up|down:grupo:clave` para las flechas sin JS. Se escribe entero con editor_lateral_menu_guarda().
+ *  Devuelve false solo si la transacción falló (para no decir «guardado» cuando no lo está).
+ *  Vuelve el formulario con el «Guardar» de la pestaña (02/12/2026: fuera el guardado automático por piezas). */
+function editor_lateral_guardar_menus(): bool {
     global $pdo; $u = user();
     if (!$u || !editor_lateral_puede($u)) return true;
-    $k = trim((string)post('k'));
-    if ($k === '' || !menu_pieza_ubicable($k)) return true;
     $grupos = ['principal', 'herramientas', 'usuario'];
-    $destino = trim((string)post('menu'));
-    $pos = trim((string)post('pos'));
-    $ver = trim((string)post('ver'));
-    try {
-        $uid = (int)$u['user_id'];
-        $pdo->beginTransaction();
-        [$rows, $vis] = editor_lateral_menu_filas($uid);
-        $movida = false;
-        if (in_array($destino, $grupos, true) && $pos !== '' && is_numeric($pos)) {
-            foreach ($grupos as $g) $rows[$g] = array_values(array_filter($rows[$g], fn($x) => $x !== $k));
-            $i = max(0, min((int)$pos, count($rows[$destino])));
-            array_splice($rows[$destino], $i, 0, [$k]);
-            $movida = true;
+    $vis = []; $rows = ['principal' => [], 'herramientas' => [], 'usuario' => []];
+    foreach ($grupos as $m) {
+        foreach ((array)($_POST['mw'][$m] ?? []) as $k) {
+            $k = (string)$k;
+            if (!menu_pieza_ubicable($k) || isset($vis[$k])) continue;   // separadores incluidos; claves retiradas del catálogo, fuera
+            $d = (string)($_POST['menu'][$k] ?? $m);
+            if (!in_array($d, $grupos, true)) $d = $m;
+            $vis[$k] = !empty($_POST['ver'][$k]);
+            if (menu_pieza_fija($k) || menu_es_sep($k)) $vis[$k] = true;   // ni las «fijas» ni los separadores se ocultan (no tienen casilla)
+            $rows[$d][] = $k;
         }
-        if ($ver !== '') $vis[$k] = $ver === '1';
-        if ($movida) $vis[$k] = $vis[$k] ?? true;      // una pieza que se mueve no se oculta sola
-        if (menu_pieza_fija($k)) $vis[$k] = true;      // «Perfil» y compañía: se mueven, pero no se ocultan
-        if (!$movida && $ver === '') { $pdo->rollBack(); return true; }   // nada que hacer
-        editor_lateral_menu_guarda($uid, $rows, $vis);
+    }
+    if (preg_match('/^(up|down):(principal|herramientas|usuario):([a-z0-9_]+)$/', post('mv'), $mm)) {
+        $i = array_search($mm[3], $rows[$mm[2]], true);
+        $j = $mm[1] === 'up' ? (int)$i - 1 : (int)$i + 1;
+        if ($i !== false && $j >= 0 && $j < count($rows[$mm[2]])) { [$rows[$mm[2]][$i], $rows[$mm[2]][$j]] = [$rows[$mm[2]][$j], $rows[$mm[2]][$i]]; }
+    }
+    try {
+        $pdo->beginTransaction();
+        editor_lateral_menu_guarda((int)$u['user_id'], $rows, $vis);
         $pdo->commit();
+        return true;
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
-        error_log('editor-lateral menu_pieza: ' . $e->getMessage());
         return false;
     }
-    return true;
-}
-
-/** Añadir o quitar un separador en un menú (28/11/2026). Van como filas más en `user_menu` (`sep1`, `sep2`, …), con la misma
- *  regla: se lee la lista buena, se cambia y se reescribe entera. Sin tope: la clave del nuevo sale de
- *  `menu_sep_libre()`, así que se pueden poner tantos como se quiera. */
-function editor_lateral_menu_sep(): bool {
-    global $pdo; $u = user();
-    if (!$u || !editor_lateral_puede($u)) return true;
-    $menu = trim((string)post('menu'));
-    $op = (string)post('op');
-    $k = trim((string)post('k'));
-    if ($op !== 'del' && !in_array($menu, ['principal', 'herramientas', 'usuario'], true)) return true;   // al quitar solo hace falta la clave
-    try {
-        $uid = (int)$u['user_id'];
-        $pdo->beginTransaction();
-        [$rows, $vis] = editor_lateral_menu_filas($uid);
-        if ($op === 'del') {
-            if (!menu_es_sep($k)) { $pdo->rollBack(); return true; }
-            foreach ($rows as $g => $cs) $rows[$g] = array_values(array_filter($cs, fn($x) => $x !== $k));
-            unset($vis[$k]);
-        } else {
-            $todas = [];
-            foreach ($rows as $cs) foreach ($cs as $c) $todas[] = (string)$c;
-            $libre = menu_sep_libre($todas);
-            $rows[$menu][] = $libre;   // entra al final del menú: luego se arrastra donde se quiera
-            $vis[$libre] = true;
-        }
-        editor_lateral_menu_guarda($uid, $rows, $vis);
-        $pdo->commit();
-    } catch (Throwable $e) {
-        if ($pdo->inTransaction()) $pdo->rollBack();
-        error_log('editor-lateral menu_sep: ' . $e->getMessage());
-        return false;
-    }
-    return true;
 }
 
 /** «Colocación del menú» (columna o barra): va con el guardado de la pestaña, no con las piezas. */
@@ -211,25 +175,24 @@ function editor_lateral_restablecer(string $que, string $volver): void {
     }
 }
 
-/** El «Guardar» único de la pestaña «Aspecto»: las cajas y la colocación del menú (las piezas de los menús van sueltas,
- *  con `menu_pieza`). Devuelve true si algo no se pudo guardar. */
+/** El «Guardar» de la pestaña «Aspecto»: las cajas, los menús (o el menú de la izquierda) y la colocación del menú, todo
+ *  en un POST (02/12/2026: fuera el guardado automático, que recargaba la página a media interacción).
+ *  Devuelve true si algo no se pudo guardar. */
 function editor_lateral_guardar_todo(): bool {
     if (!editor_lateral_puede()) return false;
     editor_lateral_guardar_cajas();
-    if (editor_lateral_menus()) { editor_lateral_guardar_lugar(); return false; }
+    if (editor_lateral_menus()) { editor_lateral_guardar_lugar(); return !editor_lateral_guardar_menus(); }
     editor_lateral_guardar_rail();
     return false;
 }
 
-/** POST del editor: cada bloque manda su propio act (`guardar`, `rail_guardar`, `menu_pieza`, `menu_sep`, los tres
- *  «restablecer»). Sin POST o sin permiso, nada. Lo llama la pestaña «Aspecto» del perfil. */
+/** POST del editor: cada bloque manda su propio act (`guardar`, `rail_guardar`, los tres «restablecer»). Sin POST o sin
+ *  permiso, nada. Lo llama la pestaña «Aspecto» del perfil. */
 function editor_lateral_post(string $volver): void {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !editor_lateral_puede()) return;
     $act = post('act');
     if ($act === 'guardar')          { editor_lateral_guardar_cajas(); redirect(editor_lateral_url($volver, 'ok=1')); }
     if ($act === 'rail_guardar')     { editor_lateral_guardar_rail(); redirect(editor_lateral_url($volver, 'ok=3#menu')); }
-    if ($act === 'menu_pieza')       { redirect(editor_lateral_url($volver, 'ok=' . (editor_lateral_menu_pieza() ? '5' : '7') . '#menu')); }
-    if ($act === 'menu_sep')         { redirect(editor_lateral_url($volver, 'ok=' . (editor_lateral_menu_sep() ? '5' : '7') . '#menu')); }
     if ($act === 'restablecer')      editor_lateral_restablecer('cajas', $volver);
     if ($act === 'rail_restablecer') editor_lateral_restablecer('rail', $volver);
     if ($act === 'menu_restablecer') editor_lateral_restablecer('menus', $volver);
@@ -339,30 +302,35 @@ function editor_lateral_html(string $volver, string $parte = 'cajas'): void {
         }
         echo '<small class="hint">' . t('Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.') . '</small>';
         if ($okMenu) echo "<p class=\"notice\">" . h($okMenu) . "</p>";
-        /* Las listas no van dentro de ningún formulario: cada arrastre, cada flecha y cada casilla manda al servidor
-         * UNA pieza (clave, menú y posición). Así la página no reenvía nunca el estado de los menús y no puede pisar
-         * lo que se haya cambiado en otra pestaña (refactor 27/11/2026). */
+        /* Los campos van en el formulario de la pestaña y se guardan con su «Guardar» (02/12/2026): arrastrar, las flechas y
+         * los separadores solo mueven el DOM, y app/columna.js resincroniza los nombres (mw[grupo][], menu[k]) al mover una
+         * fila de menú, porque puede cambiar de lista. */
         $casilla = function (string $k, bool $ver) use ($pz): string {
             $fija = menu_pieza_fija($k);
             return "<label" . ($fija ? " title=\"" . h(t('Esta pieza no se puede ocultar; sí mover.')) . "\"" : '') . '>'
-                 . '<input type="checkbox" data-ver value="' . h($k) . '"' . ($fija ? ' checked disabled' : ($ver ? ' checked' : '')) . '>'
-                 . " <span><b>" . h($pz[$k]['label']) . "</b></span></label>";
+                 . '<input type="checkbox" name="ver[' . h($k) . ']" value="1"' . ($fija ? ' checked disabled' : ($ver ? ' checked' : '')) . '>'
+                 . " <span><b>" . h($pz[$k]['label']) . "</b></span></label>"
+                 . ($fija ? '<input type="hidden" name="ver[' . h($k) . ']" value="1">' : '');   // un checkbox deshabilitado no se envía
         };
-        $fila = function (string $k, bool $ver, int $i, int $n) use ($casilla): string {
-            $flechas = '<span class="mv"><button type="button" data-mueve="up" title="' . h(t('subir')) . '"' . ($i === 1 ? ' disabled' : '') . '>' . icon('up') . '</button>'
-                     . '<button type="button" data-mueve="down" title="' . h(t('bajar')) . '"' . ($i === $n ? ' disabled' : '') . '>' . icon('down') . '</button></span>';
-            if (menu_es_sep($k)) {   // separador (28/11/2026): no se oculta, se quita de la lista
+        $destinos = ['principal' => t('Principal'), 'herramientas' => t('Herramientas'), 'usuario' => t('Usuario')];
+        $fila = function (string $k, bool $ver, int $i, int $n, string $m) use ($casilla, $destinos): string {
+            $flechas = '<span class="mv"><button name="mv" value="up:' . h($m . ':' . $k) . '" title="' . h(t('subir')) . '"' . ($i === 1 ? ' disabled' : '') . '>' . icon('up') . '</button>'
+                     . '<button name="mv" value="down:' . h($m . ':' . $k) . '" title="' . h(t('bajar')) . '"' . ($i === $n ? ' disabled' : '') . '>' . icon('down') . '</button></span>';
+            if (menu_es_sep($k)) {   // separador (28/11/2026): no se oculta, se quita de la lista (la × lo saca del DOM)
                 return '<li draggable="true" data-k="' . h($k) . '" class="sep">'
+                     . '<input type="hidden" name="mw[' . h($m) . '][]" value="' . h($k) . '">'
                      . '<span class="grip" aria-hidden="true" title="' . h(t('arrastra para ordenar')) . '">⋮⋮</span>'
                      . '<span class="seplbl"><b>' . t('Separador') . '</b></span>'
-                     . '<span class="sepacts">' . $flechas
-                     . '<button type="button" class="sepdel" data-borra="' . h($k) . '" title="' . h(t('Quitar separador')) . '">×</button></span></li>';
+                     . '<span class="sepacts">' . $flechas . '<button type="button" class="sepdel" title="' . h(t('Quitar separador')) . '">×</button></span></li>';
             }
+            $sel = '<select name="menu[' . h($k) . ']" aria-label="' . h(t('Menú')) . '">';
+            foreach ($destinos as $mm => $lv) $sel .= '<option value="' . $mm . '"' . ($m === $mm ? ' selected' : '') . '>' . h($lv) . '</option>';
+            $sel .= '</select>';
             return '<li draggable="true" data-k="' . h($k) . '">'
+                 . '<input type="hidden" name="mw[' . h($m) . '][]" value="' . h($k) . '">'
                  . '<span class="grip" aria-hidden="true" title="' . h(t('arrastra para ordenar')) . '">⋮⋮</span>'
-                 . $casilla($k, $ver) . $flechas . '</li>';
+                 . $casilla($k, $ver) . $sel . $flechas . '</li>';
         };
-        echo '<div class="menu-edit" data-menu-edit data-url="' . h((string)($_SERVER['REQUEST_URI'] ?? '/perfil?tab=aspecto')) . '">';
         echo "<small class=\"hint\">" . t('Arrastra una pieza por el asa para ordenarla o para pasarla a otro menú.') . "</small>";
         $listas = ['principal' => t('Principal'), 'herramientas' => t('Herramientas')];
         if (($lay['usuario'] ?? '') === 'usuario') $listas['usuario'] = t('Menú de usuario');   // icono de la cuenta (26/11/2026)
@@ -370,14 +338,14 @@ function editor_lateral_html(string $volver, string $parte = 'cajas'): void {
             $cl = array_filter(menu_claves($m), fn($k) => isset($pz[$k]) || menu_es_sep((string)$k), ARRAY_FILTER_USE_KEY);
             echo "<h4>" . h($mn) . "</h4><ol class=\"colsel menulist\" data-grupo=\"$m\">";
             $i = 0; $n = count($cl);
-            foreach ($cl as $k => $ver) echo $fila((string)$k, (bool)$ver, ++$i, $n);
+            foreach ($cl as $k => $ver) echo $fila((string)$k, (bool)$ver, ++$i, $n, $m);
             echo "</ol>";
             echo '<p class="sepadd"><button type="button" class="link" data-sep="' . h($m) . '">' . t('Añadir separador') . '</button></p>';
             if ($m === 'usuario') echo "<small class=\"hint\">" . t('Es lo que sale al pulsar el icono de tu cuenta: en la barra de arriba o al final de la columna.') . "</small>";
         }
         echo "<small class=\"hint\">" . t('El pie de página lleva los enlaces fijos del sitio.') . "</small>";
-        echo '<noscript><small class="hint">' . t('Los menús se cambian con el ratón: hace falta JavaScript.') . '</small></noscript>';
-        echo '</div>';
+        // molde del separador: app/columna.js lo clona al pulsar «Añadir separador» (los textos van traducidos aquí)
+        echo '<template id="sepplantilla">' . $fila('sep0', true, 2, 1, 'principal') . '</template>';
         echo "<p class=\"colbtns\"><button class=\"link\" name=\"reset\" value=\"menu_restablecer\">" . t('Volver al orden de Deltha') . "</button></p>";
         echo '</div>';
     } else {
