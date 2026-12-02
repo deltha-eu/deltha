@@ -817,8 +817,7 @@ function story_communities(PDO $pdo, int $story_id): array {
     return $st->fetchAll();
 }
 /** Comunidades que administra el usuario: las suyas; los mods y el admin, todas las visibles. */
-/** Seguir comunidades (migra-142, 12/10/2026): user_communities. Las que sigue el usuario, por nombre; quien crea una la sigue. */
-function comunidades_seguidas(PDO $pdo, ?array $u): array {
+/** Seguir comunidades (migra-142, 12/10/2026): user_communities. Las que sigue el usuario, por nombre; quien crea una la sigue. */function comunidades_seguidas(PDO $pdo, ?array $u): array {
     if (!$u) return [];
     static $c = [];
     $k = (int)$u['user_id'];
@@ -838,15 +837,6 @@ function comunidad_seguir_form(array $c, bool $nombre = false): string {
     return "<form class=\"seguir" . ($on ? ' on' : '') . "\" method=\"post\" action=\"/seguir-comunidad\"><input type=\"hidden\" name=\"c\" value=\"" . (int)$c['community_id'] . "\"><input type=\"hidden\" name=\"act\" value=\"" . ($on ? 'quitar' : 'guardar') . "\">"
          . "<button title=\"$title\">" . h($on ? t('Siguiendo') : ($nombre ? t('Seguir %s', $c['name']) : t('Seguir'))) . "</button></form>";
 }
-/** Vista de /comunidades que se abre sin ?v=: la ultima usada (cookie ddd_cv); sin cookie, «mias» si sigue alguna, si no «todas». */
-function comunidades_vista(PDO $pdo): string {
-    $v = (string)($_GET['v'] ?? '');
-    if (!in_array($v, ['mias', 'todas'], true)) { $v = (string)($_COOKIE['ddd_cv'] ?? ''); if (!in_array($v, ['mias', 'todas'], true)) $v = comunidades_seguidas($pdo, user()) ? 'mias' : 'todas'; }
-    if (!user()) $v = 'todas';
-    if (($_COOKIE['ddd_cv'] ?? '') !== $v && !headers_sent()) pref_cookie('ddd_cv', $v);
-    return $v;
-}
-
 /** ¿Puede añadir envios a cualquier comunidad visible? Los mods y, sin moderar, quien tiene aura mayor que
  *  config.comm_add_min_aura (migra-178, 05/11/2026: 20; 0 = solo dueños y mods). El permiso no depende de mod_aura. */
 function community_can_add_any(?array $u): bool {

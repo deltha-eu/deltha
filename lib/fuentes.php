@@ -205,16 +205,6 @@ function fuentes_tipo_actual(PDO $pdo, ?string $k = null): string {
     $c = (string)($_COOKIE[DDD_FKIND_COOKIE] ?? '');
     return isset($tipos[$c]) ? $c : array_key_first($tipos);
 }
-/** Pestaña de /agregadores que se abre sin ?v= : la última usada (cookie ddd_av); sin cookie, «mios» si sigue alguno y si no
- *  «todos». Sin sesión no hay agregadores seguidos y no se escribe cookie. */
-function agregadores_vista(PDO $pdo, ?array $u): string {
-    $v = (string)($_GET['v'] ?? '');
-    if (!in_array($v, ['mios', 'todos'], true)) { $v = (string)($_COOKIE['ddd_av'] ?? ''); if (!in_array($v, ['mios', 'todos'], true)) $v = $u && mis_medios($pdo, $u, 'agregador') ? 'mios' : 'todos'; }
-    if (!$u) return 'todos';
-    if (($_COOKIE['ddd_av'] ?? '') !== $v && !headers_sent()) pref_cookie('ddd_av', $v);
-    return $v;
-}
-
 /** Orden de «Todas las fuentes» que el usuario eligio la ultima vez (users.fuentes_orden, migra-207), o '' = ultima noticia.
  *  Solo con cuenta: a quien no ha entrado no se le pone una cookie mas para esto y ve el orden de siempre. */
 function fuentes_orden_guardado(PDO $pdo): string {
