@@ -4247,11 +4247,17 @@ form.plain.colform { gap: 6px; }
 .colsel li:has(input[type="checkbox"]:not(:checked)) b { color: var(--muted); font-weight: 400; }
 .colsel label:has(input[type="checkbox"]:disabled) { cursor: default; }   /* piezas que se mueven pero no se ocultan (27/11/2026) */
 .colsel label input[type="checkbox"]:disabled { opacity: .75; }
-/* menús: la fila es asa + pieza + flechas. El desplegable de destino desapareció con el refactor del 27/11/2026: cada
-   cambio manda una sola pieza al servidor y la lista buena es la de la base. */
+/* menús: la fila es asa + pieza + desplegable de destino + flechas. El desplegable volvió con el «Guardar» de la pestaña
+   (02/12/2026): sirve para pasar la pieza de menú sin arrastrar. */
 ol.menulist { min-height: 46px; }
-ol.menulist li { grid-template-columns: minmax(0, 1fr) auto; }   /* sin JS no hay asa: pieza y flechas */
-ol.menulist.dnd li { grid-template-columns: auto minmax(0, 1fr) auto; }
+ol.menulist li { grid-template-columns: minmax(0, 1fr) auto auto; }   /* sin JS no hay asa: pieza, destino y flechas */
+ol.menulist.dnd li { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+/* el desplegable de destino, pequeño y con el aire de la fila; y las flechas, sin que las skins las pinten de botón
+   grande (sus reglas `[data-skin=…] form.plain button` ganan a `.colsel .mv button`, 02/12/2026) */
+form.plain ol.menulist select { font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line2); background: var(--bg); color: var(--fg); }
+form.plain .colsel .mv button { background: transparent; color: var(--muted); border: 1px solid var(--line2); border-radius: 8px; padding: 4px; box-shadow: none; text-shadow: none; transform: none; font: inherit; font-weight: 400; line-height: 0; }
+form.plain .colsel .mv button:hover:not(:disabled) { color: var(--fg); background: var(--hover); }
+ol.menulist li.sep .sepacts { grid-column: -2 / -1; }   /* los separadores no llevan desplegable: la × y las flechas, al final */
 ol.menulist.dropover { outline: 2px dashed var(--accent); outline-offset: 2px; border-radius: 12px; }
 /* separadores del menú (28/11/2026): en el editor, una fila propia (sin casilla); en el menú, una raya. Vertical en la barra
    superior, que es una fila; horizontal en la columna y en los desplegables, que son listas. */
@@ -4307,9 +4313,6 @@ form.plain details.editbox summary { padding: 10px 0; }   /* el borde y el títu
 .prefpick > label:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); font-weight: 700; }
 .prefpick > label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .prefpick input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-/* Aviso de «Guardado.» de la pestaña «Aspecto»: allí no hay botón, cada cambio se guarda solo (27/11/2026) */
-p.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; margin: 0; padding: 8px 16px;
-  border-radius: 999px; background: var(--fg); color: var(--bg); font-size: 13px; box-shadow: 0 6px 22px rgba(0, 0, 0, .2); }
 [data-skin="retro"] .colsel li, [data-skin="manga"] .colsel li, [data-skin="punk"] .colsel li, [data-skin="popart"] .colsel li { border-radius: 0; }
 
 /* encuestas en foros y Chat (migra-204, 16/11/2026) */

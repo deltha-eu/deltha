@@ -344,8 +344,10 @@ function editor_lateral_html(string $volver, string $parte = 'cajas'): void {
             if ($m === 'usuario') echo "<small class=\"hint\">" . t('Es lo que sale al pulsar el icono de tu cuenta: en la barra de arriba o al final de la columna.') . "</small>";
         }
         echo "<small class=\"hint\">" . t('El pie de página lleva los enlaces fijos del sitio.') . "</small>";
-        // molde del separador: app/columna.js lo clona al pulsar «Añadir separador» (los textos van traducidos aquí)
-        echo '<template id="sepplantilla">' . $fila('sep0', true, 2, 1, 'principal') . '</template>';
+        // molde del separador: app/columna.js lo clona al pulsar «Añadir separador» (los textos van traducidos aquí).
+        // La clave tiene que ser una de verdad (`sep1`, no `sep0`): `menu_es_sep()` no reconoce el cero y el molde
+        // salía como una pieza normal, con casilla y desplegable y sin etiqueta (02/12/2026).
+        echo '<template id="sepplantilla">' . $fila('sep1', true, 2, 1, 'principal') . '</template>';
         echo "<p class=\"colbtns\"><button class=\"link\" name=\"reset\" value=\"menu_restablecer\">" . t('Volver al orden de Deltha') . "</button></p>";
         echo '</div>';
     } else {
