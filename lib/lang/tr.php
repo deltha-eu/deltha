@@ -1302,4 +1302,9 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Todavía no sigues ningún agregador: pulsa «Seguir» en los que te interesen de <a href="/agregadores?v=todos">Todos los agregadores</a>.' => 'Henüz hiçbir toplayıcıyı takip etmiyorsun: ilgilendiklerinde <a href="/agregadores?v=todos">Tüm toplayıcılar</a> listesinde «Takip et» düğmesine bas.',
 'Todavía no hay agregadores.' => 'Henüz toplayıcı yok.',
 'Los agregadores no están disponibles. <a href="/fuentes">Todas las fuentes</a>.' => 'Toplayıcılar kullanılamıyor. <a href="/fuentes">Tüm kaynaklar</a>.',
+// Mi seleccion: tambien los hilos de los foros que sigo (02/12/2026)
+'Lo que publican las fuentes, comunidades y foros que sigues, del más nuevo al más viejo: %d en total.' => 'Takip ettiğin kaynakların, toplulukların ve forumların yayımladıkları, en yeniden en eskiye: toplam %d.',
+'Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.' => 'Takip ettiğin kaynakların, toplulukların ve forumların yayımladıkları, başlığa göre alfabetik: toplam %d.',
+'Todavía no sigues ninguna fuente, comunidad ni foro: <a href="/fuentes">elige fuentes</a>, <a href="/comunidades">comunidades</a> o <a href="/foros">foros</a>.' => 'Henüz hiçbir kaynak, topluluk veya forum takip etmiyorsun: <a href="/fuentes">kaynak seç</a>, <a href="/comunidades">topluluklar</a> veya <a href="/foros">forumlar</a>.',
+'lo que publican las fuentes, comunidades y foros que sigues' => 'takip ettiğin kaynakların, toplulukların ve forumların yayımladıkları',
 ];

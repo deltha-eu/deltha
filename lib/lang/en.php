@@ -1333,4 +1333,9 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Todavía no sigues ningún agregador: pulsa «Seguir» en los que te interesen de <a href="/agregadores?v=todos">Todos los agregadores</a>.' => 'You are not following any aggregator yet: press “Follow” on the ones you like in <a href="/agregadores?v=todos">All aggregators</a>.',
 'Todavía no hay agregadores.' => 'There are no aggregators yet.',
 'Los agregadores no están disponibles. <a href="/fuentes">Todas las fuentes</a>.' => 'Aggregators are not available. <a href="/fuentes">All sources</a>.',
+// Mi seleccion: tambien los hilos de los foros que sigo (02/12/2026)
+'Lo que publican las fuentes, comunidades y foros que sigues, del más nuevo al más viejo: %d en total.' => 'What the sources, communities and forums you follow publish, newest first: %d in total.',
+'Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.' => 'What the sources, communities and forums you follow publish, alphabetically by headline: %d in total.',
+'Todavía no sigues ninguna fuente, comunidad ni foro: <a href="/fuentes">elige fuentes</a>, <a href="/comunidades">comunidades</a> o <a href="/foros">foros</a>.' => 'You do not follow any source, community or forum yet: <a href="/fuentes">choose sources</a>, <a href="/comunidades">communities</a> or <a href="/foros">forums</a>.',
+'lo que publican las fuentes, comunidades y foros que sigues' => 'what the sources, communities and forums you follow publish',
 ];

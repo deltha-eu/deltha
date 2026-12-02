@@ -490,17 +490,18 @@ Pedido por Ángel: la ficha de `/perfil` se queda con «ver perfil público» (e
 quitó después) y este es el sitio donde se ve lo que publica lo que sigues.
 
 - **Solo con sesión** (sin ella, `/login`) y solo para lo que tenga sentido: si no sigues nada, un aviso con enlaces a
-  `/fuentes` y `/comunidades`.
+  `/fuentes`, `/comunidades` y `/foros`.
 - **Qué lista**: lo que publican las **fuentes** que sigues (`source_items` de medios, substacks, canales y agregadores,
-  según lo que esté encendido) y los **envíos de las comunidades** que sigues (`stories` en `DDD_COMM_PUBLIC`), todo
-  mezclado. Los dibujos son los de siempre: `fuente_post()` y `story_post()` en modo `compact`.
-- **Filtros**: pestañas por tipo (`Todo`, y solo los tipos en los que sigues algo, más `Comunidades`) y buscador de texto
+  según lo que esté encendido), los **envíos de las comunidades** que sigues (`stories` en `DDD_COMM_PUBLIC`) y los **hilos de
+  los foros** que sigues (02/12/2026: `user_forums`, los mismos de la burbuja de `/foros`, solo los foros que esa persona puede
+  ver), todo mezclado. Los dibujos son los de siempre: `fuente_post()` y `story_post()` en modo `compact`.
+- **Filtros**: pestañas por tipo (`Todo`, y solo los tipos en los que sigues algo, más `Comunidades` y `Foros`) y buscador de texto
   (título y entradilla) que conserva el tipo y el orden. **Orden**: «Último publicado» (de fábrica) o «Alfabético» por el
   titular; el alfabético lo hace MySQL (`ORDER BY titulo`, collation `_ci`, así que las tildes no mandan al final).
-- **Cómo se pagina sin duplicar código**: las dos mitades viven en tablas distintas, así que se pagina sobre una
-  `UNION ALL` de `(tipo, id, título, fecha)` —con el `COUNT(*)` de la misma unión y `LIMIT/OFFSET`— y después se piden las
-  filas enteras de la página para pintarlas. Un envío que esté en dos comunidades que sigues sale **una vez** (`EXISTS`).
-  20 por página (`config.per_page`), con `paginate()`.
+- **Cómo se pagina sin duplicar código**: las tres partes viven en dos tablas (`source_items` y `stories`), así que se
+  pagina sobre una `UNION ALL` de `(tipo, id, título, fecha)` —con el `COUNT(*)` de la misma unión y `LIMIT/OFFSET`— y
+  después se piden las filas enteras de la página para pintarlas. Un envío que esté en dos comunidades que sigues sale **una
+  vez** (`EXISTS`). 20 por página (`config.per_page`), con `paginate()`.
 - **En las skins clásicas** los enlaces «moderación», «admin» y «salir» que había en esa ficha se han mudado al pie de la
   barra lateral (`menu_barra_links()`), que es el único bloque que pintan las 42 y donde todas tienen estilos.
 

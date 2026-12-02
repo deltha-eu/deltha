@@ -1282,4 +1282,9 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Todavía no sigues ningún agregador: pulsa «Seguir» en los que te interesen de <a href="/agregadores?v=todos">Todos los agregadores</a>.' => 'Oraindik ez duzu agregadorerik jarraitzen: sakatu «Jarraitu» interesatzen zaizkizunei hemen: <a href="/agregadores?v=todos">Agregadore guztiak</a>.',
 'Todavía no hay agregadores.' => 'Oraindik ez dago agregadorerik.',
 'Los agregadores no están disponibles. <a href="/fuentes">Todas las fuentes</a>.' => 'Agregadoreak ez daude erabilgarri. <a href="/fuentes">Iturri guztiak</a>.',
+// Mi seleccion: tambien los hilos de los foros que sigo (02/12/2026)
+'Lo que publican las fuentes, comunidades y foros que sigues, del más nuevo al más viejo: %d en total.' => 'Jarraitzen dituzun iturriek, komunitateek eta foroek argitaratzen dutena, berriena lehenengo: %d guztira.',
+'Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.' => 'Jarraitzen dituzun iturriek, komunitateek eta foroek argitaratzen dutena, titularraren ordena alfabetikoan: %d guztira.',
+'Todavía no sigues ninguna fuente, comunidad ni foro: <a href="/fuentes">elige fuentes</a>, <a href="/comunidades">comunidades</a> o <a href="/foros">foros</a>.' => 'Oraindik ez duzu iturri, komunitate edo fororik jarraitzen: <a href="/fuentes">aukeratu iturriak</a>, <a href="/comunidades">komunitateak</a> edo <a href="/foros">foroak</a>.',
+'lo que publican las fuentes, comunidades y foros que sigues' => 'jarraitzen dituzun iturriek, komunitateek eta foroek argitaratzen dutena',
 ];

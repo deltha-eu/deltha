@@ -1282,4 +1282,9 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'Todavía no sigues ningún agregador: pulsa «Seguir» en los que te interesen de <a href="/agregadores?v=todos">Todos los agregadores</a>.' => 'Du folgst noch keinem Aggregator: drücke „Folgen“ bei denen unter <a href="/agregadores?v=todos">Alle Aggregatoren</a>, die dich interessieren.',
 'Todavía no hay agregadores.' => 'Es gibt noch keine Aggregatoren.',
 'Los agregadores no están disponibles. <a href="/fuentes">Todas las fuentes</a>.' => 'Die Aggregatoren sind nicht verfügbar. <a href="/fuentes">Alle Quellen</a>.',
+// Mi seleccion: tambien los hilos de los foros que sigo (02/12/2026)
+'Lo que publican las fuentes, comunidades y foros que sigues, del más nuevo al más viejo: %d en total.' => 'Was deine Quellen, Communities und Foren veröffentlichen, das Neueste zuerst: %d insgesamt.',
+'Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.' => 'Was deine Quellen, Communities und Foren veröffentlichen, alphabetisch nach Titel: %d insgesamt.',
+'Todavía no sigues ninguna fuente, comunidad ni foro: <a href="/fuentes">elige fuentes</a>, <a href="/comunidades">comunidades</a> o <a href="/foros">foros</a>.' => 'Du folgst noch keiner Quelle, Community und keinem Forum: <a href="/fuentes">wähle Quellen</a>, <a href="/comunidades">Communities</a> oder <a href="/foros">Foren</a>.',
+'lo que publican las fuentes, comunidades y foros que sigues' => 'was deine Quellen, Communities und Foren veröffentlichen',
 ];

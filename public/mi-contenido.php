@@ -1,8 +1,11 @@
 <?php
-/** /mi-contenido — «Mi contenido» (28/11/2026): todo lo que publican las fuentes y las comunidades que sigue el usuario,
- *  mezclado y con lo más nuevo arriba; se puede buscar por texto, quedarse con un tipo (medios, substacks, canales,
- *  agregadores o comunidades) y ordenar por fecha o alfabéticamente por el titular. Solo con sesión: a quien no ha
+/** /mi-contenido — «Mi contenido» (28/11/2026): todo lo que publican las fuentes, las comunidades y los foros que sigue el
+ *  usuario, mezclado y con lo más nuevo arriba; se puede buscar por texto, quedarse con un tipo (medios, substacks, canales,
+ *  agregadores, comunidades o foros) y ordenar por fecha o alfabéticamente por el titular. Solo con sesión: a quien no ha
  *  entrado se le manda a /login, como en /mis-fuentes.
+ *
+ *  Los hilos de los foros que sigue entran desde el 02/12/2026 (`user_forums`, los mismos de la burbuja de /foros): son envíos
+ *  con `content_type = 'article'`, así que viajan en la misma mitad que los de las comunidades.
  *
  *  Las dos mitades salen de sitios distintos —las noticias de las fuentes son `source_items` y los envíos de las
  *  comunidades son `stories`—, así que se pagina sobre una UNION de (tipo, id, título, fecha) y luego se piden las filas
@@ -21,8 +24,12 @@ $mias = [];                                           // source_id => fila de la
 foreach (array_keys($tipos) as $k) foreach (mis_medios($pdo, $u, $k) as $m) $mias[(int)$m['source_id']] = $m;
 $misCom = comunidades_seguidas($pdo, $u);             // filas de communities
 $comIds = array_map(fn($c) => (int)$c['community_id'], $misCom);
+// foros que sigue y puede ver (ni apagados ni con aura mínima por encima de la suya): sus hilos van también aquí (02/12/2026)
+$sigFor = foros_seguidos();
+$forIds = [];
+foreach (foros() as $f) if (isset($sigFor[(int)$f['forum_id']])) $forIds[] = (int)$f['forum_id'];
 
-$ETIQUETAS = ['medio' => t('Medios'), 'newsletter' => t('Substacks'), 'youtube' => t('Canales'), 'agregador' => t('Agregadores'), 'comunidad' => t('Comunidades')];
+$ETIQUETAS = ['medio' => t('Medios'), 'newsletter' => t('Substacks'), 'youtube' => t('Canales'), 'agregador' => t('Agregadores'), 'comunidad' => t('Comunidades'), 'foro' => t('Foros')];
 // solo se ofrecen los tipos en los que sigue algo (y en el orden del catálogo), no todo el catálogo
 $kindsMios = [];
 foreach (array_keys($tipos) as $k) foreach ($mias as $m) if ((string)$m['kind'] === $k) { $kindsMios[] = $k; break; }
@@ -42,8 +49,8 @@ $url = function (string $t2, string $o2, string $q2 = ''): string {
 };
 
 page_header(t('Mi selección'), 'misfuentes');   // la pieza del menú (antes «Mis fuentes») queda encendida aquí
-if (!$mias && !$comIds) {
-    echo "<p class=\"end\">" . t('Todavía no sigues ninguna fuente ni comunidad: <a href="/fuentes">elige fuentes</a> o <a href="/comunidades">comunidades</a>.') . "</p>";
+if (!$mias && !$comIds && !$forIds) {
+    echo "<p class=\"end\">" . t('Todavía no sigues ninguna fuente, comunidad ni foro: <a href="/fuentes">elige fuentes</a>, <a href="/comunidades">comunidades</a> o <a href="/foros">foros</a>.') . "</p>";
     page_footer();
     exit;
 }
@@ -65,6 +72,13 @@ if ($verC) {
     $w = "s.status IN " . DDD_COMM_PUBLIC . " AND EXISTS (SELECT 1 FROM story_communities sc WHERE sc.story_id = s.story_id AND sc.community_id IN (" . implode(',', $comIds) . "))";
     if ($q !== '') { $w .= " AND (s.title LIKE ? OR s.content LIKE ?)"; $args[] = '%' . $q . '%'; $args[] = '%' . $q . '%'; }
     $partes[] = "SELECT 'c' AS tipo, s.story_id AS id, s.title AS titulo, s.sent_date AS fecha FROM stories s WHERE $w";
+}
+// los hilos de los foros que sigue (migra-170): mismos envíos de siempre, content_type = article (02/12/2026)
+$verFor = ($t === '' || $t === 'foro') && $forIds;
+if ($verFor) {
+    $w = "s.content_type = 'article' AND s.status IN " . DDD_COMM_PUBLIC . " AND s.forum_id IN (" . implode(',', $forIds) . ")";
+    if ($q !== '') { $w .= " AND (s.title LIKE ? OR s.content LIKE ?)"; $args[] = '%' . $q . '%'; $args[] = '%' . $q . '%'; }
+    $partes[] = "SELECT 'h' AS tipo, s.story_id AS id, s.title AS titulo, s.sent_date AS fecha FROM stories s WHERE $w";
 }
 if (!$partes) {
     echo "<p class=\"end\">" . t('No hay nada de ese tipo entre lo que sigues.') . "</p>";
@@ -104,6 +118,7 @@ echo "<nav class=\"sub\">";
 echo "<a href=\"" . $url('', $o, $q) . "\"" . ($t === '' ? ' class="on"' : '') . ">" . t('Todo') . "</a>";
 foreach ($kindsMios as $k) if (isset($ETIQUETAS[$k])) echo "<a href=\"" . $url($k, $o, $q) . "\"" . ($k === $t ? ' class="on"' : '') . ">" . h($ETIQUETAS[$k]) . "</a>";
 if ($comIds) echo "<a href=\"" . $url('comunidad', $o, $q) . "\"" . ($t === 'comunidad' ? ' class="on"' : '') . ">" . h($ETIQUETAS['comunidad']) . "</a>";
+if ($forIds) echo "<a href=\"" . $url('foro', $o, $q) . "\"" . ($t === 'foro' ? ' class="on"' : '') . ">" . h($ETIQUETAS['foro']) . "</a>";
 echo "</nav>";
 echo "<nav class=\"sub fecha\"><span class=\"meta\">" . t('ordenar por') . "</span>";
 echo "<a href=\"" . $url($t, 'fecha', $q) . "\"" . ($o === 'fecha' ? ' class="on"' : '') . ">" . t('Último publicado') . "</a>";
@@ -117,8 +132,8 @@ echo "<form class=\"buscar-u\" method=\"get\" action=\"/mi-contenido\">"
 echo "<p class=\"notice\">" . ($q !== ''
     ? t('%d coinciden con «%s».', $total, h($q))
     : ($o === 'alfa'
-        ? t('Lo que publican las fuentes y comunidades que sigues, por orden alfabético del titular: %d en total.', $total)
-        : t('Lo que publican las fuentes y comunidades que sigues, del más nuevo al más viejo: %d en total.', $total))) . "</p>";
+        ? t('Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.', $total)
+        : t('Lo que publican las fuentes, comunidades y foros que sigues, del más nuevo al más viejo: %d en total.', $total))) . "</p>";
 
 // ---- la lista, en el orden que ha devuelto la consulta
 $n = 0;

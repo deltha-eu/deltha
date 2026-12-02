@@ -1282,4 +1282,9 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'Todavía no sigues ningún agregador: pulsa «Seguir» en los que te interesen de <a href="/agregadores?v=todos">Todos los agregadores</a>.' => 'Non segui ancora nessun aggregatore: premi «Segui» su quelli che ti interessano in <a href="/agregadores?v=todos">Tutti gli aggregatori</a>.',
 'Todavía no hay agregadores.' => 'Non ci sono ancora aggregatori.',
 'Los agregadores no están disponibles. <a href="/fuentes">Todas las fuentes</a>.' => 'Gli aggregatori non sono disponibili. <a href="/fuentes">Tutte le fonti</a>.',
+// Mi seleccion: tambien los hilos de los foros que sigo (02/12/2026)
+'Lo que publican las fuentes, comunidades y foros que sigues, del más nuevo al más viejo: %d en total.' => 'Quello che pubblicano le fonti, le community e i forum che segui, dal più recente al più vecchio: %d in totale.',
+'Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.' => 'Quello che pubblicano le fonti, le community e i forum che segui, in ordine alfabetico del titolo: %d in totale.',
+'Todavía no sigues ninguna fuente, comunidad ni foro: <a href="/fuentes">elige fuentes</a>, <a href="/comunidades">comunidades</a> o <a href="/foros">foros</a>.' => 'Non segui ancora nessuna fonte, community o forum: <a href="/fuentes">scegli le fonti</a>, le <a href="/comunidades">community</a> o i <a href="/foros">forum</a>.',
+'lo que publican las fuentes, comunidades y foros que sigues' => 'quello che pubblicano le fonti, le community e i forum che segui',
 ];

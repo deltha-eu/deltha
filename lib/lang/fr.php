@@ -1332,4 +1332,9 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
 'Todavía no sigues ningún agregador: pulsa «Seguir» en los que te interesen de <a href="/agregadores?v=todos">Todos los agregadores</a>.' => 'Vous ne suivez encore aucun agrégateur : appuyez sur « Suivre » sur ceux qui vous intéressent dans <a href="/agregadores?v=todos">Tous les agrégateurs</a>.',
 'Todavía no hay agregadores.' => 'Il n\\\'y a pas encore d\\\'agrégateurs.',
 'Los agregadores no están disponibles. <a href="/fuentes">Todas las fuentes</a>.' => 'Les agrégateurs ne sont pas disponibles. <a href="/fuentes">Toutes les sources</a>.',
+// Mi seleccion: tambien los hilos de los foros que sigo (02/12/2026)
+'Lo que publican las fuentes, comunidades y foros que sigues, del más nuevo al más viejo: %d en total.' => 'Ce que publient les sources, communautés et forums que vous suivez, du plus récent au plus ancien : %d au total.',
+'Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.' => 'Ce que publient les sources, communautés et forums que vous suivez, par ordre alphabétique du titre : %d au total.',
+'Todavía no sigues ninguna fuente, comunidad ni foro: <a href="/fuentes">elige fuentes</a>, <a href="/comunidades">comunidades</a> o <a href="/foros">foros</a>.' => 'Vous ne suivez encore aucune source, communauté ni forum : <a href="/fuentes">choisissez des sources</a>, des <a href="/comunidades">communautés</a> ou des <a href="/foros">forums</a>.',
+'lo que publican las fuentes, comunidades y foros que sigues' => 'ce que publient les sources, communautés et forums que vous suivez',
 ];

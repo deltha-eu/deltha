@@ -1318,4 +1318,9 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'Todavía no sigues ningún agregador: pulsa «Seguir» en los que te interesen de <a href="/agregadores?v=todos">Todos los agregadores</a>.' => 'Ainda não segues nenhum agregador: prime «Seguir» nos que te interessarem em <a href="/agregadores?v=todos">Todos os agregadores</a>.',
 'Todavía no hay agregadores.' => 'Ainda não há agregadores.',
 'Los agregadores no están disponibles. <a href="/fuentes">Todas las fuentes</a>.' => 'Os agregadores não estão disponíveis. <a href="/fuentes">Todas as fontes</a>.',
+// Mi seleccion: tambien los hilos de los foros que sigo (02/12/2026)
+'Lo que publican las fuentes, comunidades y foros que sigues, del más nuevo al más viejo: %d en total.' => 'O que publicam as fontes, comunidades e fóruns que segues, do mais recente ao mais antigo: %d no total.',
+'Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.' => 'O que publicam as fontes, comunidades e fóruns que segues, por ordem alfabética do título: %d no total.',
+'Todavía no sigues ninguna fuente, comunidad ni foro: <a href="/fuentes">elige fuentes</a>, <a href="/comunidades">comunidades</a> o <a href="/foros">foros</a>.' => 'Ainda não segues nenhuma fonte, comunidade nem fórum: <a href="/fuentes">escolhe fontes</a>, <a href="/comunidades">comunidades</a> ou <a href="/foros">fóruns</a>.',
+'lo que publican las fuentes, comunidades y foros que sigues' => 'o que publicam as fontes, comunidades e fóruns que segues',
 ];

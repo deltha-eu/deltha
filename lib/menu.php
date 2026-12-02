@@ -245,7 +245,7 @@ function menu_tabs(): array {
  *  es el catálogo con el filtro de idiomas: sin perfil es la única forma de filtrarlo, así que a los anónimos no se les toca. */
 function mis_fuentes_url(): string { return user() ? '/mi-contenido' : '/mis-fuentes'; }
 function mis_fuentes_label(): string { return user() ? t('Mi selección') : t('Mis fuentes'); }
-function mis_fuentes_title(): string { return user() ? t('lo que publican las fuentes y comunidades que sigues') : t('lo último de las fuentes que sigues'); }
+function mis_fuentes_title(): string { return user() ? t('lo que publican las fuentes, comunidades y foros que sigues') : t('lo último de las fuentes que sigues'); }
 
 /** Piezas del menú, en el orden en que las declara Deltha:
  *  clave => [tipo, rótulo, grupo del rail, zonas admitidas, datos de pintado].

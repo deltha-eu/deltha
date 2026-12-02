@@ -1282,4 +1282,9 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 'Todavía no sigues ningún agregador: pulsa «Seguir» en los que te interesen de <a href="/agregadores?v=todos">Todos los agregadores</a>.' => 'Encara no segueixes cap agregador: prem «Segueix» als que t\\\'interessin de <a href="/agregadores?v=todos">Tots els agregadors</a>.',
 'Todavía no hay agregadores.' => 'Encara no hi ha agregadors.',
 'Los agregadores no están disponibles. <a href="/fuentes">Todas las fuentes</a>.' => 'Els agregadors no estan disponibles. <a href="/fuentes">Totes les fonts</a>.',
+// Mi seleccion: tambien los hilos de los foros que sigo (02/12/2026)
+'Lo que publican las fuentes, comunidades y foros que sigues, del más nuevo al más viejo: %d en total.' => 'El que publiquen les fonts, comunitats i fòrums que segueixes, del més nou al més antic: %d en total.',
+'Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.' => 'El que publiquen les fonts, comunitats i fòrums que segueixes, per ordre alfabètic del titular: %d en total.',
+'Todavía no sigues ninguna fuente, comunidad ni foro: <a href="/fuentes">elige fuentes</a>, <a href="/comunidades">comunidades</a> o <a href="/foros">foros</a>.' => 'Encara no segueixes cap font, comunitat ni fòrum: <a href="/fuentes">tria fonts</a>, <a href="/comunidades">comunitats</a> o <a href="/foros">fòrums</a>.',
+'lo que publican las fuentes, comunidades y foros que sigues' => 'el que publiquen les fonts, comunitats i fòrums que segueixes',
 ];
