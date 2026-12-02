@@ -534,8 +534,9 @@ function imagen_candidatas(string $html, string $pageUrl, int $max = 6): array {
 }
 
 /** Miniaturas de las candidatas de /enviar: descarga cada URL (tope de bytes y presupuesto de tiempo total), la recorta como la foto
- *  final (img_w:img_h) y guarda un JPEG de $px de ancho en $dir. Devuelve [indice => fichero] con los que han salido bien; los fallos se
- *  quedan fuera y, si el presupuesto se agota, se corta con lo que haya. Nunca lanza. */
+ *  final (img_w:img_h) y guarda un JPEG de $px de ancho en $dir. El poster de un video de YouTube se encaja entero (16:9, con franjas):
+ *  recortado a 4:3 se comia los lados y el texto, y no se reconocía como la miniatura del video. Devuelve [indice => fichero] con los
+ *  que han salido bien; los fallos se quedan fuera y, si el presupuesto se agota, se corta con lo que haya. Nunca lanza. */
 function imagen_miniaturas(array $urls, string $dir, int $px = 320, int $maxSecs = 5): array {
     if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) return [];
     $ok = []; $t0 = microtime(true);
@@ -547,11 +548,18 @@ function imagen_miniaturas(array $urls, string $dir, int $px = 320, int $maxSecs
         $sw = imagesx($src); $sh = imagesy($src);
         if ($sw < 160 || $sh < 120) { imagedestroy($src); continue; }   // icono o marcador de carga
         $R = max(1, (int)cfg('img_w', 1200)) / max(1, (int)cfg('img_h', 900));   // mismo recorte que la foto publicada
-        if ($sw / $sh > $R) { $cw = (int)round($sh * $R); $ch = $sh; $cx = intdiv($sw - $cw, 2); $cy = 0; }
-        else                { $cw = $sw; $ch = (int)round($sw / $R); $cx = 0; $cy = intdiv($sh - $ch, 2); }
         $dw = $px; $dh = max(1, (int)round($px / $R));
         $dst = imagecreatetruecolor($dw, $dh);
-        imagecopyresampled($dst, $src, 0, 0, $cx, $cy, $dw, $dh, $cw, $ch);
+        if (es_poster_youtube((string)$u)) {   // entero y centrado en la caja, con franjas
+            $k = min($dw / $sw, $dh / $sh);
+            $iw = max(1, (int)round($sw * $k)); $ih = max(1, (int)round($sh * $k));
+            imagefill($dst, 0, 0, imagecolorallocate($dst, 0, 0, 0));
+            imagecopyresampled($dst, $src, intdiv($dw - $iw, 2), intdiv($dh - $ih, 2), 0, 0, $iw, $ih, $sw, $sh);
+        } else {
+            if ($sw / $sh > $R) { $cw = (int)round($sh * $R); $ch = $sh; $cx = intdiv($sw - $cw, 2); $cy = 0; }
+            else                { $cw = $sw; $ch = (int)round($sw / $R); $cx = 0; $cy = intdiv($sh - $ch, 2); }
+            imagecopyresampled($dst, $src, 0, 0, $cx, $cy, $dw, $dh, $cw, $ch);
+        }
         imagedestroy($src);
         $f = rtrim($dir, '/') . '/' . ($i + 1) . '.jpg';
         if (imagejpeg($dst, $f, 80)) $ok[$i + 1] = $f;
@@ -582,16 +590,39 @@ function imagen_cand_barrer(int $horas = 4, int $max = 500): int {
     return $n;
 }
 
-/** Miniatura de un video de YouTube: la que se ve en su pagina. Se prueban por orden maxresdefault (1280x720), sddefault
- *  (640x480), hqdefault (480x360) y mqdefault, y vale la primera que sea foto de verdad: cuando esa medida no existe, YouTube
- *  responde 404 o el marcador de «sin imagen» de 120x90, que imagen_desde_bytes() ya rechaza. Se guarda sin recortar, con su
- *  16:9: es el poster del video y recortarlo a 4:3 se comia los lados (29/10/2026). */
-function imagen_youtube(string $id): ?string {
+/** Miniatura de un video de YouTube, resuelta sin guardar nada: la que se ve en su pagina. Se prueban por orden maxresdefault
+ *  (1280x720), sddefault (640x480), hqdefault (480x360) y mqdefault, y vale la primera que descargue y decodifique como foto de
+ *  verdad: cuando esa medida no existe, YouTube responde 404 o el marcador de «sin imagen» de 120x90, que aqui se descarta.
+ *  Devuelve ['url' => …, 'bytes' => …] o null. Se memoiza porque /enviar la necesita dos veces (la foto y la galeria).
+ *  Separada de imagen_youtube() para poder ofrecerla en la galeria sin escribir un fichero de mas (02/12/2026). */
+function imagen_youtube_resolver(string $id): ?array {
+    static $memo = [];
+    if (array_key_exists($id, $memo)) return $memo[$id];
     foreach (['maxresdefault', 'sddefault', 'hqdefault', 'mqdefault'] as $q) {
-        $bytes = http_get('https://i.ytimg.com/vi/' . $id . '/' . $q . '.jpg', 4, 4000000);
-        if ($bytes && ($f = imagen_desde_bytes($bytes, false))) return $f;
+        $u = 'https://i.ytimg.com/vi/' . $id . '/' . $q . '.jpg';
+        $bytes = http_get($u, 4, 4000000);
+        $src = $bytes ? imagen_decodificar($bytes) : null;
+        if (!$src) continue;
+        $ok = imagesx($src) >= 240 && imagesy($src) >= 180;
+        imagedestroy($src);
+        if ($ok) return $memo[$id] = ['url' => $u, 'bytes' => $bytes];
     }
-    return null;
+    return $memo[$id] = null;
+}
+
+/** Miniatura de un video de YouTube, guardada en /media: la que se ve en su pagina (imagen_youtube_resolver). Se guarda sin
+ *  recortar, con su 16:9: es el poster del video y recortarlo a 4:3 se comia los lados (29/10/2026). $url recibe la URL de la
+ *  que salio, que /enviar ofrece tambien en la galeria de fotos de la pagina. */
+function imagen_youtube(string $id, ?string &$url = null): ?string {
+    $r = imagen_youtube_resolver($id);
+    if (!$r) return null;
+    $url = $r['url'];
+    return imagen_desde_bytes($r['bytes'], false);
+}
+
+/** ¿La URL es el poster de un video de YouTube (i.ytimg.com/vi/<id>/<medida>.jpg)? Estos van sin recortar: son 16:9. */
+function es_poster_youtube(string $url): bool {
+    return (bool)preg_match('~^https?://(?:i|img)\.ytimg\.com/(?:vi|vi_webp)/[^/]+/~i', $url);
 }
 
 /** Lee la pagina y devuelve ['title','description','image'] (image = fichero ya procesado en /media o null).
@@ -600,11 +631,32 @@ function imagen_youtube(string $id): ?string {
 function extraer_meta(string $url, bool $conImagen = true, bool $candidatas = false): array {
     $out = ['title' => '', 'description' => '', 'image' => null, 'channel' => null, 'canonical' => null, 'imgs' => []];   // channel: id del canal (UC…) si es un video de YouTube (topes de envio, 15/10/2026); canonical: el <head> para url_resolver (migra-168)
     $yt = youtube_video_id($url);   // video de YouTube: sus propios datos mandan sobre lo que diga la pagina (29/10/2026)
-    if ($yt !== '' && $conImagen) $out['image'] = imagen_youtube($yt);   // no depende de la pagina: cuando llegaba la de consentimiento o la de «no eres un bot», el envio se quedaba sin foto
+    $ytUrl = null;   // el poster del propio video, resuelto contra i.ytimg.com: va el primero en la galeria aunque la pagina no lo traiga
+    if ($yt !== '' && ($conImagen || $candidatas)) {
+        $r = imagen_youtube_resolver($yt);
+        if ($r) {
+            $ytUrl = $r['url'];
+            // no depende de la pagina: cuando llegaba la de consentimiento o la de «no eres un bot», el envio se quedaba sin foto
+            if ($conImagen) $out['image'] = imagen_desde_bytes($r['bytes'], false);
+        }
+    }
     $html = http_get($url, (int)cfg('og_timeout_sec', 3), og_max_bytes());
-    if (!$html) return $out;
+    if (!$html) {
+        if ($candidatas && $ytUrl !== null) $out['imgs'] = [$ytUrl];   // sin pagina legible, al menos esta
+        return $out;
+    }
     $out['canonical'] = substr($html, 0, 60000);   // solo la cabecera: canonical y og:url van ahi
-    if ($candidatas) $out['imgs'] = imagen_candidatas($html, $url);
+    if ($candidatas) {
+        $out['imgs'] = imagen_candidatas($html, $url);
+        if ($ytUrl !== null) {
+            // (02/12/2026) la miniatura del propio video va siempre la primera, y fuera las otras medidas de la misma foto
+            // (la og:image de la pagina es esa misma, o la que trae un consentimiento o una pagina de bot, que no vale)
+            $misma = '/^https?:\/\/(?:i|img)\.ytimg\.com\/(?:vi|vi_webp)\/' . preg_quote($yt, '/') . '\//i';
+            $out['imgs'] = array_values(array_filter($out['imgs'], function ($u) use ($misma) { return !preg_match($misma, (string)$u); }));
+            array_unshift($out['imgs'], $ytUrl);
+            $out['imgs'] = array_slice($out['imgs'], 0, 6);   // mismo tope que imagen_candidatas()
+        }
+    }
     if (preg_match('/itemprop=["\']channelId["\'][^>]*content=["\'](UC[\w-]{20,40})["\']/i', $html, $m)
      || preg_match('/content=["\'](UC[\w-]{20,40})["\'][^>]*itemprop=["\']channelId["\']/i', $html, $m)
      || preg_match('/"channelId"\s*:\s*"(UC[\w-]{20,40})"/', $html, $m)) $out['channel'] = $m[1];
