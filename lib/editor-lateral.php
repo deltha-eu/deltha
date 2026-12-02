@@ -1,10 +1,10 @@
 <?php
 /** lib/editor-lateral.php — el editor de «Barra lateral y menús», sacado de /mi-columna para poder enseñarlo también dentro de
- *  la pestaña «Aspecto» del perfil (27/11/2026) sin cargar otra página. Guarda en users.side_order (cajas de la derecha),
- *  en user_menu (piezas de los menús, migra-218) y en users.rail_order (menú de la izquierda, migra-213). Lo usan /mi-columna
- *  (la página propia sigue existiendo, con un formulario por bloque) y /perfil?tab=aspecto (los campos van dentro del único
- *  formulario de la pestaña: allí no se pintan formularios ni botones de guardar, solo los campos).
- *  $volver = a dónde vuelven los POST, con ?ok=N y su ancla: '/mi-columna' o '/perfil?tab=aspecto'. */
+ *  la pestaña «Aspecto» del perfil (27/11/2026) sin cargar otra página, que es hoy el único sitio donde se pinta (la página
+ *  /mi-columna se retiró el 02/12/2026 y redirige allí). Guarda en users.side_order (cajas de la derecha), en user_menu
+ *  (piezas de los menús, migra-218) y en users.rail_order (menú de la izquierda, migra-213). Los campos van dentro del único
+ *  formulario de la pestaña: aquí no se pintan formularios ni botones de guardar, solo los campos.
+ *  $volver = a dónde vuelven los POST, con ?ok=N y su ancla: '/perfil?tab=aspecto'. */
 declare(strict_types=1);
 
 require_once __DIR__ . '/lateral.php';
@@ -221,7 +221,8 @@ function editor_lateral_guardar_todo(): bool {
     return false;
 }
 
-/** /mi-columna: cada bloque de la página tiene su propio formulario y su propio act. Sin POST o sin permiso, nada. */
+/** POST del editor: cada bloque manda su propio act (`guardar`, `rail_guardar`, `menu_pieza`, `menu_sep`, los tres
+ *  «restablecer»). Sin POST o sin permiso, nada. Lo llama la pestaña «Aspecto» del perfil. */
 function editor_lateral_post(string $volver): void {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !editor_lateral_puede()) return;
     $act = post('act');
@@ -236,39 +237,35 @@ function editor_lateral_post(string $volver): void {
 
 /** «Sin distracciones» y «modo hacker»: preferencias del navegador (cookie), no de la cuenta, porque dependen de la pantalla;
  *  aquí se ofrecen porque con el menú en la barra superior no hay rail donde estén (26/11/2026). Se cambian al pulsar (enlaces
- *  a /cambiar-skin, que vuelve a la página): no hacen falta más botones de guardar. Lo pintan el final del editor (/mi-columna)
- *  y la pestaña «Aspecto», encima de las skins, que es donde se buscan (27/11/2026). */
-function editor_lateral_prefs(bool $campos = false): void {
+ *  a /cambiar-skin, que vuelve a la página): no hacen falta más botones de guardar. Lo pinta la pestaña «Aspecto», encima de
+ *  las skins, que es donde se buscan (27/11/2026). */
+function editor_lateral_prefs(): void {
     $fz = foco_pref();
     $hk = hacker();
-    // En la pestaña «Aspecto» los títulos van como los demás del formulario —una <label>, igual que «Tema»— y sin envoltorio,
-    // para que la separación sea la del formulario; en /mi-columna, como el resto de los títulos del editor (27/11/2026).
-    if (!$campos) echo '<div>';
-    echo ($campos ? '<label>' : '<h3 class="sec grupo" id="lectura">') . t('Sin distracciones') . ($campos ? '</label>' : '</h3>');
-    // el aviso va como las demás descripciones del formulario (<small class="hint">), no como un recuadro aparte (27/11/2026)
-    $av = $campos ? ['<small class="hint">', '</small>'] : ['<p class="notice ayuda">', '</p>'];
-    echo $av[0] . t('Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.') . $av[1];
+    // los títulos van como los demás del formulario —una <label>, igual que «Tema»— y los avisos como el resto de las
+    // descripciones (<small class="hint">), sin envoltorio, para que la separación sea la del formulario (27/11/2026).
+    echo '<label>' . t('Sin distracciones') . '</label>';
+    echo '<small class="hint">' . t('Oculta la columna derecha y deja el texto a lo ancho. Se guarda en este navegador, no en la cuenta: depende de la pantalla.') . '</small>';
     echo '<p class="prefseg">';
     foreach ([['', t('Solo en Foros')], ['1', t('Siempre')], ['0', t('Nunca')]] as [$v, $lbl]) {   // pares y no claves: PHP convierte '1' y '0' en enteros
         echo $v === $fz ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?z=' . $v . '">' . h($lbl) . '</a>';
     }
     echo '</p>';
-    if ($hk) echo $av[0] . t('Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.') . $av[1];
-    echo ($campos ? '<label>' : '<h4>') . t('Modo hacker') . ($campos ? '</label>' : '</h4>')
-       . $av[0] . t('Para pantallas de 2400 px o más: la columna de texto se ensancha y la de la derecha se desdobla en dos, con todas las cajas a la vista sin bajar. En pantallas menores no cambia nada; se guarda en este navegador, no en la cuenta.') . $av[1]
+    if ($hk) echo '<small class="hint">' . t('Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.') . '</small>';
+    echo '<label>' . t('Modo hacker') . '</label>'
+       . '<small class="hint">' . t('Para pantallas de 2400 px o más: la columna de texto se ensancha y la de la derecha se desdobla en dos, con todas las cajas a la vista sin bajar. En pantallas menores no cambia nada; se guarda en este navegador, no en la cuenta.') . '</small>'
        . '<p class="prefseg">';
     foreach ([['1', t('Activo')], ['0', t('Apagado')]] as [$v, $lbl]) {
         echo ($v === '1') === $hk ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?k=' . $v . '">' . h($lbl) . '</a>';
     }
     echo '</p>';
-    if (!$campos) echo '</div>';
 }
 
-/** Pinta el editor: avisos de «sin distracciones», cajas de la derecha y menús (o el menú de la izquierda). Si la cuenta no
- *  puede personalizar, enseña cómo están las cajas y deja los ajustes de lectura.
- *  $parte: 'todo' (una sola tirada, como en /mi-columna), 'cajas' (la columna derecha) o 'menus', que en el perfil van en dos
- *  desplegables distintos (27/11/2026). */
-function editor_lateral_html(string $volver, bool $campos = false, bool $prefs = true, string $parte = 'todo'): void {
+/** Pinta el editor: las cajas de la derecha (`$parte` = 'cajas') o los menús (`$parte` = 'menus'), que en la pestaña «Aspecto»
+ *  del perfil van en dos desplegables distintos (27/11/2026). Si la cuenta no puede personalizar, enseña cómo están las cajas y
+ *  deja los ajustes de lectura fuera. La página entera «Barra lateral y menús» (/mi-columna) se retiró el 02/12/2026: ahora
+ *  solo se pinta dentro de la pestaña, así que lo de antes de los formularios propios de esa página ya no está. */
+function editor_lateral_html(string $volver, string $parte = 'cajas'): void {
     global $pdo;
     $u = user();
     $puede = editor_lateral_puede($u);
@@ -287,14 +284,11 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
     $propio = side_user_order();            // null = sin elegir
     $admin  = side_order();
     $min = (float)cfg('side_user_aura', 10);
-    // el aviso de la columna, como las demás descripciones en el perfil (recuadro con × en /mi-columna) (27/11/2026)
-    $avc = $campos ? ['<small class="hint">', '</small>'] : ["<p class=\"notice ayuda\" data-k=\"mi-columna\">", '</p>'];
-    echo $avc[0] . t('Las cajas de la columna derecha (solo en pantallas anchas) enseñan lo mismo a todo el mundo; aquí eliges cuáles ves y en qué orden. Las que no marques, no salen.') . $avc[1];
+    echo '<small class="hint">' . t('Las cajas de la columna derecha (solo en pantallas anchas) enseñan lo mismo a todo el mundo; aquí eliges cuáles ves y en qué orden. Las que no marques, no salen.') . '</small>';
     if (!$puede) {
         echo "<p class=\"notice\">" . h($min > 0 ? t('Podrás elegirlas cuando llegues a %s de aura. Mientras tanto se ven así:', num_es($min)) : t('Por ahora las cajas las elige la redacción. Se ven así:')) . "</p><ol class=\"colsel ro\">";
         foreach ($admin as $k) echo "<li><b>" . h($mods[$k][0]) . "</b><small>" . h($descr[$k] ?? '') . "</small></li>";
         echo "</ol>";
-        if ($prefs && $parte === 'todo') editor_lateral_prefs($campos);
         return;
     }
     if ($ok) echo "<p class=\"notice\">" . h($ok) . "</p>";
@@ -303,9 +297,8 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
     $max = side_max();
     if ($max > 0 && count($sel) > $max) echo "<p class=\"notice\">" . h(t('Has marcado %d cajas y solo se pintan las %d primeras: las demás no salen hasta que las subas o quites otras.', count($sel), $max)) . "</p>";               // lo marcado, en orden; debajo el resto sin marcar
     $lista = $sel; foreach ($mods as $k => $m) if (!in_array($k, $lista, true)) $lista[] = $k;
-    // En /mi-columna cada bloque tiene su formulario; dentro de «Aspecto» no hay ninguno: los campos van en el de la pestaña,
-    // que tiene un solo «Guardar» al final (27/11/2026).
-    echo $campos ? '<div class="colform colsolo">' : "<form class=\"plain colform\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"guardar\">";
+    // sin formulario propio: los campos van en el de la pestaña «Aspecto», que tiene un solo «Guardar» al final (27/11/2026)
+    echo '<div class="colform colsolo">';
     echo "<ol class=\"colsel\" id=\"colsel\">";
     $n = count($lista); $i = 0;
     foreach ($lista as $k) {
@@ -318,7 +311,8 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
     echo "</ol>";
     $pista = t('Marca las que quieras ver y ordénalas arrastrando (o con las flechas). La columna se pinta en pantallas anchas; ahora mismo la tuya mide %d px.');
     echo '<small class="hint"><span id="pista" data-t="' . h($pista) . '">' . h(str_replace('%d', '—', $pista)) . '</span>' . ($max > 0 ? " " . h(t('Se pintan como mucho %d cajas, las primeras de la lista.', $max)) : '') . '</small>';
-    echo "<p class=\"colbtns\">" . ($campos ? '' : "<button>" . t('Guardar') . "</button>") . ($propio !== null ? " <button class=\"link\" name=\"" . ($campos ? 'reset' : 'act') . "\" value=\"restablecer\">" . t('Volver al orden de Deltha') . "</button>" : '') . "</p>" . ($campos ? '</div>' : '</form>');
+    echo "<p class=\"colbtns\">" . ($propio !== null ? " <button class=\"link\" name=\"reset\" value=\"restablecer\">" . t('Volver al orden de Deltha') . "</button>" : '') . "</p>";
+    echo '</div>';
     if ($parte === 'cajas') return;
     }   // ---- fin de la columna derecha ----
 
@@ -332,8 +326,7 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
         $lay = menu_layout() ?? [];
         $skinLay = DDD_SKIN_MENUS[skin()] ?? null;
         $ubic = $skinLay['ubicaciones'] ?? [];
-        // el título ya lo lleva el desplegable en el perfil ($campos): allí no se repite (27/11/2026)
-        if (!$campos) echo "<h3 class=\"sec grupo\" id=\"menu\">" . t('Menús') . "</h3>";
+        // el título ya lo lleva el desplegable del perfil: aquí no se repite (27/11/2026)
         echo '<div class="colform colsolo" id="menu">';
         // dónde se dibuja el menú: lo primero de la sección, con las mismas pastillas que el tema (27/11/2026)
         $lugar = (string)($lay['principal'] ?? 'rail');
@@ -344,8 +337,7 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
             }
             echo "</div><small class=\"hint\">" . t('En pantallas anchas. En el móvil el menú va siempre arriba.') . "</small>";
         }
-        echo $campos ? '<small class="hint">' . t('Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.') . '</small>'
-                     : "<p class=\"notice ayuda\" data-k=\"mi-menu-nuevo\">" . t('Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.') . "</p>";
+        echo '<small class="hint">' . t('Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.') . '</small>';
         if ($okMenu) echo "<p class=\"notice\">" . h($okMenu) . "</p>";
         /* Las listas no van dentro de ningún formulario: cada arrastre, cada flecha y cada casilla manda al servidor
          * UNA pieza (clave, menú y posición). Así la página no reenvía nunca el estado de los menús y no puede pisar
@@ -386,20 +378,15 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
         echo "<small class=\"hint\">" . t('El pie de página lleva los enlaces fijos del sitio.') . "</small>";
         echo '<noscript><small class="hint">' . t('Los menús se cambian con el ratón: hace falta JavaScript.') . '</small></noscript>';
         echo '</div>';
-        echo "<p class=\"colbtns\">" . ($campos
-            ? "<button class=\"link\" name=\"reset\" value=\"menu_restablecer\">" . t('Volver al orden de Deltha') . "</button>"
-            : "<form class=\"plain\" method=\"post\"><button class=\"link\" name=\"act\" value=\"menu_restablecer\">" . t('Volver al orden de Deltha') . "</button></form>") . "</p>";
+        echo "<p class=\"colbtns\"><button class=\"link\" name=\"reset\" value=\"menu_restablecer\">" . t('Volver al orden de Deltha') . "</button></p>";
         echo '</div>';
     } else {
     $pz = rail_piezas();
     $rpropio = rail_user_order();
     $rord = array_intersect_key($rpropio ?? rail_orden_actual(), $pz);   // solo lo que hoy puede ver
-    if (!$campos) echo "<h3 class=\"sec grupo\" id=\"menu\">" . t('Menú de la izquierda') . "</h3>";
-    // en el perfil el aviso va como las demás descripciones; en /mi-columna, con su × (27/11/2026)
-    echo $campos ? '<small class="hint">' . t('El menú de la izquierda (solo en pantallas anchas) se ordena igual: arrastra o usa las flechas, y desmarca lo que no quieras ver. En el móvil no cambia nada.') . '</small>'
-                 : "<p class=\"notice ayuda\" data-k=\"mi-menu\">" . t('El menú de la izquierda (solo en pantallas anchas) se ordena igual: arrastra o usa las flechas, y desmarca lo que no quieras ver. En el móvil no cambia nada.') . "</p>";
+    echo '<small class="hint">' . t('El menú de la izquierda (solo en pantallas anchas) se ordena igual: arrastra o usa las flechas, y desmarca lo que no quieras ver. En el móvil no cambia nada.') . '</small>';
     if ($okMenu) echo "<p class=\"notice\">" . h($okMenu) . "</p>";
-    echo $campos ? '<div class="colform colsolo" id="menu">' : "<form class=\"plain colform\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"rail_guardar\">";
+    echo '<div class="colform colsolo" id="menu">';
     echo "<ol class=\"colsel\" id=\"railsel\">";
     $n = count($rord); $i = 0;
     foreach ($rord as $k => $ver) {
@@ -415,10 +402,8 @@ function editor_lateral_html(string $volver, bool $campos = false, bool $prefs =
            . "<span class=\"mv\"><button name=\"mv\" value=\"rup:$k\" title=\"" . h(t('subir')) . "\"" . ($i === 1 ? ' disabled' : '') . ">" . icon('up') . "</button><button name=\"mv\" value=\"rdown:$k\" title=\"" . h(t('bajar')) . "\"" . ($i === $n ? ' disabled' : '') . ">" . icon('down') . "</button></span></li>";
     }
     echo "</ol>";
-    echo "<p class=\"colbtns\">" . ($campos ? '' : "<button>" . t('Guardar') . "</button>") . ($rpropio !== null ? " <button class=\"link\" name=\"" . ($campos ? 'reset' : 'act') . "\" value=\"rail_restablecer\">" . t('Volver al orden de Deltha') . "</button>" : '') . "</p>" . ($campos ? '</div>' : '</form>');
+    echo "<p class=\"colbtns\">" . ($rpropio !== null ? " <button class=\"link\" name=\"reset\" value=\"rail_restablecer\">" . t('Volver al orden de Deltha') . "</button>" : '') . "</p>";
+    echo '</div>';
     }
-    // «Sin distracciones» y «modo hacker»: al final y para todo el mundo (también quien puede personalizar), porque con el menú
-    // en la barra superior no hay rail donde estén. En la pestaña «Aspecto» los pinta la página encima de las skins, así que ahí
-    // se pide con $prefs = false (27/11/2026).
-    if ($prefs && $parte === 'todo') editor_lateral_prefs($campos);
+    // «Sin distracciones» y «modo hacker» los pinta la pestaña «Aspecto» encima de las skins (editor_lateral_prefs()).
 }

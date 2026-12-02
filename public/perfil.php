@@ -144,7 +144,7 @@ foreach ([['1', t('Sí')], ['0', t('No')]] as [$v, $lbl]) {
 echo '</p><small class="hint">' . t('Los recuadros grises que explican cada página. Cada uno se puede cerrar con su ×; apagados, no sale ninguno.') . (count(ayuda_ocultos()) && !$apagada ? ' <a href="/cambiar-skin?a=1">' . t('Volver a mostrar los %d que cerré', count(ayuda_ocultos())) . '</a>' : '') . "</small>";
 // «Sin distracciones» y «modo hacker»: son del navegador, no de la cuenta; se cambian al pulsar. Van aquí, encima de las skins,
 // que es donde se buscan (con la skin JSS el menú está en la barra superior y no hay rail) (27/11/2026)
-editor_lateral_prefs(true);
+editor_lateral_prefs();
 // la skin, en un desplegable como el de los menús: se elige aquí y se guarda con el «Guardar» del final (27/11/2026)
 $cur = (string)($u['skin'] ?? ''); if (!isset(DDD_SKINS[$cur])) $cur = '';
 $descs = skin_descs();
@@ -162,12 +162,12 @@ echo '</div></details>';
 // dos desplegables: la columna derecha por un lado y los menús por otro, dentro del mismo formulario de la pestaña (27/11/2026)
 $okEd = (string)($_GET['ok'] ?? '');
 echo '<details class="editbox" id="columna"' . (in_array($okEd, ['1', '2'], true) ? ' open' : '') . '><summary>' . t('Barra lateral') . '</summary>';
-editor_lateral_html('/perfil?tab=aspecto', true, false, 'cajas');   // sin los ajustes de lectura: van arriba, antes de las skins
+editor_lateral_html('/perfil?tab=aspecto', 'cajas');
 echo '</details>';
 // los menús propios solo donde la skin declara posiciones; en las demás skins se edita el «Menú de la izquierda» de siempre
 if (editor_lateral_puede()) {
     echo '<details class="editbox" id="menus"' . (in_array($okEd, ['3', '4', '5', '6', '7'], true) ? ' open' : '') . '><summary>' . (editor_lateral_menus() ? t('Menús') : t('Menú de la izquierda')) . '</summary>';
-    editor_lateral_html('/perfil?tab=aspecto', true, false, 'menus');
+    editor_lateral_html('/perfil?tab=aspecto', 'menus');
     echo '</details>';
 }
 // sin botón: con JS cada cambio se guarda solo (app/columna.js); el botón queda para cuando no hay JS (27/11/2026)

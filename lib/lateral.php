@@ -90,7 +90,7 @@ function rail_skins(): void { foreach (['skin', 'aspecto', 'foco', 'hacker', 'id
 /* ---- menu de la izquierda por usuario (migra-213, 24/11/2026, pedido por Angel: «que la barra lateral izquierda se pueda reordenar
  * como la derecha. Mismas condiciones») ----
  * Cada pieza del rail (cada pestaña, «Publicar», cada desplegable y los dos bloques de fuentes) se puede mover u ocultar desde
- * «Mi barra lateral» (/mi-columna), con la misma regla que las cajas de la derecha: aura >= side_user_aura; moderadores y admin, siempre.
+ * «Mi barra lateral» (el editor de la pestaña «Aspecto»), con la misma regla que las cajas de la derecha: aura >= side_user_aura; moderadores y admin, siempre.
  * users.rail_order guarda las claves en orden, con «-» delante las ocultas; NULL = el orden de Deltha. Solo afecta al rail de escritorio:
  * las pestañas de arriba y el muelle del movil no cambian. */
 /** Todas las claves, en el orden de Deltha. */
@@ -303,7 +303,7 @@ function side_modules(): array {
             'substacks'   => [t('Último en substacks'), 'side_substacks'],
             'youtube'     => [t('Último en YouTube'), 'side_youtube']];
 }
-/** Que explica cada caja en /mi-columna (clave => frase). */
+/** Que explica cada caja en el editor (clave => frase). */
 function side_modules_descr(): array {
     return ['ciclo'       => t('Cuándo es el próximo ciclo y qué envíos del radar llegan al δ mínimo.'),
             'temas'       => t('Los temas de Deltha, con los envíos de esta semana.'),

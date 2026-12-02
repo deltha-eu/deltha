@@ -18,7 +18,7 @@ const DDD_SKIN_MENUS = [
 
 /** Piezas de cada menú lógico, en el orden de Deltha (las que no estén en el catálogo se ignoran).
  *  `usuario` = el desplegable del icono de la cuenta (26/11/2026): esto es lo que sale marcado de fábrica; el resto
- *  de piezas de ese menú (avisos, ajustes, administración) están en el catálogo y se pueden marcar desde /mi-columna.
+ *  de piezas de ese menú (avisos, ajustes, administración) están en el catálogo y se pueden marcar desde el editor de «Aspecto».
  *  «Ajustes» (/plantilla) solo de fábrica para quien no tiene cuenta: con cuenta, la skin, el tema y el idioma están en el
  *  perfil (pestaña «Aspecto»), y tenerlo también aquí era un enlace de más (27/11/2026). */
 function menu_grupos(): array {
@@ -95,7 +95,7 @@ function menu_pieza_en_barra(string $k): bool {
 
 /** ¿Se puede mover pero no ocultar? (27/11/2026) Las que son la única salida a una página: hoy «Perfil», porque en la
  *  barra superior el icono de la cuenta es el desplegable y no un enlace, así que sin ella no habría forma de llegar a
- *  /perfil ni a /mi-columna. El editor pinta la casilla bloqueada y «Guardar» la fuerza aunque llegue desmarcada. */
+ *  /perfil. El editor pinta la casilla bloqueada y «Guardar» la fuerza aunque llegue desmarcada. */
 function menu_pieza_fija(string $k): bool { return !empty(menu_piezas()[$k]['fijo']); }
 
 /** ¿Puede esta cuenta personalizar los menús? Misma regla que las cajas de la derecha, con su propio umbral
@@ -298,7 +298,7 @@ function menu_piezas(): array {
     if (($u0['level'] ?? '') !== 'admin') unset($cuenta['cuenta_admin']);
     $fijas = ['cuenta_perfil', 'cuenta_moderacion', 'cuenta_admin', 'cuenta_salir'];   // se pueden mover, no ocultar
     foreach ($cuenta as $k => [$lbl, $ic, $href]) {
-        // moderación y administración se pueden llevar a la barra, al desplegable o al pie desde /mi-columna; «Avisos» y
+        // moderación y administración se pueden llevar a la barra, al desplegable o al pie desde el editor; «Avisos» y
         // «Aspecto» además a la columna (28/11/2026 y 01/12/2026); el resto, solo al menú del icono.
         $zonas = in_array($k, ['cuenta_moderacion', 'cuenta_admin'], true) ? ['usuario', 'cuenta', 'top', 'bottom']
                : (in_array($k, ['cuenta_avisos', 'cuenta_aspecto'], true) ? ['usuario', 'top', 'rail'] : ['usuario']);

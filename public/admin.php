@@ -131,7 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $out[] = 'Temas guardados.';
     } elseif ($act === 'lateral') {   // orden y visibilidad de los modulos de la columna derecha
         require_once __DIR__ . '/../lib/lateral.php';
-        // misma lista que /mi-columna (06/11/2026): w[] en el orden del DOM (arrastrar y soltar con /app/columna.js), casillas on[] y
+        // misma lista que el editor de la columna (06/11/2026): w[] en el orden del DOM (arrastrar y soltar con /app/columna.js), casillas on[] y
         // flechas mv=up:clave|down:clave que funcionan sin JS; cada flecha guarda
         $mods = side_modules(); $orden = [];
         foreach ((array)($_POST['w'] ?? []) as $k) { $k = (string)$k; if (isset($mods[$k]) && !in_array($k, $orden, true)) $orden[] = $k; }
