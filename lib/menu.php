@@ -23,7 +23,7 @@ const DDD_SKIN_MENUS = [
  *  perfil (pestaña «Aspecto»), y tenerlo también aquí era un enlace de más (27/11/2026). */
 function menu_grupos(): array {
     return [
-        'principal'    => ['medios', 'substacks', 'canales', 'radar', 'foros', 'chat', 'publicar'],
+        'principal'    => ['medios', 'substacks', 'canales', 'agregadores', 'radar', 'foros', 'chat', 'publicar'],
         'herramientas' => array_merge(['temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'misfuentes', 'fuentes'], user() ? [] : ['ajustes']),
         'usuario'      => ['cuenta_perfil', 'cuenta_avisos', 'cuenta_moderacion', 'cuenta_admin', 'cuenta_salir'],
         'pie'          => [],
@@ -217,6 +217,7 @@ function menu_tabs(): array {
         'medios'       => ['/?portada=medios', t('Medios'), 'news', ['tabs-top', 'rail-top']],
         'substacks'    => ['/?portada=substacks', t('Substacks'), 'letter', ['tabs-top', 'rail-top']],
         'canales'      => ['/?portada=canales', t('Canales'), 'play', ['tabs-top', 'rail-top']],
+        'agregadores'  => ['/agregadores', t('Agregadores'), 'agg', ['tabs-top', 'rail-top']],   // 02/12/2026: lista de agregadores con el esquema de /foros
         'radar'        => ['/radar', t('Radar'), 'radar', ['tabs-top', 'rail-top']],
         'foros'        => ['/foros', t('Foros'), 'art', ['tabs-top', 'rail-top']],   // antes «Originales» (migra-159): dentro, una pestaña por foro
         'chat'         => ['/chat', t('Chat'), 'chat', ['tabs-top', 'rail-top'], t('Chat / Ayuda')],
@@ -230,6 +231,10 @@ function menu_tabs(): array {
         'mensajes'     => ['/mensajes', t('Mensajes'), 'msg', ['tabs-bottom', 'rail-bottom']],
     ];
     if (!portada_canales_on()) unset($t['canales']);
+    // los agregadores son para quien llega a fuentes_nivel_aura (mods y admin siempre) y con sources_agregadores encendido
+    // (02/12/2026): fuera del menú, la página no existe. Se carga aquí porque menu_tabs() se llama antes que nav_fuentes().
+    require_once __DIR__ . '/fuentes.php';
+    if (!fuente_kind_visible('agregador')) unset($t['agregadores']);
     if ((string)cfg('chat_enabled', '1') !== '1') unset($t['chat']);
     if (!(user() && ana_on())) unset($t['analitica']);
     return $t;

@@ -94,7 +94,7 @@ function rail_skins(): void { foreach (['skin', 'aspecto', 'foco', 'hacker', 'id
  * users.rail_order guarda las claves en orden, con «-» delante las ocultas; NULL = el orden de Deltha. Solo afecta al rail de escritorio:
  * las pestañas de arriba y el muelle del movil no cambian. */
 /** Todas las claves, en el orden de Deltha. */
-const DDD_RAIL_ORDEN = ['medios', 'substacks', 'canales', 'radar', 'foros', 'chat', 'publicar', 'temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'skin', 'aspecto', 'foco', 'hacker', 'idioma', 'misfuentes', 'fuentes'];
+const DDD_RAIL_ORDEN = ['medios', 'substacks', 'canales', 'agregadores', 'radar', 'foros', 'chat', 'publicar', 'temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'skin', 'aspecto', 'foco', 'hacker', 'idioma', 'misfuentes', 'fuentes'];
 /** Piezas que hoy puede ver quien mira: clave => [nombre, grupo (top | bottom | ''), funcion que la pinta].
  *  El catálogo vive en lib/menu.php (26/11/2026); aquí solo se decide el orden y se envuelve cada pieza. */
 function rail_piezas(string $tab = ''): array {

@@ -1328,4 +1328,9 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 '%d hilos' => '%d threads',
 'Todavía no sigues ningún foro: pulsa «Seguir» en los que te interesen de <a href="/foros?v=todos">Todos los foros</a>.' => 'You are not following any forum yet: press “Follow” on the ones you like in <a href="/foros?v=todos">All forums</a>.',
 'Todavía no hay foros.' => 'There are no forums yet.',
+// Agregadores: lista con pestañas, «Mis agregadores» y «Todos los agregadores» (02/12/2026)
+'Todos los agregadores' => 'All aggregators',
+'Todavía no sigues ningún agregador: pulsa «Seguir» en los que te interesen de <a href="/agregadores?v=todos">Todos los agregadores</a>.' => 'You are not following any aggregator yet: press “Follow” on the ones you like in <a href="/agregadores?v=todos">All aggregators</a>.',
+'Todavía no hay agregadores.' => 'There are no aggregators yet.',
+'Los agregadores no están disponibles. <a href="/fuentes">Todas las fuentes</a>.' => 'Aggregators are not available. <a href="/fuentes">All sources</a>.',
 ];

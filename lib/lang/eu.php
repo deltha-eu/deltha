@@ -1277,4 +1277,9 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 '%d hilos' => '%d hari',
 'Todavía no sigues ningún foro: pulsa «Seguir» en los que te interesen de <a href="/foros?v=todos">Todos los foros</a>.' => 'Oraindik ez duzu fororik jarraitzen: sakatu «Jarraitu» interesatzen zaizkizunei hemen: <a href="/foros?v=todos">Foro guztiak</a>.',
 'Todavía no hay foros.' => 'Oraindik ez dago fororik.',
+// Agregadores: lista con pestañas, «Mis agregadores» y «Todos los agregadores» (02/12/2026)
+'Todos los agregadores' => 'Agregadore guztiak',
+'Todavía no sigues ningún agregador: pulsa «Seguir» en los que te interesen de <a href="/agregadores?v=todos">Todos los agregadores</a>.' => 'Oraindik ez duzu agregadorerik jarraitzen: sakatu «Jarraitu» interesatzen zaizkizunei hemen: <a href="/agregadores?v=todos">Agregadore guztiak</a>.',
+'Todavía no hay agregadores.' => 'Oraindik ez dago agregadorerik.',
+'Los agregadores no están disponibles. <a href="/fuentes">Todas las fuentes</a>.' => 'Agregadoreak ez daude erabilgarri. <a href="/fuentes">Iturri guztiak</a>.',
 ];

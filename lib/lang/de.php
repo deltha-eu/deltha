@@ -1277,4 +1277,9 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 '%d hilos' => '%d Threads',
 'Todavía no sigues ningún foro: pulsa «Seguir» en los que te interesen de <a href="/foros?v=todos">Todos los foros</a>.' => 'Du folgst noch keinem Forum: drücke „Folgen“ bei denen unter <a href="/foros?v=todos">Alle Foren</a>, die dich interessieren.',
 'Todavía no hay foros.' => 'Es gibt noch keine Foren.',
+// Agregadores: lista con pestañas, «Mis agregadores» y «Todos los agregadores» (02/12/2026)
+'Todos los agregadores' => 'Alle Aggregatoren',
+'Todavía no sigues ningún agregador: pulsa «Seguir» en los que te interesen de <a href="/agregadores?v=todos">Todos los agregadores</a>.' => 'Du folgst noch keinem Aggregator: drücke „Folgen“ bei denen unter <a href="/agregadores?v=todos">Alle Aggregatoren</a>, die dich interessieren.',
+'Todavía no hay agregadores.' => 'Es gibt noch keine Aggregatoren.',
+'Los agregadores no están disponibles. <a href="/fuentes">Todas las fuentes</a>.' => 'Die Aggregatoren sind nicht verfügbar. <a href="/fuentes">Alle Quellen</a>.',
 ];

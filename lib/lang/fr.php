@@ -1327,4 +1327,9 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
 '%d hilos' => '%d fils',
 'Todavía no sigues ningún foro: pulsa «Seguir» en los que te interesen de <a href="/foros?v=todos">Todos los foros</a>.' => 'Vous ne suivez encore aucun forum : appuyez sur « Suivre » sur ceux qui vous intéressent dans <a href="/foros?v=todos">Tous les forums</a>.',
 'Todavía no hay foros.' => 'Il n\\\'y a pas encore de forums.',
+// Agregadores: lista con pestañas, «Mis agregadores» y «Todos los agregadores» (02/12/2026)
+'Todos los agregadores' => 'Tous les agrégateurs',
+'Todavía no sigues ningún agregador: pulsa «Seguir» en los que te interesen de <a href="/agregadores?v=todos">Todos los agregadores</a>.' => 'Vous ne suivez encore aucun agrégateur : appuyez sur « Suivre » sur ceux qui vous intéressent dans <a href="/agregadores?v=todos">Tous les agrégateurs</a>.',
+'Todavía no hay agregadores.' => 'Il n\\\'y a pas encore d\\\'agrégateurs.',
+'Los agregadores no están disponibles. <a href="/fuentes">Todas las fuentes</a>.' => 'Les agrégateurs ne sont pas disponibles. <a href="/fuentes">Toutes les sources</a>.',
 ];

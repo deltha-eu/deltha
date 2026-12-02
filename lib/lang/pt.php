@@ -1313,4 +1313,9 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 '%d hilos' => '%d tópicos',
 'Todavía no sigues ningún foro: pulsa «Seguir» en los que te interesen de <a href="/foros?v=todos">Todos los foros</a>.' => 'Ainda não segues nenhum fórum: prime «Seguir» nos que te interessarem em <a href="/foros?v=todos">Todos os fóruns</a>.',
 'Todavía no hay foros.' => 'Ainda não há fóruns.',
+// Agregadores: lista con pestañas, «Mis agregadores» y «Todos los agregadores» (02/12/2026)
+'Todos los agregadores' => 'Todos os agregadores',
+'Todavía no sigues ningún agregador: pulsa «Seguir» en los que te interesen de <a href="/agregadores?v=todos">Todos los agregadores</a>.' => 'Ainda não segues nenhum agregador: prime «Seguir» nos que te interessarem em <a href="/agregadores?v=todos">Todos os agregadores</a>.',
+'Todavía no hay agregadores.' => 'Ainda não há agregadores.',
+'Los agregadores no están disponibles. <a href="/fuentes">Todas las fuentes</a>.' => 'Os agregadores não estão disponíveis. <a href="/fuentes">Todas as fontes</a>.',
 ];

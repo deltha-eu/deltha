@@ -1277,4 +1277,9 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 '%d hilos' => '%d fils',
 'Todavía no sigues ningún foro: pulsa «Seguir» en los que te interesen de <a href="/foros?v=todos">Todos los foros</a>.' => 'Encara no segueixes cap fòrum: prem «Segueix» als que t\\\'interessin de <a href="/foros?v=todos">Tots els fòrums</a>.',
 'Todavía no hay foros.' => 'Encara no hi ha fòrums.',
+// Agregadores: lista con pestañas, «Mis agregadores» y «Todos los agregadores» (02/12/2026)
+'Todos los agregadores' => 'Tots els agregadors',
+'Todavía no sigues ningún agregador: pulsa «Seguir» en los que te interesen de <a href="/agregadores?v=todos">Todos los agregadores</a>.' => 'Encara no segueixes cap agregador: prem «Segueix» als que t\\\'interessin de <a href="/agregadores?v=todos">Tots els agregadors</a>.',
+'Todavía no hay agregadores.' => 'Encara no hi ha agregadors.',
+'Los agregadores no están disponibles. <a href="/fuentes">Todas las fuentes</a>.' => 'Els agregadors no estan disponibles. <a href="/fuentes">Totes les fonts</a>.',
 ];

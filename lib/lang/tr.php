@@ -1297,4 +1297,9 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 '%d hilos' => '%d konu',
 'Todavía no sigues ningún foro: pulsa «Seguir» en los que te interesen de <a href="/foros?v=todos">Todos los foros</a>.' => 'Henüz hiçbir forumu takip etmiyorsun: ilgilendiklerinde <a href="/foros?v=todos">Tüm forumlar</a> listesinde «Takip et» düğmesine bas.',
 'Todavía no hay foros.' => 'Henüz forum yok.',
+// Agregadores: lista con pestañas, «Mis agregadores» y «Todos los agregadores» (02/12/2026)
+'Todos los agregadores' => 'Tüm toplayıcılar',
+'Todavía no sigues ningún agregador: pulsa «Seguir» en los que te interesen de <a href="/agregadores?v=todos">Todos los agregadores</a>.' => 'Henüz hiçbir toplayıcıyı takip etmiyorsun: ilgilendiklerinde <a href="/agregadores?v=todos">Tüm toplayıcılar</a> listesinde «Takip et» düğmesine bas.',
+'Todavía no hay agregadores.' => 'Henüz toplayıcı yok.',
+'Los agregadores no están disponibles. <a href="/fuentes">Todas las fuentes</a>.' => 'Toplayıcılar kullanılamıyor. <a href="/fuentes">Tüm kaynaklar</a>.',
 ];
