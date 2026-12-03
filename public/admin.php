@@ -3,7 +3,7 @@ require __DIR__ . '/../lib/app.php';
 /** Grupos de fuentes con interruptor en admin > Config: clave => [rotulo, descripcion, valor por defecto si la clave aun no existe]. */
 const DDD_CFG_GRUPOS = [
     'sources_youtube'     => ['Canales (YouTube)', '«Mis canales»: activado = los canales de YouTube se ven y se leen; desactivado = fuera de todo salvo admin > Fuentes, y tampoco hay portada Canales (los vídeos de YouTube van a Medios).', '1'],
-    'sources_agregadores' => ['Agregadores', '«Mis agregadores»: activado = los agregadores (Menéame, Mediatize, Renegados…) se ven y se leen; desactivado = fuera de todo salvo admin > Fuentes.', '0'],
+    'sources_agregadores' => ['Agregadores', '«Mis agregadores»: activado = los agregadores (Menéame, Mediatize, Renegados…) se ven y se leen, y sale /agregadores en el menú; desactivado = fuera de todo salvo admin > Fuentes. Con ellos encendidos, la página y su enlace son solo para quien llega a fuentes_nivel_aura (los moderadores, siempre).', '0'],
 ];
 /** Opciones de processes_votes_who (quién ve la pestaña Votos de /procesos): valor => etiqueta. */
 const DDD_PROCESSES_VOTES_WHO = [
@@ -131,7 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $out[] = 'Temas guardados.';
     } elseif ($act === 'lateral') {   // orden y visibilidad de los modulos de la columna derecha
         require_once __DIR__ . '/../lib/lateral.php';
-        // misma lista que /mi-columna (06/11/2026): w[] en el orden del DOM (arrastrar y soltar con /app/columna.js), casillas on[] y
+        // misma lista que el editor de la columna (06/11/2026): w[] en el orden del DOM (arrastrar y soltar con /app/columna.js), casillas on[] y
         // flechas mv=up:clave|down:clave que funcionan sin JS; cada flecha guarda
         $mods = side_modules(); $orden = [];
         foreach ((array)($_POST['w'] ?? []) as $k) { $k = (string)$k; if (isset($mods[$k]) && !in_array($k, $orden, true)) $orden[] = $k; }
@@ -885,7 +885,7 @@ if ($tab === 'usuarios') {
     }
 
 } elseif ($tab === 'foros') {   // foros (migra-159): lo que era Originales, ahora una pestaña por foro en /foros
-    echo "<h3>Foros</h3><p><small>La sección <a href=\"/foros\">Foros</a> enseña una pestaña por foro, por el orden indicado. <b>Activo</b> = lo ve todo el mundo; desmarcado = apagado: solo lo ves tú (en cursiva, con «apagado»), y sus hilos siguen abriéndose por URL. El slug es la URL (<code>/foros?f=slug</code>) y el grupo de destacados; no se cambia. La descripción es el aviso gris de cabecera del foro. <b>Orden de los hilos</b>: por fecha (el hilo más reciente arriba, como Originales) o por actividad (el último mensaje arriba, como un foro clásico). Las destacadas van siempre las primeras.</small></p>";
+    echo "<h3>Foros</h3><p><small>La sección <a href=\"/foros\">Foros</a> abre la lista con dos pestañas («Mis foros» y «Todos los foros») y, dentro de cada foro, una pestaña por foro, por el orden indicado. <b>Activo</b> = lo ve todo el mundo; desmarcado = apagado: solo lo ves tú (en cursiva, con «apagado»), y sus hilos siguen abriéndose por URL. El slug es la URL (<code>/foros?f=slug</code>) y el grupo de destacados; no se cambia. La descripción es el aviso gris de cabecera del foro. <b>Orden de los hilos</b>: por fecha (el hilo más reciente arriba, como Originales) o por actividad (el último mensaje arriba, como un foro clásico). Las destacadas van siempre las primeras.</small></p>";
     try {
         $fl = $pdo->query("SELECT f.*, (SELECT COUNT(*) FROM stories s WHERE s.forum_id = f.forum_id AND s.content_type = 'article' AND s.status IN ('nuevas','destacadas','archived')) n FROM forums f ORDER BY f.position, f.forum_id")->fetchAll();
         echo "<form method=\"post\">$T<input type=\"hidden\" name=\"act\" value=\"foros\"><table><tr><th>activo</th><th>slug</th><th>nombre</th><th>descripción (aviso de cabecera)</th><th>hilos</th><th style=\"width:60px\">orden</th><th>hilos por</th><th title=\"0 = abierto; N = solo quien tenga más de N de aura lo ve y escribe (admin y mods siempre)\">aura mín.</th></tr>";

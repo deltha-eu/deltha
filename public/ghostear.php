@@ -19,13 +19,13 @@ if (!$p || (int)$p['user_id'] === $myId) { http_response_code(404); page_header(
 $tid = (int)$p['user_id'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (post('act') === 'deshacer') { ghost_remove($pdo, $myId, $tid); redirect('/perfil?ghost=quitado#ghost'); }
-    if (post('act') === 'ghostear') { ghost_add($pdo, $myId, $tid); redirect('/perfil?ghost=hecho#ghost'); }
-    redirect('/perfil#ghost');
+    if (post('act') === 'deshacer') { ghost_remove($pdo, $myId, $tid); redirect('/perfil?tab=lectura&ghost=quitado#ghost'); }
+    if (post('act') === 'ghostear') { ghost_add($pdo, $myId, $tid); redirect('/perfil?tab=lectura&ghost=hecho#ghost'); }
+    redirect('/perfil?tab=lectura#ghost');
 }
 
 // ya velado (lo ghostee yo o me ghosteo): no hay nada que hacer aqui
-if (ghost_veiled($tid)) redirect(ghost_folded($tid) ? '/perfil#ghost' : '/');
+if (ghost_veiled($tid)) redirect(ghost_folded($tid) ? '/perfil?tab=lectura#ghost' : '/');
 
 page_header(t('Silenciar'));
 echo "<div class=\"ghostbox\">";

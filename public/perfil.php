@@ -3,88 +3,96 @@ require __DIR__ . '/../lib/app.php';
 require __DIR__ . '/../lib/render.php';
 require __DIR__ . '/../lib/imagen.php';
 require __DIR__ . '/../lib/fuentes.php';
+require __DIR__ . '/../lib/editor-lateral.php';   // el editor de «Barra lateral y menús», que aquí se abre dentro de «Aspecto»
+require_once __DIR__ . '/../lib/mis-fuentes.php';  // el cuerpo de «Mis fuentes», compartido con /mis-fuentes (28/11/2026)
+require_once __DIR__ . '/../lib/proponer-fuente.php';  // el formulario de proponer, que se abre dentro de la pestaña (28/11/2026)
 $u = user();
 if (!$u) redirect('/login');
-$err = null; $ok = null;
+$err = null; $ok = null; $errCom = '';   // $errCom: lo que ha fallado al crear una comunidad en la pestaña «Mi selección»
+
+$tab = (string)($_GET['tab'] ?? 'perfil');   // una pestaña por formulario (27/11/2026): cada una guarda solo sus columnas
+if (!in_array($tab, ['perfil', 'aspecto', 'lectura', 'fuentes'], true)) $tab = 'perfil';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $bio = mb_substr(post('bio'), 0, 160);
-    $login = post('login') ?: $u['login'];
-    if ($login !== $u['login']) {
-        if (!preg_match('/^[a-z0-9_\-]{3,32}$/i', $login)) $err = t('Usuario: 3–32 caracteres, letras, números, guion o guion bajo.');
-        else {
-            $q = $pdo->prepare("SELECT 1 FROM users WHERE login = ? AND user_id <> ?"); $q->execute([$login, $u['user_id']]);
-            if ($q->fetchColumn()) $err = t('Ese nombre de usuario ya está cogido.');
+    $act = post('act');
+    // los formularios del editor de la barra lateral (dentro de «Aspecto») guardan y vuelven aquí
+    if (in_array($act, ['guardar', 'restablecer', 'rail_guardar', 'rail_restablecer', 'menu_restablecer'], true)) {
+        editor_lateral_post('/perfil?tab=aspecto');
+    }
+    if ($act === 'proponer') {   // «Propón un medio o un substack» dentro de «Mis fuentes»: vuelve a la pestaña (28/11/2026)
+        proponer_fuente_pre($pdo, $u, '/perfil?tab=fuentes&k=propuestas');   // al enviar se acaba en «Mis propuestas», con el aviso (28/11/2026)
+    }
+    if ($act === 'comunidad_crear') {   // crear una comunidad desde «Mis comunidades», sin salir del perfil (28/11/2026)
+        $slug = '';
+        $errCom = comunidad_crear($pdo, $u, community_quota($pdo, $u), $slug);
+        if ($errCom === '') redirect('/perfil?tab=fuentes&k=comunidad&ok=creada&c=' . rawurlencode((string)$slug));
+    }
+    if ($act === 'perfil') {   // identidad, ficha pública y acceso
+        $bio = mb_substr(post('bio'), 0, 160);
+        $login = post('login') ?: $u['login'];
+        if ($login !== $u['login']) {
+            if (!preg_match('/^[a-z0-9_\-]{3,32}$/i', $login)) $err = t('Usuario: 3–32 caracteres, letras, números, guion o guion bajo.');
+            else {
+                $q = $pdo->prepare("SELECT 1 FROM users WHERE login = ? AND user_id <> ?"); $q->execute([$login, $u['user_id']]);
+                if ($q->fetchColumn()) $err = t('Ese nombre de usuario ya está cogido.');
+            }
         }
-    }
-    $theme = in_array(post('theme'), ['auto', 'light', 'dark'], true) ? post('theme') : 'auto';
-    $skin  = (string)($u['skin'] ?? '');   // la plantilla se elige en /plantilla
-    $landing = preg_match('/^((t|c):\d{1,9}|u:(medio|sub|yt|agg))$/', post('landing')) ? post('landing') : '';
-    $ulang = isset(DDD_LANGS[post('ulang')]) ? post('ulang') : '';
-    $mylang = post('src_mylang') === '1';   // filtrar fuentes y envios por los idiomas elegidos (vacio = el de la interfaz)
-    $mlangs = fuentes_langs_post('src_langs');
-    $avatar = $u['avatar'];
-    if (!empty($_FILES['photo']['name'])) {
-        $new = avatar_desde_subida($_FILES['photo']);
-        if (!$new) $err = t('No se pudo procesar la foto (mínimo 64×64, máximo 6 MB).');
-        else { if ($avatar) @unlink(DDD_MEDIA_DIR . '/avatars/' . $avatar); $avatar = $new; }
-    }
-    if (post('quitar') === '1' && $avatar) { @unlink(DDD_MEDIA_DIR . '/avatars/' . $avatar); $avatar = null; }
-    if (!$err) {
-        $pdo->prepare("UPDATE users SET login = ?, bio = ?, avatar = ?, theme = ?, skin = ?, landing = ?, lang = ? WHERE user_id = ?")->execute([$login, $bio ?: null, $avatar, $theme, $skin, $landing, $ulang, $u['user_id']]);
+        $avatar = $u['avatar'];
+        if (!empty($_FILES['photo']['name'])) {
+            $new = avatar_desde_subida($_FILES['photo']);
+            if (!$new) $err = t('No se pudo procesar la foto (mínimo 64×64, máximo 6 MB).');
+            else { if ($avatar) @unlink(DDD_MEDIA_DIR . '/avatars/' . $avatar); $avatar = $new; }
+        }
+        if (post('quitar') === '1' && $avatar) { @unlink(DDD_MEDIA_DIR . '/avatars/' . $avatar); $avatar = null; }
+        if (!$err) {
+            $pdo->prepare("UPDATE users SET login = ?, bio = ?, avatar = ? WHERE user_id = ?")->execute([$login, $bio ?: null, $avatar, $u['user_id']]);
+            try { $pdo->prepare("UPDATE users SET show_follows = ? WHERE user_id = ?")->execute([post('show_follows') === '1' ? 1 : 0, $u['user_id']]); } catch (Throwable $e) { /* migra-116 sin aplicar */ }
+            try { $pdo->prepare("UPDATE users SET twofa = ? WHERE user_id = ?")->execute([post('twofa') === '1' ? 1 : 0, $u['user_id']]); } catch (Throwable $e) { /* migra-095 sin aplicar */ }
+            redirect('/perfil?tab=perfil&ok=guardado');
+        }
+    } elseif ($act === 'aspecto') {   // skin, y las cajas y menús del editor (tema, plantilla, avisos, sin distracciones y modo hacker se guardan al pulsar)
+        if (isset($_POST['theme'])) save_theme_pref(post('theme'));   // el tema se cambia con enlaces; queda por si llega un formulario antiguo
+        if (isset($_POST['skin'])) save_skin_pref(post('skin'));   // la skin se elige en un desplegable de la pestaña (27/11/2026)
+        // un solo «Guardar» al final: con lo de arriba se guardan también las cajas de la derecha y los menús
+        // («Volver al orden de Deltha» son botones del mismo formulario y llegan como reset=; redirigen y terminan)
+        $reset = ['restablecer' => 'cajas', 'rail_restablecer' => 'rail', 'menu_restablecer' => 'menus'][(string)post('reset')] ?? '';
+        if ($reset !== '') editor_lateral_restablecer($reset, '/perfil?tab=aspecto');
+        redirect('/perfil?tab=aspecto&ok=' . (editor_lateral_guardar_todo() ? '7#menu' : 'guardado'));
+    } elseif ($act === 'lectura') {   // idioma, filtro de idiomas, portada de aterrizaje y seguir hilos propios
+        $landing = preg_match('/^((t|c):\d{1,9}|u:(medio|sub|yt|agg))$/', post('landing')) ? post('landing') : '';
+        $ulang = isset(DDD_LANGS[post('ulang')]) ? post('ulang') : '';
+        $mylang = post('src_mylang') === '1';   // filtrar fuentes y envios por los idiomas elegidos (vacio = el de la interfaz)
+        $mlangs = fuentes_langs_post('src_langs');
+        $pdo->prepare("UPDATE users SET landing = ?, lang = ? WHERE user_id = ?")->execute([$landing, $ulang, $u['user_id']]);
         fuentes_guardar_idiomas($pdo, (int)$u['user_id'], $mlangs, $mylang);
-        try { $pdo->prepare("UPDATE users SET twofa = ? WHERE user_id = ?")->execute([post('twofa') === '1' ? 1 : 0, $u['user_id']]); } catch (Throwable $e) { /* migra-095 sin aplicar */ }
-        try { $pdo->prepare("UPDATE users SET show_follows = ? WHERE user_id = ?")->execute([post('show_follows') === '1' ? 1 : 0, $u['user_id']]); } catch (Throwable $e) { /* migra-116 sin aplicar */ }
         try { $pdo->prepare("UPDATE users SET follow_own = ? WHERE user_id = ?")->execute([post('follow_own') === '1' ? 1 : 0, $u['user_id']]); } catch (Throwable $e) { /* migra-192 sin aplicar */ }
-        // avisos de ayuda (migra-181): desmarcada = apagados todos ('*'); marcada = encendidos, y de paso vuelven los cerrados uno a uno
-        if (post('help_on') === '1') { if (ayuda_apagada() || !empty($_POST['help_reset'])) ayuda_guardar([]); } else ayuda_guardar(['*']);
-        try { $pdo->prepare("UPDATE users SET skin_propio = ? WHERE user_id = ?")->execute([post('skin_propio') === '1' ? 1 : 0, $u['user_id']]); } catch (Throwable $e) { /* migra-143 sin aplicar */ }
-        redirect('/perfil?ok=1');
+        redirect('/perfil?tab=lectura&ok=guardado');
     }
 }
-if (isset($_GET['ok'])) $ok = t('Perfil guardado.');
+if (($_GET['ok'] ?? '') === 'guardado') $ok = t('Perfil guardado.');   // palabra, para no pisar los códigos 1-7 del editor de la barra lateral
 if (isset($_GET['clave'])) $ok = t('Contraseña cambiada: ya has entrado con la nueva.');   // viene de /nueva-clave
+if (($_GET['ok'] ?? '') === 'creada') {   // viene de crear una comunidad en «Mi selección» (28/11/2026)
+    $c = community_by_slug($pdo, (string)($_GET['c'] ?? ''));
+    $ok = $c ? t('Comunidad «%s» creada: ya la sigues.', (string)$c['name']) : t('Comunidad creada: ya la sigues.');
+}
 
-page_header(t('Perfil'));
+$fk = $tab === 'fuentes' ? mis_fuentes_k($pdo) : '';   // antes de pintar: guarda la cookie del último tipo de fuente
+page_header($tab === 'fuentes' ? mis_fuentes_label() : t('Perfil'), $tab === 'fuentes' ? 'misfuentes' : '');   // «Mi selección» con sesión; la pestaña también enciende la pieza del menú» del menú
 echo "<div class=\"profile\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<div><h1>" . h($u['login']) . "</h1>";
 if ($u['bio']) echo "<p class=\"bio\">" . h($u['bio']) . "</p>";
-echo "<p class=\"meta\">" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . " · <a href=\"/u/" . rawurlencode($u['login']) . "\">" . t('ver perfil público') . "</a> · <a href=\"/usuarios\">" . t('usuarios') . "</a> · <a href=\"/comunidades\">" . t('comunidades') . "</a>" . (is_mod() ? " · <a href=\"/moderacion\">" . t('moderación') . "</a>" : "") . (is_admin() ? " · <a href=\"/admin\">admin</a>" : "") . " · <a href=\"/salir\">" . t('salir') . "</a></p></div></div>";
-profile_tabs('perfil');
-echo "<p class=\"notice ayuda\" data-k=\"perfil\">" . t('Tu foto y tu frase se ven en tu perfil y junto a tu nombre cuando se revela, a los %d minutos de cada aportación. Hasta entonces eres un alias con halo.', (int)cfg('ghost_minutes', 30)) . "</p>";
+echo "<p class=\"meta\">" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . " · <a href=\"/u/" . rawurlencode($u['login']) . "\">" . t('ver perfil público') . "</a></p></div></div>";   // 28/11/2026: sin «Mi selección», que ya está en los menús (y en la pestaña); el resto, en los menús o (skins sin menús) en el pie de la barra lateral
+profile_tabs($tab);
 if ($err) echo "<p class=\"error\">" . h($err) . "</p>";
 if ($ok)  echo "<p class=\"notice\">" . h($ok) . "</p>";
-// ghosteados (lib/ghost.php): a quien he dejado de ver, con fecha y «deshacer»; solo si hay alguno o se acaba de tocar
-if (ghost_on() && (($gl = ghost_list($pdo, (int)$u['user_id'])) || isset($_GET['ghost']))) {
-    echo "<div class=\"ghostlist\" id=\"ghost\"><h3 class=\"sec\">" . t('Silenciados') . "</h3>";
-    if (isset($_GET['ghost'])) echo "<p class=\"notice\">" . ($_GET['ghost'] === 'quitado' ? t('Hecho: volvéis a veros con normalidad.') : t('Hecho: para ese usuario ya eres un Ghost, y él para ti.')) . "</p>";
-    if (!$gl) echo "<p class=\"end\">" . t('No has silenciado a nadie.') . "</p>";
-    foreach ($gl as $g) {
-        echo "<div class=\"ulist\">" . avatar((float)$g['aura'], $g['login'], $g['avatar']) . "<div><b>" . h($g['login']) . "</b><span class=\"meta\"> · " . t('desde') . " " . h(hace($g['created'])) . "</span>";
-        echo "<form class=\"inline\" method=\"post\" action=\"/ghostear\"><input type=\"hidden\" name=\"u\" value=\"" . h($g['login']) . "\"><input type=\"hidden\" name=\"act\" value=\"deshacer\"><button class=\"link\">" . t('deshacer') . "</button></form></div></div>";
-    }
-    if ($gl) echo "<small class=\"hint\">" . t('Ni ellos ven tu nombre ni tú el suyo; sus comentarios te salen plegados y no podéis escribiros. Nadie recibe aviso.') . "</small>";
-    echo "</div>";
-}
-echo "<form class=\"plain\" method=\"post\" enctype=\"multipart/form-data\">";
+if ($tab === 'perfil') {   // lo que te identifica, el acceso y la baja (27/11/2026: un formulario por pestaña)
+echo "<p class=\"notice ayuda\" data-k=\"perfil\">" . t('Tu foto y tu frase se ven en tu perfil y junto a tu nombre cuando se revela, a los %d minutos de cada aportación. Hasta entonces eres un alias con halo.', (int)cfg('ghost_minutes', 30)) . "</p>";
+echo '<form class="plain" method="post" enctype="multipart/form-data"><input type="hidden" name="act" value="perfil">';
 echo "" . t('<label>Nombre de usuario</label>') . "<input type=\"text\" name=\"login\" required pattern=\"[A-Za-z0-9_\\-]{3,32}\" value=\"" . h($u['login']) . "\" autocomplete=\"username\">";
 echo "" . t('<label>Frase (hasta 160 caracteres)</label>') . "<input type=\"text\" name=\"bio\" maxlength=\"160\" value=\"" . h($u['bio'] ?? '') . "\">";
 echo "" . t('<label>Foto</label>') . "<input type=\"file\" name=\"photo\" accept=\"image/*\">";
 if ($u['avatar']) echo "<label><input type=\"checkbox\" name=\"quitar\" value=\"1\"" . t('> quitar la foto actual</label>') . "";
-echo "<label>" . t('Idioma') . "</label><select name=\"ulang\"><option value=\"\">" . t('El del navegador') . "</option>";
-foreach (DDD_LANGS as $k => $v) echo "<option value=\"$k\"" . (($u['lang'] ?? '') === $k ? ' selected' : '') . ">$v</option>";
-echo "</select>";
-if (fuentes_on()) {
-    $sel = fuentes_langs_parse((string)($u['src_langs'] ?? ''));
-    if (!$sel && !empty($u['src_mylang'])) $sel = [lang()];   // cuenta antigua: la casilla sola era el idioma de la interfaz
-    echo "<label id=\"fuentes-idioma\"><input type=\"checkbox\" name=\"src_mylang\" value=\"1\"" . (!empty($u['src_mylang']) ? ' checked' : '') . "> " . t('Mostrar fuentes y envíos solo en estos idiomas') . "</label><div class=\"langpick\">";
-    foreach (DDD_LANGS as $k => $v) echo "<label><input type=\"checkbox\" name=\"src_langs[]\" value=\"$k\"" . (in_array($k, $sel, true) ? ' checked' : '') . "> " . h($v) . "</label>";
-    echo "</div><small class=\"hint\">" . t('Marca uno o varios. Si no marcas ninguno, se usa el idioma de la interfaz (%s). Dejan de salir las fuentes y envíos en los demás idiomas; los de idioma desconocido se ven siempre.', h(DDD_LANGS[lang()] ?? lang())) . "</small>";
-}
-// medios y substacks que sigo, visibles en mi ficha publica (migra-116): por defecto si
-echo "<label id=\"avisos\"><input type=\"checkbox\" name=\"help_on\" value=\"1\"" . (ayuda_apagada() ? '' : ' checked') . "> " . t('Avisos de ayuda') . "</label><small class=\"hint\">" . t('Los recuadros grises que explican cada página. Cada uno se puede cerrar con su ×; desmarca esto para que no salga ninguno.') . (count(ayuda_ocultos()) && !ayuda_apagada() ? " <label class=\"inl\"><input type=\"checkbox\" name=\"help_reset\" value=\"1\"> " . t('Volver a mostrar los %d que cerré', count(ayuda_ocultos())) . "</label>" : '') . "</small>";
 if (fuentes_on()) echo "<label id=\"ficha-fuentes\"><input type=\"checkbox\" name=\"show_follows\" value=\"1\"" . (show_follows($pdo, (int)$u['user_id']) ? ' checked' : '') . "> " . t('Mostrar en mi ficha los medios y substacks que sigo') . "</label><small class=\"hint\">" . t('Cualquiera que abra tu perfil público verá la lista, como quien mira a quién sigues, y podrá seguirlos también. Si la desmarcas, solo la ves tú.') . "</small>";
-// seguir hilos propios (migra-192): los que abro se marcan solos para seguimiento y me avisan de cada comentario nuevo
-echo "<label id=\"seguir-propios\"><input type=\"checkbox\" name=\"follow_own\" value=\"1\"" . (seguir_propios($pdo, (int)$u['user_id']) ? ' checked' : '') . "> " . t('Seguir hilos propios') . "</label><small class=\"hint\">" . t('Los hilos que abres se marcan solos para seguimiento: te avisamos de cada comentario nuevo que reciban.') . "</small>";
+echo '<h3 class="sec">' . t('Acceso') . '</h3>';
 // verificacion en dos pasos por correo (lib/twofa.php): casilla; a los administradores se les puede exigir desde admin -> Config (twofa_admin)
 try {
     require_once __DIR__ . '/../lib/twofa.php';
@@ -96,28 +104,10 @@ try {
            . "<small class=\"hint\">" . t('Además de la contraseña, al entrar te enviaremos un código de seis cifras a %s. Solo se pide al iniciar sesión, no en cada visita.', h(twofa_mask((string)$r2['email']))) . ($forz ? ' ' . t('Es obligatoria para administradores.') : '') . "</small>";
     }
 } catch (Throwable $e) { /* migra-095 sin aplicar: sin casilla */ }
-echo "" . t('<label>Tema</label>') . "<select name=\"theme\">";
-foreach (['auto' => t('Automático (como el sistema)'), 'light' => t('Claro'), 'dark' => t('Oscuro')] as $k => $v) {
-    echo "<option value=\"$k\"" . (($u['theme'] ?? 'auto') === $k ? ' selected' : '') . ">" . h($v) . "</option>";
-}
-echo "</select>";
-$cur = (string)($u['skin'] ?? '');
-echo "" . t('<label>Skin</label>') . "<p class=\"skinnow\"><b>" . h($cur !== '' ? DDD_SKINS[$cur] : skin_descs()['']) . "</b> · <a href=\"/plantilla\">" . t('elegir otra') . "</a></p><small class=\"hint\">" . t('Las skins se eligen en su propia pestaña, con muestra y descripción de cada una; el tema claro/oscuro de arriba se aplica a todas.') . "</small>";
-// plantilla en comunidades y fuentes con la suya (migra-143)
-$sp = !empty($u['skin_propio']);
-echo "<label>" . t('Plantilla en comunidades y fuentes') . "</label><p class=\"radios\"><label><input type=\"radio\" name=\"skin_propio\" value=\"0\"" . (!$sp ? ' checked' : '') . "> " . t('Verlas como las diseñó quien las creó') . "</label><br><label><input type=\"radio\" name=\"skin_propio\" value=\"1\"" . ($sp ? ' checked' : '') . "> " . t('Usar siempre la mía') . "</label></p><small class=\"hint\">" . t('Algunas comunidades y medios se ven con su propia plantilla. Desde la cabecera de cada una puedes cambiar esto en cualquier momento.') . "</small>";
-echo "<label id=\"aterrizar\">" . t('Al abrir Deltha, entrar en…') . "</label><select name=\"landing\"><option value=\"\"" . t('>La portada</option>')
-   . (fuentes_on() ? "<option value=\"u:medio\"" . (($u['landing'] ?? '') === 'u:medio' ? ' selected' : '') . ">" . t('Mis medios') . "</option><option value=\"u:sub\"" . (($u['landing'] ?? '') === 'u:sub' ? ' selected' : '') . ">" . t('Mis substacks') . "</option>" . (fuente_kind_visible('youtube') && fuentes_activas($pdo, 'youtube') ? "<option value=\"u:yt\"" . (($u['landing'] ?? '') === 'u:yt' ? ' selected' : '') . ">" . t('Mis canales') . "</option>" : '') . (fuente_kind_visible('agregador') ? "<option value=\"u:agg\"" . (($u['landing'] ?? '') === 'u:agg' ? ' selected' : '') . ">" . t('Mis agregadores') . "</option>" : '') : '')
-   . "<optgroup label=\"" . t('Un tema') . "\">";
-foreach ($pdo->query("SELECT topic_id, name FROM topics ORDER BY name") as $t) echo "<option value=\"t:{$t['topic_id']}\"" . (($u['landing'] ?? '') === "t:{$t['topic_id']}" ? ' selected' : '') . ">" . h($t['name']) . "</option>";
-echo "</optgroup><optgroup label=\"" . t('Una comunidad') . "\">";
-foreach ($pdo->query("SELECT community_id, name FROM communities WHERE status = 'ok' ORDER BY name") as $co) echo "<option value=\"c:{$co['community_id']}\"" . (($u['landing'] ?? '') === "c:{$co['community_id']}" ? ' selected' : '') . ">" . h($co['name']) . "</option>";
-echo "</optgroup></select><small class=\"hint\">" . t('Se aplica al entrar con tu cuenta y al abrir Deltha desde fuera (un marcador, la app); la pestaña Portada sigue llevando a la portada.') . "</small>";
-// los medios y substacks favoritos ya no se eligen aqui (eran tres desplegables): pestañas «Mis medios» y «Mis substacks» (/mis-fuentes)
-if (fuentes_on()) { require_once __DIR__ . '/../lib/propuestas.php'; if (fprop_puede($u)) echo "<p class=\"fprop-cta\">" . t('¿Falta alguno? <a href="%s">Propón un medio o un substack</a>.', '/proponer-fuente') . "</p>"; }
-echo "" . t('<button>Guardar</button>') . "</form>";
+echo t('<button>Guardar</button>') . "</form>";
 // baja voluntaria (08/10/2026): /baja borra la cuenta; lo escrito se queda como anonimo salvo que marque la casilla. Los admin no pueden.
 if (($u['level'] ?? '') !== 'admin') {
+    echo '<h3 class="sec">' . t('Cuenta y baja') . '</h3>';   // el título va dentro: a un admin no se le enseña un bloque vacío
     $bm = ['pass' => t('Contraseña incorrecta.'), 'error' => t('No se ha podido borrar la cuenta. Vuelve a intentarlo o escríbenos.')][$_GET['baja'] ?? ''] ?? '';
     echo "<details class=\"editbox baja\" id=\"baja\"" . ($bm !== '' ? ' open' : '') . "><summary>" . t('Borrar mi cuenta') . "</summary>";
     if ($bm !== '') echo "<p class=\"error\">" . h($bm) . "</p>";
@@ -130,4 +120,94 @@ if (($u['level'] ?? '') !== 'admin') {
     echo "<label>" . t('Tu contraseña, para confirmar') . "</label><input type=\"password\" name=\"pass\" required autocomplete=\"current-password\">";
     echo "<button class=\"danger\">" . t('Borrar la cuenta para siempre') . "</button></form></details>";
 }
+} elseif ($tab === 'aspecto') {   // cómo se ve Deltha para ti
+echo '<form class="plain" method="post"><input type="hidden" name="act" value="aspecto">';
+// el tema, con el mismo mecanismo que «sin distracciones» y «modo hacker»: se cambia al pulsar y vuelve aquí (27/11/2026)
+$th = in_array((string)($u['theme'] ?? 'auto'), ['light', 'dark'], true) ? (string)$u['theme'] : 'auto';
+echo "" . t('<label>Tema</label>') . "<p class=\"prefseg\">";   // la clave lleva el <label> porque t('Tema') es «tema de un envío» («Topic» en inglés)
+foreach (['auto' => t('Automático'), 'light' => t('Claro'), 'dark' => t('Oscuro')] as $k => $v) {
+    echo $th === $k ? '<b>' . h($v) . '</b>' : '<a href="/cambiar-skin?t=' . $k . '">' . h($v) . '</a>';
+}
+echo "</p>";
+// plantilla en comunidades y fuentes con la suya (migra-143) y avisos de ayuda: se cambian al pulsar, como el tema
+$sp = !empty($u['skin_propio']);
+$apagada = ayuda_apagada();
+echo "<label>" . t('Plantilla en comunidades y fuentes') . "</label><p class=\"prefseg\">";
+foreach ([['0', t('La de la comunidad/medio')], ['1', t('La mía')]] as [$v, $lbl]) {
+    echo ($v === '1') === $sp ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?p=' . $v . '">' . h($lbl) . '</a>';
+}
+echo '</p><small class="hint">' . t('Algunas comunidades y medios se ven con su propia plantilla. Desde la cabecera de cada una puedes cambiar esto en cualquier momento.') . "</small>";
+echo '<label id="avisos">' . t('Avisos de ayuda') . '</label><p class="prefseg">';
+foreach ([['1', t('Sí')], ['0', t('No')]] as [$v, $lbl]) {
+    echo ($v === '1') === !$apagada ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?a=' . $v . '">' . h($lbl) . '</a>';
+}
+echo '</p><small class="hint">' . t('Los recuadros grises que explican cada página. Cada uno se puede cerrar con su ×; apagados, no sale ninguno.') . (count(ayuda_ocultos()) && !$apagada ? ' <a href="/cambiar-skin?a=1">' . t('Volver a mostrar los %d que cerré', count(ayuda_ocultos())) . '</a>' : '') . "</small>";
+// «Sin distracciones» y «modo hacker»: son del navegador, no de la cuenta; se cambian al pulsar. Van aquí, encima de las skins,
+// que es donde se buscan (con la skin JSS el menú está en la barra superior y no hay rail) (27/11/2026)
+editor_lateral_prefs();
+// la skin, en un desplegable como el de los menús: se elige aquí y se guarda con el «Guardar» del final (27/11/2026)
+$cur = (string)($u['skin'] ?? ''); if (!isset(DDD_SKINS[$cur])) $cur = '';
+$descs = skin_descs();
+echo '<details class="editbox" id="skins"><summary>' . t('Skin') . ' · ' . h($cur !== '' ? DDD_SKINS[$cur] : $descs['']) . '</summary>';
+echo '<small class="hint">' . t('Misma portada, mismos números, distinta piel. Elige una y pulsa «Guardar», al final de la pestaña; el enlace de cada una la enseña antes de decidir.') . '</small><div class="skinlist">';
+foreach ($descs as $k => $d) {
+    if ($k !== '' && !isset(DDD_SKINS[$k])) continue;
+    [$name, $desc] = $k === '' ? [t('La del sitio'), t('Ahora, %s; cambia si el sitio cambia', DDD_SKINS[cfg('skin_default', 'editorial')])] : [DDD_SKINS[$k], array_pad(explode(' — ', $d, 2), 2, '')[1]];
+    echo "<div class=\"sk\"><label><input type=\"radio\" name=\"skin\" value=\"$k\"" . ($cur === $k ? ' checked' : '') . ">";
+    echo "<i class=\"sw sw-" . ($k === '' ? cfg('skin_default', 'editorial') : $k) . "\"></i>";
+    echo "<span><b>" . h($name) . "</b><small>" . h($desc) . "</small></span></label>";
+    echo "<a class=\"ver\" href=\"/?skin=" . ($k === '' ? cfg('skin_default', 'editorial') : $k) . "\">" . t('ver') . "</a></div>";
+}
+echo '</div></details>';
+// dos desplegables: la columna derecha por un lado y los menús por otro, dentro del mismo formulario de la pestaña (27/11/2026)
+$okEd = (string)($_GET['ok'] ?? '');
+echo '<details class="editbox" id="columna"' . (in_array($okEd, ['1', '2'], true) ? ' open' : '') . '><summary>' . t('Barra lateral') . '</summary>';
+editor_lateral_html('/perfil?tab=aspecto', 'cajas');
+echo '</details>';
+// los menús propios solo donde la skin declara posiciones; en las demás skins se edita el «Menú de la izquierda» de siempre
+if (editor_lateral_puede()) {
+    echo '<details class="editbox" id="menus"' . (in_array($okEd, ['3', '4', '5', '6', '7'], true) ? ' open' : '') . '><summary>' . (editor_lateral_menus() ? t('Menús') : t('Menú de la izquierda')) . '</summary>';
+    editor_lateral_html('/perfil?tab=aspecto', 'menus');
+    echo '</details>';
+}
+// un solo «Guardar» al final, como antes del guardado automático (02/12/2026): lo que se ordena o marca no se manda hasta pulsarlo
+echo '<p class="colbtns"><button>' . t('Guardar') . '</button></p></form>';
+echo '<script src="/app/columna.js?v=' . DDD_CSS_VER . '" defer></script>';
+} elseif ($tab === 'fuentes') {   // «Mis fuentes» dentro del perfil (28/11/2026): mismo cuerpo que /mis-fuentes
+mis_fuentes_cuerpo($pdo, $u, $fk, '/perfil?tab=fuentes', (string)($_GET['v'] ?? ''), $errCom);
+} else {   // lectura: qué contenido te llega
+echo '<form class="plain" method="post"><input type="hidden" name="act" value="lectura">';
+echo "<label>" . t('Idioma') . "</label><select name=\"ulang\"><option value=\"\">" . t('El del navegador') . "</option>";
+foreach (DDD_LANGS as $k => $v) echo "<option value=\"$k\"" . (($u['lang'] ?? '') === $k ? ' selected' : '') . ">$v</option>";
+echo "</select>";
+if (fuentes_on()) {
+    $sel = fuentes_langs_parse((string)($u['src_langs'] ?? ''));
+    if (!$sel && !empty($u['src_mylang'])) $sel = [lang()];   // cuenta antigua: la casilla sola era el idioma de la interfaz
+    echo "<label id=\"fuentes-idioma\"><input type=\"checkbox\" name=\"src_mylang\" value=\"1\"" . (!empty($u['src_mylang']) ? ' checked' : '') . "> " . t('Mostrar fuentes y envíos solo en estos idiomas') . "</label><div class=\"langpick\">";
+    foreach (DDD_LANGS as $k => $v) echo "<label><input type=\"checkbox\" name=\"src_langs[]\" value=\"$k\"" . (in_array($k, $sel, true) ? ' checked' : '') . "> " . h($v) . "</label>";
+    echo "</div><small class=\"hint\">" . t('Marca uno o varios. Si no marcas ninguno, se usa el idioma de la interfaz (%s). Dejan de salir las fuentes y envíos en los demás idiomas; los de idioma desconocido se ven siempre.', h(DDD_LANGS[lang()] ?? lang())) . "</small>";
+}
+echo "<label id=\"seguir-propios\"><input type=\"checkbox\" name=\"follow_own\" value=\"1\"" . (seguir_propios($pdo, (int)$u['user_id']) ? ' checked' : '') . "> " . t('Seguir hilos propios') . "</label><small class=\"hint\">" . t('Los hilos que abres se marcan solos para seguimiento: te avisamos de cada comentario nuevo que reciban.') . "</small>";
+echo "<label id=\"aterrizar\">" . t('Al abrir Deltha, entrar en…') . "</label><select name=\"landing\"><option value=\"\"" . t('>La portada</option>')
+   . (fuentes_on() ? "<option value=\"u:medio\"" . (($u['landing'] ?? '') === 'u:medio' ? ' selected' : '') . ">" . t('Mis medios') . "</option><option value=\"u:sub\"" . (($u['landing'] ?? '') === 'u:sub' ? ' selected' : '') . ">" . t('Mis substacks') . "</option>" . (fuente_kind_visible('youtube') && fuentes_activas($pdo, 'youtube') ? "<option value=\"u:yt\"" . (($u['landing'] ?? '') === 'u:yt' ? ' selected' : '') . ">" . t('Mis canales') . "</option>" : '') . (fuente_kind_visible('agregador') ? "<option value=\"u:agg\"" . (($u['landing'] ?? '') === 'u:agg' ? ' selected' : '') . ">" . t('Mis agregadores') . "</option>" : '') : '')
+   . "<optgroup label=\"" . t('Un tema') . "\">";
+foreach ($pdo->query("SELECT topic_id, name FROM topics ORDER BY name") as $t) echo "<option value=\"t:{$t['topic_id']}\"" . (($u['landing'] ?? '') === "t:{$t['topic_id']}" ? ' selected' : '') . ">" . h($t['name']) . "</option>";
+echo "</optgroup><optgroup label=\"" . t('Una comunidad') . "\">";
+foreach ($pdo->query("SELECT community_id, name FROM communities WHERE status = 'ok' ORDER BY name") as $co) echo "<option value=\"c:{$co['community_id']}\"" . (($u['landing'] ?? '') === "c:{$co['community_id']}" ? ' selected' : '') . ">" . h($co['name']) . "</option>";
+echo "</optgroup></select><small class=\"hint\">" . t('Se aplica al entrar con tu cuenta y al abrir Deltha desde fuera (un marcador, la app); la pestaña Portada sigue llevando a la portada.') . "</small>";
+echo t('<button>Guardar</button>') . "</form>";
+if (fuentes_on()) { require_once __DIR__ . '/../lib/propuestas.php'; if (fprop_puede($u)) echo "<p class=\"fprop-cta\">" . t('¿Falta alguno? <a href="%s">Propón un medio o un substack</a>.', '/proponer-fuente') . "</p>"; }
+if (ghost_on() && (($gl = ghost_list($pdo, (int)$u['user_id'])) || isset($_GET['ghost']))) {
+    echo "<div class=\"ghostlist\" id=\"ghost\"><h3 class=\"sec\">" . t('Silenciados') . "</h3>";
+    if (isset($_GET['ghost'])) echo "<p class=\"notice\">" . ($_GET['ghost'] === 'quitado' ? t('Hecho: volvéis a veros con normalidad.') : t('Hecho: para ese usuario ya eres un Ghost, y él para ti.')) . "</p>";
+    if (!$gl) echo "<p class=\"end\">" . t('No has silenciado a nadie.') . "</p>";
+    foreach ($gl as $g) {
+        echo "<div class=\"ulist\">" . avatar((float)$g['aura'], $g['login'], $g['avatar']) . "<div><b>" . h($g['login']) . "</b><span class=\"meta\"> · " . t('desde') . " " . h(hace($g['created'])) . "</span>";
+        echo "<form class=\"inline\" method=\"post\" action=\"/ghostear\"><input type=\"hidden\" name=\"u\" value=\"" . h($g['login']) . "\"><input type=\"hidden\" name=\"act\" value=\"deshacer\"><button class=\"link\">" . t('deshacer') . "</button></form></div></div>";
+    }
+    if ($gl) echo "<small class=\"hint\">" . t('Ni ellos ven tu nombre ni tú el suyo; sus comentarios te salen plegados y no podéis escribiros. Nadie recibe aviso.') . "</small>";
+    echo "</div>";
+}
+}
+
 page_footer();

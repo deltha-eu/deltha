@@ -42,4 +42,16 @@ foreach (['auto' => t('Como el sistema'), 'light' => t('Claro'), 'dark' => t('Os
 }
 echo "</div><small class=\"hint\">" . t('El aspecto claro u oscuro es independiente de la skin: se aplica a todas.') . "</small>";
 echo "<button>" . t('Aplicar') . "</button></form>";
+
+// Idioma y lectura también aquí (26/11/2026): con una skin de menú superior no hay rail donde estén los desplegables.
+echo "<h3 class=\"sec\">" . t('Idioma') . "</h3><p class=\"langlinks\">";
+foreach (DDD_LANGS as $k => $v) {
+    echo $k === lang() ? "<b>" . h($v) . "</b> · " : "<a href=\"/cambiar-skin?l=$k\">" . h($v) . "</a> · ";
+}
+echo "</p>";
+echo "<h3 class=\"sec\">" . t('Sin distracciones') . "</h3><p>";
+echo "<a href=\"/cambiar-skin?z=1\">" . t('Siempre') . "</a> · <a href=\"/cambiar-skin?z=0\">" . t('Nunca') . "</a> · <a href=\"/cambiar-skin?z=\">" . t('Solo en Foros') . "</a>";
+echo "</p><h3 class=\"sec\">" . t('Modo hacker') . "</h3><p>";
+echo "<a href=\"/cambiar-skin?k=1\">" . t('Activo') . "</a> · <a href=\"/cambiar-skin?k=0\">" . t('Apagado') . "</a>";
+echo "</p>";
 page_footer();

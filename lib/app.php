@@ -17,7 +17,7 @@ define('DDD_MEDIA_DIR', DDD_ROOT . '/public/media');
 const DDD_BAJA_MOTIVOS = ['' => 'Prefiero no contestar', 'entiendo' => 'No entiendo la plataforma', 'gusta' => 'No me gusta la plataforma',
                           'usuarios' => 'He tenido una mala experiencia con otros usuarios', 'admin' => 'He tenido una mala experiencia con la administración', 'otra' => 'Otra (cuéntanos abajo)'];
 define('DDD_SESSION', 'ddd_s');
-define('DDD_CSS_VER', 269);   // subir al cambiar ddd.css
+define('DDD_CSS_VER', 326);   // subir al cambiar ddd.css
 
 /* ---- credenciales fuera del repo ---------------------------------- */
 $ini = @parse_ini_file('/etc/deltha/config.ini', true);
@@ -116,6 +116,7 @@ require_once __DIR__ . '/destacar.php';   // «Destacar»: envios y noticias RSS
 require_once __DIR__ . '/analitica.php';  // analitica propia sin cookies (hits, ana_daily)
 require_once __DIR__ . '/ia.php';         // capa comun de IA: ia_pedir() encola para el worker del PC, cada tarea su handler (migra-173)
 require_once __DIR__ . '/vectores.php';   // vectores de titulares: «¿es la misma noticia?» al enviar y relacionadas del hilo, al momento (migra-175)
+require_once __DIR__ . '/menu.php';       // catálogo de piezas y pestañas de los menús (26/11/2026)
 
 /* ---- presencia anonima: huella no reversible (ip+navegador+dia, HMAC truncado)
  * guardada unos minutos, solo para contar visitantes en /estadisticas.
@@ -739,6 +740,58 @@ function community_quota(PDO $pdo, ?array $u): int {
     $st = $pdo->prepare("SELECT COUNT(*) FROM communities WHERE owner_id = ?"); $st->execute([$u['user_id']]);
     return is_admin() ? 99 : max(0, $max - (int)$st->fetchColumn());
 }
+/** Formulario de «Crear una comunidad» (/comunidades y, desde el 28/11/2026, la pestaña «Mis comunidades» del perfil).
+ *  Va dentro de un `<details>` (el mismo dibujo que los `details.editbox` del perfil: sin JS, con su triangulito) y sale
+ *  **plegado**; solo se abre si hay un `$err` que enseñar. Envía a `$accion`, que es la que procesa el alta (hoy siempre /comunidades): así el mismo
+ *  formulario vale en cualquier página sin duplicar la validación. `$err` = mensaje que se enseña encima (y abre el cajón). */
+function comunidad_crear_form(?array $u, int $quota, string $err = '', string $accion = '/comunidades'): string {
+    $abierto = $err !== '';   // plegado de origen; solo se abre si hay un error que enseñar
+    if (!$u || $quota <= 0) return $err !== '' ? "<p class=\"error\">" . h($err) . "</p>" : '';
+    return ($err !== '' ? "<p class=\"error\">" . h($err) . "</p>" : '')
+        . "<details class=\"editbox crear-comm\"" . ($abierto ? ' open' : '') . " id=\"crear\">"
+        . "<summary>" . t('Crear una comunidad') . " <small>" . (is_admin() ? t('Puedes crear las que quieras.') : t('Puedes crear %d más.', $quota)) . "</small></summary>"
+        . "<form class=\"plain\" method=\"post\" action=\"" . h($accion) . "\" enctype=\"multipart/form-data\"><input type=\"hidden\" name=\"act\" value=\"comunidad_crear\">" . t('<label>Nombre</label>') . "<input type=\"text\" name=\"name\" maxlength=\"48\" required placeholder=\"" . t('p. ej. Cine clásico') . "\" value=\"" . h(post('name')) . "\">"
+        . "" . t('<label>De qué va (hasta 200 caracteres)</label>') . "<input type=\"text\" name=\"descr\" maxlength=\"200\" value=\"" . h(post('descr')) . "\">"
+        . "" . t('<label>Color</label>') . "<input type=\"color\" name=\"color\" value=\"" . h(post('color') ?: '#534AB7') . "\">"
+        . skin_select(post('skin'))
+        . "<label>" . t('Logo') . " <small>" . t('cuadrado; sustituye al punto de color') . "</small></label><input type=\"file\" name=\"logo\" accept=\"image/*\">"
+        . "<label>" . t('Imagen de fondo') . " <small>" . t('apaisada, se recorta a 4:1; va detrás de la cabecera') . "</small></label><input type=\"file\" name=\"cover\" accept=\"image/*\">"
+        . "" . t('<button>Crear</button>') . "</form></details>";
+}
+/** Da de alta la comunidad del POST de `comunidad_crear_form()`. Devuelve `''` si se creó —y deja el slug en `$slug`— o el
+ *  mensaje de error. **No redirige**: decide la página, para poder crear sin salir del perfil (28/11/2026). */
+function comunidad_crear(PDO $pdo, ?array $u, int $quota, ?string &$slug = null): string {
+    require_once __DIR__ . '/imagen.php';
+    $slug = null;
+    if (!$u) return t('Entra para crear una comunidad.');
+    $name = trim(preg_replace('/\s+/', ' ', post('name')));
+    $descr = mb_substr(trim(post('descr')), 0, 200);
+    $color = post('color') ?: '#534AB7';
+    $skin = isset(DDD_SKINS[post('skin')]) ? post('skin') : '';
+    $s = community_slug($name);
+    if ($quota <= 0) return t('No puedes crear más comunidades.');
+    if (mb_strlen($name) < 3 || mb_strlen($name) > 48) return t('El nombre debe tener entre 3 y 48 caracteres.');
+    if (strlen($s) < 2) return t('El nombre necesita letras o números.');
+    if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) return t('Color no válido.');
+    // logo (cuadrado) y fondo (apaisado, 4:1) opcionales, como en «Editar la comunidad» (migra-126): /media/comunidades
+    $img = ['logo' => null, 'cover' => null];
+    foreach ([['logo', 256, 256], ['cover', 1600, 400]] as [$campo, $w, $h]) {
+        if (empty($_FILES[$campo]['name'])) continue;
+        $new = comunidad_imagen_desde_subida($_FILES[$campo], $w, $h);
+        if (!$new) { foreach ($img as $f) if ($f) @unlink(DDD_MEDIA_DIR . '/comunidades/' . $f); return t('No se ha podido leer la imagen (JPG, PNG, WebP o AVIF, hasta %d MB).', (int)round((int)cfg('img_max_bytes', 6000000) / 1000000)); }
+        $img[$campo] = $new;
+    }
+    try {
+        $pdo->prepare("INSERT INTO communities (slug, name, descr, color, skin, logo, cover, owner_id) VALUES (?,?,?,?,?,?,?,?)")->execute([$s, $name, $descr ?: null, $color, $skin, $img['logo'], $img['cover'], $u['user_id']]);
+        try { comunidad_seguir_set($pdo, (int)$u['user_id'], (int)$pdo->lastInsertId(), true); } catch (Throwable $e) {}   // quien la crea, la sigue (migra-142)
+        $slug = $s;
+        return '';
+    } catch (PDOException $e) {
+        foreach ($img as $f) if ($f) @unlink(DDD_MEDIA_DIR . '/comunidades/' . $f);   // no se creó: fuera las imágenes ya guardadas
+        return t('Ya existe una comunidad con ese nombre.');
+    }
+}
+
 function community_link(array $s): string {
     return "<a href=\"/comunidad/" . rawurlencode((string)$s['comm_slug']) . "\">" . h($s['comm_name']) . "</a>";
 }
@@ -764,8 +817,7 @@ function story_communities(PDO $pdo, int $story_id): array {
     return $st->fetchAll();
 }
 /** Comunidades que administra el usuario: las suyas; los mods y el admin, todas las visibles. */
-/** Seguir comunidades (migra-142, 12/10/2026): user_communities. Las que sigue el usuario, por nombre; quien crea una la sigue. */
-function comunidades_seguidas(PDO $pdo, ?array $u): array {
+/** Seguir comunidades (migra-142, 12/10/2026): user_communities. Las que sigue el usuario, por nombre; quien crea una la sigue. */function comunidades_seguidas(PDO $pdo, ?array $u): array {
     if (!$u) return [];
     static $c = [];
     $k = (int)$u['user_id'];
@@ -785,15 +837,6 @@ function comunidad_seguir_form(array $c, bool $nombre = false): string {
     return "<form class=\"seguir" . ($on ? ' on' : '') . "\" method=\"post\" action=\"/seguir-comunidad\"><input type=\"hidden\" name=\"c\" value=\"" . (int)$c['community_id'] . "\"><input type=\"hidden\" name=\"act\" value=\"" . ($on ? 'quitar' : 'guardar') . "\">"
          . "<button title=\"$title\">" . h($on ? t('Siguiendo') : ($nombre ? t('Seguir %s', $c['name']) : t('Seguir'))) . "</button></form>";
 }
-/** Vista de /comunidades que se abre sin ?v=: la ultima usada (cookie ddd_cv); sin cookie, «mias» si sigue alguna, si no «todas». */
-function comunidades_vista(PDO $pdo): string {
-    $v = (string)($_GET['v'] ?? '');
-    if (!in_array($v, ['mias', 'todas'], true)) { $v = (string)($_COOKIE['ddd_cv'] ?? ''); if (!in_array($v, ['mias', 'todas'], true)) $v = comunidades_seguidas($pdo, user()) ? 'mias' : 'todas'; }
-    if (!user()) $v = 'todas';
-    if (($_COOKIE['ddd_cv'] ?? '') !== $v && !headers_sent()) pref_cookie('ddd_cv', $v);
-    return $v;
-}
-
 /** ¿Puede añadir envios a cualquier comunidad visible? Los mods y, sin moderar, quien tiene aura mayor que
  *  config.comm_add_min_aura (migra-178, 05/11/2026: 20; 0 = solo dueños y mods). El permiso no depende de mod_aura. */
 function community_can_add_any(?array $u): bool {
@@ -1136,14 +1179,14 @@ function page_body(array $pg): string {
 const DDD_SKINS = ['editorial' => 'Editorial', 'comunidad' => 'Comunidad', 'delta' => 'Delta', 'flujo' => 'Flujo', 'retro' => 'Retrocomputer', 'manga' => 'Manga', 'punk' => 'Punk', 'popart' => 'Pop Art', 'zen' => 'Zen', 'orange' => 'Orange', 'foro' => 'Foro',
     'hyperpop' => 'Hyperpop / Y2K', 'neobrutal' => 'Neo-Brutal', 'stickerbomb' => 'Stickerbomb', 'riso' => 'Riso / Zine', 'aero' => 'Frutiger Aero', 'hud' => 'Game HUD', 'acid' => 'Acid Web', 'pixel' => 'Pixel / 16-bit', 'dopamine' => 'Dopamine', 'www1998' => 'WWW 1998', 'solarpunk' => 'Solarpunk',
     'galactica' => 'Galáctica', 'impresionismo' => 'Impresionismo', 'grotesque' => 'Grotesque', 'phantom' => 'Phantom', 'bw' => 'B/W', 'surrealismo' => 'Surrealismo',
-    'marino' => 'Marino', 'acero' => 'Acero', 'sendero' => 'Sendero', 'pildora' => 'Píldora', 'brasa' => 'Brasa', 'greyssue' => 'Greyssue', 'greensue' => 'Greensue', 'bluessue' => 'Bluessue', 'betico' => 'Bético', 'heroica' => 'Heroica', 'merengue' => 'Merengue', 'cule' => 'Culé', 'blanquiazul' => 'Blanquiazul', 'artbrut' => 'Art Brut'];
+    'marino' => 'Marino', 'acero' => 'Acero', 'sendero' => 'Sendero', 'pildora' => 'Píldora', 'brasa' => 'Brasa', 'greyssue' => 'Greyssue', 'greensue' => 'Greensue', 'bluessue' => 'Bluessue', 'betico' => 'Bético', 'heroica' => 'Heroica', 'merengue' => 'Merengue', 'cule' => 'Culé', 'blanquiazul' => 'Blanquiazul', 'artbrut' => 'Art Brut', 'johnsmith' => 'John Smith\'s Special (Experimental)'];
 /** Familias de skins: una skin puede heredar toda la estructura de otra y cambiar solo colores, letra y detalles. Se emite en
  *  <html data-fam="…">; el CSS de la skin base se escribe contra [data-fam="base"] y el de la derivada, despues, contra [data-skin="…"].
  *  Las cuatro de foro (v156: Marino = Burbuja, Acero = HTCMania, Sendero = ForoMTB, Pildora = ForoBeta) heredan de Comunidad. */
 const DDD_SKIN_FAM = ['marino' => 'comunidad', 'acero' => 'comunidad', 'sendero' => 'comunidad', 'pildora' => 'comunidad', 'brasa' => 'comunidad',   // brasa = Mediavida (v158)
     'greyssue' => 'orange', 'greensue' => 'orange', 'bluessue' => 'orange',   // Orange en grises, en verdes de Game HUD y en azules (19/10/2026)
     'betico' => 'orange', 'heroica' => 'orange',   // para aficiones (19/10/2026): Betico = Greensue verdiblanca con rayas; Heroica = interfaz de pelicula de superheroes: azul noche, rojo neon y cian (oscura por defecto)
-    'merengue' => 'orange', 'cule' => 'orange', 'blanquiazul' => 'orange', 'artbrut' => 'orange'];   // Art Brut = collage de rotulador, papel rasgado y fondo azul garabateado (19/10/2026). Merengue = blanco, oro y morado; Cule = rayas azulgrana y senyera; Blanquiazul = rayas azul y blanco (Deportivo) (19/10/2026): el CSS de Orange va contra [data-fam="orange"]
+    'merengue' => 'orange', 'cule' => 'orange', 'blanquiazul' => 'orange', 'artbrut' => 'orange', 'johnsmith' => 'orange'];   // Art Brut = collage de rotulador, papel rasgado y fondo azul garabateado (19/10/2026). Merengue = blanco, oro y morado; Cule = rayas azulgrana y senyera; Blanquiazul = rayas azul y blanco (Deportivo) (19/10/2026): el CSS de Orange va contra [data-fam="orange"]. John Smith's Special = edición especial con barra superior (26/11/2026)
 function skin_fam(): string { return DDD_SKIN_FAM[skin()] ?? skin(); }
 /** Cookie de plantilla para quien no tiene cuenta: solo se crea si la persona elige una plantilla en el menu (/cambiar-skin) o en /plantilla. */
 const DDD_SKIN_COOKIE = 'ddd_skin';
@@ -1445,30 +1488,6 @@ function hilos_primer_nuevo(PDO $pdo, array $sids): array {
         foreach ($st as $r) $out[(int)$r['story_id']] = (int)$r['cid'];
     } catch (Throwable $e) {}   // sin migra-170
     return $out;
-}
-/** A donde lleva «Foros» en el menu cuando hay hilos sin leer (18/11/2026; antes siempre a /foros, el primer foro, tuviera o no lo nuevo):
- *  con un solo hilo sin leer, a su primer mensaje nuevo; con varios, al foro que los tiene (el primero por orden de pestañas), donde
- *  cada hilo sin leer enlaza a su primer mensaje nuevo. Sin nada pendiente, null. Se guarda en la misma cache de sesion que el recuento. */
-function foros_sin_leer_href(): ?string {
-    global $pdo;
-    $m = foros_sin_leer();
-    if (!$m || !($u = user())) return null;
-    $c = $_SESSION['ddd_foros_nl'] ?? [];
-    if (array_key_exists('ir', $c)) return $c['ir'];
-    $ir = null;
-    foreach (foros() as $f) if (!empty($m[(int)$f['forum_id']])) { $ir = foro_url($f); break; }
-    if (array_sum($m) === 1) {
-        try {
-            $st = $pdo->prepare("SELECT s.story_id FROM stories s JOIN user_forums uf ON uf.forum_id = s.forum_id AND uf.user_id = ?"
-                . " LEFT JOIN story_reads r ON r.story_id = s.story_id AND r.user_id = ?"
-                . " WHERE s.content_type = 'article' AND s.status IN ('nuevas','destacadas') AND s.last_activity > uf.created"
-                . " AND (r.read_at IS NULL OR s.last_activity > r.read_at)" . foros_reads_sql() . stories_mylang_sql() . foros_cerrados_sql() . " LIMIT 1");
-            $st->execute([$u['user_id'], $u['user_id']]);
-            if ($sid = (int)$st->fetchColumn()) { $cid = hilos_primer_nuevo($pdo, [$sid])[$sid] ?? 0; $ir = "/hilo/$sid" . ($cid ? "#c$cid" : ''); }
-        } catch (Throwable $e) {}
-    }
-    if (isset($_SESSION['ddd_foros_nl'])) $_SESSION['ddd_foros_nl']['ir'] = $ir;
-    return $ir;
 }
 /** Apunta que el usuario actual acaba de leer un hilo de foro (al pintar /hilo/N). */
 function story_read_mark(PDO $pdo, array $s): void {
@@ -1833,6 +1852,7 @@ function icon(string $n): string {
         'fav'    => '<path d="M6 4h12v17l-6-4.5L6 21z"/>',
         'focus'  => '<path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><path d="M9 10h6M9 14h4"/>',   // modo sin distracciones: marco con dos lineas de texto
         'hacker' => '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9 3 3-3 3M12.5 15h4.5"/>',   // modo hacker: terminal con >_
+        'menu'   => '<path d="M4 7h16M4 12h16M4 17h16"/>',   // hamburguesa: herramientas en la barra superior (26/11/2026)
         'agg'    => '<circle cx="5" cy="6" r="1.4" fill="currentColor" stroke="none"/><path d="M9.5 6H20"/><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M9.5 12H20"/><circle cx="5" cy="18" r="1.4" fill="currentColor" stroke="none"/><path d="M9.5 18H20"/>',   // agregadores: lista de fuentes
         'tag'    => '<path d="M3 11V4h7l10 10-7 7z"/><circle cx="7.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/>',   // temas
         'comm'   => '<circle cx="12" cy="8" r="3.2"/><circle cx="5" cy="11" r="2.2"/><circle cx="19" cy="11" r="2.2"/><path d="M6.5 20a5.5 5.5 0 0 1 11 0"/><path d="M2 17.5a3.5 3.5 0 0 1 3-2.3M22 17.5a3.5 3.5 0 0 0-3-2.3"/>',   // comunidades
@@ -1992,8 +2012,10 @@ function page_header(string $title, string $tab = '', string $head = '', string 
     $robots = robots_meta();   // antes del primer echo: tambien manda la cabecera X-Robots-Tag
     ana_hit();                 // analitica propia: una fila por pagina vista (GET, sin bots, sin admin)
     $u = user();
+    $GLOBALS['DDD_MENU_LAY'] = menu_layout();   // null = camino de siempre
+    $GLOBALS['DDD_MENU_TOP'] = $GLOBALS['DDD_MENU_LAY'] !== null && ($GLOBALS['DDD_MENU_LAY']['principal'] ?? '') === 'top';
     $theme = theme();   // null = sigue al sistema
-    echo "<!doctype html><html lang=\"" . lang() . "\"" . ($theme ? " data-theme=\"$theme\"" : "") . " data-skin=\"" . skin() . "\" data-fam=\"" . skin_fam() . "\"" . (hacker() ? ' data-hacker="1"' : '') . (foco() ? ' data-foco="1"' : '') . "><head><meta charset=\"utf-8\">";
+    echo "<!doctype html><html lang=\"" . lang() . "\"" . ($theme ? " data-theme=\"$theme\"" : "") . " data-skin=\"" . skin() . "\" data-fam=\"" . skin_fam() . "\"" . (!empty($GLOBALS['DDD_MENU_TOP']) ? ' data-menu="top"' : '') . (hacker() ? ' data-hacker="1"' : '') . (foco() ? ' data-foco="1"' : '') . "><head><meta charset=\"utf-8\">";
     echo "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">";
     echo "<meta name=\"color-scheme\" content=\"" . ($theme ?: 'light dark') . "\">";
     echo "<link rel=\"icon\" href=\"" . icon_src(64) . "\"><link rel=\"apple-touch-icon\" href=\"" . icon_src(180) . "\">";
@@ -2013,8 +2035,9 @@ function page_header(string $title, string $tab = '', string $head = '', string 
     if (!str_contains($head, 'og:image')) $head = og_tags($doc ?: $title) . $head;
     echo "<link rel=\"stylesheet\" href=\"/css/ddd.css?v=" . DDD_CSS_VER . "\">" . $head . "</head><body>";
     require_once __DIR__ . '/lateral.php';
+    if ($GLOBALS['DDD_MENU_TOP']) menu_topbar($GLOBALS['DDD_MENU_LAY'], $tab);   // barra a todo el ancho, fuera de .cols
     echo "<div class=\"cols\">";   // escritorio: rail | shell | side (las columnas laterales van ocultas en movil)
-    rail($tab);
+    if (!$GLOBALS['DDD_MENU_TOP']) rail($tab);
     echo "<div class=\"shell\">";
     echo "<header class=\"top\"><a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a>";
     global $DDD_CRUMB;
@@ -2031,31 +2054,14 @@ function page_header(string $title, string $tab = '', string $head = '', string 
 /* Dos menus: arriba el contenido (las dos portadas, el radar del que se nutren y los foros), abajo la comunidad y las
  * herramientas. href null = pestaña anunciada pero sin pagina todavia (Mensajes). */
 /** Pestañas de un menu ($cls: tabs-top | rail-top | tabs-bottom | rail-bottom), ya filtradas por lo que esta encendido y por quien mira:
- *  clave => [href, rotulo, icono]. Aparte de nav_tabs() para que el rail pueda pintarlas una a una en el orden del usuario (migra-213). */
+ *  clave => [href, rotulo, icono]. El catálogo está en menu_tabs() (lib/menu.php); aquí solo se elige la zona.
+ *  Aparte de nav_tabs() para que el rail pueda pintarlas una a una en el orden del usuario (migra-213). */
 function nav_tabs_def(string $cls): array {
-    $tabs = in_array($cls, ['tabs-top', 'rail-top'], true) ? [
-        'medios'       => ['/?portada=medios', t('Medios'), 'news'],
-        'substacks'    => ['/?portada=substacks', t('Substacks'), 'letter'],
-        'canales'      => ['/?portada=canales', t('Canales'), 'play'],
-        'radar'        => ['/radar', t('Radar'), 'radar'],
-        'foros'        => ['/foros', t('Foros'), 'art'],   // antes «Originales» (migra-159): dentro, una pestaña por foro
-        'chat'         => ['/chat', t('Chat'), 'chat'],
-    ] : [
-        'temas'        => ['/temas', t('Temas'), 'tag'],            // solo en el rail (01/10): en modo sin distracciones no hay columna derecha, que era
-        'comunidades'  => ['/comunidades', t('Comunidades'), 'comm'],   // donde se veian temas y comunidades; en movil ya estan en la franja nav.tabs-fuentes
-        'usuarios'     => ['/usuarios', t('Usuarios'), 'users'],
-        'plantilla'    => ['/plantilla', t('Skin'), 'skin'],   // solo en el muelle (movil): el rail ya tiene su desplegable
-        'procesos'     => ['/procesos', t('Procesos'), 'proc'],
-        'estadisticas' => ['/estadisticas', t('Estadísticas'), 'stats'],
-        'analitica'    => ['/analitica', t('Analítica'), 'stats'],   // solo registrados y solo en el rail (en movil, desde Estadisticas); la completa, desde aura analytics_full_aura (ana_full)
-        'mensajes'     => ['/mensajes', t('Mensajes'), 'msg'],
-    ];
-    if (!portada_canales_on()) unset($tabs['canales']);
-    if ($cls !== 'tabs-bottom') unset($tabs['plantilla']);
-    if ($cls !== 'rail-bottom') unset($tabs['temas'], $tabs['comunidades']);
-    if (isset($tabs['analitica']) && ($cls === 'tabs-bottom' || !user() || !ana_on())) unset($tabs['analitica']);
-    if (isset($tabs['chat']) && (string)cfg('chat_enabled', '1') !== '1') unset($tabs['chat']);
-    if (isset($tabs['chat']) && $cls === 'rail-top') $tabs['chat'][1] = t('Chat / Ayuda');   // en escritorio (rail) la pestaña anuncia tambien la ayuda; en movil sigue «Chat», que no cabe mas (07/10/2026)
+    $tabs = [];
+    foreach (menu_tabs() as $k => $t) {
+        if (!in_array($cls, $t[3], true)) continue;
+        $tabs[$k] = [$t[0], $cls === 'rail-top' && isset($t[4]) ? $t[4] : $t[1], $t[2]];   // en escritorio (rail) la pestaña anuncia tambien la ayuda; en movil sigue «Chat», que no cabe mas (07/10/2026)
+    }
     return $tabs;
 }
 /** Una pestaña: enlace con icono, rotulo y burbuja (mensajes sin leer, hilos de foro sin leer). */
@@ -2064,7 +2070,8 @@ function nav_tab_a(string $k, array $def, string $tab): string {
     if ($href === null) return "<span class=\"soon\" title=\"" . t('pronto') . "\">" . icon($ic) . "<span>" . h($label) . "</span></span>";
     $n = $k === 'mensajes' ? unread_msgs() : ($k === 'foros' ? foros_sin_leer_total() : 0);   // Foros: hilos sin leer en los foros seguidos (migra-170)
     $badge = $n > 0 ? "<i class=\"badge\" title=\"" . ($k === 'foros' ? h(t('%d hilos sin leer', $n)) : '') . "\">" . ($n > 99 ? '99+' : $n) . "</i>" : '';
-    if ($k === 'foros' && $n > 0 && ($ir = foros_sin_leer_href())) $href = $ir;   // con algo sin leer, «Foros» lleva a lo nuevo (18/11/2026)
+    // «Foros» lleva siempre a /foros, la lista (02/12/2026): antes, con algo sin leer, saltaba al foro (o al hilo) que lo tenía
+    return "<a href=\"" . h($href) . "\"" . ($k === $tab ? ' class="on"' : '') . ">" . icon($ic) . "<span>" . h($label) . "</span>" . $badge . "</a>";   // la burbuja, detras del rotulo (en el rail queda a la derecha y el rotulo alineado)
     return "<a href=\"" . h($href) . "\"" . ($k === $tab ? ' class="on"' : '') . ">" . icon($ic) . "<span>" . h($label) . "</span>" . $badge . "</a>";   // la burbuja, detras del rotulo (en el rail queda a la derecha y el rotulo alineado)
 }
 function nav_tabs(string $tab, string $cls): void {
@@ -2086,7 +2093,7 @@ function nav_tabs(string $tab, string $cls): void {
 function nav_fuentes(string $tab): void {
     global $pdo; require_once __DIR__ . '/fuentes.php';
     $tabs = [];
-    if (fuentes_on() && fuentes_tipos($pdo)) { $tabs['misfuentes'] = ['/mis-fuentes', t('Mis fuentes'), 'news']; $tabs['fuentes'] = ['/fuentes', t('Todas las fuentes'), 'agg']; }
+    if (fuentes_on() && fuentes_tipos($pdo)) { $tabs['misfuentes'] = [mis_fuentes_url(), mis_fuentes_label(), 'news']; $tabs['fuentes'] = ['/fuentes', t('Todas las fuentes'), 'agg']; }
     $tabs['temas'] = ['/temas', t('Temas'), 'tag'];
     $tabs['comunidades'] = ['/comunidades', t('Comunidades'), 'comm'];
     echo "<nav class=\"tabs-fuentes\">";
@@ -2111,8 +2118,7 @@ function footer_links(): string {
     if (fuentes_on() && fuentes_tipos($pdo)) $h .= " · <a href=\"/fuentes\">" . t('Todas las fuentes') . "</a>";
     $h .= " · <a href=\"/rss?portada=" . portada_actual() . "\" type=\"application/rss+xml\">RSS</a>";   // el feed de la portada que se esta viendo (o la ultima elegida)
     $h .= " · " . t('Sin cookies para quien no inicia sesión (salvo las de skin, tema, idioma y portada, si los eliges) · sin rastreo · sin algoritmo oculto');
-    if (is_mod())   $h .= " · <a href=\"/moderacion\">" . t('moderación') . (open_reports() ? " (" . open_reports() . ")" : "") . "</a>";
-    if (is_admin()) $h .= " · <a href=\"/admin\">admin</a>";
+    // «moderación» y «admin» ya no van en el pie (27/11/2026): son piezas del menú, o van en /perfil en las skins sin menús
     return $h;
 }
 function page_footer(): void {
@@ -2131,18 +2137,26 @@ function page_footer(): void {
     echo "</main>";
     if (!empty($GLOBALS['DDD_SKINPROP_FORM'])) echo $GLOBALS['DDD_SKINPROP_FORM'];   // formulario de «ver con mi/su plantilla» (skin_propio_link)
     echo "<a class=\"fab\" href=\"/enviar\" aria-label=\"" . t('Enviar') . "\">" . icon('plus') . "</a>";
-    // pie en flujo (movil): al final de cada pagina
-    echo "<footer class=\"inflow\"><a class=\"ctr\" href=\"https://contralgoritmia.com/\" rel=\"noopener\" title=\"" . t('Manifiesto contralgorítmico') . "\"><img src=\"/img/contralgoritmia.png\" alt=\"" . t('Sello contralgorítmico') . "\"></a>";
-    echo "<p>" . footer_links() . "</p></footer>";
+    $menuTop = !empty($GLOBALS['DDD_MENU_TOP']);
+    // pie en flujo (movil): al final de cada pagina. Con reparto propio (skin), el pie es .sitefoot
+    if (!$menuTop) {
+        echo "<footer class=\"inflow\"><a class=\"ctr\" href=\"https://contralgoritmia.com/\" rel=\"noopener\" title=\"" . t('Manifiesto contralgorítmico') . "\"><img src=\"/img/contralgoritmia.png\" alt=\"" . t('Sello contralgorítmico') . "\"></a>";
+        echo "<p>" . footer_links() . "</p></footer>";
+    }
     echo "</div>";
     side();
     echo "</div>";   // .cols
-    // muelle fijo (PC: enlaces + iconos; movil: solo iconos)
-    echo "<div class=\"dock\">";
-    nav_tabs(current_tab(), 'tabs-bottom');
-    echo "<footer class=\"docked\"><p>" . footer_links() . "</p></footer></div>";
+    if ($menuTop) {
+        menu_sitefoot((array)$GLOBALS['DDD_MENU_LAY']);
+    } else {
+        // muelle fijo (PC: enlaces + iconos; movil: solo iconos)
+        echo "<div class=\"dock\">";
+        nav_tabs(current_tab(), 'tabs-bottom');
+        echo "<footer class=\"docked\"><p>" . footer_links() . "</p></footer></div>";
+    }
     if (youtube_embed_on()) echo "<script src=\"/app/video.js?v=" . DDD_CSS_VER . "\" defer></script>";   // videos de YouTube: al pulsar la miniatura, el reproductor en su sitio; sin JS el enlace abre YouTube
     echo "<script src=\"/app/share.js?v=" . DDD_CSS_VER . "\" defer></script>";   // «compartir»: copia el enlace (o abre el menu nativo); sin JS el enlace lleva al hilo
+    if (!empty($GLOBALS['DDD_MENU_TOP'])) echo "<script src=\"/app/menus.js?v=" . DDD_CSS_VER . "\" defer></script>";   // los desplegables de la barra se cierran al pulsar fuera (26/11/2026)
     echo "</body></html>";
 }
 function current_tab(): string { global $DDD_TAB; return $DDD_TAB ?? ''; }

@@ -298,6 +298,15 @@ form.plain .mdhelp code { font-size: 12px; background: color-mix(in srgb, var(--
 /* ---- formularios, avisos ---- */
 form.plain { display: flex; flex-direction: column; gap: 10px; padding: 8px 16px 16px; }
 form.plain input, form.plain textarea, form.plain select { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg); color: var(--fg); }
+/* Las opciones de un <select> no las pinta la página sino el navegador, en una lista aparte y con los colores del sistema:
+   sin esto, con el tema oscuro salían en negro sobre el fondo oscuro y no se leían (27/11/2026, visto en «Aspecto»). La fila
+   bajo el cursor la resalta el sistema y le pone el texto negro: se marca con el acento del tema y el color del fondo, como
+   los botones, para que se lea siempre. */
+select option, select optgroup { background: var(--bg); color: var(--fg); }
+/* La fila bajo el cursor (y la elegida) la resalta el navegador por su cuenta y le pone el texto negro: se pinta con el acento
+   del tema y el color del fondo, como los botones, con !important porque si no manda el resaltado del sistema. */
+select option:checked, select option:hover, select option:focus { background: var(--accent) !important; color: var(--bg) !important; }
+select option:disabled { color: var(--muted); }
 form.plain textarea { min-height: 100px; }
 form.plain textarea[name="content"] { min-height: 220px; line-height: 1.45; }   /* editar comentario / articulo */
 form.plain button { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 999px; border: 0; background: var(--accent); color: var(--bg); cursor: pointer; align-self: flex-start; }
@@ -720,6 +729,7 @@ form.plain .hint a { text-decoration: underline; text-underline-offset: 2px; }
 .sw-cule { --s1: #004d98; --s2: #a50044; }
 .sw-blanquiazul { --s1: #ffffff; --s2: #1458b7; }
 .sw-artbrut { --s1: #006BFF; --s2: #FFE500; }
+.sw-johnsmith { --s1: #FBF9F4; --s2: #E4572E; }
 .sw-foro { --s1: #DAE0E6; --s2: #FF4500; }
 .sw-hyperpop { --s1: #F6F7FB; --s2: #FF4FD8; }
 .sw-neobrutal { --s1: #FFE600; --s2: #111111; }
@@ -3403,6 +3413,7 @@ html:not([data-foco])[data-fam="orange"] .hilo .post.main .pc > :is(.source, .li
   .rail .sw-cule { --s1: #004d98; --s2: #a50044; }
   .rail .sw-blanquiazul { --s1: #ffffff; --s2: #1458b7; }
   .rail .sw-artbrut { --s1: #006BFF; --s2: #FFE500; }
+  .rail .sw-johnsmith { --s1: #FBF9F4; --s2: #E4572E; }
   .rail .sw-foro { --s1: #DAE0E6; --s2: #FF4500; }
   /* --- side --- */
   .side { padding: 16px 0 24px; gap: 14px; }
@@ -3610,7 +3621,7 @@ form.plain .langpick label, .langpick label { display: inline-flex; align-items:
 form.srclang details .langpick { padding: 8px 0 4px; }
 /* fuentes propuestas: enlace en /medios.php, lista propia en /proponer-fuente.php y revision en /moderacion.php#fuentes */
 /* llamada destacada a proponer una fuente (/medios.php y perfil): el enlace va como boton */
-p.fprop-cta { margin: 4px 16px 16px; padding: 12px 16px; border: 2px solid var(--accent); border-radius: 12px; font-size: 15px; color: var(--fg); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+p.fprop-cta { margin: 16px; padding: 12px 16px; border: 2px solid var(--accent); border-radius: 12px; font-size: 15px; color: var(--fg); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }   /* mismo aire arriba (menú de tipos) que abajo (primera fila), 28/11/2026 */
 p.fprop-cta a { display: inline-block; padding: 6px 16px; border-radius: 999px; background: var(--accent); color: var(--bg); font-weight: 700; text-decoration: none; }
 p.fprop-cta a::before { content: "+ "; }
 p.fprop-cta a:hover { opacity: .85; }
@@ -3636,8 +3647,7 @@ form.modedit details.agentbox .agtopics label { display: inline-flex; align-item
 .profile h1 .botchip { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 1px 8px; border: 1px solid var(--line2); border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 ul.fprops { list-style: none; padding: 0 16px; margin: 0 0 16px; }
 ul.fprops li { padding: 8px 0; border-bottom: 1px solid var(--line); }
-ul.fprops .st-ok { color: var(--fg); font-weight: 600; }
-ul.fprops .st-rejected { text-decoration: line-through; }
+ul.fprops .st-ok, ul.fprops .st-rejected { color: var(--fg); font-weight: 600; }
 .admin .fprop pre.ftest { white-space: pre-wrap; margin: 8px 0; }
 .admin .fprop pre.ftest.err { border-color: var(--neg); }
 .admin .fprop form.fprop-ok table { margin: 8px 0; }
@@ -4170,11 +4180,11 @@ form.pin.on button:hover { background: color-mix(in srgb, var(--halo) 12%, var(-
 .commhead.withcover .dot { margin-top: 0; margin-bottom: 6px; }
 .fz.comm img.dot.logo { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; margin-top: 0; }
 
-/* Mis fuentes / Todas las fuentes (08/10/2026): selector de tipo arriba, con «todas» / «Mis fuentes» a la derecha */
+/* Mis fuentes / Todas las fuentes (08/10/2026): selector de tipo arriba, todo alineado a la izquierda
+   («Todas» primero y «Mis fuentes» al final, 28/11/2026: ya no van empujadas a la derecha) */
 nav.sub.tipos { padding-left: 20px; padding-right: 20px; gap: 6px; }
 nav.sub.tipos a small { opacity: .7; font-size: 11px; }
-nav.sub.tipos a.todas, nav.sub.tipos a.mias { margin-left: auto; }
-nav.sub.tipos a.todas + a.mias { margin-left: 0; }
+@media (max-width: 420px) { nav.sub.tipos { justify-content: flex-start; } }   /* en movil, todos seguidos y a la izquierda (nav.sub se reparte por defecto) */
 details.editbox.gestion { margin: 8px 12px; }
 details.editbox.gestion h3.sec { margin-top: 10px; }
 @media (min-width: 1100px) {
@@ -4235,8 +4245,74 @@ form.plain.colform { gap: 6px; }
 .colsel li.dragging { opacity: .4; }
 .colsel li.moved { background: var(--hover); }
 .colsel li:has(input[type="checkbox"]:not(:checked)) b { color: var(--muted); font-weight: 400; }
+.colsel label:has(input[type="checkbox"]:disabled) { cursor: default; }   /* piezas que se mueven pero no se ocultan (27/11/2026) */
+.colsel label input[type="checkbox"]:disabled { opacity: .75; }
+/* menús: la fila es asa + pieza + desplegable de destino + flechas. El desplegable volvió con el «Guardar» de la pestaña
+   (02/12/2026): sirve para pasar la pieza de menú sin arrastrar. */
+ol.menulist { min-height: 46px; }
+ol.menulist li { grid-template-columns: minmax(0, 1fr) auto auto; }   /* sin JS no hay asa: pieza, destino y flechas */
+ol.menulist.dnd li { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+/* el desplegable de destino, pequeño y con el aire de la fila; y las flechas, sin que las skins las pinten de botón
+   grande (sus reglas `[data-skin=…] form.plain button` ganan a `.colsel .mv button`, 02/12/2026) */
+form.plain ol.menulist select { font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line2); background: var(--bg); color: var(--fg); }
+form.plain .colsel .mv button { background: transparent; color: var(--muted); border: 1px solid var(--line2); border-radius: 8px; padding: 4px; box-shadow: none; text-shadow: none; transform: none; font: inherit; font-weight: 400; line-height: 0; }
+form.plain .colsel .mv button:hover:not(:disabled) { color: var(--fg); background: var(--hover); }
+ol.menulist li.sep .sepacts { grid-column: -2 / -1; }   /* los separadores no llevan desplegable: la × y las flechas, al final */
+ol.menulist.dropover { outline: 2px dashed var(--accent); outline-offset: 2px; border-radius: 12px; }
+/* separadores del menú (28/11/2026): en el editor, una fila propia (sin casilla); en el menú, una raya. Vertical en la barra
+   superior, que es una fila; horizontal en la columna y en los desplegables, que son listas. */
+.menu-sep { display: block; height: 1px; margin: 8px 14px; background: var(--line); }
+.menu-top .menu-sep, .menubar .menu-sep { width: 1px; height: 20px; margin: 0 4px; }
+.menubar .list .menu-sep, .rail details.rail-dd .list .menu-sep { width: auto; height: 1px; margin: 6px 12px; }
+.rail.flat nav.rail-bottom { margin-top: 0; padding-top: 0; border-top: 0; }   /* con menús propios el orden es del usuario: sin rayas de grupo */
+/* menú de la cuenta colgando de la ficha (28/11/2026): el avatar es el <summary>, la lista sale debajo. La fila `.who` va
+   alineada arriba para que la campana no se vaya al medio cuando el menú está abierto (19:05). */
+.rail .who.cuenta { align-items: flex-start; }
+.rail .who.cuenta .bell { margin-top: 7px; }   /* la campana queda a la altura del avatar, y no se mueve al abrir el menú */
+.rail details.rail-user > summary .badge { margin-left: auto; }
+.menubar details.menu-user > summary .badge { margin-left: 6px; }
+/* la burbuja del avatar (suma de lo que hay dentro del menú de la cuenta, 28/11/2026): misma pastilla que las demás, con la campana */
+.rail details.rail-user > summary .badge, .menubar details.menu-user > summary .badge { font-style: normal; font-family: var(--sans); font-size: 10px; font-weight: 700; line-height: 1; background: var(--accent); color: var(--bg); border-radius: 999px; padding: 3px 6px; min-width: 16px; box-sizing: border-box; text-align: center; }
+i.badge-cuenta { display: inline-flex; align-items: center; gap: 3px; }
+i.badge-cuenta .i { width: 11px; height: 11px; flex: none; }
+.rail details.rail-user { flex: 1; min-width: 0; }
+.rail details.rail-user > summary { list-style: none; cursor: pointer; }
+.rail details.rail-user > summary::-webkit-details-marker { display: none; }
+.rail details.rail-user[open] > summary { background: var(--hover); }
+.rail details.rail-user .list { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 4px 8px; }
+.rail details.rail-user .list a { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 999px; color: var(--fg); font-size: 15px; }
+.rail details.rail-user .list a:hover { background: var(--hover); }
+.rail details.rail-user .list a .i { width: 19px; height: 19px; flex: none; }
+.rail details.rail-user .list a .badge { margin-left: auto; font-style: normal; font-family: var(--sans); font-size: 10px; font-weight: 700; line-height: 1; padding: 3px 6px; border-radius: 999px; background: var(--accent); color: var(--bg); }
+.rail.flat details.rail-dd.medios { margin-top: 0; padding-top: 0; border-top: 0 !important; }
+.rail.flat details.rail-dd.skins { margin-top: 0; padding-top: 0; }
+.colsel.menulist li.sep .seplbl { color: var(--muted); font-size: 14px; }
+.colsel.menulist li .sepacts { display: flex; align-items: center; gap: 6px; }
+.colsel.menulist li .sepdel { font: inherit; font-size: 16px; line-height: 1; padding: 2px 7px 5px; border-radius: 8px; background: transparent; color: var(--muted); border: 1px solid var(--line2); }
+.colsel.menulist li .sepdel:hover { color: var(--fg); background: var(--hover); }
+p.sepadd { margin: 4px 0 12px; }
+/* ojo con el formulario de la pestaña: la skin pinta `form.plain button` en naranja, así que hay que ganarle para que esto
+   siga siendo un enlace de texto y no un botón grande (28/11/2026) */
+p.sepadd button.link, form.plain p.sepadd button.link { background: transparent; color: var(--muted); font-weight: 400; padding: 0; border: 0; font-size: 13px; text-decoration: underline; text-underline-offset: 2px; }
+p.sepadd button.link:hover, form.plain p.sepadd button.link:hover { color: var(--fg); }
 form.plain .colbtns { display: flex; gap: 14px; align-items: center; margin: 6px 0 0; }
 form.plain .colbtns button.link { background: transparent; color: var(--muted); font-weight: 400; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
+/* Pestaña «Aspecto» del perfil: el editor y el selector de skin van dentro del único formulario de la pestaña, que tiene un solo
+ * «Guardar» al final; ahí no se pintan formularios ni botones propios, solo los campos (27/11/2026). */
+.colsolo { display: flex; flex-direction: column; gap: 6px; }
+form.plain details.editbox { padding-bottom: 6px; }
+form.plain details.editbox summary { padding: 10px 0; }   /* el borde y el título, a la altura de las etiquetas del formulario */
+.prefseg { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; font-size: 13px; }
+.prefseg a, .prefseg b { padding: 4px 10px; border: 1px solid var(--line2); border-radius: 999px; color: var(--fg); text-decoration: none; }
+.prefseg b { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
+/* El mismo selector de pastillas, pero con radios (colocación del menú en el editor): la casilla va oculta y manda la
+   pastilla; se marca con :has, sin JS (27/11/2026). */
+.prefpick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.prefpick > label { display: inline-flex; align-items: center; padding: 4px 12px; border: 1px solid var(--line2); border-radius: 999px;
+  font-size: 13px; color: var(--fg); cursor: pointer; }
+.prefpick > label:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); font-weight: 700; }
+.prefpick > label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.prefpick input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 [data-skin="retro"] .colsel li, [data-skin="manga"] .colsel li, [data-skin="punk"] .colsel li, [data-skin="popart"] .colsel li { border-radius: 0; }
 
 /* encuestas en foros y Chat (migra-204, 16/11/2026) */
@@ -4282,3 +4358,200 @@ details.pollnew select { font-size: 13px; }
 .unet-coms > .meta { color: var(--muted); font-size: 13px; margin: 0 16px 8px; }
 .unet-coms form.inl button.modlink { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; }
 .unet-dc { color: var(--accent); font-weight: 600; }
+
+/* =====================================================================
+   MENÚ SUPERIOR (v270, 26/11/2026): skins con reparto propio (DDD_SKIN_MENUS).
+   Todo va bajo html[data-menu="top"], así que ninguna skin actual cambia.
+   ===================================================================== */
+html[data-menu="top"] { --top-h: 58px; }
+html[data-menu="top"] header.top { position: static; }
+html[data-menu="top"] header.top .logo, html[data-menu="top"] header.top .lupa,
+html[data-menu="top"] header.top .me, html[data-menu="top"] header.top .bell { display: none; }   /* la «cromo» ya va en la barra */
+html[data-menu="top"] header.top .ttl { max-width: none; }
+html[data-menu="top"] nav.tabs-top, html[data-menu="top"] nav.tabs-fuentes { display: none; }
+.menubar { position: sticky; top: 0; z-index: 7; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: var(--top-h); padding: 0 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.menubar > .logo { justify-self: start; }
+.menubar .bar-tools { justify-self: end; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.menubar .logo img { height: 26px; display: block; }
+.menubar .logo .l { display: var(--logo-l); }
+.menubar .logo .d { display: var(--logo-d); }
+.menubar .menu-top { position: absolute; left: 50%; top: 0; height: 100%; transform: translateX(-50%); max-width: 56%; display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.menubar .menu-top::-webkit-scrollbar { display: none; }
+.menubar .menu-top a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.menubar .menu-top a:hover { color: var(--fg); background: var(--hover); }
+.menubar .menu-top a.on { color: var(--fg); font-weight: 700; }
+.menubar .menu-top a .i { width: 17px; height: 17px; }
+.menubar .menu-top a .badge { position: static; margin-left: 2px; font-style: normal; font-family: var(--sans); font-size: 10px; font-weight: 700; line-height: 1; background: var(--accent); color: var(--bg); border-radius: 999px; padding: 3px 6px; min-width: 16px; box-sizing: border-box; text-align: center; }   /* la barra no estaba en la regla de las pastillas (nav.tabs-top, .rail nav) y sus burbujas salían como número suelto (28/11/2026) */
+.menubar .bar-search { display: flex; align-items: center; gap: 2px; padding: 2px 3px 2px 10px; border: 1px solid var(--line2); border-radius: 999px; }
+.menubar .bar-search input { width: 130px; border: 0; background: none; color: var(--fg); font: inherit; font-size: 13px; outline: none; }
+.menubar .bar-search button { width: 26px; height: 26px; border: 0; border-radius: 999px; background: none; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.menubar .bar-search button:hover { color: var(--fg); background: var(--hover); }
+.menubar .bar-search .i { width: 16px; height: 16px; }
+/* Buscador como pieza dentro de un menú (27/11/2026): a lo ancho del desplegable, con el mismo aire que el de la columna */
+form.menu-search { display: flex; align-items: center; gap: 4px; margin: 0 0 6px; padding: 3px 5px 3px 12px; border: 1px solid var(--line2); border-radius: 999px; background: var(--bg); }
+form.menu-search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 13px; outline: none; }
+form.menu-search input::placeholder { color: var(--muted); }
+form.menu-search button { width: 26px; height: 26px; border: 0; border-radius: 999px; background: none; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+form.menu-search button:hover { color: var(--fg); background: var(--hover); }
+form.menu-search .i { width: 16px; height: 16px; }
+/* En la tira del menú principal, el mismo campo que tenía la barra. Para que quepa, la tira deja de ir centrada en absoluto y
+   ocupa el hueco entre el logo y las herramientas (27/11/2026). */
+.menubar .menu-top:has(form.menu-search) { position: static; transform: none; max-width: none; flex: 1 1 auto; min-width: 0; }
+.menubar .menu-top form.menu-search { flex: 0 1 190px; min-width: 130px; margin: 0 4px; align-self: center; }
+@media (max-width: 720px) {
+  /* En móvil la tira del menú se arrastra, así que el buscador de dentro no se ve: se oculta y queda la lupa de la cabecera,
+     como en todas las demás skins (27/11/2026). */
+  .menubar .menu-top form.menu-search { display: none; }
+  html[data-menu="top"] header.top .lupa { display: inline-flex; }
+}
+.menubar details.menu-cuenta, .menubar details.menu-user { position: relative; }
+.menubar details.menu-cuenta > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; color: var(--fg); }
+.menubar details.menu-cuenta > summary::-webkit-details-marker { display: none; }
+.menubar details.menu-cuenta > summary:hover { background: var(--hover); }
+/* menú del icono de usuario (26/11/2026): la pastilla con avatar y nombre, y su desplegable */
+.menubar details.menu-user > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px 3px 3px; border-radius: 999px; cursor: pointer; color: var(--muted); font-size: 13px; }
+.menubar details.menu-user > summary::-webkit-details-marker { display: none; }
+.menubar details.menu-user > summary:hover, .menubar details.menu-user[open] > summary { background: var(--hover); color: var(--fg); }
+.menubar details.menu-user > summary .av { width: 28px; height: 28px; }
+.menubar details.menu-user > summary .i { width: 22px; height: 22px; }
+.menubar details.menu-cuenta .list, .menubar details.menu-user .list { position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; display: flex; flex-direction: column; padding: 6px; background: var(--bg); border: 1px solid var(--line2); border-radius: 10px; box-shadow: 0 12px 34px rgba(0,0,0,.16); z-index: 30; }
+.menubar details.menu-cuenta .list a, .menubar details.menu-user .list a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; font-size: 14px; color: var(--fg); }
+.menubar details.menu-cuenta .list a:hover, .menubar details.menu-user .list a:hover { background: var(--hover); }
+.menubar details.menu-cuenta .list a .i, .menubar details.menu-user .list a .i { width: 18px; height: 18px; color: var(--muted); }
+.menubar details.menu-cuenta .list a.on, .menubar details.menu-user .list a.on { color: var(--accent); font-weight: 700; }
+/* lo que espera en una pieza del menú (hoy «Moderación»): burbuja a la derecha del rótulo, en el desplegable y en el pie (28/11/2026) */
+.menubar details.menu-cuenta .list a .badge, .menubar details.menu-user .list a .badge, .sitefoot .foot-menu a .badge { margin-left: auto; font-style: normal; font-family: var(--sans); font-size: 10px; font-weight: 700; line-height: 1; padding: 3px 6px; border-radius: 999px; background: var(--accent); color: var(--bg); }
+.sitefoot .foot-menu a .badge { margin-left: 4px; }
+.menubar .bell { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 6px; color: var(--fg); position: relative; }
+.menubar .bell > span { display: none; }
+.menubar .bell .i { width: 20px; height: 20px; }
+.menubar .bell .badge { position: absolute; top: 0; right: 0; }
+.menubar .me { margin-left: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.menubar .me .av { width: 28px; height: 28px; }
+.sitefoot { padding: 22px 16px 34px; border-top: 1px solid var(--line); text-align: center; font-size: 12px; line-height: 1.7; color: var(--muted); }
+.sitefoot .ctr img { height: 36px; opacity: .9; }
+.sitefoot p { margin: 8px 0 0; }
+.sitefoot a { color: inherit; }
+.sitefoot a:hover { color: var(--fg); }
+@media (min-width: 1300px) {
+  html[data-menu="top"] .cols { grid-template-columns: minmax(0, 900px) 340px; }   /* sin rail, el contenido se queda con sus 260 px + el hueco: 600 → 900 */
+  html[data-menu="top"] .shell { margin: 0; max-width: none; }
+  html[data-menu="top"] .side { top: var(--top-h); max-height: calc(100vh - var(--top-h)); }
+  html[data-menu="top"][data-foco] .cols { grid-template-columns: minmax(0, 980px); }
+  html[data-menu="top"][data-hacker] .cols { grid-template-columns: minmax(0, 980px); }   /* el modo hacker solo enseña la columna desde 2400 (bloque de abajo): antes, texto a lo ancho y sin hueco reservado */
+  .sitefoot { max-width: 1280px; margin: 0 auto; }
+}
+@media (min-width: 2400px) {
+  html[data-menu="top"][data-hacker] .cols { grid-template-columns: 980px 720px; }   /* cinco columnas sin rail: central doble + dos laterales */
+}
+@media (max-width: 1320px) {
+  .menubar .menu-top a .i { display: none; }   /* sin iconos el menú cabe centrado en ventanas medianas */
+  .menubar .menu-top a { padding: 7px 7px; }
+}
+@media (max-width: 1200px) {
+  .menubar .bar-search input { display: none; }   /* solo la lupa: deja sitio para centrar el menú */
+  .menubar .bar-search { padding: 2px; border: 0; }
+  .menubar .bar-search button { width: 34px; height: 34px; }
+  .menubar .me > span { display: none; }
+  .menubar details.menu-user > summary > span { display: none; }
+  .menubar details.menu-user > summary { padding: 3px; }
+}
+@media (max-width: 900px) {
+  .menubar .menu-top { max-width: 52%; }
+}
+@media (max-width: 720px) {
+  html[data-menu="top"] { --top-h: 54px; }
+  .menubar { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); gap: 6px; padding: 0 10px; }
+  .menubar .menu-top { position: static; transform: none; max-width: none; height: auto; }
+  .menubar .menu-top a { padding: 7px 6px; font-size: 12px; }
+  .menubar .menu-top a .i { display: none; }   /* solo rótulo: cabe la fila */
+  .menubar .bar-search, .menubar .me > span { display: none; }
+  .menubar .logo img { height: 22px; }
+  .menubar .bell, .menubar details.menu-cuenta > summary { width: 30px; height: 30px; }
+  .menubar details.menu-user > summary .av { width: 24px; height: 24px; }
+}
+
+/* ---- John Smith's Special (v270, 26/11/2026): edición especial con barra superior ---- */
+[data-skin="johnsmith"] { --or: #E4572E; --or2: #FDEEE8; --or3: #FBF6F0; --or-h: #C9481F; --on-or: #fff;
+  --bg: #FBF9F4; --fg: #141414; --muted: #6B6357; --line: #E6E0D4; --line2: #D3C9B8; --hover: #F5EFE6;
+  --accent: var(--or); --life: var(--or); }
+[data-skin="johnsmith"]:not([data-theme="light"]),
+[data-skin="johnsmith"][data-theme="dark"] { --or: #FF7A3D; --or2: #2B1A0E; --or3: #1D150F; --or-h: #FF9457; --on-or: #111;
+  --bg: #121110; --fg: #ECE8E1; --muted: #9A948A; --line: #2A2723; --line2: #3D3933; --hover: #1B1917;
+  --accent: var(--or); --life: var(--or); }
+/* Con la paleta oscura en marcha, los controles nativos (la lista de un <select>, las barras de scroll) tienen que ir en
+   oscuro: si no, el navegador los pinta con el esquema del sistema y salen ilegibles (27/11/2026). */
+[data-skin="johnsmith"]:not([data-theme="light"]), [data-skin="johnsmith"][data-theme="dark"] { color-scheme: dark; }
+[data-skin="johnsmith"] body { font-size: 14.5px; }
+[data-skin="johnsmith"] .menubar { border-bottom: 2px solid var(--fg); }
+[data-skin="johnsmith"] .menubar .menu-top a { text-transform: uppercase; letter-spacing: .07em; font-size: 11.5px; font-weight: 700; }
+[data-skin="johnsmith"] .menubar .menu-top a.on { box-shadow: inset 0 -3px 0 var(--or); }
+[data-skin="johnsmith"] .menubar .menu-top a.pub { background: var(--or); color: var(--on-or); }
+[data-skin="johnsmith"] .menubar .menu-top a.pub:hover { background: var(--or-h); color: var(--on-or); }
+[data-skin="johnsmith"] .menubar .menu-cuenta .list a.on, [data-skin="johnsmith"] .menubar .menu-user .list a.on { color: var(--or); }
+[data-skin="johnsmith"] .menubar .bell .badge { background: var(--or); color: #fff; }
+[data-skin="johnsmith"] .sitefoot { border-top: 2px solid var(--fg); }
+[data-skin="johnsmith"] .sitefoot .ctr img { filter: grayscale(1); }
+[data-skin="johnsmith"][data-theme="dark"] .sitefoot .ctr img { filter: grayscale(1) invert(1); }
+[data-skin="johnsmith"] header.top { border-bottom: 1px solid var(--line); background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-skin="johnsmith"] .ttl { font-family: var(--serif); font-weight: 700; letter-spacing: -.01em; }
+[data-skin="johnsmith"] .post.full h2, [data-skin="johnsmith"] .post.compact h2, [data-skin="johnsmith"] .hilo .main h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; }
+[data-skin="johnsmith"] .post.full:hover, [data-skin="johnsmith"] .post.compact:hover { background: var(--or3); }
+[data-skin="johnsmith"] .fab { background: var(--or); color: var(--on-or); }
+[data-skin="johnsmith"] .notice { background: var(--or2); border: 1px solid var(--line2); color: var(--fg); }
+[data-skin="johnsmith"] .composer button, [data-skin="johnsmith"] form.plain button, [data-skin="johnsmith"] .newmsg button { background: var(--or); color: var(--on-or); }
+[data-skin="johnsmith"] nav.sub a.on { color: var(--or); box-shadow: inset 0 -3px 0 var(--or); }
+
+/* =====================================================================
+   COLUMNA DERECHA CON MENÚ SUPERIOR (26/11/2026).
+   Sin rail, las dos columnas caben desde 1000 px (600 + 40 + 340 = 980). Son los estilos base de
+   .side copiados del bloque de 1300; solo se aplican cuando data-menu="top" muestra la columna.
+   Si se refactoriza aquel bloque, quitar este.
+   ===================================================================== */
+@media (min-width: 1000px) and (max-width: 1299.98px) {   /* 1299.98: que no quede un hueco de un p?xel con el bloque de 1300 */
+  html[data-menu="top"] .cols { display: grid; grid-template-columns: minmax(0, 900px) 340px; column-gap: 40px; justify-content: center; align-items: start; }
+  html[data-menu="top"] .shell { margin: 0; max-width: none; }
+  html[data-menu="top"] .side { display: flex; flex-direction: column; position: sticky; top: var(--top-h); max-height: calc(100vh - var(--top-h)); overflow-y: auto; scrollbar-width: none; padding: 16px 0 24px; gap: 14px; }
+  html[data-menu="top"] .side::-webkit-scrollbar { display: none; }
+  html[data-menu="top"][data-foco] .cols { grid-template-columns: minmax(0, 980px); }
+  html[data-menu="top"][data-foco] .side { display: none; }   /* «sin distracciones» manda sobre la columna */
+  html[data-menu="top"] .side .mods { display: flex; flex-direction: column; gap: 14px; }
+  html[data-menu="top"] .side .mod { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 10px; flex: none; }
+  html[data-menu="top"] .side .mod h3 { font-family: var(--serif); font-size: 17px; font-weight: 600; margin: 0 0 6px; display: flex; align-items: baseline; gap: 8px; }
+  html[data-menu="top"] .side .mod h3 span { margin-left: auto; font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--accent); }
+  html[data-menu="top"] .side .mod .meta { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+  html[data-menu="top"] .side .mod .row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.3; color: var(--fg); }
+  html[data-menu="top"] .side .mod .row:hover .t { text-decoration: underline; text-underline-offset: 2px; }
+  html[data-menu="top"] .side .mod .row .t { overflow-wrap: anywhere; }
+  html[data-menu="top"] .side .mod .row small { grid-column: 2; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  html[data-menu="top"] .side .mod.ciclo .row b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--accent); padding-top: 1px; white-space: nowrap; }
+  html[data-menu="top"] .side .mod.comm .row .n { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--cc, var(--line2)); display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; font-weight: 700; color: var(--fg); }
+  html[data-menu="top"] .side .mod.comm .row .t b { font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .04em; color: var(--cc, var(--fg)); margin-right: 4px; }
+  html[data-menu="top"] .side .mod.temas .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  html[data-menu="top"] .side .mod.temas .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; border: 1px solid var(--line2); font-size: 13px; color: var(--fg); }
+  html[data-menu="top"] .side .mod.temas .chip::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--cc, var(--line2)); }
+  html[data-menu="top"] .side .mod.temas .chip b { font-weight: 600; color: var(--muted); font-size: 12px; }
+  html[data-menu="top"] .side .mod.temas .chip small { font-size: 10px; color: var(--accent); margin-left: -2px; }
+  html[data-menu="top"] .side .mod.temas .chip:hover { background: var(--hover); border-color: var(--cc, var(--line2)); }
+  html[data-menu="top"] .side .mod.lista .row { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  html[data-menu="top"] .side .mod.lista .row small { grid-column: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html[data-menu="top"] .side .mod.lista .row .t b { font-weight: 700; }
+  html[data-menu="top"] .side .mod.medios-nuevos .row { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; }
+  html[data-menu="top"] .side .mod.medios-nuevos .row .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html[data-menu="top"] .side .mod.medios-nuevos .row small { flex: none; margin-top: 0; white-space: nowrap; }
+  html[data-menu="top"] .side .mod.comentarios .row .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  html[data-menu="top"] .side .mod.votadas .row b, html[data-menu="top"] .side .mod.seguidos .row b { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap; padding-top: 1px; }
+  html[data-menu="top"] .side .mod.votadas .row b i { font-style: normal; color: var(--muted); font-weight: 600; width: 14px; text-align: right; margin-right: 2px; }
+  html[data-menu="top"] .side .mod.votadas .row b .i { width: 14px; height: 14px; stroke-width: 2.4; }
+  html[data-menu="top"] .side .mod .more { margin: 6px 0 0; font-size: 12px; }
+  html[data-menu="top"] .side .mod .more a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  html[data-menu="top"][data-fam="orange"] .side .mod { border-color: var(--or); border-radius: 6px; padding-top: 0; overflow: hidden; }
+  html[data-menu="top"][data-fam="orange"] .side .mod h3 { background: var(--or); color: var(--on-or); font-family: var(--sans); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; justify-content: center; margin: 0 -14px 8px; padding: 9px 14px; }
+  html[data-menu="top"][data-fam="orange"] .side .mod h3 span { color: var(--on-or); margin-left: 8px; }
+  html[data-menu="top"][data-fam="orange"] .side .mod.comm .row .n { border-color: var(--or); color: var(--or); }
+  html[data-menu="top"][data-fam="orange"] .side .mod.comm .row .t b { color: var(--or); text-decoration: underline; text-underline-offset: 2px; }
+  html[data-menu="top"][data-fam="orange"] .side .mod.votadas .row b { color: var(--or); }
+  html[data-menu="top"][data-fam="orange"] .side .mod.temas .chip { border-radius: 4px; border-color: var(--or2); background: var(--or2); }
+  html[data-menu="top"][data-fam="orange"] .side .mod.temas .chip::before { display: none; }
+  html[data-menu="top"][data-fam="orange"] .side .mod.temas .chip b { color: var(--or); }
+}

@@ -219,14 +219,18 @@ function fuentes_orden_guardar(PDO $pdo, string $o): void {
     catch (Throwable $e) {}   // sin migra-207
 }
 /** Sub-navegacion por tipo: en /mis-fuentes «Mis medios · Mis substacks · …» con cuantas sigue de cada uno; en /fuentes «Medios ·
- *  Substacks · …» con cuantas hay en el catalogo (y «todas»). $extra: enlaces adicionales al final (p. ej. «todas»). */
-function fuentes_subnav(PDO $pdo, string $base, string $k, bool $mias, string $extra = ''): string {
-    $u = user(); $h = "<nav class=\"sub tipos\">";
+ *  Substacks · …» con cuantas hay en el catalogo. $pre: enlaces antes de los tipos (p. ej. «Todas»); $extra: al final (p. ej. «Mis
+ *  fuentes»). Todo va alineado a la izquierda (28/11/2026: antes los dos últimos se empujaban a la derecha con CSS). */
+function fuentes_subnav(PDO $pdo, string $base, string $k, bool $mias, string $extra = '', array $mas = [], string $pre = ''): string {
+    $u = user(); $h = "<nav class=\"sub tipos\">" . $pre;
+    $sep = str_contains($base, '?') ? '&' : '?';   // «/perfil?tab=fuentes» ya trae «?» (28/11/2026)
     foreach (fuentes_tipos($pdo) as $kk => [$lbl]) {
         $n = $mias ? count(mis_medios($pdo, $u, $kk)) : count(fuentes_visibles($pdo, $kk));
         $txt = $mias ? t($lbl) : ($kk === 'youtube' ? 'YouTube' : t(['medio' => 'Medios', 'newsletter' => 'Substacks', 'agregador' => 'Agregadores'][$kk]));
-        $h .= "<a href=\"$base?k=$kk\"" . ($kk === $k ? ' class="on"' : '') . ">" . h($txt) . ($n ? " <small>$n</small>" : '') . "</a>";
+        $h .= "<a href=\"$base{$sep}k=$kk\"" . ($kk === $k ? ' class="on"' : '') . ">" . h($txt) . ($n ? " <small>$n</small>" : '') . "</a>";
     }
+    // tipos que no son fuentes del catálogo pero van en la misma fila (las comunidades del usuario, 28/11/2026): [etiqueta, número]
+    foreach ($mas as $kk => [$txt, $n]) $h .= "<a href=\"$base{$sep}k=" . rawurlencode((string)$kk) . "\"" . ($kk === $k ? ' class="on"' : '') . ">" . h($txt) . ($n ? " <small>" . (int)$n . "</small>" : '') . "</a>";
     return $h . $extra . "</nav>";
 }
 

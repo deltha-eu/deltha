@@ -10,11 +10,24 @@ require_once __DIR__ . '/render.php';   // story_query_base(), avatar()
 /** Columna izquierda. */
 function rail(string $tab): void {
     $u = user();
-    echo "<aside class=\"rail\">";
+    // «flat» (28/11/2026): con menús propios el orden lo pone el usuario, así que sobran las rayas que el rail clásico pinta
+    // al cambiar de grupo (nav.rail-bottom, los bloques de fuentes): ahora los separadores, si los quiere, los pone él.
+    echo "<aside class=\"rail" . (menu_layout() !== null ? ' flat' : '') . "\">";
     echo "<a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a>";
     // (21/10/2026, pedido por Angel) perfil y avisos arriba, bajo el logo: una fila con la cuenta (avatar, nombre, aura) y la campana; antes iban al final
+    // Con menús propios (28/11/2026) el avatar abre el **menú de la cuenta** en el sitio: con el menú en la columna no hay barra
+    // superior, y las piezas de `usuario` (Perfil, Moderación, Administración, Desconectar…) tienen que ir pegadas a la ficha,
+    // no como un bloque suelto al final de la columna. La campana se queda fuera, para que se pueda pulsar sin abrir el menú.
+    if ($u && menu_layout() !== null) {
+        echo "<div class=\"who cuenta\"><details class=\"rail-user\"><summary class=\"me\" title=\"" . h(t('perfil')) . "\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span>" . menu_cuenta_badge() . "</summary><div class=\"list\">";
+        menu_pinta_menu('usuario', $tab);
+        // sin campana fija al lado del avatar: con menús propios la campana es el anuncio del propio menú de la cuenta
+        // (la burbuja del summary), y tener las dos era una campana de más (28/11/2026)
+        echo "</div></details></div>";
+    } else {
     echo "<div class=\"who\">" . ($u ? "<a class=\"me\" href=\"/perfil\">" . avatar((float)$u['aura'], $u['login'], $u['avatar']) . "<span><b>" . h($u['login']) . "</b><small>" . t('aura') . " " . number_format((float)$u['aura'], 1, ',', '') . "</small></span></a>" . avisos_bell('rail-bell') : "<a class=\"me\" href=\"/login\">" . icon('user') . "<span><b>" . t('entrar') . "</b><small>" . t('o crear una cuenta') . "</small></span></a>") . "</div>";
-    if (buscar_on()) echo "<form class=\"rail-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";   // buscador (migra-085): solo escritorio; en movil, la lupa de la cabecera
+    }
+    if (buscar_on() && (menu_layout() === null || empty(rail_orden_actual()['buscar']))) echo "<form class=\"rail-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";   // buscador (migra-085): solo escritorio; en movil, la lupa de la cabecera. Con menús propios es una pieza más: si está a la vista, este sobra (28/11/2026)
     // Piezas del menu (pestañas, «Publicar», desplegables y fuentes), en el orden de Deltha o en el que haya elegido el usuario en
     // «Mi barra lateral» (migra-213). Las pestañas seguidas del mismo grupo comparten <nav>, asi que con el orden de Deltha el HTML
     // es el de siempre: nav.rail-top, a.pub, nav.rail-bottom, los desplegables y las fuentes.
@@ -29,7 +42,7 @@ function rail(string $tab): void {
     }
     if ($abierto !== '') echo "</nav>";
     // pie (¿Que es Deltha?, manifiesto, privacidad, normas...) al final del rail: asi las dos columnas laterales terminan igual
-    echo "<footer class=\"sidefoot\"><a class=\"ctr\" href=\"https://contralgoritmia.com/\" rel=\"noopener\" title=\"" . t('Manifiesto contralgorítmico') . "\"><img src=\"/img/contralgoritmia.png\" alt=\"" . t('Sello contralgorítmico') . "\"></a><p>" . footer_links() . "</p></footer>";
+    echo "<footer class=\"sidefoot\"><a class=\"ctr\" href=\"https://contralgoritmia.com/\" rel=\"noopener\" title=\"" . t('Manifiesto contralgorítmico') . "\"><img src=\"/img/contralgoritmia.png\" alt=\"" . t('Sello contralgorítmico') . "\"></a><p>" . footer_links() . menu_barra_links() . "</p></footer>";
     echo "</aside>";
 }
 
@@ -77,24 +90,26 @@ function rail_skins(): void { foreach (['skin', 'aspecto', 'foco', 'hacker', 'id
 /* ---- menu de la izquierda por usuario (migra-213, 24/11/2026, pedido por Angel: «que la barra lateral izquierda se pueda reordenar
  * como la derecha. Mismas condiciones») ----
  * Cada pieza del rail (cada pestaña, «Publicar», cada desplegable y los dos bloques de fuentes) se puede mover u ocultar desde
- * «Mi barra lateral» (/mi-columna), con la misma regla que las cajas de la derecha: aura >= side_user_aura; moderadores y admin, siempre.
+ * «Mi barra lateral» (el editor de la pestaña «Aspecto»), con la misma regla que las cajas de la derecha: aura >= side_user_aura; moderadores y admin, siempre.
  * users.rail_order guarda las claves en orden, con «-» delante las ocultas; NULL = el orden de Deltha. Solo afecta al rail de escritorio:
  * las pestañas de arriba y el muelle del movil no cambian. */
 /** Todas las claves, en el orden de Deltha. */
-const DDD_RAIL_ORDEN = ['medios', 'substacks', 'canales', 'radar', 'foros', 'chat', 'publicar', 'temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'skin', 'aspecto', 'foco', 'hacker', 'idioma', 'misfuentes', 'fuentes'];
-/** Piezas que hoy puede ver quien mira: clave => [nombre, grupo (top | bottom | ''), funcion que la pinta]. */
+const DDD_RAIL_ORDEN = ['medios', 'substacks', 'canales', 'agregadores', 'radar', 'foros', 'chat', 'publicar', 'temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'skin', 'aspecto', 'foco', 'hacker', 'idioma', 'misfuentes', 'fuentes'];
+/** Piezas que hoy puede ver quien mira: clave => [nombre, grupo (top | bottom | ''), funcion que la pinta].
+ *  El catálogo vive en lib/menu.php (26/11/2026); aquí solo se decide el orden y se envuelve cada pieza. */
 function rail_piezas(string $tab = ''): array {
-    global $pdo;
     $p = [];
-    foreach (nav_tabs_def('rail-top') as $k => $d) $p[$k] = [$d[1], 'top', function () use ($k, $d, $tab) { echo nav_tab_a($k, $d, $tab); }];
-    $p['publicar'] = [t('Publicar'), '', function () { echo "<a class=\"pub\" href=\"/enviar\">" . icon('plus') . "<span>" . t('Publicar') . "</span></a>"; }];   // (20/10/2026) bajo las pestañas de contenido, a la vista sin bajar
-    foreach (nav_tabs_def('rail-bottom') as $k => $d) $p[$k] = [$d[1], 'bottom', function () use ($k, $d, $tab) { echo nav_tab_a($k, $d, $tab); }];
-    foreach (['skin' => t('Skin'), 'aspecto' => t('Aspecto'), 'foco' => t('Sin distracciones'), 'hacker' => t('Modo hacker'), 'idioma' => t('Idioma')] as $k => $n) $p[$k] = [$n, '', function () use ($k) { rail_dd_pieza($k); }];
-    require_once __DIR__ . '/fuentes.php';
-    if (fuentes_on() && fuentes_tipos($pdo)) {
-        $p['misfuentes'] = [t('Mis fuentes'), '', function () { rail_medios('mis'); }];
-        $p['fuentes'] = [t('Todas las fuentes'), '', function () { rail_medios('todas'); }];
+    // piezas que el usuario ha movido al menú de la cuenta (28/11/2026): esas no van en la columna, van en su desplegable
+    $enUsuario = menu_layout() !== null ? (menu_user_rows('usuario') ?? []) : [];
+    foreach (menu_piezas() as $k => $d) {
+        if (!in_array('rail', $d['zonas'], true)) continue;
+        if (array_key_exists((string)$k, $enUsuario)) continue;
+        $p[$k] = [$d['label'], $d['grupo'], function () use ($k, $d, $tab) { menu_rail_pieza($k, $d, $tab); }];
     }
+    // separadores (28/11/2026): no son piezas del catálogo, solo existen si el usuario los ha puesto en sus menús. Aquí se
+    // ofrecen para que el rail de la skin con menús los pinte en el sitio que toca; en las skins clásicas no hay reparto y
+    // no se añaden nunca.
+    if (menu_layout() !== null) foreach (['principal', 'herramientas', 'usuario'] as $m) foreach (array_keys(menu_user_rows($m) ?? []) as $k) if (menu_es_sep((string)$k)) $p[(string)$k] = [t('Separador'), '', function () use ($k) { menu_rail_pieza((string)$k, ['tipo' => 'sep'], ''); }];
     $o = [];
     foreach (DDD_RAIL_ORDEN as $k) if (isset($p[$k])) $o[$k] = $p[$k];
     return $o + $p;
@@ -105,7 +120,10 @@ function rail_parse(string $csv): array {
     $o = [];
     foreach (explode(',', $csv) as $x) {
         $x = trim($x); $ver = !str_starts_with($x, '-'); $k = ltrim($x, '-');
-        if (in_array($k, DDD_RAIL_ORDEN, true) && !isset($o[$k])) $o[$k] = $ver;
+        // DDD_RAIL_ORDEN, los separadores (`sep<n>`) y, con menús propios, cualquier pieza del catálogo que se pueda poner en la
+        // columna (el buscador, la campana de avisos…): esas no están en DDD_RAIL_ORDEN y sin esto el espejo las tiraba.
+        $enRail = menu_layout() !== null && in_array('rail', (menu_piezas()[$k]['zonas'] ?? []), true);
+        if ((in_array($k, DDD_RAIL_ORDEN, true) || menu_es_sep($k) || $enRail) && !isset($o[$k])) $o[$k] = $ver;
     }
     foreach (DDD_RAIL_ORDEN as $i => $k) {
         if (isset($o[$k])) continue;
@@ -132,11 +150,103 @@ function rail_user_order(): ?array {
 /** Orden en vigor para quien mira: [clave => se ve]. */
 function rail_orden_actual(): array { return rail_user_order() ?? array_fill_keys(DDD_RAIL_ORDEN, true); }
 
+/* ---- menús personalizados (26/11/2026): reparto por skin ------------------------------------------------
+ * Solo se usan cuando menu_layout() devuelve un reparto (skin declarada en DDD_SKIN_MENUS e interruptor
+ * config.menu_nuevo encendido). El camino de siempre sigue en rail() y en el muelle de page_footer(). */
+
+/** Claves de un menú lógico en el orden del usuario, con visible sí/no. Cada pieza vive en un solo menú: las que
+ *  están guardadas en otro no se repiten aquí (26/11/2026, al poder mover las de la cuenta a principal/herramientas). */
+function menu_claves(string $menu): array {
+    $def = menu_grupos()[$menu] ?? [];
+    $rows = menu_user_rows($menu);
+    $otras = [];
+    foreach (array_keys(menu_grupos()) as $m2) {
+        if ($m2 === $menu) continue;
+        foreach (menu_user_rows($m2) ?? [] as $k2 => $v2) $otras[$k2] = true;
+    }
+    $o = [];
+    if ($rows !== null) {
+        foreach ($rows as $k => $ver) if (menu_pieza_ubicable($k)) $o[$k] = $ver;
+        // piezas nuevas (o de un menú que aún no se tocó): se añaden al final y a la vista
+        foreach ($def as $k) if (!isset($o[$k]) && !isset($otras[$k]) && menu_pieza_ubicable($k)) $o[$k] = true;
+    } else {
+        // el orden del rail solo manda en los menús que comparten piezas con él; el de la cuenta tiene el suyo
+        if (in_array($menu, ['principal', 'herramientas'], true)) {
+            foreach (rail_orden_actual() as $k => $ver) if (in_array($k, $def, true)) $o[$k] = $ver;
+        }
+        foreach ($def as $k) if (!isset($o[$k])) $o[$k] = true;
+    }
+    // piezas propias de un menú (hoy solo el de la cuenta): las que no estén guardadas en ninguno entran al final, y a la
+    // vista solo las que salen de fábrica; el resto se marca desde /mi-columna
+    foreach (menu_piezas() as $k => $d) if (($d['menu'] ?? '') === $menu && !isset($o[$k]) && !isset($otras[$k])) $o[$k] = in_array($k, $def, true);
+    return $o;
+}
+
+/** Pinta las piezas de un menú (barra superior, desplegable de cuenta, menú del icono de usuario o pie). */
+function menu_pinta_menu(string $menu, string $tab): void {
+    $pz = menu_piezas();
+    foreach (menu_claves($menu) as $k => $ver) {
+        if (!$ver) continue;
+        $k = (string)$k;
+        if (menu_es_sep($k)) { echo '<span class="menu-sep" aria-hidden="true"></span>'; continue; }   // separador: raya (vertical en la barra, horizontal en los desplegables)
+        if (!isset($pz[$k])) continue;
+        $d = $pz[$k];
+        if ($d['tipo'] === 'tab') { echo nav_tab_a($k, $d['def'], $tab); continue; }
+        if ($d['tipo'] === 'publicar') { echo "<a class=\"pub\" href=\"/enviar\">" . icon('plus') . "<span>" . t('Publicar') . "</span></a>"; continue; }
+        if ($d['tipo'] === 'cuenta') {   // menú del icono de usuario (26/11/2026)
+            echo "<a href=\"" . h($d['href']) . "\"" . (menu_href_on($d['href']) ? ' class="on"' : '') . ">" . icon($d['icon']) . "<span>" . h($d['label']) . "</span>" . menu_pieza_pend($k) . "</a>";
+            continue;
+        }
+        if ($d['tipo'] === 'medios') {
+            $mis = $d['solo'] === 'mis';
+            echo "<a class=\"src\" href=\"" . ($mis ? mis_fuentes_url() : '/fuentes') . "\">" . icon($mis ? 'news' : 'agg') . "<span>" . h($d['label']) . "</span></a>";
+        }
+        if ($d['tipo'] === 'form') {   // buscador como pieza (27/11/2026): mismo campo en el desplegable y en la tira del menú principal
+            echo "<form class=\"menu-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";
+        }
+    }
+}
+
+/** Barra superior (skins con reparto propio): logo, menú principal, buscador, herramientas y cuenta. */
+function menu_topbar(array $lay, string $tab): void {
+    $u = user();
+    echo "<header class=\"menubar\"><a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a>";
+    echo "<nav class=\"menu-top\">"; menu_pinta_menu('principal', $tab); echo "</nav>";
+    echo "<div class=\"bar-tools\">";
+    if (buscar_on() && !menu_pieza_en_barra('buscar')) echo "<form class=\"bar-search\" action=\"/buscar\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"" . t('Buscar') . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";   // si el usuario lo ha metido en un menú, ahí está y este sobra (27/11/2026)
+    if (($lay['herramientas'] ?? '') === 'cuenta') {
+        echo "<details class=\"menu-cuenta\"><summary aria-label=\"" . t('Menú') . "\">" . icon('menu') . "</summary><div class=\"list\">";
+        menu_pinta_menu('herramientas', $tab);
+        echo "</div></details>";
+    }
+    echo menu_pieza_en_barra('cuenta_avisos') ? '' : avisos_bell('bar');   // si la campana es una pieza a la vista en un menú, esta sobra (28/11/2026)
+    if ($u) {
+        $yo = ($u['avatar'] ? "<span class=\"av photo mini\" style=\"background-image:url('/media/avatars/" . h($u['avatar']) . "')\"></span>" : icon('user')) . "<span>" . h($u['login']) . "</span>";
+        if (($lay['usuario'] ?? '') === 'usuario') {   // menú del icono de usuario (26/11/2026): piezas elegidas en /mi-columna
+            echo "<details class=\"menu-user\"><summary title=\"" . h(t('perfil')) . "\" aria-label=\"" . h($u['login']) . "\">" . $yo . menu_cuenta_badge() . "</summary><div class=\"list\">";
+            menu_pinta_menu('usuario', $tab);
+            echo "</div></details>";
+        } else {
+            echo "<a class=\"me\" href=\"/perfil\" title=\"" . t('perfil') . "\">" . $yo . "</a>";
+        }
+    } else {
+        echo "<a class=\"me\" href=\"/login\">" . icon('user') . "<span>" . t('entrar') . "</span></a>";
+    }
+    echo "</div></header>";
+}
+
+/** Pie de página de las skins con reparto propio: sello, menú de herramientas (si va abajo) y enlaces del sitio. */
+function menu_sitefoot(array $lay): void {
+    echo "<footer class=\"sitefoot\"><a class=\"ctr\" href=\"https://contralgoritmia.com/\" rel=\"noopener\" title=\"" . t('Manifiesto contralgorítmico') . "\"><img src=\"/img/contralgoritmia.png\" alt=\"" . t('Sello contralgorítmico') . "\"></a>";
+    if (($lay['herramientas'] ?? '') === 'bottom') { echo "<nav class=\"foot-menu\">"; menu_pinta_menu('herramientas', current_tab()); echo "</nav>"; }
+    echo "<p>" . footer_links() . "</p></footer>";
+}
+
 /** Cuarto grupo del rail (08/10/2026): dos cabeceras con el mismo aspecto que Plantilla / Aspecto / Idioma.
  *   - «Mis fuentes» → /mis-fuentes: debajo, los nombres de las que han publicado mas recientemente entre todas las que sigue (de
  *     cualquier tipo, hasta media_max_per_user) o, si no sigue ninguna / no tiene cuenta, las destacadas en admin; y «todas · N».
  *   - «Todas las fuentes» → /fuentes: debajo, un enlace por tipo con cuantas hay en el catalogo (Medios · Substacks · Canales · Agregadores). */
-function rail_medios(string $solo = ''): void {   // $solo: 'mis' | 'todas' | '' (los dos); cada bloque es una pieza del menu (migra-213)
+function rail_medios(string $solo = '', bool $hijos = true): void {   // $solo: 'mis' | 'todas' | '' (los dos); cada bloque es una pieza del menu (migra-213). $hijos = false: solo el enlace, sin la lista de debajo (menús personalizados, 28/11/2026)
     global $pdo; require_once __DIR__ . '/fuentes.php';
     if (!fuentes_on() || !($tipos = fuentes_tipos($pdo))) return;
     $u = user();
@@ -152,16 +262,24 @@ function rail_medios(string $solo = ''): void {   // $solo: 'mis' | 'todas' | ''
     $max = medios_max('medio');
     $list = array_slice($mias, 0, $max);
     $sub = $nm ? t('%d elegidos', $nm) : ($dest ? t('destacados') : t('recientes'));
-    echo "<details class=\"rail-dd medios\" open><summary><a href=\"/mis-fuentes\"" . ($tab === 'misfuentes' ? ' class="on"' : '') . " title=\"" . h(t('lo último de las fuentes que sigues')) . "\">" . icon('news') . "<span>" . t('Mis fuentes') . "<small>" . h($sub) . "</small></span></a></summary><div class=\"list\">";
+    echo "<details class=\"rail-dd medios\" open><summary><a href=\"" . mis_fuentes_url() . "\"" . ($tab === 'misfuentes' ? ' class="on"' : '') . " title=\"" . h(mis_fuentes_title()) . "\">" . icon('news') . "<span>" . h(mis_fuentes_label()) . "<small>" . h($sub) . "</small></span></a></summary>";
+    if ($hijos) {
+    echo "<div class=\"list\">";
     foreach ($list as $m) echo "<a href=\"" . h(fuente_url($m)) . "\"" . ($tab === 'fuente:' . $m['slug'] ? ' class="on"' : '') . ">" . h($m['name']) . "</a>";
-    if ($nm > count($list)) echo "<a class=\"more\" href=\"/mis-fuentes\">" . t('todos') . " · $nm</a>";
-    echo "</div></details>";
+    if ($nm > count($list)) echo "<a class=\"more\" href=\"" . mis_fuentes_url() . "\">" . t('todos') . " · $nm</a>";
+    echo "</div>";
+    }
+    echo "</details>";
     }
     if ($solo === 'mis') return;
     $nt = 0; foreach ($tipos as $k => $v) $nt += count(fuentes_visibles($pdo, $k));
-    echo "<details class=\"rail-dd medios todas\" open><summary><a href=\"/fuentes\"" . ($tab === 'fuentes' ? ' class="on"' : '') . " title=\"" . h(t('el catálogo entero, para seguir las que quieras')) . "\">" . icon('agg') . "<span>" . t('Todas las fuentes') . "<small>" . h(t('%d fuentes', $nt)) . "</small></span></a></summary><div class=\"list\">";
+    echo "<details class=\"rail-dd medios todas\" open><summary><a href=\"/fuentes\"" . ($tab === 'fuentes' ? ' class="on"' : '') . " title=\"" . h(t('el catálogo entero, para seguir las que quieras')) . "\">" . icon('agg') . "<span>" . t('Todas las fuentes') . "<small>" . h(t('%d fuentes', $nt)) . "</small></span></a></summary>";
+    if ($hijos) {
+    echo "<div class=\"list\">";
     foreach ($tipos as $k => $v) echo "<a href=\"/fuentes?k=$k\">" . h($k === 'youtube' ? 'YouTube' : t(['medio' => 'Medios', 'newsletter' => 'Substacks', 'agregador' => 'Agregadores'][$k])) . " <small>" . count(fuentes_visibles($pdo, $k)) . "</small></a>";
-    echo "</div></details>";
+    echo "</div>";
+    }
+    echo "</details>";
 }
 
 /** Columna derecha. */
@@ -185,7 +303,7 @@ function side_modules(): array {
             'substacks'   => [t('Último en substacks'), 'side_substacks'],
             'youtube'     => [t('Último en YouTube'), 'side_youtube']];
 }
-/** Que explica cada caja en /mi-columna (clave => frase). */
+/** Que explica cada caja en el editor (clave => frase). */
 function side_modules_descr(): array {
     return ['ciclo'       => t('Cuándo es el próximo ciclo y qué envíos del radar llegan al δ mínimo.'),
             'temas'       => t('Los temas de Deltha, con los envíos de esta semana.'),

@@ -73,7 +73,9 @@ function source_link(array $s): string {
 }
 
 /** Post de timeline. $mode: full (portadas, originales) | compact (radar) */
-function story_post(PDO $pdo, array $s, string $mode = "full"): void {
+/** Un envío (o un hilo de foro) en una lista. $mode: 'full' | 'compact'. $votos = false deja fuera las flechas: en los foros
+ *  no se vota, así que en «Mi selección» los hilos van sin ellas (02/12/2026). */
+function story_post(PDO $pdo, array $s, string $mode = "full", bool $votos = true): void {
     $rev = (int)$s['revealed'] === 1 || $s['content_type'] === 'article' || ghost_over($s['sent_date']);   // los hilos de foro, sin velo (20/10/2026)
     $author = display_name(['login' => $s['login'], 'alias' => $s['author_alias'], 'user_id' => $s['user_id']], $rev);
     $aura = $s['user_id'] ? (float)($s['author_aura'] ?? cfg('aura_start', 5)) : (float)cfg('aura_anon', 5);
@@ -122,7 +124,7 @@ function story_post(PDO $pdo, array $s, string $mode = "full"): void {
     }
     echo "<div class=\"actions\">";
     echo "<a href=\"$hrefC\">" . icon('reply') . "<span>{$s['comments']}</span></a>";
-    vote_widget($s);
+    if ($votos) vote_widget($s);
     echo story_contadores($s);   // lecturas y clics al medio (migra-120)
     echo mod_edit_link($s) . own_edit_link($s);   // mods y admin: «editar» a un clic; el autor, en plazo, tambien
     echo fav_link($s);   // guardar desde el propio listado (24/11/2026, propuesta de un usuario): sin guardar, solo el icono; guardado, icono relleno y «guardado»
@@ -182,7 +184,7 @@ function comment_block(array $c, bool $has_next = false, ?array $parent = null, 
         $pn = display_name($parent, ghost_over_comment($parent['created']));
         echo "<div class=\"meta reto\">" . t('en respuesta a %s', h($pn)) . "</div>";
     }
-    if ($fold) echo "<details class=\"gfold\"><summary>" . t('Comentario de alguien a quien has silenciado') . " · <a href=\"/perfil#ghost\">" . t('deshacer') . "</a></summary>";
+    if ($fold) echo "<details class=\"gfold\"><summary>" . t('Comentario de alguien a quien has silenciado') . " · <a href=\"/perfil?tab=lectura#ghost\">" . t('deshacer') . "</a></summary>";
     if ($del) echo "<p class=\"delmsg\"><i>" . h(t(DDD_DELETED_TXT)) . "</i> · <a href=\"/normas\">" . t('normas') . "</a></p>";
     else {
         echo md_comentario($c['content']);   // **negrita**, *cursiva*, > cita, [texto](url) y parrafos (21/10/2026); @nick → perfil, URLs → enlaces (07/10/2026)
@@ -331,7 +333,7 @@ function skin_descs(): array {
         'grotesque' => t('Grotesque — agregador oscuro y denso, carbón y grotesca, la caja de votos al lado del titular'), 'phantom' => t('Phantom — tarjetas blancas sobre gris, azul eléctrico, miniatura al lado'), 'bw' => t('B/W — Editorial sin un solo color: fotos, avatares y laterales en blanco y negro'), 'surrealismo' => t('Surrealismo — cielo con nubes, cartas que flotan, marcos que se derriten y manzanas verdes'),
         'marino' => t('Marino — foro en azul marino: barra oscura, cabeceras celestes y titulares en azul tinta'), 'acero' => t('Acero — foro clásico de tablas: gris acero, barras azul pizarra y letra pequeña'), 'sendero' => t('Sendero — foro de la vieja escuela: azul, pestañas redondeadas y franjas color arena'), 'pildora' => t('Píldora — foro actual: cajas lavanda redondeadas, tinta oscura y botones naranja en píldora'),
         'brasa' => t('Brasa — foro carbón y naranja: barra oscura, tarjetas claras, titulares en negrita y botones en brasa'),
-        'greyssue' => t('Greyssue — la Orange en gama de grises: carbón, plata y ceniza, sin un solo color'), 'greensue' => t('Greensue — la Orange en los verdes de Game HUD: botones verde terminal, paneles menta'), 'bluessue' => t('Bluessue — la Orange en azules: botones azul cobalto, paneles celeste'), 'betico' => t('Bético — verdiblanca: rayas verdes y blancas, votos en verde, para la afición'), 'heroica' => t('Heroica — pantalla de película de superhéroes: azul noche, rojo neón y cian, esquinas recortadas'), 'merengue' => t('Merengue — blanco impoluto, oro y una línea morada, para la afición'), 'cule' => t('Culé — rayas azulgrana y senyera, para la afición'), 'blanquiazul' => t('Blanquiazul — rayas azules y blancas, para la afición deportivista'), 'artbrut' => t('Art Brut — guarida de superhéroes adolescentes: papel, rotulador, rayos y garabatos sobre azul eléctrico')];
+        'greyssue' => t('Greyssue — la Orange en gama de grises: carbón, plata y ceniza, sin un solo color'), 'greensue' => t('Greensue — la Orange en los verdes de Game HUD: botones verde terminal, paneles menta'), 'bluessue' => t('Bluessue — la Orange en azules: botones azul cobalto, paneles celeste'), 'betico' => t('Bético — verdiblanca: rayas verdes y blancas, votos en verde, para la afición'), 'heroica' => t('Heroica — pantalla de película de superhéroes: azul noche, rojo neón y cian, esquinas recortadas'), 'merengue' => t('Merengue — blanco impoluto, oro y una línea morada, para la afición'), 'cule' => t('Culé — rayas azulgrana y senyera, para la afición'), 'blanquiazul' => t('Blanquiazul — rayas azules y blancas, para la afición deportivista'), 'artbrut' => t('Art Brut — guarida de superhéroes adolescentes: papel, rotulador, rayos y garabatos sobre azul eléctrico'), 'johnsmith' => t('John Smith\'s Special — edición especial: menú en la barra superior (o en la columna, tú eliges), papel y tinta, titulares de periódico y el naranja de Orange')];
 }
 /** Enlaces «ver antes de elegir»: cada plantilla con ?skin= (solo esa pagina, no se guarda). */
 function skin_preview_links(): string {
@@ -379,11 +381,10 @@ function fav_link(array $s): string {
 /** Pestañas del perfil propio (perfil.php, favoritos.php): datos, envios guardados y «Mis fuentes» (/mis-fuentes, que ya es pagina propia). */
 function profile_tabs(string $on): void {
     global $pdo;
-    $tabs = ['perfil' => ['/perfil', t('Mi perfil')], 'favoritos' => ['/favoritos', t('Favoritos')]];
+    // una pestaña por formulario (27/11/2026): identidad y acceso, aspecto, lectura, y las dos listas
+    $tabs = ['perfil' => ['/perfil', t('Mi perfil')], 'aspecto' => ['/perfil?tab=aspecto', t('Aspecto')], 'lectura' => ['/perfil?tab=lectura', t('Lectura')], 'favoritos' => ['/favoritos', t('Favoritos')]];
     require_once __DIR__ . '/fuentes.php';
-    if (fuentes_on() && fuentes_tipos($pdo)) $tabs['misfuentes'] = ['/mis-fuentes', t('Mis fuentes')];
-    require_once __DIR__ . '/lateral.php';
-    if (side_user_can()) $tabs['micolumna'] = ['/mi-columna', t('Mi barra lateral')];   // cajas de la columna derecha (migra-179)
+    if (fuentes_on() && fuentes_tipos($pdo)) $tabs['fuentes'] = ['/perfil?tab=fuentes', t('Mi selección')];   // dentro del perfil (28/11/2026)
     echo "<nav class=\"sub\">";
     foreach ($tabs as $k => [$href, $label]) echo "<a href=\"$href\"" . ($k === $on ? ' class="on"' : '') . ">" . h($label) . "</a>";
     echo "</nav>";
