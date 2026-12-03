@@ -4444,6 +4444,17 @@ form.menu-search .i { width: 16px; height: 16px; }
 @media (min-width: 2400px) {
   html[data-menu="top"][data-hacker] .cols { grid-template-columns: 980px 720px; }   /* cinco columnas sin rail: central doble + dos laterales */
 }
+/* La barra superior se ajusta a la caja del contenido en vez de ir a todo el ancho (v327, 03/12/2026, pedido por Ángel).
+   --box-w = ancho de .cols: 900 + 40 + 340; en modo hacker desde 2400, 980 + 40 + 720. En «sin distracciones» y en hacker por
+   debajo de 2400 el contenido mide 980, pero la barra se queda en 1280: en 980 no caben el menú, el buscador y la cuenta. */
+html[data-menu="top"] { --box-w: 1280px; }
+html[data-menu="top"] .menubar { max-width: var(--box-w); margin-left: auto; margin-right: auto; }
+@media (min-width: 1320px) {
+  html[data-menu="top"] .menubar { padding-left: 0; padding-right: 0; }   /* a ras de la caja; por debajo, los 16 px de siempre */
+}
+@media (min-width: 2400px) {
+  html[data-menu="top"][data-hacker] { --box-w: 1740px; }
+}
 @media (max-width: 1320px) {
   .menubar .menu-top a .i { display: none; }   /* sin iconos el menú cabe centrado en ventanas medianas */
   .menubar .menu-top a { padding: 7px 7px; }
