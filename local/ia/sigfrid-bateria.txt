@@ -72,3 +72,5 @@ pc         | es | ¿Cómo puedo saber si un comentario en una noticia está en p
 pc         | es | el comentario lo he hecho logueado, pero contenía un enlace. ¿Puede haber sido moderado por ese motivo?
 pc         | es | ¿puedo enviar publicidad de mi empresa?
 pc         | es | ¿está permitido insultar en los comentarios?
+# Autopublicidad (03/12/2026, migra-223): la abierta esta permitida dentro de los topes; la prohibida es la encubierta.
+pc         | es | ¿puedo enviar las noticias de mi propio blog?
