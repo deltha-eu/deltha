@@ -1,6 +1,7 @@
 ﻿# Arranca el modelo local para el moderador y los agentes de Deltha. Solo escucha en 127.0.0.1:8080.
 # El motor lo decide [modelo] motor en moderador.ini:
 #   strata  Strata (https://github.com/Niko1221/Strata) con Qwen3.8-Flash-Next; opciones en [strata]
+#   polystrata  PolyStrata con Gemma 4 26B-A4B (el que usa Sigfrid: ~1 s por respuesta); opciones en [polystrata]
 #   llama   llama-server (fork de PrismML) con Ternary Bonsai 2 27B; opciones en [bonsai]
 # Uso:  powershell -ExecutionPolicy Bypass -File .\arrancar-modelo.ps1
 $ErrorActionPreference = "Stop"
@@ -43,6 +44,22 @@ if ($motor -eq "strata") {
     Write-Host ""
     Set-Location $dir
     & cmd.exe /c "`"$bat`" $($batArgs -join ' ')"
+    exit $LASTEXITCODE
+}
+
+# ------------------------------------------------------------------ PolyStrata (Gemma)
+# 03/12/2026: Gemma se arrancaba a mano con el .bat que genera PolyStrata y, al reiniciar el PC, el arranque automático volvía a
+# cargar Qwen con Strata sin que nadie lo notara (Sigfrid pasó de ~1 s a 6-8 s por respuesta). Con motor = polystrata lo arranca esto.
+if ($motor -eq "polystrata") {
+    $bat = IniValue "polystrata" "bat" (Join-Path $env:USERPROFILE "PolyStrata\run-gemma4-qat-ud-q4_k_xl.bat")
+    if (-not (Test-Path $bat)) { Write-Host "[ERR] No encuentro $bat (revisa [polystrata] bat en moderador.ini)" -ForegroundColor Red; exit 1 }
+    Write-Host ""
+    Write-Host "=== Modelo de Deltha: PolyStrata ===" -ForegroundColor Cyan
+    Write-Host "  Arranque: $bat"
+    Write-Host "  Solo 127.0.0.1:8080 · el modelo, el contexto y el puerto los fija el .json de PolyStrata. Ctrl+C para parar."
+    Write-Host ""
+    Set-Location (Split-Path -Parent $bat)
+    & cmd.exe /c "`"$bat`""
     exit $LASTEXITCODE
 }
 
