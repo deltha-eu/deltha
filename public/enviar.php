@@ -141,7 +141,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $cu  = is_array($map) ? (string)($map['urls'][$candPic] ?? '') : '';
             if ($cu !== '' && preg_match('#^https?://#i', $cu) && url_publica_ok($cu)) {
                 $cb = http_get($cu, (int)cfg('og_timeout_sec', 3));
-                if ($cb && ($cf = imagen_de_pagina($cb, $f['url'], $cu))) $f['image'] = $cf;
+                // el poster de un video de YouTube se guarda entero y con su 16:9, igual que cuando lo pone extraer_meta() (02/12/2026)
+                $cf = $cb ? (es_poster_youtube($cu) ? imagen_desde_bytes($cb, false) : imagen_de_pagina($cb, $f['url'], $cu)) : null;
+                if ($cf) $f['image'] = $cf;
             }
             // si el formulario vuelve con un error (titular corto, tema…), la rejilla sigue ahi: la carpeta solo se borra al publicar
             $ps = [];
