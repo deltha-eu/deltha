@@ -1292,4 +1292,5 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 // Menú superior elegible en todas las skins (03/12/2026)
 'La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.' => 'Die obere Leiste erscheint nur auf Computerbildschirmen und ersetzt die linke Spalte. Auf Handy und Tablet bleibt alles wie bisher.',
 'Menú superior' => 'Oberes Menü',
+'Nada en portada todavía.' => 'Noch nichts auf der Startseite.',
 ];

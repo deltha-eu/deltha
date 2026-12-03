@@ -1343,4 +1343,5 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 // Menú superior elegible en todas las skins (03/12/2026)
 'La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.' => 'The top bar only shows on desktop screens and replaces the left column. On phones and tablets everything stays the same.',
 'Menú superior' => 'Top menu',
+'Nada en portada todavía.' => 'Nothing on the front page yet.',
 ];

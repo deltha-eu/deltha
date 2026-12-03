@@ -17,7 +17,7 @@ define('DDD_MEDIA_DIR', DDD_ROOT . '/public/media');
 const DDD_BAJA_MOTIVOS = ['' => 'Prefiero no contestar', 'entiendo' => 'No entiendo la plataforma', 'gusta' => 'No me gusta la plataforma',
                           'usuarios' => 'He tenido una mala experiencia con otros usuarios', 'admin' => 'He tenido una mala experiencia con la administración', 'otra' => 'Otra (cuéntanos abajo)'];
 define('DDD_SESSION', 'ddd_s');
-define('DDD_CSS_VER', 332);   // subir al cambiar ddd.css
+define('DDD_CSS_VER', 333);   // subir al cambiar ddd.css
 
 /* ---- credenciales fuera del repo ---------------------------------- */
 $ini = @parse_ini_file('/etc/deltha/config.ini', true);
@@ -1587,6 +1587,30 @@ function portada_actual(): string {
     $c = (string)($_COOKIE[DDD_PORTADA_COOKIE] ?? '');
     return $p = isset(portadas()[$c]) ? $c : portada_defecto();
 }
+/** Portada mezclada (03/12/2026): /?portada=todo junta lo publicado en Medios, Substacks y Canales por orden de publicación. Es
+ *  la pestaña «Portada» del móvil. Se recuerda en la misma cookie que las demás, así que quien la eligió vuelve a ella al abrir
+ *  «/»; portada_actual() no la conoce (para el resto del sitio —RSS, destacar, columna— sigue habiendo tres portadas). */
+const DDD_PORTADA_MEZCLA = 'todo';
+function portada_mezcla(): bool {
+    static $m = null;
+    if ($m !== null) return $m;
+    $q = (string)($_GET['portada'] ?? '');
+    if ($q === DDD_PORTADA_MEZCLA) {
+        if (($_COOKIE[DDD_PORTADA_COOKIE] ?? '') !== $q && !headers_sent()) pref_cookie(DDD_PORTADA_COOKIE, $q);
+        return $m = true;
+    }
+    if (isset(portadas()[$q])) return $m = false;
+    return $m = ($_COOKIE[DDD_PORTADA_COOKIE] ?? '') === DDD_PORTADA_MEZCLA;
+}
+/** Franja de las portadas bajo los menús (03/12/2026): Medios, Substacks, Canales y Agregadores, donde el radar lleva su
+ *  «Hacia Medios…». $on = la que se está viendo ('' en la portada mezclada). Solo se ve sin columna izquierda (móvil y tablet),
+ *  que es donde esas pestañas ya no están arriba; en la mezclada se ve siempre, para poder salir de ella. */
+function portadas_sub(string $on): string {
+    $o = "<nav class=\"sub portadas" . ($on === '' ? ' mez' : '') . "\">";
+    foreach (portadas() as $k => $lbl) $o .= "<a href=\"/?portada=$k\"" . ($on === $k ? ' class="on"' : '') . ">" . h(t($lbl)) . "</a>";
+    if (isset(menu_tabs()['agregadores'])) $o .= "<a href=\"/agregadores\"" . ($on === 'agregadores' ? ' class="on"' : '') . ">" . t('Agregadores') . "</a>";
+    return $o . "</nav>";
+}
 /** Las piezas del δ de un envío: votos netos que cuentan, su raíz con signo, el bonus del tema y lo que resta la antigüedad. */
 function delta_partes(array $s): array {
     $n = (int)($s['eff_pos'] ?? 0) - (int)($s['eff_neg'] ?? 0);
@@ -2081,12 +2105,16 @@ function nav_tabs(string $tab, string $cls): void {
     $tabs = nav_tabs_def($cls);
     // pestañas de arriba: Radar va en el centro exacto en movil (v160). Lo de antes y lo de despues se envuelve en dos grupos
     // (span.g, display: contents salvo en movil) que ocupan mitades iguales; Radar lleva la clase «radar» y se destaca un poco.
-    $keys = array_keys($tabs); $ri = $cls === 'tabs-top' ? array_search('radar', $keys, true) : false;
+    // Desde el 03/12/2026 la del centro es «Portada» (con Radar a su izquierda) y conserva la clase «radar», que es la que
+    // centran y destacan las skins. Se enciende también en Medios, Substacks, Canales y Agregadores, que cuelgan de ella.
+    $centro = isset($tabs['portada']) ? 'portada' : 'radar';
+    if ($cls === 'tabs-top' && isset($tabs['portada']) && (isset(DDD_PORTADAS[$tab]) || $tab === 'agregadores')) $tab = 'portada';
+    $keys = array_keys($tabs); $ri = $cls === 'tabs-top' ? array_search($centro, $keys, true) : false;
     $ctr = $ri !== false && $ri > 0 && $ri < count($keys) - 1;
     echo "<nav class=\"$cls" . ($ctr ? ' ctr' : '') . "\">" . ($ctr ? '<span class="g l">' : '');
     foreach ($tabs as $k => $def) {
         [$href, $label, $ic] = $def;
-        if ($ctr && $k === 'radar') { echo "</span><a class=\"radar" . ($k === $tab ? ' on' : '') . "\" href=\"" . h($href) . "\">" . icon($ic) . "<span>" . h($label) . "</span></a><span class=\"g r\">"; continue; }
+        if ($ctr && $k === $centro) { echo "</span><a class=\"radar" . ($k === $tab ? ' on' : '') . "\" href=\"" . h($href) . "\">" . icon($ic) . "<span>" . h($label) . "</span></a><span class=\"g r\">"; continue; }
         echo nav_tab_a($k, $def, $tab);
     }
     echo ($ctr ? '</span>' : '') . "</nav>";
