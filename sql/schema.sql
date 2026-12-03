@@ -689,6 +689,7 @@ CREATE TABLE `source_items` (
   KEY `idx_phase_date` (`source_id`,`phase`,`pub_date`),
   KEY `idx_phase_votes` (`source_id`,`phase`,`votes`),
   KEY `idx_seen` (`last_seen`),
+  KEY `idx_source_date` (`source_id`,`pub_date`),
   FULLTEXT KEY `ft_items` (`title`,`content`),
   CONSTRAINT `fk_si_source` FOREIGN KEY (`source_id`) REFERENCES `sources` (`source_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1117,6 +1118,7 @@ INSERT INTO config (ckey, cvalue, descr) VALUES
 ('nuevas_ttl_hours',    '168',  'Horas que puede pasar un envio en el radar sin llegar a portada antes de archivarse (168 = una semana; 0 = nunca)'),
 ('ghost_minutes',       '30',   'Minutos que dura el alias Ghost de cada envio/comentario antes de mostrar el nombre real'),
 ('per_page',            '20',   'Envios por pagina'),
+('mi_contenido_days', '30', 'Mi seleccion (/mi-contenido, migra-219): solo entra lo publicado en los ultimos N dias por las fuentes, comunidades y foros que se siguen; 0 = todo (lento con muchas noticias)'),
 ('cycle_minutes',       '5',    'Minutos entre ciclos del cron; los ciclos alternan portada (Medios, Substacks) y corren en un minuto imprevisible de cada ventana'),
 ('procesos_days',       '7',    'Dias de actividad que muestra el flujo de /procesos.php'),
 ('processes_votes_who', 'todos', 'Quien ve la pestaña Votos de /procesos y los votos del flujo «Todo»: todos | usuarios | moderadores | admin'),

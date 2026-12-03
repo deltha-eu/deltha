@@ -488,6 +488,8 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   porque la pestaña por defecto es «Mi perfil».
 
 ## Mi selección (`/mi-contenido`, 28/11/2026)
+
+**Ventana de tiempo (migra-219, 03/12/2026):** solo entra lo publicado en los últimos `mi_contenido_days` días (30; 0 = todo). Sin ella la página contaba y ordenaba en cada visita todo lo que sigue el usuario (1–2 s con 200.000 noticias). El índice `idx_source_date (source_id, pub_date)` de `source_items` deja contar y ordenar por fecha sin leer las filas, y el titular solo viaja en la `UNION` cuando se ordena por él. El aviso de la página dice de cuántos días se cuenta.
 Pedido por Ángel: la ficha de `/perfil` se queda con «ver perfil público» (el enlace a «Mi selección» que llevaba al principio se
 quitó después) y este es el sitio donde se ve lo que publica lo que sigues.
 

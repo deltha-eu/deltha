@@ -1338,4 +1338,6 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.' => 'What the sources, communities and forums you follow publish, alphabetically by headline: %d in total.',
 'Todavía no sigues ninguna fuente, comunidad ni foro: <a href="/fuentes">elige fuentes</a>, <a href="/comunidades">comunidades</a> o <a href="/foros">foros</a>.' => 'You do not follow any source, community or forum yet: <a href="/fuentes">choose sources</a>, <a href="/comunidades">communities</a> or <a href="/foros">forums</a>.',
 'lo que publican las fuentes, comunidades y foros que sigues' => 'what the sources, communities and forums you follow publish',
+// Ventana de tiempo de «Mi selección» (migra-219, 03/12/2026)
+'Se cuenta lo de los últimos %d días.' => 'Only the last %d days are counted.',
 ];

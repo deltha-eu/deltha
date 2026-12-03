@@ -1287,4 +1287,6 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.' => 'Jarraitzen dituzun iturriek, komunitateek eta foroek argitaratzen dutena, titularraren ordena alfabetikoan: %d guztira.',
 'Todavía no sigues ninguna fuente, comunidad ni foro: <a href="/fuentes">elige fuentes</a>, <a href="/comunidades">comunidades</a> o <a href="/foros">foros</a>.' => 'Oraindik ez duzu iturri, komunitate edo fororik jarraitzen: <a href="/fuentes">aukeratu iturriak</a>, <a href="/comunidades">komunitateak</a> edo <a href="/foros">foroak</a>.',
 'lo que publican las fuentes, comunidades y foros que sigues' => 'jarraitzen dituzun iturriek, komunitateek eta foroek argitaratzen dutena',
+// Ventana de tiempo de «Mi selección» (migra-219, 03/12/2026)
+'Se cuenta lo de los últimos %d días.' => 'Azken %d egunetakoa zenbatzen da.',
 ];
