@@ -282,7 +282,7 @@ function menu_piezas(): array {
     foreach (nav_tabs_def('rail-bottom') as $k => $d) {
         $p[$k] = ['tipo' => 'tab', 'label' => $d[1], 'grupo' => 'bottom', 'zonas' => ['rail', 'top', 'bottom'], 'def' => $d];
     }
-    foreach (['skin' => t('Skin'), 'aspecto' => t('Aspecto'), 'foco' => t('Sin distracciones'), 'hacker' => t('Modo hacker'), 'idioma' => t('Idioma')] as $k => $n) {
+    foreach (['skin' => t('Skin'), 'aspecto' => t('Aspecto'), 'idioma' => t('Idioma')] as $k => $n) {   // «aspecto» lleva dentro tema, sin distracciones, modo hacker y menú superior (03/12/2026)
         $p[$k] = ['tipo' => 'dd', 'label' => $n, 'grupo' => '', 'zonas' => ['rail', 'top']];
     }
     require_once __DIR__ . '/fuentes.php';

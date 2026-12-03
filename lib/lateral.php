@@ -53,7 +53,7 @@ function rail_dd(string $icon, string $label, string $current, array $items, str
         echo "<a href=\"" . h($href) . "\"" . (($on || $extra) ? ' class="' . trim(($on ? 'on ' : '') . $extra) . '"' : '') . ">" . ($sw ? "<i class=\"sw sw-$sw\"></i>" : '') . h($txt) . "</a>"; }
     echo "</div></details>";
 }
-/** Uno de los desplegables del tercer grupo: skin | aspecto | foco | hacker | idioma (cada uno es una pieza del menu, migra-213). */
+/** Uno de los desplegables del tercer grupo: skin | aspecto | idioma (cada uno es una pieza del menu, migra-213). */
 function rail_dd_pieza(string $k): void {
     $u = user();
     if ($k === 'skin') {
@@ -63,21 +63,37 @@ function rail_dd_pieza(string $k): void {
         $saved = $u ? (string)($u['skin'] ?? '') : (string)($_COOKIE[DDD_SKIN_COOKIE] ?? '');
         if ($saved !== '') $items[] = ["/cambiar-skin?s=", t('la del sitio'), false, null, 'reset'];
         rail_dd('skin', t('Skin'), DDD_SKINS[$cur] ?? $cur, $items, 'skins');
-    } elseif ($k === 'aspecto') {   // claro / oscuro / como el sistema
+    } elseif ($k === 'aspecto') {
+        // Un solo desplegable para todo lo que cambia cómo se ve (03/12/2026, pedido por Ángel: «combina todo esto en un solo
+        // widget e incluye la opción de Menú superior»): tema, sin distracciones, modo hacker y menú superior. Antes eran tres
+        // piezas («aspecto», «foco» y «hacker»); las claves viejas que queden en users.rail_order se ignoran.
         $th = theme() ?? 'auto';
         $opts = ['auto' => t('Como el sistema'), 'light' => t('Claro'), 'dark' => t('Oscuro')];
+        $g = [];
         $items = [];
-        foreach ($opts as $o => $v) $items[] = ["/cambiar-skin?t=$o", $v, $o === $th, null];
-        rail_dd('theme', t('Aspecto'), $opts[$th], $items);
-    } elseif ($k === 'foco') {   // sin distracciones (escritorio): sin columna derecha, columna central ancha y fotos a la derecha del titular
-        $fz = foco_pref();   // '' = solo en Foros (por defecto; antes «Solo en Originales») | '1' = siempre | '0' = nunca
-        $fo = ['' => t('Solo en Foros'), '1' => t('Siempre'), '0' => t('Nunca')];
+        foreach ($opts as $o => $v) $items[] = ["/cambiar-skin?t=$o", $v, $o === $th];
+        $g[] = [strip_tags(t('<label>Tema</label>')), '', $items];   // t('Tema') a secas es el tema de un envío
+        // sin distracciones (escritorio): sin columna derecha, columna central ancha y fotos a la derecha del titular
+        $fz = foco_pref();   // '' = solo en Foros (por defecto) | '1' = siempre | '0' = nunca
         $items = [];
-        foreach ($fo as $o => $v) $items[] = ["/cambiar-skin?z=$o", $v, $o === $fz, null];
-        rail_dd('focus', t('Sin distracciones'), $fo[$fz], $items, 'foco');
-    } elseif ($k === 'hacker') {   // modo hacker (20/10/2026): solo se ve en pantallas de 2400 px o mas (CSS); cinco columnas, todo a la vista
+        foreach (['' => t('Solo en Foros'), '1' => t('Siempre'), '0' => t('Nunca')] as $o => $v) $items[] = ["/cambiar-skin?z=$o", $v, (string)$o === $fz];
+        $g[] = [t('Sin distracciones'), 'foco', $items];
+        // modo hacker (20/10/2026): solo se ofrece en pantallas de 2400 px o más, o si ya está activo (CSS)
         $hk = hacker();
-        rail_dd('hacker', t('Modo hacker'), $hk ? t('Activo') : t('Apagado'), [["/cambiar-skin?k=1", t('Activo'), $hk, null], ["/cambiar-skin?k=0", t('Apagado'), !$hk, null]], 'hacker');
+        $g[] = [t('Modo hacker'), 'hacker', [["/cambiar-skin?k=1", t('Activo'), $hk], ["/cambiar-skin?k=0", t('Apagado'), !$hk]]];
+        // menú superior: elegible en las skins sin reparto propio, con la misma regla que el editor de «Aspecto». Al activarlo esta
+        // columna deja de pintarse en el ordenador; se apaga en Perfil → Aspecto.
+        if ($u && side_user_can($u) && (string)cfg('menu_nuevo', '1') === '1' && menu_skin_clasica()) {
+            $ms = menu_top_clasicas_elegido();
+            $g[] = [t('Menú superior'), 'menutop', [["/cambiar-skin?ms=1", t('Activo'), $ms], ["/cambiar-skin?ms=0", t('Apagado'), !$ms]]];
+        }
+        echo "<details class=\"rail-dd ajustes\"><summary>" . icon('theme') . "<span>" . t('Aspecto') . "<small>" . h($opts[$th]) . "</small></span></summary><div class=\"list\">";
+        foreach ($g as [$tit, $cls, $its]) {
+            echo "<div class=\"g" . ($cls !== '' ? " $cls" : '') . "\"><b>" . h($tit) . "</b>";
+            foreach ($its as [$href, $txt, $on]) echo "<a href=\"" . h($href) . "\"" . ($on ? ' class="on"' : '') . ">" . h($txt) . "</a>";
+            echo "</div>";
+        }
+        echo "</div></details>";
     } elseif ($k === 'idioma') {
         $cl = lang();
         $items = [];
@@ -85,7 +101,7 @@ function rail_dd_pieza(string $k): void {
         rail_dd('lang', t('Idioma'), DDD_LANGS[$cl] ?? $cl, $items);
     }
 }
-function rail_skins(): void { foreach (['skin', 'aspecto', 'foco', 'hacker', 'idioma'] as $k) rail_dd_pieza($k); }
+function rail_skins(): void { foreach (['skin', 'aspecto', 'idioma'] as $k) rail_dd_pieza($k); }
 
 /* ---- menu de la izquierda por usuario (migra-213, 24/11/2026, pedido por Angel: «que la barra lateral izquierda se pueda reordenar
  * como la derecha. Mismas condiciones») ----
@@ -94,7 +110,7 @@ function rail_skins(): void { foreach (['skin', 'aspecto', 'foco', 'hacker', 'id
  * users.rail_order guarda las claves en orden, con «-» delante las ocultas; NULL = el orden de Deltha. Solo afecta al rail de escritorio:
  * las pestañas de arriba y el muelle del movil no cambian. */
 /** Todas las claves, en el orden de Deltha. */
-const DDD_RAIL_ORDEN = ['medios', 'substacks', 'canales', 'agregadores', 'radar', 'foros', 'chat', 'publicar', 'temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'skin', 'aspecto', 'foco', 'hacker', 'idioma', 'misfuentes', 'fuentes'];
+const DDD_RAIL_ORDEN = ['medios', 'substacks', 'canales', 'agregadores', 'radar', 'foros', 'chat', 'publicar', 'temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'skin', 'aspecto', 'idioma', 'misfuentes', 'fuentes'];   // «foco» y «hacker» van dentro de «aspecto» desde el 03/12/2026
 /** Piezas que hoy puede ver quien mira: clave => [nombre, grupo (top | bottom | ''), funcion que la pinta].
  *  El catálogo vive en lib/menu.php (26/11/2026); aquí solo se decide el orden y se envuelve cada pieza. */
 function rail_piezas(string $tab = ''): array {
