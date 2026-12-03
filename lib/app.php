@@ -2173,7 +2173,9 @@ function page_footer(): void {
     $menuPc = !empty($GLOBALS['DDD_MENU_PC']);   // skin clásica con menú superior: van los dos pies y el muelle, y el CSS enseña los que tocan
     if (!$menuTop || $menuPc) {
         echo "<footer class=\"inflow\"><a class=\"ctr\" href=\"https://contralgoritmia.com/\" rel=\"noopener\" title=\"" . t('Manifiesto contralgorítmico') . "\"><img src=\"/img/contralgoritmia.png\" alt=\"" . t('Sello contralgorítmico') . "\"></a>";
-        echo "<p>" . footer_links() . "</p></footer>";
+        // moderación, admin y salir también aquí (03/12/2026): en escritorio van al pie de la columna izquierda o en el menú de
+        // la cuenta, y en móvil no sale ninguno de los dos. Con menús propios se pide igual ($siempre): la barra es solo de PC.
+        echo "<p>" . footer_links() . menu_barra_links(true) . "</p></footer>";
     }
     echo "</div>";
     side();
@@ -2183,7 +2185,8 @@ function page_footer(): void {
         // muelle fijo (PC: enlaces + iconos; movil: solo iconos)
         echo "<div class=\"dock\">";
         nav_tabs(current_tab(), 'tabs-bottom');
-        echo "<footer class=\"docked\"><p>" . footer_links() . "</p></footer></div>";
+        $ml = menu_barra_links(true);   // entre el móvil y la columna (tablet, portátil estrecho) el pie que se ve es este
+        echo "<footer class=\"docked\"><p>" . footer_links() . ($ml !== '' ? "<span class=\"solo-sin-rail\">$ml</span>" : '') . "</p></footer></div>";
     }
     if (youtube_embed_on()) echo "<script src=\"/app/video.js?v=" . DDD_CSS_VER . "\" defer></script>";   // videos de YouTube: al pulsar la miniatura, el reproductor en su sitio; sin JS el enlace abre YouTube
     echo "<script src=\"/app/share.js?v=" . DDD_CSS_VER . "\" defer></script>";   // «compartir»: copia el enlace (o abre el menu nativo); sin JS el enlace lleva al hilo
