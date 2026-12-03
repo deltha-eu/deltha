@@ -64,3 +64,11 @@ conectados | fr | combien de personnes sont connectées ?
 pc         | en | how do I earn aura?
 pc         | fr | qu'est-ce que le radar ?
 fuera      | en | who won the Champions League last year?
+
+# Normas y moderacion (03/12/2026, migra-221): tres respuestas malas en el Chat. Tienen que ir al modelo, con [normas] en el paquete,
+# y el modelo NO debe contestar FUERA_DE_DELTHA.
+pc         | es | ¿la auto publicidad de servicios inmobiliarios está permitida en los envíos al buzón?
+pc         | es | ¿Cómo puedo saber si un comentario en una noticia está en premoderación o si es que ha fallado el envío?
+pc         | es | el comentario lo he hecho logueado, pero contenía un enlace. ¿Puede haber sido moderado por ese motivo?
+pc         | es | ¿puedo enviar publicidad de mi empresa?
+pc         | es | ¿está permitido insultar en los comentarios?

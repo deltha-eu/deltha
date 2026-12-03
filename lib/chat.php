@@ -87,7 +87,8 @@ function chat_mentions(string $text): array {
  *  el resto va por ?m=N. Sirve para el texto del mensaje y para la vista previa del mensaje citado. */
 function chat_inline(string $t, array $logins, array $ids): string {
     $h = h($t);
-    $h = preg_replace_callback('~(?<![\w\/])#(\d{1,9})\b~', function ($m) use ($ids) {
+    // «&» en la mirada atrás (03/12/2026): h() convierte el apóstrofo en &#39; y ese «#39» salía como cita del mensaje 39
+    $h = preg_replace_callback('~(?<![\w\/&])#(\d{1,9})\b~', function ($m) use ($ids) {
         $n = (int)$m[1];
         $href = isset($ids[$n]) ? "#m$n" : "/chat?m=$n#m$n";
         return "<a class=\"ref\" href=\"$href\">#$n</a>";

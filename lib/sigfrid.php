@@ -105,6 +105,41 @@ function sigfrid_periodo_txt(string $periodo): string {
     return $periodo === 'hoy' ? t('hoy') : ($periodo === 'mes' ? t('este mes') : t('esta semana'));
 }
 
+/** Idioma en que está escrita la pregunta (03/12/2026): a una pregunta en castellano Sigfrid contestaba en inglés si quien preguntaba
+ *  tenía la interfaz o el navegador en inglés. Cuenta palabras corrientes de cada idioma; si ninguno llega a dos, o hay empate, gana el
+ *  de la interfaz ($defecto) cuando está entre los empatados, y si no el castellano. Solo los diez idiomas de Deltha. */
+function sigfrid_idioma(string $content, string $login, string $defecto): string {
+    static $W = [
+        'es' => 'que el la los las un una es en por para como cuando donde puedo puede esta estan hay mi mis del al con se lo si ya esto eso pero muy mas quien cual cuanto cuantos cuantas noticia noticias comentario comentarios envio envios he ha han tengo hacer sobre sin tambien porque',
+        'ca' => 'que el la els les un una es en per com quan on puc pot esta hi ha amb meu meva dels al si ja aixo pero molt mes qui quin quina quant quants noticia noticies comentari comentaris enviament tinc fer sobre sense tambe perque i o',
+        'gl' => 'que o a os as un unha e en por para como cando onde podo pode esta hai meu mina do da ao con se si xa isto pero moi mais quen cal canto cantos nova novas comentario comentarios envio teno facer sobre sen tamen porque non',
+        'eu' => 'zer nola noiz non nor zein zenbat da dira dago daude eta edo bat nire dut ditut ezin ahal albiste albisteak iruzkin iruzkinak bidalketa bai ez hau hori baina oso gehiago gabe ere zergatik',
+        'en' => 'what how when where who which the is are a an in for my can do does did i you it of to and or not this that but very more news comment comments post posts story stories have has with without also why much many',
+        'fr' => 'que quoi comment quand ou qui quel quelle le la les un une est sont en pour mon ma mes puis peut je tu il du des au avec ce cette mais tres plus article articles commentaire commentaires envoi ai a avoir sur sans aussi pourquoi combien et pas',
+        'de' => 'was wie wann wo wer welche welcher der die das ein eine ist sind in fur mein meine kann ich du es von zu und oder nicht dies aber sehr mehr nachricht nachrichten kommentar kommentare beitrag habe hat mit ohne auch warum viel viele',
+        'it' => 'che cosa come quando dove chi quale il lo la gli le un una e sono in per mio mia posso puo io tu del della al con questo ma molto piu notizia notizie commento commenti invio ho ha avere su senza anche perche quanto quanti non',
+        'pt' => 'que o a os as um uma e sao em por para como quando onde quem qual posso pode eu tu voce do da ao com isto mas muito mais noticia noticias comentario comentarios envio tenho tem fazer sobre sem tambem porque quanto quantos nao meu minha',
+        'tr' => 've veya bir bu su ne nasil neden nerede kim hangi kac mi mu var yok icin ile benim ben sen haber haberler yorum yorumlar gonderi cok daha ama degil gibi kadar',
+    ];
+    static $S = null;
+    if ($S === null) { $S = []; foreach ($W as $l => $ws) $S[$l] = array_flip(explode(' ', $ws)); }
+    $t = sigfrid_normaliza($content, $login);
+    $n = array_fill_keys(array_keys($S), 0);
+    foreach (preg_split('/[^\p{L}]+/u', $t, -1, PREG_SPLIT_NO_EMPTY) as $w) foreach ($S as $l => $set) if (isset($set[$w])) $n[$l]++;
+    if (preg_match('/[¿¡]/u', $content)) $n['es'] += 2;                      // solo el castellano (y el gallego, que empata y cede) abre con ¿ ¡
+    if (preg_match('/ñ/iu', $content)) { $n['es']++; $n['gl']++; $n['eu']++; }
+    if (preg_match('/[ğışİ]/u', $content)) $n['tr'] += 2;
+    if (preg_match('/ß|[äöü]\w/iu', $content)) $n['de']++;
+    if (preg_match('/[ãõ]/iu', $content)) $n['pt'] += 2;
+    if (preg_match('/l·l|[àèò]/iu', $content)) $n['ca']++;
+    $max = max($n);
+    if ($max < 2) return $defecto;
+    $top = array_keys($n, $max, true);
+    if (count($top) === 1) return $top[0];
+    if (in_array($defecto, $top, true)) return $defecto;
+    return in_array('es', $top, true) ? 'es' : $top[0];
+}
+
 /** Capa 1: reglas. Devuelve ['accion' => …, 'periodo' => …] o null si no entiende la frase. */
 function sigfrid_intencion(string $content, string $login = '', bool $reglas = true): ?array {   // $reglas = false: sin la regla de funcionamiento (segunda pasada)
     $n = sigfrid_normaliza($content, $login);
@@ -602,6 +637,10 @@ function sigfrid_raices(string $t): array {
 function sigfrid_reglas_responder(PDO $pdo, string $content, string $login = '', string $previa = ''): ?string {
     // $previa: la pregunta anterior en una continuacion («¿y para destacar?»): sus raices ayudan a puntuar, pero cada parametro
     // elegido tiene que compartir al menos una raiz con lo que se pregunta ahora, o saldria otra vez lo de antes.
+    // Lo que va de normas o de moderación (publicidad, autopromoción, insultos, «me han ocultado un comentario»…) no está en la config:
+    // casaba de rebote con parámetros que no tenían nada que ver (03/12/2026). Sin respuesta directa: el modelo, que tiene las normas
+    // en el paquete, o las páginas de ayuda.
+    if (preg_match('/\b(publicidad|autopublicidad|auto ?promo\w*|promocion\w*|anunci\w+|spam|insult\w*|odio|ilegal\w*|suplant\w*|trampas?|afiliad\w*|moderad[oa]s?|moderacion|premoderac\w*|ocult\w*|censur\w*|banead\w*|expuls\w*|report\w*)\b/u', sigfrid_normaliza($content, $login))) return null;
     $ahora = sigfrid_raices(sigfrid_normaliza_mencion($content, $login));
     $q = $previa === '' ? $ahora : array_values(array_unique(array_merge($ahora, sigfrid_raices(sigfrid_normaliza_mencion($previa, $login)))));
     if (count($ahora) === 0) return null;
@@ -623,6 +662,12 @@ function sigfrid_reglas_responder(PDO $pdo, string $content, string $login = '',
     }
     if (!$cand) return null;
     usort($cand, fn($a, $b) => $b['n'] <=> $a['n']);
+    // El mejor parámetro tiene que explicar una parte razonable de la pregunta (03/12/2026): a «¿la autopublicidad de servicios
+    // inmobiliarios está permitida en los envíos?» le bastaban dos raíces sueltas («envío» y «publi», de «publicado») para soltar el aura
+    // por envío y los topes. Con menos del 40 % de las raíces de la pregunta en común, no hay respuesta directa: que conteste el modelo
+    // con las normas a la vista o, sin PC, las páginas de ayuda.
+    $cubre = count(array_intersect($ahora, sigfrid_raices(str_replace('_', ' ', $cand[0]['r']['ckey']) . ' ' . $cand[0]['r']['descr'])));
+    if ($cubre / max(1, count($ahora)) < 0.4) return null;
     $max = $cand[0]['n'];
     $cand = array_slice(array_values(array_filter($cand, fn($c) => $c["n"] >= $max * 0.5)), 0, 3);   // el mejor y los que se le acercan
     $partes = array_map(fn($c) => sigfrid_reglas_texto($c['r']) . ': **' . sigfrid_reglas_valor($c['r']) . '**', $cand);
@@ -706,7 +751,25 @@ function sigfrid_paquete(PDO $pdo, ?array $u): string {
 /** La parte del paquete que no cambia de una pregunta a otra (14/11/2026: normas, permisos, aura, plazos). Va aparte y delante de todo en el
  *  mensaje (migra-208) para que el modelo reutilice ese prefijo ya leido: solo cambia cuando alguien toca la config. Sin idioma: es igual para todos. */
 function sigfrid_paquete_reglas(PDO $pdo): string {
-    try { return "[reglas] Cómo funciona Deltha, parámetro a parámetro (clave = valor — qué es):\n" . sigfrid_reglas_paquete($pdo); } catch (Throwable $e) { return ''; }
+    try { return "[reglas] Cómo funciona Deltha, parámetro a parámetro (clave = valor — qué es):\n" . sigfrid_reglas_paquete($pdo) . sigfrid_paquete_normas($pdo); } catch (Throwable $e) { return ''; }
+}
+
+/** Las normas de uso tal como están publicadas en /normas, en castellano y sin HTML (03/12/2026): qué se puede enviar y qué no (publicidad
+ *  encubierta, autopromoción, insultos…) no está en la config, y sin esto el modelo no podía contestarlo. Hasta sigfrid_normas_max
+ *  caracteres (4000; 0 = no se incluyen). Va con las reglas, en la parte del mensaje que no cambia de una pregunta a otra. */
+function sigfrid_paquete_normas(PDO $pdo): string {
+    $max = (int)cfg('sigfrid_normas_max', 4000);
+    if ($max <= 0) return '';
+    try {
+        $q = $pdo->prepare("SELECT * FROM pages WHERE slug = 'normas'"); $q->execute();
+        if (!($pg = $q->fetch())) return '';
+        $pg['lang'] = 'es';
+        $txt = function_exists('page_body') ? page_body($pg) : (string)$pg['body'];
+        $txt = preg_replace('~<(h[1-6]|p|li|br)\b[^>]*>~i', ' ', $txt);
+        $txt = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($txt), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        if ($txt === '') return '';
+        return "\n[normas] Normas de uso de Deltha (texto de " . abs_url('/normas') . "): " . mb_substr($txt, 0, $max);
+    } catch (Throwable $e) { return ''; }
 }
 
 /** Los mensajes anteriores del hilo (lo que cita #N, hasta tres hacia atras), para que el modelo sepa de que se hablaba. */
@@ -863,6 +926,9 @@ function sigfrid_contestar(PDO $pdo, int $mid, string $content, ?array $u, strin
         if (!$sig || ($u && (int)$u['user_id'] === (int)$sig['user_id'])) return;   // no se contesta a si mismo
         $login = (string)$sig['login'];
         if (!sigfrid_dirigido($content, $login)) return;
+        // Contesta en el idioma de la pregunta, no en el de la interfaz de quien pregunta (03/12/2026). Todo lo de abajo (t(), lang(),
+        // el idioma que viaja con el trabajo del PC) sale ya en ese idioma; el finally lo devuelve a su sitio para el resto de la página.
+        $idiomaAntes = lang_forzar(sigfrid_idioma($content, $login, lang()));
         $in = sigfrid_intencion($content, $login);
         $n = sigfrid_normaliza($content, $login);
         $ctx = sigfrid_es_continuacion($n) ? sigfrid_contexto($pdo, $mid, $login) : null;
@@ -906,4 +972,5 @@ function sigfrid_contestar(PDO $pdo, int $mid, string $content, ?array $u, strin
         $nid = (int)$pdo->lastInsertId();
         if (function_exists('avisos_chat')) avisos_chat($pdo, $nid, (int)$sig['user_id'], $login, $txt, $mid);   // «te ha respondido Sigfrid»
     } catch (Throwable $e) { error_log('sigfrid: ' . $e->getMessage()); }
+    finally { if (isset($idiomaAntes)) lang_restaurar($idiomaAntes); }
 }
