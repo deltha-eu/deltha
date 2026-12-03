@@ -4467,10 +4467,31 @@ html[data-menu="top"] .menubar { max-width: var(--box-w); margin-left: auto; mar
 @media (min-width: 1320px) {
   html[data-menu="top"] .menubar { padding-left: 0; padding-right: 0; }   /* a ras de la caja; por debajo, los 16 px de siempre */
 }
-@media (min-width: 1300px) {
-  /* con la barra en 1280 px, el 56 % del menú centrado se quedaba en 717 px y las últimas piezas se cortaban: el menú pasa a
-     ocupar lo que dejan el logo y las herramientas, centrado en ese hueco (v328) */
+/* El menú de la barra ocupa lo que dejan el logo y las herramientas, centrado en ese hueco (v328 desde 1300 px; v331, 03/12/2026,
+   desde 721: entre 721 y 1299 seguía centrado en absoluto con el 56 % de la ventana, y a ese ancho no caben las ocho piezas).
+   Por debajo de 721 manda la rejilla del móvil. */
+@media (min-width: 721px) {
   html[data-menu="top"] .menubar .menu-top { position: static; transform: none; max-width: none; height: 100%; flex: 1 1 auto; }
+}
+/* Centrado que no se come el principio (v331): con justify-content: center, lo que no cabe se desborda por los dos lados y la
+   parte de la izquierda («Medios») no se alcanza ni arrastrando. Con márgenes automáticos en los extremos se centra cuando cabe
+   y, cuando no, empieza por la primera pieza y se arrastra hasta la última. Vale también para la tira del móvil. */
+.menubar .menu-top { justify-content: flex-start; }
+.menubar .menu-top > :first-child { margin-left: auto; }
+.menubar .menu-top > :last-child { margin-right: auto; }
+@media (min-width: 721px) and (max-width: 1000px) {
+  html[data-menu="top"] .menubar .menu-top a { padding: 7px 6px; font-size: 12px; }   /* como en el móvil: caben las ocho piezas */
+  html[data-menu="top"] .menubar { gap: 6px; }
+}
+@media (min-width: 721px) and (max-width: 940px) {
+  /* el último tramo antes de la rejilla del móvil: letra y huecos algo más apretados para que no se corte «Publicar» */
+  html[data-menu="top"] .menubar { gap: 4px; padding: 0 10px; }
+  html[data-menu="top"] .menubar .menu-top { gap: 0; }
+  html[data-menu="top"] .menubar .menu-top a { padding: 7px 4px; font-size: 11px; letter-spacing: 0; }
+  html[data-menu="top"] .menubar .bar-tools { gap: 2px; }
+}
+@media (min-width: 721px) and (max-width: 780px) {
+  html[data-menu="top"] .menubar .menu-top a { padding: 7px 3px; font-size: 10.5px; }
 }
 @media (min-width: 2400px) {
   html[data-menu="top"][data-hacker] { --box-w: 1740px; }
