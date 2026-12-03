@@ -1289,4 +1289,6 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'lo que publican las fuentes, comunidades y foros que sigues' => 'quello che pubblicano le fonti, le community e i forum che segui',
 // Ventana de tiempo de «Mi selección» (migra-219, 03/12/2026)
 'Se cuenta lo de los últimos %d días.' => 'Si conta solo quanto pubblicato negli ultimi %d giorni.',
+// Menú superior elegible en todas las skins (03/12/2026)
+'La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.' => 'La barra superiore si vede solo sugli schermi del computer e sostituisce la colonna sinistra. Su telefono e tablet resta tutto uguale.',
 ];

@@ -144,14 +144,38 @@ function editor_lateral_guardar_menus(): bool {
     }
 }
 
-/** «Colocación del menú» (columna o barra): va con el guardado de la pestaña, no con las piezas. */
+/** «Colocación del menú» (columna o barra): va con el guardado de la pestaña, no con las piezas.
+ *  users.menu_lugar guarda dos cosas: el reparto de las skins con menús propios (principal=…, herramientas=…, pie=…) y, desde
+ *  el 03/12/2026, `clasicas=top|rail`, lo elegido para el resto de skins. Cada una se escribe sin pisar la otra. El campo
+ *  oculto `lugar_de` dice para cuál era el formulario: así, si en el mismo «Guardar» se cambia de skin, lo elegido no salta
+ *  de un tipo de skin al otro. */
 function editor_lateral_guardar_lugar(): void {
     global $pdo; $u = user();
     if (!$u || !editor_lateral_puede($u)) return;
     $lugar = (string)post('lugar');
-    $map = $lugar === 'top' ? 'principal=top,herramientas=cuenta,pie=footer' : ($lugar === 'rail' ? 'principal=rail,herramientas=rail,pie=footer' : null);
-    if ($map === null) return;
-    try { $pdo->prepare("UPDATE users SET menu_lugar = ? WHERE user_id = ?")->execute([$map, (int)$u['user_id']]); } catch (Throwable $e) {}
+    if ($lugar !== 'top' && $lugar !== 'rail') return;
+    $de = (string)post('lugar_de');
+    $pref = menu_lugar_pref();
+    $clasicas = (string)($pref['clasicas'] ?? '');
+    unset($pref['clasicas']);
+    if ($de === 'clasicas') $clasicas = $lugar;
+    else $pref = $lugar === 'top' ? ['principal' => 'top', 'herramientas' => 'cuenta', 'pie' => 'footer'] : ['principal' => 'rail', 'herramientas' => 'rail', 'pie' => 'footer'];
+    $x = [];
+    foreach ($pref as $m => $z) $x[] = $m . '=' . $z;
+    if ($clasicas === 'top') $x[] = 'clasicas=top';   // «rail» es lo de fábrica: no hace falta guardarlo
+    try { $pdo->prepare("UPDATE users SET menu_lugar = ? WHERE user_id = ?")->execute([$x ? implode(',', $x) : null, (int)$u['user_id']]); } catch (Throwable $e) {}
+}
+
+/** Las pastillas «Columna izquierda / Barra superior» de la pestaña «Aspecto». $de = 'clasicas' en las skins sin reparto
+ *  propio (apagado de fábrica, solo en el ordenador) o 'propia' en las que lo declaran en DDD_SKIN_MENUS. */
+function editor_lateral_lugar_pastillas(string $lugar, string $de): void {
+    echo "<label>" . t('Colocación del menú') . "</label><div class=\"prefpick\"><input type=\"hidden\" name=\"lugar_de\" value=\"" . $de . "\">";
+    foreach (['rail' => t('Columna izquierda'), 'top' => t('Barra superior')] as $v => $lbl) {
+        echo '<label><input type="radio" name="lugar" value="' . $v . '"' . ($lugar === $v ? ' checked' : '') . '><span>' . h($lbl) . '</span></label>';
+    }
+    echo "</div><small class=\"hint\">" . ($de === 'clasicas'
+        ? t('La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.')
+        : t('En pantallas anchas. En el móvil el menú va siempre arriba.')) . "</small>";
 }
 
 /** «Volver al orden de Deltha» de lo que se pida: 'cajas', 'rail' o 'menus'. Vuelve a $volver con su aviso. */
@@ -181,7 +205,8 @@ function editor_lateral_restablecer(string $que, string $volver): void {
 function editor_lateral_guardar_todo(): bool {
     if (!editor_lateral_puede()) return false;
     editor_lateral_guardar_cajas();
-    if (editor_lateral_menus()) { editor_lateral_guardar_lugar(); return !editor_lateral_guardar_menus(); }
+    editor_lateral_guardar_lugar();   // también en las skins clásicas, que pueden elegir la barra superior (03/12/2026)
+    if (editor_lateral_menus()) return !editor_lateral_guardar_menus();
     editor_lateral_guardar_rail();
     return false;
 }
@@ -293,13 +318,8 @@ function editor_lateral_html(string $volver, string $parte = 'cajas'): void {
         echo '<div class="colform colsolo" id="menu">';
         // dónde se dibuja el menú: lo primero de la sección, con las mismas pastillas que el tema (27/11/2026)
         $lugar = (string)($lay['principal'] ?? 'rail');
-        if (in_array('top', $ubic, true) && in_array('rail', $ubic, true)) {
-            echo "<label>" . t('Colocación del menú') . "</label><div class=\"prefpick\">";
-            foreach (['rail' => t('Columna izquierda'), 'top' => t('Barra superior')] as $v => $lbl) {
-                echo '<label><input type="radio" name="lugar" value="' . $v . '"' . ($lugar === $v ? ' checked' : '') . '><span>' . h($lbl) . '</span></label>';
-            }
-            echo "</div><small class=\"hint\">" . t('En pantallas anchas. En el móvil el menú va siempre arriba.') . "</small>";
-        }
+        if (menu_skin_clasica()) editor_lateral_lugar_pastillas('top', 'clasicas');   // aquí solo se llega con la barra elegida
+        elseif (in_array('top', $ubic, true) && in_array('rail', $ubic, true)) editor_lateral_lugar_pastillas($lugar, 'propia');
         echo '<small class="hint">' . t('Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.') . '</small>';
         if ($okMenu) echo "<p class=\"notice\">" . h($okMenu) . "</p>";
         /* Los campos van en el formulario de la pestaña y se guardan con su «Guardar» (02/12/2026): arrastrar, las flechas y
@@ -357,6 +377,8 @@ function editor_lateral_html(string $volver, string $parte = 'cajas'): void {
     echo '<small class="hint">' . t('El menú de la izquierda (solo en pantallas anchas) se ordena igual: arrastra o usa las flechas, y desmarca lo que no quieras ver. En el móvil no cambia nada.') . '</small>';
     if ($okMenu) echo "<p class=\"notice\">" . h($okMenu) . "</p>";
     echo '<div class="colform colsolo" id="menu">';
+    // el menú superior, elegible en todas las skins y apagado de fábrica (03/12/2026)
+    if ((string)cfg('menu_nuevo', '1') === '1' && menu_skin_clasica()) editor_lateral_lugar_pastillas('rail', 'clasicas');
     echo "<ol class=\"colsel\" id=\"railsel\">";
     $n = count($rord); $i = 0;
     foreach ($rord as $k => $ver) {

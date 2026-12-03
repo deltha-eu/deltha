@@ -1289,4 +1289,6 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'lo que publican las fuentes, comunidades y foros que sigues' => 'jarraitzen dituzun iturriek, komunitateek eta foroek argitaratzen dutena',
 // Ventana de tiempo de «Mi selección» (migra-219, 03/12/2026)
 'Se cuenta lo de los últimos %d días.' => 'Azken %d egunetakoa zenbatzen da.',
+// Menú superior elegible en todas las skins (03/12/2026)
+'La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.' => 'Goiko barra ordenagailuko pantailetan bakarrik ikusten da, eta ezkerreko zutabea ordezkatzen du. Mugikorrean eta tabletan dena berdin jarraitzen du.',
 ];

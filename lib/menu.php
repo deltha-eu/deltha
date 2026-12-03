@@ -16,6 +16,23 @@ const DDD_SKIN_MENUS = [
     'johnsmith' => ['ubicaciones' => ['top', 'rail', 'usuario'], 'defecto' => ['principal' => 'top', 'herramientas' => 'cuenta', 'usuario' => 'usuario', 'pie' => 'footer']],
 ];
 
+/** Menú superior en el resto de skins (03/12/2026, pedido por Ángel): cualquier skin sin reparto propio puede llevar la barra
+ *  superior si el usuario lo elige en «Aspecto» (users.menu_lugar, clave `clasicas=top`). De fábrica no sale: sin elegirlo,
+ *  menu_layout() sigue devolviendo null y el HTML es el de siempre. Solo en pantallas de ordenador (desde 1300 px, donde esas
+ *  skins pintan la columna izquierda): por debajo se queda el diseño de móvil y tableta de la skin, sin tocar. Con la barra
+ *  puesta, la columna izquierda, las pestañas y el muelle no se pintan en el ordenador: nada sale repetido. */
+const DDD_MENU_TOP_CLASICAS = ['principal' => 'top', 'herramientas' => 'cuenta', 'usuario' => 'usuario', 'pie' => 'footer'];
+
+/** ¿La skin en vigor es de las «clásicas» (sin reparto propio en DDD_SKIN_MENUS)? */
+function menu_skin_clasica(): bool { return !isset(DDD_SKIN_MENUS[skin()]); }
+
+/** ¿Quien mira ha elegido el menú superior para las skins clásicas? (lo guarda «Aspecto» en users.menu_lugar) */
+function menu_top_clasicas_elegido(): bool { return (menu_lugar_pref()['clasicas'] ?? '') === 'top'; }
+
+/** ¿Se está pintando una skin clásica con el menú superior? Entonces la barra solo vale en el ordenador: la página lleva también
+ *  el muelle y la cabecera de siempre, y app/menu-pc.js pone data-menu="top" en <html> cuando la ventana llega a 1300 px. */
+function menu_top_solo_pc(): bool { return menu_skin_clasica() && menu_layout() !== null; }
+
 /** Piezas de cada menú lógico, en el orden de Deltha (las que no estén en el catálogo se ignoran).
  *  `usuario` = el desplegable del icono de la cuenta (26/11/2026): esto es lo que sale marcado de fábrica; el resto
  *  de piezas de ese menú (avisos, ajustes, administración) están en el catálogo y se pueden marcar desde el editor de «Aspecto».
@@ -132,7 +149,7 @@ function menu_user_rows(string $menu): ?array {
     $l = null;
     if ((string)cfg('menu_nuevo', '1') !== '1') return $l;   // interruptor: apagado = como siempre
     $skin = skin();
-    if (!isset(DDD_SKIN_MENUS[$skin])) return $l;
+    if (!isset(DDD_SKIN_MENUS[$skin])) return $l = menu_top_clasicas_elegido() ? DDD_MENU_TOP_CLASICAS : null;   // skins clásicas: solo si lo ha elegido
     $cfg = DDD_SKIN_MENUS[$skin];
     $lay = $cfg['defecto'] ?? [];
     foreach (menu_lugar_pref() as $m => $z) {

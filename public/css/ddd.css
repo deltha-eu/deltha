@@ -4444,6 +4444,13 @@ form.menu-search .i { width: 16px; height: 16px; }
 @media (min-width: 2400px) {
   html[data-menu="top"][data-hacker] .cols { grid-template-columns: 980px 720px; }   /* cinco columnas sin rail: central doble + dos laterales */
 }
+/* Menú superior en las skins clásicas (v328, 03/12/2026): la página trae la barra y, además, la cabecera, el pie y el muelle
+   de siempre. app/menu-pc.js pone data-menu="top" desde 1300 px; por debajo (o sin JS) manda el diseño de la skin. */
+html[data-menu-pc]:not([data-menu="top"]) .menubar, html[data-menu-pc]:not([data-menu="top"]) .sitefoot { display: none; }
+html[data-menu-pc][data-menu="top"] .dock, html[data-menu-pc][data-menu="top"] footer.inflow { display: none; }
+@media (min-width: 1300px) {
+  html[data-menu-pc]:not([data-menu="top"]) .cols { grid-template-columns: 600px 340px; }   /* sin JS: no hay columna izquierda que colocar */
+}
 /* La barra superior se ajusta a la caja del contenido en vez de ir a todo el ancho (v327, 03/12/2026, pedido por Ángel).
    --box-w = ancho de .cols: 900 + 40 + 340; en modo hacker desde 2400, 980 + 40 + 720. En «sin distracciones» y en hacker por
    debajo de 2400 el contenido mide 980, pero la barra se queda en 1280: en 980 no caben el menú, el buscador y la cuenta. */
@@ -4451,6 +4458,11 @@ html[data-menu="top"] { --box-w: 1280px; }
 html[data-menu="top"] .menubar { max-width: var(--box-w); margin-left: auto; margin-right: auto; }
 @media (min-width: 1320px) {
   html[data-menu="top"] .menubar { padding-left: 0; padding-right: 0; }   /* a ras de la caja; por debajo, los 16 px de siempre */
+}
+@media (min-width: 1300px) {
+  /* con la barra en 1280 px, el 56 % del menú centrado se quedaba en 717 px y las últimas piezas se cortaban: el menú pasa a
+     ocupar lo que dejan el logo y las herramientas, centrado en ese hueco (v328) */
+  html[data-menu="top"] .menubar .menu-top { position: static; transform: none; max-width: none; height: 100%; flex: 1 1 auto; }
 }
 @media (min-width: 2400px) {
   html[data-menu="top"][data-hacker] { --box-w: 1740px; }
