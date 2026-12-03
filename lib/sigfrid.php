@@ -823,6 +823,9 @@ function sigfrid_ensayo(PDO $pdo, string $content, ?array $u): array {
     $pc = fn() => ['via' => 'pc', 'user' => sigfrid_mensaje_pc($pdo, trim(sigfrid_normaliza_mencion($content, $login)), $u)];
     $in = sigfrid_intencion($content, $login);
     if ($in === null) return $pc();
+    // Igual que sigfrid_contestar(): una pregunta abierta que las reglas encajan en una acción la redacta el modelo (migra-210). El ensayo
+    // no lo hacía y la batería daba por malas ocho preguntas que en el Chat sí van al PC (03/12/2026).
+    if (!in_array($in['accion'], ['ayuda', 'reglas'], true) && (string)cfg('sigfrid_pc_primero', '1') === '1' && sigfrid_abierta(sigfrid_normaliza($content, $login))) return $pc();
     if ($in['accion'] === 'reglas') {
         $r = sigfrid_reglas_responder($pdo, $content, $login);
         $alt = $r === null ? sigfrid_intencion($content, $login, false) : null;
