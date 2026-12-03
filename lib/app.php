@@ -17,7 +17,7 @@ define('DDD_MEDIA_DIR', DDD_ROOT . '/public/media');
 const DDD_BAJA_MOTIVOS = ['' => 'Prefiero no contestar', 'entiendo' => 'No entiendo la plataforma', 'gusta' => 'No me gusta la plataforma',
                           'usuarios' => 'He tenido una mala experiencia con otros usuarios', 'admin' => 'He tenido una mala experiencia con la administración', 'otra' => 'Otra (cuéntanos abajo)'];
 define('DDD_SESSION', 'ddd_s');
-define('DDD_CSS_VER', 331);   // subir al cambiar ddd.css
+define('DDD_CSS_VER', 332);   // subir al cambiar ddd.css
 
 /* ---- credenciales fuera del repo ---------------------------------- */
 $ini = @parse_ini_file('/etc/deltha/config.ini', true);
@@ -2014,9 +2014,9 @@ function page_header(string $title, string $tab = '', string $head = '', string 
     $u = user();
     $GLOBALS['DDD_MENU_LAY'] = menu_layout();   // null = camino de siempre
     $GLOBALS['DDD_MENU_TOP'] = $GLOBALS['DDD_MENU_LAY'] !== null && ($GLOBALS['DDD_MENU_LAY']['principal'] ?? '') === 'top';
-    $GLOBALS['DDD_MENU_PC'] = $GLOBALS['DDD_MENU_TOP'] && menu_top_solo_pc();   // skin clásica con menú superior: solo en el ordenador (03/12/2026)
+    $GLOBALS['DDD_MENU_PC'] = $GLOBALS['DDD_MENU_TOP'] && menu_top_solo_pc();   // el menú superior va solo en el ordenador, en todas las skins (03/12/2026)
     $theme = theme();   // null = sigue al sistema
-    echo "<!doctype html><html lang=\"" . lang() . "\"" . ($theme ? " data-theme=\"$theme\"" : "") . " data-skin=\"" . skin() . "\" data-fam=\"" . skin_fam() . "\"" . (!empty($GLOBALS['DDD_MENU_PC']) ? ' data-menu-pc="1"' : (!empty($GLOBALS['DDD_MENU_TOP']) ? ' data-menu="top"' : '')) . (hacker() ? ' data-hacker="1"' : '') . (foco() ? ' data-foco="1"' : '') . "><head><meta charset=\"utf-8\">";
+    echo "<!doctype html><html lang=\"" . lang() . "\"" . ($theme ? " data-theme=\"$theme\"" : "") . " data-skin=\"" . skin() . "\" data-fam=\"" . skin_fam() . "\"" . (!empty($GLOBALS['DDD_MENU_PC']) ? ' data-menu-pc="' . menu_top_pc_desde() . '"' : (!empty($GLOBALS['DDD_MENU_TOP']) ? ' data-menu="top"' : '')) . (hacker() ? ' data-hacker="1"' : '') . (foco() ? ' data-foco="1"' : '') . "><head><meta charset=\"utf-8\">";
     echo "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">";
     echo "<meta name=\"color-scheme\" content=\"" . ($theme ?: 'light dark') . "\">";
     echo "<link rel=\"icon\" href=\"" . icon_src(64) . "\"><link rel=\"apple-touch-icon\" href=\"" . icon_src(180) . "\">";

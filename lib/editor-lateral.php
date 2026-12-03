@@ -201,9 +201,8 @@ function editor_lateral_lugar_pastillas(string $lugar, string $de): void {
     foreach (['rail' => t('Columna izquierda'), 'top' => t('Barra superior')] as $v => $lbl) {
         echo '<label><input type="radio" name="lugar" value="' . $v . '"' . ($lugar === $v ? ' checked' : '') . '><span>' . h($lbl) . '</span></label>';
     }
-    echo "</div><small class=\"hint\">" . ($de === 'clasicas'
-        ? t('La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.')
-        : t('En pantallas anchas. En el móvil el menú va siempre arriba.')) . "</small>";
+    // la barra va solo en el ordenador en todas las skins (v332): la pista es la misma que en el interruptor «Menú superior»
+    echo "</div><small class=\"hint\">" . t('La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.') . "</small>";
 }
 
 /** «Volver al orden de Deltha» de lo que se pida: 'cajas', 'rail' o 'menus'. Vuelve a $volver con su aviso. */
