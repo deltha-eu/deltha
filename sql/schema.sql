@@ -1186,6 +1186,7 @@ INSERT INTO config (ckey, cvalue, descr) VALUES
 ('mod_hide_links_only', '1',    '1 = la IA solo oculta provisionalmente (mod_auto_hide) lo que lleva algun enlace; sin enlace se limita a señalar. 0 = oculta por confianza, lleve enlace o no'),
 ('mod_hide_types',      'comment', 'Tipos que la IA puede ocultar provisionalmente (mod_auto_hide), separados por coma: comment, chat, story. Vacio = todos'),
 ('mod_hide_cats',       'spam',    'Categorias que la IA puede ocultar provisionalmente, separadas por coma: insulto, odio, acoso, datos, ilegal, spam. Vacio = todas menos otro'),
+('mod_hide_registered', '0',    '1 = la IA puede ocultar provisionalmente (mod_auto_hide) tambien lo que escriben los usuarios registrados; 0 = solo lo de los anonimos: lo de quien tiene cuenta se señala y lo decide un moderador'),
 ('ia_enabled',       '1',  '1 = la libreria de IA encola trabajos (ia_jobs) para el worker del PC; 0 = no se encola nada (la moderacion sigue con mod_enabled)'),
 ('sigfrid_enabled',    '1',       '1 = Sigfrid responde en el Chat cuando se le menciona (@Sigfrid o «Sigfrid, …»); 0 = calla'),
 ('sigfrid_login',      'Sigfrid', 'Nombre de la cuenta con la que escribe Sigfrid (tiene que existir en users)'),

@@ -196,6 +196,14 @@ function mod_unhide(PDO $pdo, string $type, int $id, ?string $prev): void {
  * La politica (umbrales, ocultar o no, solo con enlace) se decide aqui, no en el PC: se cambia desde admin → Config.
  * Devuelve el estado final del elemento en la cola.
  */
+/** ¿Lo escribió alguien con cuenta? (comentario, mensaje del chat o envío con user_id). Si no se puede saber, se da por
+ *  registrado: ante la duda la IA señala y no oculta. */
+function mod_item_registrado(PDO $pdo, string $type, int $id): bool {
+    $sql = ['comment' => "SELECT user_id FROM comments WHERE comment_id = ?", 'chat' => "SELECT user_id FROM chat WHERE msg_id = ?", 'story' => "SELECT user_id FROM stories WHERE story_id = ?"][$type] ?? null;
+    if ($sql === null) return true;
+    try { $q = $pdo->prepare($sql); $q->execute([$id]); $r = $q->fetch(PDO::FETCH_NUM); return !$r || $r[0] !== null; } catch (Throwable $e) { return true; }
+}
+
 function mod_apply_verdict(PDO $pdo, array $item, array $v): string {
     $cat = in_array($v['categoria'] ?? '', MOD_CATS, true) ? $v['categoria'] : null;   // 'ninguna' o algo raro -> null
     $score = max(0.0, min(1.0, (float)($v['confianza'] ?? 0)));
@@ -211,7 +219,11 @@ function mod_apply_verdict(PDO $pdo, array $item, array $v): string {
         $ocultable = ($tipos === [] || in_array($item['item_type'], $tipos, true)) && ($cats === [] || in_array($cat, $cats, true));
         $conEnlace = cfg('mod_hide_links_only', '1') !== '1'
             || mod_has_link((string)(mod_item_text($pdo, $item['item_type'], (int)$item['ref_id'])['text'] ?? ''));   // solo se oculta lo que lleva enlace (27/10/2026)
-        if (cfg('mod_auto_hide') === '1' && $score >= $hideAt && $cat !== 'otro' && $ocultable && $conEnlace) {
+        // Lo de los usuarios registrados no se oculta nunca solo: se señala y lo decide una persona (migra-220, 03/12/2026, pedido por
+        // Ángel tras ocultarse un comentario con un enlace normal de YouTube: «solo es de los anónimos»). mod_hide_registered = 1 lo
+        // devuelve a como estaba.
+        $porAutor = cfg('mod_hide_registered', '0') === '1' || !mod_item_registrado($pdo, (string)$item['item_type'], (int)$item['ref_id']);
+        if (cfg('mod_auto_hide') === '1' && $score >= $hideAt && $cat !== 'otro' && $ocultable && $conEnlace && $porAutor) {
             $prev = mod_hide($pdo, $item['item_type'], (int)$item['ref_id']);
             if ($prev !== null) $status = 'hidden';
         }

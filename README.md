@@ -191,6 +191,9 @@ Todo se publica al momento. Con `config.mod_enabled = 1`, cada comentario, mensa
 ### Solo se oculta el spam con enlace en comentarios (migra-172)
 28/10/2026. Dos claves más acotan `mod_auto_hide`: `mod_hide_types` (por defecto `comment`) y `mod_hide_cats` (por defecto `spam`), listas separadas por coma. Con los valores por defecto la IA solo oculta provisionalmente comentarios clasificados como spam, con confianza ≥ `mod_hide_score` y con enlace (`mod_hide_links_only`); envíos, chat y el resto de categorías se señalan y se posmoderan. Vacío = sin restricción de tipo o categoría.
 
+### La IA no oculta lo de los usuarios registrados (migra-220)
+03/12/2026, pedido por Ángel: la IA ocultó el comentario de un usuario registrado por un enlace normal de YouTube (`&cbrd=1`, que tomó por afiliación) y «solo es de los anónimos». `mod_apply_verdict()` solo oculta provisionalmente lo que escribe quien no tiene cuenta (`mod_item_registrado()` mira el `user_id` del comentario, mensaje o envío); lo de los registrados se señala y lo decide una persona. `mod_hide_registered = 1` lo devuelve a como estaba. Con `premod_anon = 1` lo de los anónimos ya espera a un moderador antes de publicarse, así que en la práctica la IA deja de ocultar por su cuenta y solo señala.
+
 ### Registro de moderación con deshacer (migra-176)
 30/10/2026. `/moderacion` tiene una pestaña **Registro** (`?t=registro`) con lo mismo que apunta `mod_log_post()` (`mod_log`, migra-134) desde `/moderacion`, `/admin`, la ficha de usuario, el chat, los destacados y las ediciones de envíos, comentarios, mensajes y comunidades ajenos hechas por un moderador: **fecha y hora**, quién, la acción (`página:act`), los campos enviados y el resultado que se vio en pantalla, con filtros por persona y texto y paginación de 60 en 60. Es la misma información que `/admin → Registro`, pero con un botón **Deshacer** por fila (migra-176: columnas `mod_log.undo_ops`, `undone` y `undone_by`).
 
