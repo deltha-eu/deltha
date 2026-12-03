@@ -493,6 +493,8 @@ Pedido por Ángel: «combina todo esto en un solo widget e incluye la opción de
 
 ## Menú superior en todas las skins (03/12/2026)
 
+**El menú superior va solo en el ordenador, en todas las skins (v332, 03/12/2026).** Pedido por Ángel: «la versión mobile mantiene el menú superior». Hasta la v331 «John Smith's Special» llevaba la barra también en móvil y tableta, donde el contenido es una columna de 600 px y la barra no se ajustaba a esa caja. Ahora `menu_top_solo_pc()` vale para cualquier skin con el menú arriba: `<html data-menu-pc="N">` con N = `menu_top_pc_desde()` (1300 px en las skins clásicas, 1000 en las de reparto propio, que desde ahí tienen sus dos columnas), y `app/menu-pc.js` pone `data-menu="top"` desde ese ancho. Por debajo: cabecera, pestañas y muelle de siempre.
+
 Pedido por Ángel: «activa la opción de menú superior para todas las skins como elegible en Aspecto. Por defecto no aparece. Cuando se activa el menú superior (solo en PC) desaparecen de otros menús las repeticiones».
 
 - **Elegirlo:** Perfil → Aspecto → «Menú superior» (Activo / Apagado), a la vista entre «Modo hacker» y «Skin» y no dentro de un desplegable; se cambia al pulsar (`/cambiar-skin?ms=1|0` → `editor_lateral_top_clasicas()`). Hasta la v329 eran unas pastillas dentro de «Menú de la izquierda» y no se encontraban. Mismas condiciones de aura que el resto del editor (`editor_lateral_puede()`) y solo con `config.menu_nuevo = 1`. Se guarda en `users.menu_lugar` como `clasicas=top`, aparte del reparto de las skins con menús propios (`DDD_SKIN_MENUS`): lo elegido en un tipo de skin no salta al otro (en las skins con menús propios sigue la «Colocación del menú» de su editor, con `lugar_de` en el formulario).

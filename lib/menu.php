@@ -29,9 +29,16 @@ function menu_skin_clasica(): bool { return !isset(DDD_SKIN_MENUS[skin()]); }
 /** ¿Quien mira ha elegido el menú superior para las skins clásicas? (lo guarda «Aspecto» en users.menu_lugar) */
 function menu_top_clasicas_elegido(): bool { return (menu_lugar_pref()['clasicas'] ?? '') === 'top'; }
 
-/** ¿Se está pintando una skin clásica con el menú superior? Entonces la barra solo vale en el ordenador: la página lleva también
- *  el muelle y la cabecera de siempre, y app/menu-pc.js pone data-menu="top" en <html> cuando la ventana llega a 1300 px. */
-function menu_top_solo_pc(): bool { return menu_skin_clasica() && menu_layout() !== null; }
+/** ¿La página lleva el menú superior? Entonces la barra solo vale en el ordenador, en todas las skins (03/12/2026, pedido por
+ *  Ángel: «la versión mobile mantiene el menú superior»; hasta la v331 «John Smith's Special» la llevaba también en el móvil).
+ *  La página trae la barra y, además, la cabecera, las pestañas y el muelle de siempre, y app/menu-pc.js pone data-menu="top"
+ *  en <html> cuando la ventana llega a menu_top_pc_desde() px. Por debajo, el diseño de móvil y tableta de la skin. */
+function menu_top_solo_pc(): bool { $l = menu_layout(); return $l !== null && ($l['principal'] ?? '') === 'top'; }
+
+/** Ancho de ventana desde el que se enseña la barra: 1300 px en las skins clásicas (donde pintan la columna izquierda, a la que
+ *  la barra sustituye) y 1000 px en las de reparto propio, que desde ahí tienen sus dos columnas; por debajo el contenido es una
+ *  columna de 600 px y una barra con ocho piezas no se ajusta a esa caja. */
+function menu_top_pc_desde(): int { return menu_skin_clasica() ? 1300 : 1000; }
 
 /** Piezas de cada menú lógico, en el orden de Deltha (las que no estén en el catálogo se ignoran).
  *  `usuario` = el desplegable del icono de la cuenta (26/11/2026): esto es lo que sale marcado de fábrica; el resto
