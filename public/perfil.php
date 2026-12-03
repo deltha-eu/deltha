@@ -145,6 +145,7 @@ echo '</p><small class="hint">' . t('Los recuadros grises que explican cada pág
 // «Sin distracciones» y «modo hacker»: son del navegador, no de la cuenta; se cambian al pulsar. Van aquí, encima de las skins,
 // que es donde se buscan (con la skin JSS el menú está en la barra superior y no hay rail) (27/11/2026)
 editor_lateral_prefs();
+editor_lateral_top_interruptor();   // «Menú superior», elegible en las skins clásicas y apagado de fábrica (03/12/2026)
 // la skin, en un desplegable como el de los menús: se elige aquí y se guarda con el «Guardar» del final (27/11/2026)
 $cur = (string)($u['skin'] ?? ''); if (!isset(DDD_SKINS[$cur])) $cur = '';
 $descs = skin_descs();
