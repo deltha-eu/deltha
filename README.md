@@ -487,6 +487,10 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   `/perfil?tab=lectura#ghost`, y `comunidad.php` a `/perfil?tab=lectura#aterrizar`. `#baja` y `#ficha-fuentes` no cambian
   porque la pestaña por defecto es «Mi perfil».
 
+## «Aspecto» en un solo desplegable del menú de la izquierda (03/12/2026)
+
+Pedido por Ángel: «combina todo esto en un solo widget e incluye la opción de Menú superior». Las piezas «Aspecto» (tema), «Sin distracciones» y «Modo hacker» del rail eran tres desplegables; ahora hay uno, **«Aspecto»** (`rail_dd_pieza('aspecto')`, `details.rail-dd.ajustes`), con un grupo rotulado por ajuste: Tema, Sin distracciones, Modo hacker y Menú superior. Las claves `foco` y `hacker` salen del catálogo (`DDD_RAIL_ORDEN`, `rail_piezas()`); las que queden guardadas en `users.rail_order` se ignoran. El grupo «Modo hacker» sigue la regla del desplegable que sustituye (solo desde 2400 px, o si ya está activo) y «Menú superior» solo sale donde se puede elegir (skins sin reparto propio, aura del editor, `menu_nuevo`). Al activar el menú superior desde aquí la columna deja de pintarse en el ordenador: se apaga en Perfil → Aspecto. CSS v330.
+
 ## Menú superior en todas las skins (03/12/2026)
 
 Pedido por Ángel: «activa la opción de menú superior para todas las skins como elegible en Aspecto. Por defecto no aparece. Cuando se activa el menú superior (solo en PC) desaparecen de otros menús las repeticiones».

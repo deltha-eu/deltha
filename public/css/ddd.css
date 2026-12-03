@@ -4209,9 +4209,17 @@ form.buscar-u a { font-size: 13px; color: var(--muted); text-decoration: underli
    Implica «sin distracciones» (foco() devuelve true: central de 980 px con las fotos a la derecha) y, a partir de 2400 px, la columna
    derecha se desdobla en dos (720 px, multicolumna) con todos los modulos a la vista sin bajar: rail · central doble · dos laterales. ---- */
 .rail details.rail-dd.hacker { display: none; }
+/* «Aspecto» en un solo desplegable (v330, 03/12/2026): tema, sin distracciones, modo hacker y menú superior, cada grupo con su
+   rótulo. El de modo hacker sigue la regla del desplegable que sustituye: solo en pantallas de 2400 px o más, o si ya está activo. */
+.rail details.rail-dd.ajustes .list { gap: 8px; }
+.rail details.rail-dd.ajustes .g { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.rail details.rail-dd.ajustes .g > b { padding: 2px 8px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.rail details.rail-dd.ajustes .g.hacker { display: none; }
+html[data-hacker] .rail details.rail-dd.ajustes .g.hacker { display: flex; }
 html[data-hacker] .rail details.rail-dd.hacker { display: block; }   /* con el modo activo, el interruptor se ve siempre: si la ventana baja de 2600 px, que se pueda apagar (21/10/2026) */
 @media (min-width: 2400px) {   /* 2400 y no 2600: un 4K al 150 % (lo recomendado por Windows) mide 2560 logicos (21/10/2026) */
   .rail details.rail-dd.hacker { display: block; }
+  .rail details.rail-dd.ajustes .g.hacker { display: flex; }
   html[data-hacker] .cols { grid-template-columns: 260px 980px 720px; column-gap: 40px; }
   /* el multicolumna va en .mods, no en el aside: el aside sigue pegado arriba con su scroll (max-height 100vh) y .mods, sin tope de
      alto, reparte las cajas en dos columnas equilibradas; si el multicolumna llevaba el tope, creaba columnas hacia la derecha y se
