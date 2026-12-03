@@ -28,6 +28,7 @@ $cnt = [];
 try { foreach ($pdo->query("SELECT source_id, COUNT(*) AS n FROM source_items GROUP BY source_id") as $r) $cnt[(int)$r['source_id']] = (int)$r['n']; } catch (Throwable $e) {}
 
 page_header(t('Agregadores'), 'agregadores');
+echo portadas_sub('agregadores');   // en móvil cuelga de «Portada», con Medios, Substacks y Canales (03/12/2026)
 if (!$rows) echo "<p class=\"end\">" . t('Todavía no hay agregadores.') . "</p>";
 foreach ($rows as $m) {
     $id = (int)$m['source_id'];

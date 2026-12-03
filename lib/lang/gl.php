@@ -1292,4 +1292,5 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 // Menú superior elegible en todas las skins (03/12/2026)
 'La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.' => 'A barra superior só se ve en pantallas de ordenador e substitúe a columna esquerda. No móbil e na tableta todo segue igual.',
 'Menú superior' => 'Menú superior',
+'Nada en portada todavía.' => 'Aínda non hai nada na portada.',
 ];

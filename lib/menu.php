@@ -238,11 +238,14 @@ function menu_tabs(): array {
     static $t = null;
     if ($t !== null) return $t;
     $t = [
-        'medios'       => ['/?portada=medios', t('Medios'), 'news', ['tabs-top', 'rail-top']],
-        'substacks'    => ['/?portada=substacks', t('Substacks'), 'letter', ['tabs-top', 'rail-top']],
-        'canales'      => ['/?portada=canales', t('Canales'), 'play', ['tabs-top', 'rail-top']],
-        'agregadores'  => ['/agregadores', t('Agregadores'), 'agg', ['tabs-top', 'rail-top']],   // 02/12/2026: lista de agregadores con el esquema de /foros
+        // En móvil y tablet (tabs-top) las portadas y los agregadores ya no son pestañas (03/12/2026): hay una sola, «Portada»,
+        // con las tres portadas mezcladas, y Medios, Substacks, Canales y Agregadores van en la franja de debajo (portadas_sub()).
+        'medios'       => ['/?portada=medios', t('Medios'), 'news', ['rail-top']],
+        'substacks'    => ['/?portada=substacks', t('Substacks'), 'letter', ['rail-top']],
+        'canales'      => ['/?portada=canales', t('Canales'), 'play', ['rail-top']],
+        'agregadores'  => ['/agregadores', t('Agregadores'), 'agg', ['rail-top']],   // 02/12/2026: lista de agregadores con el esquema de /foros
         'radar'        => ['/radar', t('Radar'), 'radar', ['tabs-top', 'rail-top']],
+        'portada'      => ['/?portada=' . DDD_PORTADA_MEZCLA, t('Portada'), 'news', ['tabs-top']],   // solo en móvil: va en el centro, con Radar a su izquierda
         'foros'        => ['/foros', t('Foros'), 'art', ['tabs-top', 'rail-top']],   // antes «Originales» (migra-159): dentro, una pestaña por foro
         'chat'         => ['/chat', t('Chat'), 'chat', ['tabs-top', 'rail-top'], t('Chat / Ayuda')],
         'temas'        => ['/temas', t('Temas'), 'tag', ['rail-bottom']],            // solo en el rail (01/10): en modo sin distracciones no hay columna derecha, que era donde se veian temas y comunidades
