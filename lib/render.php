@@ -178,7 +178,7 @@ function comment_block(array $c, bool $has_next = false, ?array $parent = null, 
     $del = !empty($c['deleted']);
     $fold = !$del && ghost_folded($c['user_id'] ?? 0);   // comentario de alguien a quien he ghosteado: plegado (details), por si quiero leerlo
     $cls = 'post reply' . ($has_next ? ' has-next' : '') . (empty($c['root_id']) ? ' root' : ' child') . ($del ? ' deleted' : '') . ($fold ? ' ghosted' : '');
-    echo "<article class=\"$cls\" id=\"c{$c['comment_id']}\"" . ($nivel > 0 ? " style=\"--lv:$nivel\"" : '') . ">" . who_avatar($c, $revealed, (float)$c['aura'], $n) . "<div class=\"pc\">";
+    echo "<article class=\"$cls\" id=\"c{$c['comment_id']}\" data-cid=\"{$c['comment_id']}\"" . ($nivel > 0 ? " style=\"--lv:$nivel\"" : '') . ">" . who_avatar($c, $revealed, (float)$c['aura'], $n) . "<div class=\"pc\">";
     $nameHtml = shown($c, $revealed) ? "<a href=\"/u/" . rawurlencode($c['login']) . "\">" . h($n) . "</a>" : h($n);
     echo "<div class=\"l1\"><b>$nameHtml</b>" . mod_real($c, $revealed) . "<span class=\"meta\"> · " . h(hace($c['created'])) . (!empty($c['edited_at']) && !$del ? " · " . t('editado') : "") . "</span></div>";
     if ($parent && !empty($c['root_id']) && ($reto || (int)$c['parent_id'] !== (int)$c['root_id'])) {
@@ -188,12 +188,12 @@ function comment_block(array $c, bool $has_next = false, ?array $parent = null, 
     if ($fold) echo "<details class=\"gfold\"><summary>" . t('Comentario de alguien a quien has silenciado') . " · <a href=\"/perfil?tab=lectura#ghost\">" . t('deshacer') . "</a></summary>";
     if ($del) echo "<p class=\"delmsg\"><i>" . h(t(DDD_DELETED_TXT)) . "</i> · <a href=\"/normas\">" . t('normas') . "</a></p>";
     else {
-        echo md_comentario($c['content']);   // **negrita**, *cursiva*, > cita, [texto](url) y parrafos (21/10/2026); @nick → perfil, URLs → enlaces (07/10/2026)
+        echo md_comentario_citable($c, $can_reply);   // **negrita**, *cursiva*, > cita, [texto](url) y parrafos; boton «citar» por parrafo (02/12/2026)
         if (!empty($c['image'])) echo "<a class=\"cimg\" href=\"/media/" . h($c['image']) . "\" target=\"_blank\" rel=\"noopener\"><img src=\"/media/" . h($c['image']) . "\" alt=\"\" loading=\"lazy\"></a>";   // imagen adjunta (migra-166): miniatura dentro de la sangria, a tamaño completo en otra pestaña
     }
     if ($fold) echo "</details>";
     $acts = [];
-    if ($can_reply && !$del) $acts[] = "<a href=\"/hilo/{$c['story_id']}?" . (($hv = (string)($GLOBALS['DDD_HILO_V'] ?? '')) !== '' ? "v=$hv&amp;" : '') . "r={$c['comment_id']}#responder\">" . icon('reply') . "<span>" . t('Responder') . "</span></a>";
+    if ($can_reply && !$del) $acts[] = "<a class=\"replylink\" href=\"/hilo/{$c['story_id']}?" . (($hv = (string)($GLOBALS['DDD_HILO_V'] ?? '')) !== '' ? "v=$hv&amp;" : '') . "r={$c['comment_id']}#responder\" data-parent=\"{$c['comment_id']}\" data-parent-who=\"" . h($n) . "\">" . icon('reply') . "<span>" . t('Responder') . "</span></a>";   // app/citar.js la convierte en «Respondiendo a…» sin recargar
     if (!$del && !is_mod() && can_edit_own_comment($c)) $acts[] = "<a class=\"modlink\" href=\"/editar-comentario?id={$c['comment_id']}\" title=\"" . t('puedes corregirlo durante %d min', (int)cfg('comment_edit_minutes', 10)) . "\">" . t('editar') . "</a>";
     if (!$del) $acts[] = "<a class=\"share\" href=\"" . h(abs_url("/hilo/{$c['story_id']}#c{$c['comment_id']}")) . "\" data-share data-copied=\"" . h(t('enlace copiado')) . "\" title=\"" . h(t('copiar el enlace a este comentario')) . "\">" . icon('share') . "<span>" . t('compartir') . "</span></a>";   // enlace directo al comentario (02/11/2026): con JS copia o abre el menu nativo
     if (!$del && user()) $acts[] = "<a class=\"replink\" href=\"/reportar?id={$c['comment_id']}\" rel=\"nofollow\" title=\"" . t('avisar a los moderadores') . "\">" . t('reportar') . "</a>";
@@ -208,26 +208,47 @@ function comment_block(array $c, bool $has_next = false, ?array $parent = null, 
     echo "</div></article>";
 }
 
-/** Cuadro de comentario. $parent = comentario al que responde (null = raiz). */
-function composer(int $story_id, ?array $parent = null, bool $has_next = false): void {
+/** Cuadro de comentario. $parent = comentario al que responde (null = raiz). $prefill = texto ya puesto (cita de ?q=).
+ *  $cites = filas de los comentarios citados (para los chips y los campos ocultos cites[]). */
+function composer(int $story_id, ?array $parent = null, bool $has_next = false, string $prefill = '', array $cites = [], array $parts = []): void {
     $u = user();
     $cls = 'composer' . ($parent ? ' inreply' : '') . ($has_next ? ' has-next' : '');
     $conImg = function_exists('comment_image_can') && comment_image_can();   // imagen adjunta (migra-166): con cuenta y aura
-    echo "<form class=\"$cls\" id=\"responder\" method=\"post\" action=\"/comentar\"" . ($conImg ? ' enctype="multipart/form-data"' : '') . "><input type=\"hidden\" name=\"id\" value=\"$story_id\">";
     $vt = (string)($GLOBALS['DDD_HILO_V'] ?? '');   // vista por tiempo o por votos ('tiempo' | 'votos' | ''): se conserva al publicar y al cancelar
+    $pn = $parent ? display_name($parent, ghost_over_comment((string)$parent['created'])) : '';
+    echo "<form class=\"$cls\" id=\"responder\" method=\"post\" action=\"/comentar\"" . ($conImg ? ' enctype="multipart/form-data"' : '') . "><input type=\"hidden\" name=\"id\" value=\"$story_id\">";
     if ($vt !== '') echo "<input type=\"hidden\" name=\"v\" value=\"$vt\">";
-    if ($parent) echo "<input type=\"hidden\" name=\"parent\" value=\"{$parent['comment_id']}\">";
+    echo "<input type=\"hidden\" name=\"parent\" id=\"composer-parent-id\" value=\"" . ($parent ? (int)$parent['comment_id'] : '') . "\">";
     echo avatar($u ? (float)$u['aura'] : (float)cfg('aura_anon', 5), $u ? $u['login'] : '');
     echo "<div class=\"cbox\">";
-    if ($parent) {
-        $pn = display_name($parent, ghost_over_comment($parent['created']));
-        echo "<div class=\"meta\">" . t('Respondiendo a') . " <b>" . h($pn) . "</b> · <a href=\"/hilo/$story_id" . ($vt !== '' ? "?v=$vt" : '') . "\">" . t('cancelar') . "</a></div>";
+    echo "<div class=\"meta replying\" id=\"composer-parent\"" . ($parent ? '' : ' hidden') . ">" . t('Respondiendo a') . " <b id=\"composer-parent-name\">" . h($pn) . "</b> · <a href=\"/hilo/$story_id" . ($vt !== '' ? "?v=$vt" : '') . "#responder\" id=\"composer-parent-x\">" . t('cancelar') . "</a></div>";
+    // citas acumuladas (multicita): chips + un campo oculto por comentario citado
+    echo "<div class=\"citebar\" id=\"composer-cites\"" . ($cites ? '' : ' hidden') . " data-one=\"" . h(t('%d cita')) . "\" data-many=\"" . h(t('%d citas')) . "\" data-quitar=\"" . h(t('quitar esta cita')) . "\"><span class=\"citecount\" id=\"composer-citecount\" aria-live=\"polite\">";
+    echo $cites ? h(t(count($cites) === 1 ? '%d cita' : '%d citas', count($cites))) : '';
+    echo "</span><span class=\"citechips\" id=\"composer-citechips\">";
+    foreach ($cites as $cc) {
+        $cn = display_name($cc, ghost_over_comment((string)$cc['created']));
+        echo "<span class=\"citechip\" data-cite-chip=\"" . (int)$cc['comment_id'] . "\">" . h($cn) . "<button type=\"button\" class=\"x\" data-cite-off=\"" . (int)$cc['comment_id'] . "\" title=\"" . h(t('quitar esta cita')) . "\" aria-label=\"" . h(t('quitar esta cita')) . "\">×</button></span>";
+        echo "<input type=\"hidden\" name=\"cites[]\" value=\"" . (int)$cc['comment_id'] . "\" data-cite-input=\"" . (int)$cc['comment_id']
+            . "\" data-cite-p=\"" . (int)($cc['p'] ?? 0) . "\" data-cite-who=\"" . h($cn) . "\" data-cite-head=\"" . h(cita_cabecera($cc)) . "\" data-cite-block=\"" . h((string)($cc['block'] ?? '')) . "\">";
     }
+    echo "</span></div>";
     $ph = $u ? t('Escribe como %s', (string)$u['login']) : t('Escribe como anónimo');   // sin velo en comentarios (20/10/2026): se firma con el nombre desde el principio
-    echo "<textarea name=\"content\" maxlength=\"4000\" placeholder=\"" . h($ph) . "\" required" . ($parent ? " autofocus" : "") . "></textarea>";
+    echo "<textarea name=\"content\" maxlength=\"4000\" placeholder=\"" . h($ph) . "\" required" . (($parent || $prefill !== '') ? " autofocus" : "") . ">" . h($prefill) . "</textarea>";
     echo md_ayuda();
+    // selector de @ (multicita): participantes del hilo, con búsqueda; los anónimos salen marcados «sin aviso»
+    if ($parts) {
+        echo "<div class=\"atpick\" id=\"composer-atpick\" hidden><input type=\"search\" id=\"composer-atsearch\" placeholder=\"" . h(t('Buscar')) . "\" aria-label=\"" . h(t('Buscar')) . "\" autocomplete=\"off\"><div class=\"atlist\" id=\"composer-atlist\">";
+        foreach ($parts as $p) {
+            $isAnon = !empty($p['anon']);
+            $sub = $isAnon ? t('sin aviso') : (!empty($p['op']) ? t('autor del envío') : t((int)$p['n'] === 1 ? '%d comentario' : '%d comentarios', (int)$p['n']));
+            echo "<button type=\"button\" class=\"atitem" . ($isAnon ? ' anon' : '') . "\" data-at=\"" . h((string)$p['login']) . "\"" . ($isAnon ? ' disabled' : '') . "><b>@" . h((string)$p['login']) . "</b><small>" . h($sub) . "</small></button>";
+        }
+        echo "</div><button type=\"button\" class=\"atclose\" id=\"composer-atclose\">" . t('cancelar') . "</button></div>";
+    }
     if (!empty($_SESSION['flash_err'])) { echo "<p class=\"error\">" . h((string)$_SESSION['flash_err']) . "</p>"; unset($_SESSION['flash_err']); }
     echo "<div class=\"crow\">";
+    if ($parts) echo "<button type=\"button\" class=\"atbtn\" id=\"composer-at\" aria-expanded=\"false\" aria-controls=\"composer-atpick\" title=\"" . h(t('Mencionar a alguien')) . "\" aria-label=\"" . h(t('Mencionar a alguien')) . "\">@</button>";
     if ($conImg) echo "<label class=\"cimgpick\" title=\"" . h(t('Adjuntar una imagen (JPG, PNG, WebP); se guarda reducida. También puedes pegarla con Ctrl+V o arrastrarla al cuadro.')) . "\" data-quitar=\"" . h(t('quitar la imagen')) . "\">" . icon('image') . "<span>" . t('Imagen') . "</span><input type=\"file\" name=\"photo\" accept=\"image/*\"></label>";
     echo "<button>" . ($parent ? t('Responder') : t('Comentar')) . "</button></div></div></form>";
 }
@@ -413,9 +434,61 @@ function md_bloques(string $content, callable $inline): string {
     }
     return $out;
 }
+/** Una linea de comentario ya formateada (mismas marcas que md_comentario()). */
+function md_comentario_inline(string $t): string {
+    return saltos(enlaces(function_exists('nicks_format') ? nicks_format(md_inline(h($t))) : md_inline(h($t))));
+}
 /** Texto de un comentario (hilo, foro, comunidad o mensaje privado): parrafos y citas, con **negrita**, *cursiva*, [texto](url), @nick y URLs. */
 function md_comentario(string $content): string {
-    return md_bloques($content, fn(string $t): string => saltos(enlaces(function_exists('nicks_format') ? nicks_format(md_inline(h($t))) : md_inline(h($t)))));
+    return md_bloques($content, fn(string $t): string => md_comentario_inline($t));
+}
+/** Bloques del texto de un comentario, en el mismo orden en que se pintan (1..n). 'raw' sin los > de una cita del propio autor. */
+function comentario_bloques(string $content): array {
+    $out = [];
+    foreach (preg_split('/\R{2,}/', trim($content)) as $para) {
+        $para = trim($para);
+        if ($para === '') continue;
+        $quote = (bool)preg_match('/^>\s?/u', $para);
+        $out[] = ['raw' => $quote ? trim(preg_replace('/^>\s?/mu', '', $para)) : $para, 'quote' => $quote];
+    }
+    return $out;
+}
+/** Cabecera de una cita (multicita, 02/12/2026): «@Ana escribió:» o «Ana-Lugo escribió:» (anonimo o velado, sin @). */
+function cita_cabecera(array $c): string {
+    $rev = ghost_over_comment((string)($c['created'] ?? ''));
+    $who = display_name($c, $rev);
+    return t('%s escribió:', (shown($c, $rev) && !empty($c['login'])) ? '@' . $c['login'] : $who);
+}
+/** Bloque de cita listo para el cuadro de texto (lineas con >), a partir del parrafo $p (1..n) del comentario $c. */
+function cita_bloque(array $c, int $p): string {
+    $bs = comentario_bloques((string)($c['content'] ?? ''));
+    if (!isset($bs[$p - 1]) || $bs[$p - 1]['quote']) return '';   // una cita no se vuelve a citar (03/12/2026)
+    $raw = $bs[$p - 1]['raw'];
+    if (mb_strlen($raw) > 1000) $raw = mb_substr($raw, 0, 1000) . '…';
+    $lineas = [];
+    foreach (preg_split('/\R/', $raw) as $l) $lineas[] = '> ' . rtrim($l);
+    return '> ' . cita_cabecera($c) . "\n" . implode("\n", $lineas) . "\n\n";
+}
+/** Comentario con un boton «citar» por parrafo (multicita): el enlace ?q=ID&p=N funciona sin JS; app/citar.js lo intercepta
+ *  para acumular varias citas sin recargar. */
+function md_comentario_citable(array $c, bool $citable = true): string {
+    $out = ''; $i = 0;
+    $rev = ghost_over_comment((string)$c['created']);
+    $who = display_name($c, $rev);
+    $head = cita_cabecera($c);
+    $vt = (string)($GLOBALS['DDD_HILO_V'] ?? '');   // sin JS, la cita conserva la vista por tiempo/votos
+    foreach (comentario_bloques((string)$c['content']) as $b) {
+        $i++;
+        $btn = '';
+        if ($citable && !$b['quote']) {   // un párrafo que ya es una cita no se vuelve a citar (03/12/2026)
+            $href = '/hilo/' . (int)$c['story_id'] . '?' . ($vt !== '' ? 'v=' . rawurlencode($vt) . '&' : '') . 'q=' . (int)$c['comment_id'] . '&p=' . $i . '#responder';
+            $btn = '<a class="citebtn" href="' . h($href) . '" data-cite="' . (int)$c['comment_id'] . '" data-p="' . $i
+                . '" data-who="' . h($who) . '" data-head="' . h($head) . '" data-txt="' . h(mb_strimwidth($b['raw'], 0, 1000, '…')) . '"'
+                . ' title="' . h(t('Citar este párrafo')) . '" aria-label="' . h(t('Citar este párrafo')) . '">' . icon('cite') . '</a>';
+        }
+        $out .= ($b['quote'] ? '<blockquote class="cita">' : '<p>') . md_comentario_inline($b['raw']) . $btn . ($b['quote'] ? '</blockquote>' : '</p>');
+    }
+    return $out;
 }
 function md_articulo(string $content): string {   // parrafos separados por linea en blanco; cada uno .lead.para (o cita)
     $out = '';

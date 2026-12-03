@@ -1,7 +1,8 @@
 <?php
 /** lib/chat.php — el Chat: un solo flujo de mensajes cortos (tipo Nótame), sin anidar.
- *  Se responde citando #ID: cada #N del texto se convierte en enlace al mensaje N, y el mensaje N
- *  enseña «respuestas: #a #b». @nick enlaza al perfil si el usuario existe. Sin avatares: solo el nombre.
+ *  Se responde con «responder»: el destino va en reply_to y la respuesta enseña el chip «≫ autor: extracto»;
+ *  el mensaje citado no lista sus respuestas (03/12/2026). Un #N escrito a mano sigue enlazando al mensaje.
+ *  @nick enlaza al perfil si el usuario existe. Sin avatares: solo el nombre.
  *  Registrados con su nick; anonimos (si chat_anon = 1) con alias estable por IP (Apellido-Lugar).
  *  Borrado propio durante chat_delete_minutes (status gone); borrado de moderacion como en los comentarios
  *  (texto sustituido, original en content_orig). Tablas chat y chat_reports (sql/migra-027-chat.sql). */

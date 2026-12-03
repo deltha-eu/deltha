@@ -35,6 +35,24 @@ $cs->execute([(int)(user()['user_id'] ?? 0), $id]);
 $can_vote = $open && (bool)user();   // sol / lagrima: registrados, hilo abierto (el comentario propio se excluye en comment_block)
 $all = []; $byId = [];
 foreach ($cs as $c) { $all[] = $c; $byId[$c['comment_id']] = $c; }
+// participantes para el selector de @ (multicita): autor del envío y quienes comentan. Los velados por ghost no salen
+// (no se les puede avisar) y los anónimos van marcados «sin aviso» (su alias no es un login).
+$parts = []; $anons = []; $meId = (int)(user()['user_id'] ?? 0);
+$addPart = function (int $uid, string $login, bool $op, bool $revealed) use (&$parts, $meId): void {
+    if ($uid <= 0 || $login === '' || $uid === $meId || !$revealed || ghost_veiled($uid)) return;   // el nick antes de ghost_minutes no se enseña ni en la lista
+    if (!isset($parts[$uid])) $parts[$uid] = ['login' => $login, 'n' => 0, 'op' => false, 'anon' => false];
+    if ($op) $parts[$uid]['op'] = true;
+    $parts[$uid]['n']++;
+};
+if (!empty($s['user_id']) && !empty($s['login'])) $addPart((int)$s['user_id'], (string)$s['login'], true, $rev);
+foreach ($all as $c) {
+    if (!empty($c['user_id']) && !empty($c['login'])) $addPart((int)$c['user_id'], (string)$c['login'], false, ghost_over_comment((string)$c['created']));
+    elseif (empty($c['user_id']) && !empty($c['alias'])) $anons[(string)$c['alias']] = true;
+}
+$parts = array_values($parts);
+usort($parts, fn($a, $b) => ($b['op'] <=> $a['op']) ?: ($b['n'] <=> $a['n']) ?: strcasecmp($a['login'], $b['login']));
+$parts = array_slice($parts, 0, 40);
+foreach (array_slice(array_keys($anons), 0, 10) as $al) $parts[] = ['login' => $al, 'n' => 0, 'op' => false, 'anon' => true];
 avisos_preload_nicks($pdo, array_merge($s['content_type'] === 'article' ? [(string)$s['content']] : [], array_column($all, 'content')));   // @nick → enlace al perfil en comment_block() y en el texto del hilo (25/10/2026)
 // Dos vistas de los comentarios (subpestañas «Por hilos» / «Por tiempo» bajo la barra del envio):
 //  · por hilos (la de siempre, ahora en arbol): cada conversacion = comentario raiz + sus respuestas, cada respuesta justo debajo
@@ -78,6 +96,13 @@ if ($porTiempo) {
 }
 $replyTo = (int)($_GET['r'] ?? 0);
 $replyTo = ($replyTo && isset($byId[$replyTo]) && $can_comment) ? $byId[$replyTo] : null;
+// multicita (02/12/2026): ?q=ID&p=N llega del boton «citar» de un parrafo (sin JS) y abre la caja con la cita puesta.
+$citePar = max(1, (int)($_GET['p'] ?? 1));
+$citeTo = (int)($_GET['q'] ?? 0);
+$citeRow = ($citeTo && isset($byId[$citeTo]) && $can_comment && empty($byId[$citeTo]['deleted'])) ? $byId[$citeTo] : null;
+$prefill = $citeRow ? cita_bloque($citeRow, $citePar) : '';
+$citesIni = ($citeRow && $prefill !== '') ? [array_merge($citeRow, ['block' => $prefill, 'p' => $citePar])] : [];
+if ($citeRow && $prefill !== '' && !$replyTo) $replyTo = $citeRow;   // ?q=ID: la caja se abre bajo el comentario citado y ese es el destino (03/12/2026)
 
 robots_index(story_indexable($s));   // solo articulos abiertos a buscadores por su autor; lo demas, noindex
 // Open Graph del hilo: titular, entradilla y la foto del envio (o el icono del sitio si no hay)
@@ -208,19 +233,18 @@ if ($enReg) {   // el registro del envio en lugar de los comentarios (migra-205)
 }
 foreach ($threads as $list) {
     echo "<div class=\"thread\">";
-    $n = count($list);
-    foreach ($list as $i => $c) {
+    foreach ($list as $c) {
         $isTarget = $replyTo && (int)$replyTo['comment_id'] === (int)$c['comment_id'];
         $padre = $c['parent_id'] ? ($byId[$c['parent_id']] ?? null) : null;
         // en arbol no hay raya de union ni «en respuesta a» (la sangria ya lo dice); por tiempo, el rotulo sale siempre que responde a otro
         if ($porTiempo) comment_block($c, $isTarget, $padre, $can_comment, $can_vote, 0, true);
-        else            comment_block($c, false, null, $can_comment, $can_vote, $nivel[(int)$c['comment_id']] ?? 0);
-        if ($isTarget) composer($id, $c, false);
+        else            comment_block($c, false, null, $can_comment, $can_vote, $nivel[(int)$c['comment_id']] ?? 0, false);
+        if ($isTarget) composer($id, $c, false, $prefill, $citesIni, $parts);   // «responder»: el cuadro se abre bajo ese comentario (como siempre)
     }
     echo "</div>";
 }
-// la caja de comentar va al final, debajo de los comentarios (al responder a uno, sale bajo ese comentario)
-if ($can_comment && !$replyTo) composer($id);
+// sin «responder», la caja va al final; sigue siendo una sola para poder acumular citas (multicita)
+if ($can_comment && !$replyTo) composer($id, null, false, $prefill, $citesIni, $parts);
 elseif (!$open) echo "<p class=\"end\">" . t('Hilo cerrado.') . "</p>";
 elseif ($cerrados) echo "<p class=\"end\">" . t('Comentarios cerrados.') . "</p>";
 elseif (!$can_comment) echo "<p class=\"end\">" . t('<a href="/login">Entra</a> para comentar.') . "</p>";

@@ -45,6 +45,11 @@ function avisos_users_by_nick(PDO $pdo, array $nicks): array {
     return $out;
 }
 function aviso_snippet(string $text): string { return mb_strimwidth(trim(preg_replace('/\s+/u', ' ', $text)), 0, 80, '…'); }
+/** Solo lo que escribe el autor: fuera las lineas de cita (empiezan por >). Asi un @nick dentro de una cita no avisa
+ *  y el trozo del aviso no empieza por el texto citado (multicita, 02/12/2026). */
+function avisos_propio(string $text): string {
+    return trim(preg_replace('/^>.*(?:\R|$)/mu', '', $text));
+}
 
 /** Inserta un aviso. Nunca lanza: si algo falla, la accion original (comentar, escribir) no se resiente. */
 function aviso_insert(PDO $pdo, int $to, ?int $from, string $fromName, string $kind, int $ref, ?int $story, string $text): void {
@@ -56,21 +61,22 @@ function aviso_insert(PDO $pdo, int $to, ?int $from, string $fromName, string $k
     } catch (Throwable $e) { error_log('aviso: ' . $e->getMessage()); }
 }
 
-/** Comentario nuevo: avisa a los @mencionados, si responde a un comentario de un registrado a su autor (una vez, aunque tambien lo mencione)
- *  y a quienes siguen el hilo (migra-192), salvo los que ya se llevaron la mencion o la respuesta por este mismo comentario.
+/** Comentario nuevo: avisa a los @mencionados, si responde a un comentario de un registrado a su autor (una vez, aunque
+ *  tambien lo mencione) y a quienes siguen el hilo (migra-192), salvo los que ya se llevaron la mencion o la respuesta.
  *  $c = fila del comentario (comment_id, story_id, user_id, alias, content, parent_id); $parent = fila del comentario padre o null;
  *  $skip = nicks (minusculas) ya avisados en una version anterior del texto (edicion); $followers = false al editar (no es un comentario nuevo). */
 function avisos_comment(PDO $pdo, array $c, ?array $parent = null, array $skip = [], bool $followers = true): void {
     if (!avisos_on()) return;
     $from = !empty($c['user_id']) ? (int)$c['user_id'] : null;
     $name = (string)$c['alias'];   // el alias del hilo: el nick solo se enseña cuando el hilo tambien lo revela
+    $propio = avisos_propio((string)$c['content']);   // lo citado no avisa: solo el texto propio
     $done = [];
-    foreach (avisos_users_by_nick($pdo, array_diff(avisos_nicks((string)$c['content']), $skip)) as $u) {
-        aviso_insert($pdo, $u['user_id'], $from, $name, 'mention_comment', (int)$c['comment_id'], (int)$c['story_id'], (string)$c['content']);
+    foreach (avisos_users_by_nick($pdo, array_diff(avisos_nicks($propio), $skip)) as $u) {
+        aviso_insert($pdo, $u['user_id'], $from, $name, 'mention_comment', (int)$c['comment_id'], (int)$c['story_id'], $propio);
         $done[$u['user_id']] = true;
     }
     if ($parent && !empty($parent['user_id']) && !isset($done[(int)$parent['user_id']])) {
-        aviso_insert($pdo, (int)$parent['user_id'], $from, $name, 'reply_comment', (int)$c['comment_id'], (int)$c['story_id'], (string)$c['content']);
+        aviso_insert($pdo, (int)$parent['user_id'], $from, $name, 'reply_comment', (int)$c['comment_id'], (int)$c['story_id'], $propio);
         $done[(int)$parent['user_id']] = true;
     }
     // comentario directo a un envío (no es respuesta a otro comentario): aviso a su autor (migra-228, 07/12/2026, pedido por Ángel).
@@ -81,11 +87,11 @@ function avisos_comment(PDO $pdo, array $c, ?array $parent = null, array $skip =
             $autor = (int)$q->fetchColumn();
         } catch (Throwable $e) { $autor = 0; }
         if ($autor > 0 && !isset($done[$autor])) {
-            aviso_insert($pdo, $autor, $from, $name, 'reply_story', (int)$c['comment_id'], (int)$c['story_id'], (string)$c['content']);
+            aviso_insert($pdo, $autor, $from, $name, 'reply_story', (int)$c['comment_id'], (int)$c['story_id'], $propio);
             $done[$autor] = true;
         }
     }
-    if ($followers) avisos_thread($pdo, (int)$c['story_id'], $from, $name, (int)$c['comment_id'], (string)$c['content'], $done);
+    if ($followers) avisos_thread($pdo, (int)$c['story_id'], $from, $name, (int)$c['comment_id'], $propio, $done);
 }
 /** Hilo seguido (migra-192): un aviso por cada persona que lo sigue, sin repetir a quien ya se avisó por mención o respuesta.
  *  Se llama solo al publicar un comentario nuevo (no al editarlo). */
@@ -107,15 +113,16 @@ function avisos_story(PDO $pdo, int $sid, ?int $uid, string $who, string $conten
 /** Mensaje nuevo del Chat: @mencionados y, si cita #N de un registrado, su autor. $who = nick o alias anonimo de quien escribe. */
 function avisos_chat(PDO $pdo, int $mid, ?int $uid, string $who, string $content, ?int $replyTo): void {
     if (!avisos_on()) return;
+    $propio = avisos_propio($content);   // lo citado no avisa
     $done = [];
-    foreach (avisos_users_by_nick($pdo, avisos_nicks($content)) as $u) {
-        aviso_insert($pdo, $u['user_id'], $uid, $who, 'mention_chat', $mid, null, $content);
+    foreach (avisos_users_by_nick($pdo, avisos_nicks($propio)) as $u) {
+        aviso_insert($pdo, $u['user_id'], $uid, $who, 'mention_chat', $mid, null, $propio);
         $done[$u['user_id']] = true;
     }
     if ($replyTo) {
         $q = $pdo->prepare("SELECT user_id FROM chat WHERE msg_id = ?"); $q->execute([$replyTo]);
         $to = (int)$q->fetchColumn();
-        if ($to && !isset($done[$to])) aviso_insert($pdo, $to, $uid, $who, 'reply_chat', $mid, null, $content);
+        if ($to && !isset($done[$to])) aviso_insert($pdo, $to, $uid, $who, 'reply_chat', $mid, null, $propio);
     }
 }
 /** Privado nuevo: un aviso por persona mientras no se lea (se actualiza con el ultimo mensaje); leido, el siguiente crea otro. */
