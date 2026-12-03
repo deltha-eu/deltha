@@ -1341,4 +1341,5 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
 'Se cuenta lo de los últimos %d días.' => 'Seuls les %d derniers jours sont comptés.',
 // Menú superior elegible en todas las skins (03/12/2026)
 'La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.' => 'La barre supérieure ne s\'affiche que sur les écrans d\'ordinateur et remplace la colonne de gauche. Sur mobile et tablette, rien ne change.',
+'Menú superior' => 'Menu supérieur',
 ];

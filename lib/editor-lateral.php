@@ -166,6 +166,34 @@ function editor_lateral_guardar_lugar(): void {
     try { $pdo->prepare("UPDATE users SET menu_lugar = ? WHERE user_id = ?")->execute([$x ? implode(',', $x) : null, (int)$u['user_id']]); } catch (Throwable $e) {}
 }
 
+/** Enciende o apaga el menú superior de las skins clásicas (`clasicas=top` en users.menu_lugar) sin tocar el reparto de las
+ *  skins con menús propios. Lo llama /cambiar-skin?ms=1|0 desde el interruptor «Menú superior» de «Aspecto». */
+function editor_lateral_top_clasicas(bool $on): void {
+    global $pdo; $u = user();
+    if (!$u || !editor_lateral_puede($u) || (string)cfg('menu_nuevo', '1') !== '1') return;
+    $pref = menu_lugar_pref();
+    unset($pref['clasicas']);
+    $x = [];
+    foreach ($pref as $m => $z) $x[] = $m . '=' . $z;
+    if ($on) $x[] = 'clasicas=top';
+    try { $pdo->prepare("UPDATE users SET menu_lugar = ? WHERE user_id = ?")->execute([$x ? implode(',', $x) : null, (int)$u['user_id']]); } catch (Throwable $e) {}
+}
+
+/** El interruptor «Menú superior» de la pestaña «Aspecto», a la vista y no dentro de un desplegable (03/12/2026: dentro de
+ *  «Menú de la izquierda» no se encontraba). Solo en las skins sin reparto propio; se cambia al pulsar, como el tema o el
+ *  modo hacker, y vale para todas esas skins. */
+function editor_lateral_top_interruptor(): void {
+    if (!editor_lateral_puede() || (string)cfg('menu_nuevo', '1') !== '1' || !menu_skin_clasica()) return;
+    $on = menu_top_clasicas_elegido();
+    echo '<label id="menu-superior">' . t('Menú superior') . '</label>'
+       . '<small class="hint">' . t('La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.') . '</small>'
+       . '<p class="prefseg">';
+    foreach ([['1', t('Activo')], ['0', t('Apagado')]] as [$v, $lbl]) {
+        echo ($v === '1') === $on ? '<b>' . h($lbl) . '</b>' : '<a href="/cambiar-skin?ms=' . $v . '">' . h($lbl) . '</a>';
+    }
+    echo '</p>';
+}
+
 /** Las pastillas «Columna izquierda / Barra superior» de la pestaña «Aspecto». $de = 'clasicas' en las skins sin reparto
  *  propio (apagado de fábrica, solo en el ordenador) o 'propia' en las que lo declaran en DDD_SKIN_MENUS. */
 function editor_lateral_lugar_pastillas(string $lugar, string $de): void {
@@ -318,8 +346,8 @@ function editor_lateral_html(string $volver, string $parte = 'cajas'): void {
         echo '<div class="colform colsolo" id="menu">';
         // dónde se dibuja el menú: lo primero de la sección, con las mismas pastillas que el tema (27/11/2026)
         $lugar = (string)($lay['principal'] ?? 'rail');
-        if (menu_skin_clasica()) editor_lateral_lugar_pastillas('top', 'clasicas');   // aquí solo se llega con la barra elegida
-        elseif (in_array('top', $ubic, true) && in_array('rail', $ubic, true)) editor_lateral_lugar_pastillas($lugar, 'propia');
+        // en las skins clásicas la barra se enciende y se apaga con el interruptor «Menú superior», arriba en la pestaña
+        if (!menu_skin_clasica() && in_array('top', $ubic, true) && in_array('rail', $ubic, true)) editor_lateral_lugar_pastillas($lugar, 'propia');
         echo '<small class="hint">' . t('Elige qué piezas hay en cada menú y en qué orden, y dónde se dibuja el menú. Las que desmarques no salen. En el móvil manda el diseño de la plantilla.') . '</small>';
         if ($okMenu) echo "<p class=\"notice\">" . h($okMenu) . "</p>";
         /* Los campos van en el formulario de la pestaña y se guardan con su «Guardar» (02/12/2026): arrastrar, las flechas y
@@ -377,8 +405,6 @@ function editor_lateral_html(string $volver, string $parte = 'cajas'): void {
     echo '<small class="hint">' . t('El menú de la izquierda (solo en pantallas anchas) se ordena igual: arrastra o usa las flechas, y desmarca lo que no quieras ver. En el móvil no cambia nada.') . '</small>';
     if ($okMenu) echo "<p class=\"notice\">" . h($okMenu) . "</p>";
     echo '<div class="colform colsolo" id="menu">';
-    // el menú superior, elegible en todas las skins y apagado de fábrica (03/12/2026)
-    if ((string)cfg('menu_nuevo', '1') === '1' && menu_skin_clasica()) editor_lateral_lugar_pastillas('rail', 'clasicas');
     echo "<ol class=\"colsel\" id=\"railsel\">";
     $n = count($rord); $i = 0;
     foreach ($rord as $k => $ver) {
