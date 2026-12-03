@@ -516,6 +516,9 @@ nav.sub a.on { color: var(--fg); font-weight: 700; }
 /* Franja de las portadas (v333): Medios, Substacks, Canales y Agregadores bajo los menús, en móvil y tablet, donde arriba solo queda
    «Portada». Con columna izquierda (>= 1300) esas pestañas están en ella y la franja sobra, salvo en la portada mezclada (.mez). */
 @media (min-width: 1300px) { nav.sub.portadas:not(.mez) { display: none; } }
+/* Lo que en escritorio va en la columna izquierda y sin ella no tiene sitio (v334): moderación, admin y salir en la ficha de /perfil. */
+@media (min-width: 1300px) { .solo-sin-rail { display: none; } }
+html[data-menu="top"] .solo-sin-rail { display: none; }   /* con la barra superior a la vista ya están en el menú de la cuenta */
 nav.sub a.ayuda { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; color: var(--accent); }   /* «Como empezar» en el Chat (migra-122): a la derecha */
 nav.sub a.ayuda .i { width: 15px; height: 15px; }
 @media (max-width: 420px) { nav.sub a.ayuda span { display: none; } nav.sub a.ayuda .i { width: 18px; height: 18px; } }   /* en movil, solo el icono */
