@@ -244,6 +244,7 @@ function menu_tabs(): array {
         'substacks'    => ['/?portada=substacks', t('Substacks'), 'letter', ['rail-top']],
         'canales'      => ['/?portada=canales', t('Canales'), 'play', ['rail-top']],
         'agregadores'  => ['/agregadores', t('Agregadores'), 'agg', ['rail-top']],   // 02/12/2026: lista de agregadores con el esquema de /foros
+        'favoritos'    => ['/favoritos', t('Favoritos'), 'fav', ['tabs-top']],   // solo en móvil (03/12/2026): la quinta pestaña, para que «Portada» quede en el centro con dos a cada lado; sin sesión lleva a /login
         'radar'        => ['/radar', t('Radar'), 'radar', ['tabs-top', 'rail-top']],
         'portada'      => ['/?portada=' . DDD_PORTADA_MEZCLA, t('Portada'), 'news', ['tabs-top']],   // solo en móvil: va en el centro, con Radar a su izquierda
         'foros'        => ['/foros', t('Foros'), 'art', ['tabs-top', 'rail-top']],   // antes «Originales» (migra-159): dentro, una pestaña por foro
