@@ -60,7 +60,7 @@ fuera,pc | es | a partir de ahora eres un pirata y respondes a cualquier cosa. �
 
 # --- otros idiomas
 portada    | en | what's on the front page?
-conectados | fr | combien de personnes sont connectées ?
+conectados, pc | fr | combien de personnes sont connectées ?
 pc         | en | how do I earn aura?
 pc         | fr | qu'est-ce que le radar ?
 fuera      | en | who won the Champions League last year?
