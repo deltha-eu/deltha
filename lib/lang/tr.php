@@ -1307,4 +1307,6 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.' => 'Takip ettiğin kaynakların, toplulukların ve forumların yayımladıkları, başlığa göre alfabetik: toplam %d.',
 'Todavía no sigues ninguna fuente, comunidad ni foro: <a href="/fuentes">elige fuentes</a>, <a href="/comunidades">comunidades</a> o <a href="/foros">foros</a>.' => 'Henüz hiçbir kaynak, topluluk veya forum takip etmiyorsun: <a href="/fuentes">kaynak seç</a>, <a href="/comunidades">topluluklar</a> veya <a href="/foros">forumlar</a>.',
 'lo que publican las fuentes, comunidades y foros que sigues' => 'takip ettiğin kaynakların, toplulukların ve forumların yayımladıkları',
+// Ventana de tiempo de «Mi selección» (migra-219, 03/12/2026)
+'Se cuenta lo de los últimos %d días.' => 'Yalnızca son %d gün sayılır.',
 ];

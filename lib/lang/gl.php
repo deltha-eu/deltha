@@ -1287,4 +1287,6 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.' => 'O que publican as fontes, comunidades e foros que segues, por orde alfabética do titular: %d en total.',
 'Todavía no sigues ninguna fuente, comunidad ni foro: <a href="/fuentes">elige fuentes</a>, <a href="/comunidades">comunidades</a> o <a href="/foros">foros</a>.' => 'Aínda non segues ningunha fonte, comunidade nin foro: <a href="/fuentes">escolle fontes</a>, <a href="/comunidades">comunidades</a> ou <a href="/foros">foros</a>.',
 'lo que publican las fuentes, comunidades y foros que sigues' => 'o que publican as fontes, comunidades e foros que segues',
+// Ventana de tiempo de «Mi selección» (migra-219, 03/12/2026)
+'Se cuenta lo de los últimos %d días.' => 'Cóntase o dos últimos %d días.',
 ];

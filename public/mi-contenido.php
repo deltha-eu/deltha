@@ -56,29 +56,38 @@ if (!$mias && !$comIds && !$forIds) {
 }
 
 // ---- consulta: dos mitades que se juntan, filtradas por tipo y por texto
+// Ventana de tiempo (migra-219, 03/12/2026): sin ella la página contaba y ordenaba en cada visita todo lo publicado por lo que
+// se sigue (con 200.000 noticias, entre 1 y 2 s por página). Solo entra lo de los últimos `mi_contenido_days` días (30); 0 = todo.
+$dias = max(0, (int)cfg('mi_contenido_days', 30));
+$desdeI = $dias > 0 ? " AND i.pub_date >= NOW() - INTERVAL $dias DAY" : '';
+$desdeS = $dias > 0 ? " AND s.sent_date >= NOW() - INTERVAL $dias DAY" : '';
+// El titular solo viaja en la UNION cuando se ordena por él: por fecha basta (tipo, id, fecha), que en `source_items` sale entero
+// del índice idx_source_date (migra-219) sin leer las filas.
+$colI = $o === 'alfa' ? 'i.title' : 'NULL';
+$colS = $o === 'alfa' ? 's.title' : 'NULL';
 $partes = []; $args = [];
 $verF = $t === '' || in_array($t, $kindsMios, true);
 if ($verF && $mias) {
     $ids = array_keys($mias);
     if ($t !== '') $ids = array_keys(array_filter($mias, fn($m) => (string)$m['kind'] === $t));
     if ($ids) {
-        $w = "i.source_id IN (" . implode(',', array_map('intval', $ids)) . ")";
+        $w = "i.source_id IN (" . implode(',', array_map('intval', $ids)) . ")" . $desdeI;
         if ($q !== '') { $w .= " AND (i.title LIKE ? OR i.content LIKE ?)"; $args[] = '%' . $q . '%'; $args[] = '%' . $q . '%'; }
-        $partes[] = "SELECT 'f' AS tipo, i.item_id AS id, i.title AS titulo, i.pub_date AS fecha FROM source_items i WHERE $w";
+        $partes[] = "SELECT 'f' AS tipo, i.item_id AS id, $colI AS titulo, i.pub_date AS fecha FROM source_items i WHERE $w";
     }
 }
 $verC = ($t === '' || $t === 'comunidad') && $comIds;
 if ($verC) {
-    $w = "s.status IN " . DDD_COMM_PUBLIC . " AND EXISTS (SELECT 1 FROM story_communities sc WHERE sc.story_id = s.story_id AND sc.community_id IN (" . implode(',', $comIds) . "))";
+    $w = "s.status IN " . DDD_COMM_PUBLIC . " AND EXISTS (SELECT 1 FROM story_communities sc WHERE sc.story_id = s.story_id AND sc.community_id IN (" . implode(',', $comIds) . "))" . $desdeS;
     if ($q !== '') { $w .= " AND (s.title LIKE ? OR s.content LIKE ?)"; $args[] = '%' . $q . '%'; $args[] = '%' . $q . '%'; }
-    $partes[] = "SELECT 'c' AS tipo, s.story_id AS id, s.title AS titulo, s.sent_date AS fecha FROM stories s WHERE $w";
+    $partes[] = "SELECT 'c' AS tipo, s.story_id AS id, $colS AS titulo, s.sent_date AS fecha FROM stories s WHERE $w";
 }
 // los hilos de los foros que sigue (migra-170): mismos envíos de siempre, content_type = article (02/12/2026)
 $verFor = ($t === '' || $t === 'foro') && $forIds;
 if ($verFor) {
-    $w = "s.content_type = 'article' AND s.status IN " . DDD_COMM_PUBLIC . " AND s.forum_id IN (" . implode(',', $forIds) . ")";
+    $w = "s.content_type = 'article' AND s.status IN " . DDD_COMM_PUBLIC . " AND s.forum_id IN (" . implode(',', $forIds) . ")" . $desdeS;
     if ($q !== '') { $w .= " AND (s.title LIKE ? OR s.content LIKE ?)"; $args[] = '%' . $q . '%'; $args[] = '%' . $q . '%'; }
-    $partes[] = "SELECT 'h' AS tipo, s.story_id AS id, s.title AS titulo, s.sent_date AS fecha FROM stories s WHERE $w";
+    $partes[] = "SELECT 'h' AS tipo, s.story_id AS id, $colS AS titulo, s.sent_date AS fecha FROM stories s WHERE $w";
 }
 if (!$partes) {
     echo "<p class=\"end\">" . t('No hay nada de ese tipo entre lo que sigues.') . "</p>";
@@ -135,7 +144,7 @@ echo "<p class=\"notice\">" . ($q !== ''
     ? t('%d coinciden con «%s».', $total, h($q))
     : ($o === 'alfa'
         ? t('Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.', $total)
-        : t('Lo que publican las fuentes, comunidades y foros que sigues, del más nuevo al más viejo: %d en total.', $total))) . "</p>";
+        : t('Lo que publican las fuentes, comunidades y foros que sigues, del más nuevo al más viejo: %d en total.', $total))) . ($dias > 0 ? ' ' . t('Se cuenta lo de los últimos %d días.', $dias) : '') . "</p>";
 
 // ---- la lista, en el orden que ha devuelto la consulta
 $n = 0;

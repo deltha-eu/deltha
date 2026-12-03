@@ -1287,4 +1287,6 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.' => 'Was deine Quellen, Communities und Foren veröffentlichen, alphabetisch nach Titel: %d insgesamt.',
 'Todavía no sigues ninguna fuente, comunidad ni foro: <a href="/fuentes">elige fuentes</a>, <a href="/comunidades">comunidades</a> o <a href="/foros">foros</a>.' => 'Du folgst noch keiner Quelle, Community und keinem Forum: <a href="/fuentes">wähle Quellen</a>, <a href="/comunidades">Communities</a> oder <a href="/foros">Foren</a>.',
 'lo que publican las fuentes, comunidades y foros que sigues' => 'was deine Quellen, Communities und Foren veröffentlichen',
+// Ventana de tiempo de «Mi selección» (migra-219, 03/12/2026)
+'Se cuenta lo de los últimos %d días.' => 'Gezählt werden nur die letzten %d Tage.',
 ];

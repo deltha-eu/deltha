@@ -1337,4 +1337,6 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
 'Lo que publican las fuentes, comunidades y foros que sigues, por orden alfabético del titular: %d en total.' => 'Ce que publient les sources, communautés et forums que vous suivez, par ordre alphabétique du titre : %d au total.',
 'Todavía no sigues ninguna fuente, comunidad ni foro: <a href="/fuentes">elige fuentes</a>, <a href="/comunidades">comunidades</a> o <a href="/foros">foros</a>.' => 'Vous ne suivez encore aucune source, communauté ni forum : <a href="/fuentes">choisissez des sources</a>, des <a href="/comunidades">communautés</a> ou des <a href="/foros">forums</a>.',
 'lo que publican las fuentes, comunidades y foros que sigues' => 'ce que publient les sources, communautés et forums que vous suivez',
+// Ventana de tiempo de «Mi selección» (migra-219, 03/12/2026)
+'Se cuenta lo de los últimos %d días.' => 'Seuls les %d derniers jours sont comptés.',
 ];
