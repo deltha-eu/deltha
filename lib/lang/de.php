@@ -1289,4 +1289,6 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'lo que publican las fuentes, comunidades y foros que sigues' => 'was deine Quellen, Communities und Foren veröffentlichen',
 // Ventana de tiempo de «Mi selección» (migra-219, 03/12/2026)
 'Se cuenta lo de los últimos %d días.' => 'Gezählt werden nur die letzten %d Tage.',
+// Menú superior elegible en todas las skins (03/12/2026)
+'La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.' => 'Die obere Leiste erscheint nur auf Computerbildschirmen und ersetzt die linke Spalte. Auf Handy und Tablet bleibt alles wie bisher.',
 ];

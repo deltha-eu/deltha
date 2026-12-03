@@ -1340,4 +1340,6 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'lo que publican las fuentes, comunidades y foros que sigues' => 'what the sources, communities and forums you follow publish',
 // Ventana de tiempo de «Mi selección» (migra-219, 03/12/2026)
 'Se cuenta lo de los últimos %d días.' => 'Only the last %d days are counted.',
+// Menú superior elegible en todas las skins (03/12/2026)
+'La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.' => 'The top bar only shows on desktop screens and replaces the left column. On phones and tablets everything stays the same.',
 ];

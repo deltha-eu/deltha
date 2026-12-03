@@ -17,7 +17,7 @@ define('DDD_MEDIA_DIR', DDD_ROOT . '/public/media');
 const DDD_BAJA_MOTIVOS = ['' => 'Prefiero no contestar', 'entiendo' => 'No entiendo la plataforma', 'gusta' => 'No me gusta la plataforma',
                           'usuarios' => 'He tenido una mala experiencia con otros usuarios', 'admin' => 'He tenido una mala experiencia con la administración', 'otra' => 'Otra (cuéntanos abajo)'];
 define('DDD_SESSION', 'ddd_s');
-define('DDD_CSS_VER', 327);   // subir al cambiar ddd.css
+define('DDD_CSS_VER', 328);   // subir al cambiar ddd.css
 
 /* ---- credenciales fuera del repo ---------------------------------- */
 $ini = @parse_ini_file('/etc/deltha/config.ini', true);
@@ -2014,14 +2014,17 @@ function page_header(string $title, string $tab = '', string $head = '', string 
     $u = user();
     $GLOBALS['DDD_MENU_LAY'] = menu_layout();   // null = camino de siempre
     $GLOBALS['DDD_MENU_TOP'] = $GLOBALS['DDD_MENU_LAY'] !== null && ($GLOBALS['DDD_MENU_LAY']['principal'] ?? '') === 'top';
+    $GLOBALS['DDD_MENU_PC'] = $GLOBALS['DDD_MENU_TOP'] && menu_top_solo_pc();   // skin clásica con menú superior: solo en el ordenador (03/12/2026)
     $theme = theme();   // null = sigue al sistema
-    echo "<!doctype html><html lang=\"" . lang() . "\"" . ($theme ? " data-theme=\"$theme\"" : "") . " data-skin=\"" . skin() . "\" data-fam=\"" . skin_fam() . "\"" . (!empty($GLOBALS['DDD_MENU_TOP']) ? ' data-menu="top"' : '') . (hacker() ? ' data-hacker="1"' : '') . (foco() ? ' data-foco="1"' : '') . "><head><meta charset=\"utf-8\">";
+    echo "<!doctype html><html lang=\"" . lang() . "\"" . ($theme ? " data-theme=\"$theme\"" : "") . " data-skin=\"" . skin() . "\" data-fam=\"" . skin_fam() . "\"" . (!empty($GLOBALS['DDD_MENU_PC']) ? ' data-menu-pc="1"' : (!empty($GLOBALS['DDD_MENU_TOP']) ? ' data-menu="top"' : '')) . (hacker() ? ' data-hacker="1"' : '') . (foco() ? ' data-foco="1"' : '') . "><head><meta charset=\"utf-8\">";
     echo "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">";
     echo "<meta name=\"color-scheme\" content=\"" . ($theme ?: 'light dark') . "\">";
     echo "<link rel=\"icon\" href=\"" . icon_src(64) . "\"><link rel=\"apple-touch-icon\" href=\"" . icon_src(180) . "\">";
     // PWA: manifiesto dinamico (lleva los iconos en vigor), color de barra y registro del service worker
     echo "<link rel=\"manifest\" href=\"/app/manifest.php\"><meta name=\"theme-color\" content=\"#ffffff\" media=\"(prefers-color-scheme: light)\"><meta name=\"theme-color\" content=\"#000000\" media=\"(prefers-color-scheme: dark)\">";
     echo "<meta name=\"apple-mobile-web-app-capable\" content=\"yes\"><meta name=\"apple-mobile-web-app-title\" content=\"" . h(cfg('site_name', 'Deltha')) . "\"><meta name=\"mobile-web-app-capable\" content=\"yes\">";
+    // sin defer y lo primero: pone data-menu="top" antes de pintar nada si la ventana es de ordenador (sin JS, el diseño de siempre)
+    if (!empty($GLOBALS['DDD_MENU_PC'])) echo "<script src=\"/app/menu-pc.js?v=" . DDD_CSS_VER . "\"></script>";
     echo "<script src=\"/app/register.js?v=" . DDD_CSS_VER . "\" data-v=\"" . DDD_CSS_VER . "\" defer></script>";
     echo "<script src=\"/app/tabs.js?v=" . DDD_CSS_VER . "\" defer></script>";   // encaja las pestañas de arriba en movil
     echo "<script src=\"/app/scroll.js?v=" . DDD_CSS_VER . "\" defer></script>";   // votar/guardar/comentar: vuelve al punto de scroll en que estabas (sin JS, manda el ancla)
@@ -2139,16 +2142,16 @@ function page_footer(): void {
     echo "<a class=\"fab\" href=\"/enviar\" aria-label=\"" . t('Enviar') . "\">" . icon('plus') . "</a>";
     $menuTop = !empty($GLOBALS['DDD_MENU_TOP']);
     // pie en flujo (movil): al final de cada pagina. Con reparto propio (skin), el pie es .sitefoot
-    if (!$menuTop) {
+    $menuPc = !empty($GLOBALS['DDD_MENU_PC']);   // skin clásica con menú superior: van los dos pies y el muelle, y el CSS enseña los que tocan
+    if (!$menuTop || $menuPc) {
         echo "<footer class=\"inflow\"><a class=\"ctr\" href=\"https://contralgoritmia.com/\" rel=\"noopener\" title=\"" . t('Manifiesto contralgorítmico') . "\"><img src=\"/img/contralgoritmia.png\" alt=\"" . t('Sello contralgorítmico') . "\"></a>";
         echo "<p>" . footer_links() . "</p></footer>";
     }
     echo "</div>";
     side();
     echo "</div>";   // .cols
-    if ($menuTop) {
-        menu_sitefoot((array)$GLOBALS['DDD_MENU_LAY']);
-    } else {
+    if ($menuTop) menu_sitefoot((array)$GLOBALS['DDD_MENU_LAY']);
+    if (!$menuTop || $menuPc) {
         // muelle fijo (PC: enlaces + iconos; movil: solo iconos)
         echo "<div class=\"dock\">";
         nav_tabs(current_tab(), 'tabs-bottom');

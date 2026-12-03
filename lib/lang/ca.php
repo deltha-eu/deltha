@@ -1289,4 +1289,6 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 'lo que publican las fuentes, comunidades y foros que sigues' => 'el que publiquen les fonts, comunitats i fòrums que segueixes',
 // Ventana de tiempo de «Mi selección» (migra-219, 03/12/2026)
 'Se cuenta lo de los últimos %d días.' => 'Es compta el que s\'ha publicat en els últims %d dies.',
+// Menú superior elegible en todas las skins (03/12/2026)
+'La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.' => 'La barra superior només es veu en pantalles d\'ordinador i substitueix la columna esquerra. Al mòbil i a la tauleta tot continua igual.',
 ];

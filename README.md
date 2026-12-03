@@ -487,6 +487,16 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   `/perfil?tab=lectura#ghost`, y `comunidad.php` a `/perfil?tab=lectura#aterrizar`. `#baja` y `#ficha-fuentes` no cambian
   porque la pestaña por defecto es «Mi perfil».
 
+## Menú superior en todas las skins (03/12/2026)
+
+Pedido por Ángel: «activa la opción de menú superior para todas las skins como elegible en Aspecto. Por defecto no aparece. Cuando se activa el menú superior (solo en PC) desaparecen de otros menús las repeticiones».
+
+- **Elegirlo:** Perfil → Aspecto → Menús → «Colocación del menú» (Columna izquierda / Barra superior), con las mismas condiciones de aura que el resto del editor (`editor_lateral_puede()`) y solo con `config.menu_nuevo = 1`. Se guarda en `users.menu_lugar` como `clasicas=top`, aparte del reparto de las skins con menús propios (`DDD_SKIN_MENUS`): lo elegido en un tipo de skin no salta al otro (`lugar_de` en el formulario).
+- **De fábrica, nada:** sin `clasicas=top`, `menu_layout()` devuelve null en esas skins y el HTML es el de siempre.
+- **Solo en el ordenador:** la página lleva `data-menu-pc` en `<html>` y trae la barra (`menu_topbar()`), `.sitefoot` y, además, la cabecera, `footer.inflow` y el muelle de siempre. `public/app/menu-pc.js` (sin `defer`, lo primero del `<head>`) pone `data-menu="top"` desde 1300 px, el ancho en que las skins pintan la columna izquierda, y lo quita por debajo; el CSS enseña unas piezas u otras. Sin JS queda el diseño de siempre sin columna izquierda.
+- **Sin repeticiones:** con la barra, la columna izquierda no se pinta, y las pestañas de arriba y el muelle se ocultan; el menú principal va en la barra, las herramientas en el desplegable ☰ y la cuenta en el suyo, editables como en la skin con menús propios.
+- **De paso (CSS v328):** desde 1300 px el menú de la barra ocupa lo que dejan el logo y las herramientas en vez del 56 % centrado: con la barra ajustada a la caja (v327) las últimas piezas se cortaban, también en «John Smith's Special».
+
 ## Mi selección (`/mi-contenido`, 28/11/2026)
 
 **Ventana de tiempo (migra-219, 03/12/2026):** solo entra lo publicado en los últimos `mi_contenido_days` días (30; 0 = todo). Sin ella la página contaba y ordenaba en cada visita todo lo que sigue el usuario (1–2 s con 200.000 noticias). El índice `idx_source_date (source_id, pub_date)` de `source_items` deja contar y ordenar por fecha sin leer las filas, y el titular solo viaja en la `UNION` cuando se ordena por él. El aviso de la página dice de cuántos días se cuenta.
