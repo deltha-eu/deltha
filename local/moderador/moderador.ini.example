@@ -6,7 +6,8 @@ token =
 
 [modelo]
 url     = http://127.0.0.1:8080
-; motor que arranca arrancar-modelo.ps1: strata (Qwen3.8-Flash-Next, seccion [strata]) o llama (Bonsai, seccion [bonsai])
+; motor que arranca arrancar-modelo.ps1: strata (Qwen3.8-Flash-Next, seccion [strata]), polystrata (Gemma 4, seccion [polystrata])
+; o llama (Bonsai, seccion [bonsai]). Ojo: es lo que se carga al reiniciar el PC; si aqui dice strata, vuelve Qwen.
 motor   = strata
 ; si se rellena, arrancar-modelo.ps1 arranca el motor con esa clave y el worker la usa
 api_key =
@@ -22,6 +23,11 @@ modelo = IQ2_XS
 ctx    = 32768
 ; VRAM (MiB) que deja libre para que el driver no pagine a RAM (Strata avisa en su log si va justo; 700 por defecto)
 vram_reserva = 1472
+
+[polystrata]
+; solo si motor = polystrata
+; el .bat que genera PolyStrata para el modelo (lleva dentro el .json con el modelo, el contexto y el puerto 8080)
+bat = C:\Users\<usuario>\PolyStrata\run-gemma4-qat-ud-q4_k_xl.bat
 
 [worker]
 ; elementos que pide en cada pasada, segundos de espera con la cola vacia y tras un error
