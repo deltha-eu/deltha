@@ -223,8 +223,8 @@ function menu_href_on(string $href): bool {
  *  que pintan las 42 skins clásicas y donde cada una ya tiene estilos—. Con menús (johnsmith) son piezas del menú de la
  *  cuenta y esto no pinta nada: ese menú sale en el desplegable de la barra superior o, si el menú va en la columna, al final
  *  de la columna (`rail()`), así que nunca se queda sin salida. */
-function menu_barra_links(): string {
-    if (menu_layout() !== null || !user()) return '';
+function menu_barra_links(bool $siempre = false): string {   // $siempre: también con menús; lo pide la ficha de /perfil para el móvil, donde la barra superior no sale (03/12/2026)
+    if ((!$siempre && menu_layout() !== null) || !user()) return '';
     $o = '';
     if (user_is_mod(user())) $o .= ' · <a href="/moderacion">' . t('moderación') . menu_pieza_pend('cuenta_moderacion', false) . '</a>';
     if (is_admin())          $o .= ' · <a href="/admin">admin</a>';
