@@ -1295,4 +1295,9 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Nada en portada todavía.' => 'Oraindik ez dago ezer azalean.',
 'activos hoy' => 'gaur aktibo',
 'Activos hoy' => 'Gaur aktibo',
+'editar etiquetas' => 'editatu etiketak',
+'poner etiquetas' => 'jarri etiketak',
+'etiquetas, separadas por comas' => 'etiketak, komaz bereizita',
+'más usadas' => 'erabilienak',
+'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'Etiketak irakurle guztientzat komunak dira: berdin bat badago, hura erabiltzen da. Zer gordetzen duzun eta nola etiketatzen duzun zuk bakarrik ikusten duzu.',
 ];

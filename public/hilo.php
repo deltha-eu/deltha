@@ -125,6 +125,17 @@ echo "<span style=\"margin-left:auto\">"; vote_widget($s); echo "</span>";
 // «+ Seguir <medio>»: el medio o substack del envio (solo si su dominio es de una fuente del catalogo)
 if (user() && $s['content_type'] !== 'article' && $s['source']) { require_once __DIR__ . '/../lib/fuentes.php'; if (fuentes_on() && ($fsrc = fuente_por_dominio($pdo, (string)$s['source']))) echo fuente_fav_form($fsrc, true); }
 echo fav_link($s) . share_link($s) . hilo_seguir_form($s) . pin_form($pdo, 'story', (int)$s['story_id'], pin_grupo_story($s), pin_en_portada($s)) . "</div>";   // «Destacar» (migra-111)
+// etiquetas del favorito (migra-224): bajo la barra, para etiquetar al guardar. Va pintado aunque aún no esté guardado, escondido:
+// app/scroll.js lo enseña, abierto, cuando «guardar» responde sin recargar (sin JS, la recarga lo trae ya visible, plegado).
+if (user()) {
+    require_once __DIR__ . '/../lib/etiquetas.php';
+    if (etq_on($pdo)) {
+        $esFav = is_fav((int)$s['story_id']);
+        $misEtq = $esFav ? (etq_de($pdo, (int)user()['user_id'], [(int)$s['story_id']])[(int)$s['story_id']] ?? []) : [];
+        echo etq_editor($pdo, (int)$s['story_id'], $misEtq, !$esFav);
+        echo '<script src="/app/etiquetas.js?v=' . DDD_CSS_VER . '" defer></script>';
+    }
+}
 // Herramientas del envio (05/10/2026): una sola caja plegada bajo la barra, en vez de dos barras con todo seguido. Moderadores y admin:
 // tema, comunidad principal y «editar · eliminar»; dueños de comunidad (y moderadores): en que comunidades esta el envio. Cada cosa en su fila.
 $u = user();

@@ -353,6 +353,29 @@ CREATE TABLE `favorites` (
   CONSTRAINT `fk_fav_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Etiquetas de los favoritos (migra-224): fav_tags es el vocabulario común; fav_story_tags, las que cada lector pone a sus favoritos
+CREATE TABLE `fav_tags` (
+  `tag_id` int unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'como la escribió el primero, o como la corrigió un moderador',
+  `slug` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'clave: minúsculas, sin tildes (etq_slug)',
+  `created_by` int unsigned DEFAULT NULL COMMENT 'quien la escribió primero',
+  `created` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`tag_id`),
+  UNIQUE KEY `uk_fav_tags_slug` (`slug`),
+  KEY `k_fav_tags_created_by` (`created_by`),
+  CONSTRAINT `fk_fav_tags_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `fav_story_tags` (
+  `user_id` int unsigned NOT NULL,
+  `story_id` int unsigned NOT NULL,
+  `tag_id` int unsigned NOT NULL,
+  PRIMARY KEY (`user_id`,`story_id`,`tag_id`),
+  KEY `k_fav_story_tags_tag` (`tag_id`,`user_id`),
+  CONSTRAINT `fk_fav_story_tags_favorite` FOREIGN KEY (`user_id`,`story_id`) REFERENCES `favorites` (`user_id`,`story_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_fav_story_tags_tag_id` FOREIGN KEY (`tag_id`) REFERENCES `fav_tags` (`tag_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `forums` (
   `forum_id` smallint unsigned NOT NULL AUTO_INCREMENT,

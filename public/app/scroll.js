@@ -20,7 +20,21 @@
         html = html.trim();
         if (!html || html.indexOf('<!') === 0 || html.indexOf('<html') === 0) throw 0;   // una pagina entera (login, error): no es el widget
         var t = document.createElement('div'); t.innerHTML = html;
-        if (t.firstElementChild) f.replaceWith(t.firstElementChild); else throw 0;
+        var n = t.firstElementChild;
+        if (!n) throw 0;
+        f.replaceWith(n);
+        if (n.matches('form.fav')) {   // en el hilo, el cuadro de etiquetas del favorito (migra-224) se enseña al guardar y se esconde al quitar
+          var ft = document.getElementById('favtags-' + (fd.get('id') || ''));
+          if (ft) {
+            var on = n.classList.contains('on'), d = ft.querySelector('details'), inp = ft.querySelector('input[name="tags"]');
+            ft.hidden = !on;
+            if (on) { if (d) d.open = true; }   // recién guardado: el cuadro abierto, para etiquetar en el momento
+            else {   // al quitar el favorito se van sus etiquetas: fuera las fichas y lo escrito
+              Array.prototype.forEach.call(ft.querySelectorAll('a.etq'), function (a) { a.remove(); });
+              if (inp) inp.value = '';
+            }
+          }
+        }
         try { sessionStorage.removeItem(K); } catch (_) {}   // no hubo recarga: el punto guardado ya no hace falta (ver el clic en enlaces, abajo)
       })
       .catch(function () {   // recarga clasica, conservando el boton pulsado (v=1|-1), que submit() no envia
