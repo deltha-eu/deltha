@@ -209,6 +209,28 @@ if (ghost_on() && (($gl = ghost_list($pdo, (int)$u['user_id'])) || isset($_GET['
     if ($gl) echo "<small class=\"hint\">" . t('Ni ellos ven tu nombre ni tú el suyo; sus comentarios te salen plegados y no podéis escribiros. Nadie recibe aviso.') . "</small>";
     echo "</div>";
 }
+// dominios ignorados (migra-225): la lista, con una × para quitar cada uno, y el cuadro para añadir
+require_once __DIR__ . '/../lib/ignorados.php';
+if (ign_on($pdo)) {
+    $il = ign_lista($pdo, (int)$u['user_id']);
+    $id_ = h((string)($_GET['d'] ?? ''));
+    $im = ['ok' => t('Hecho: ya no verás los envíos de %s en el radar ni en las portadas.', "<b>$id_</b>"), 'ya' => t('Ya ignorabas %s.', "<b>$id_</b>"),
+           'quitado' => t('Hecho: vuelves a ver los envíos de %s.', "<b>$id_</b>"), 'mal' => t('Eso no es un dominio: escribe algo como ejemplo.com o pega un enlace.'),
+           'tope' => t('Has llegado al máximo de %d dominios ignorados.', IGN_MAX)][(string)($_GET['ign'] ?? '')] ?? '';
+    echo "<div class=\"ghostlist\" id=\"ignorados\"><h3 class=\"sec\">" . t('Dominios ignorados') . "</h3>";
+    if ($im !== '') echo "<p class=\"notice\">$im</p>";
+    echo "<form class=\"plain\" method=\"post\" action=\"/ignorar-dominio\"><input type=\"hidden\" name=\"act\" value=\"ignorar\">";
+    echo "<input type=\"text\" name=\"d\" maxlength=\"300\" required placeholder=\"" . h(t('dominio o subdominio: ejemplo.com')) . "\" autocomplete=\"off\" autocapitalize=\"none\" spellcheck=\"false\" inputmode=\"url\">";
+    echo "<button>" . t('Ignorar') . "</button></form>";
+    if (!$il) echo "<p class=\"end\">" . t('No ignoras ningún dominio.') . "</p>";
+    foreach ($il as $g) {
+        echo "<div class=\"ulist\"><div><b>" . h($g['domain']) . "</b><span class=\"meta\"> · " . t('desde') . " " . h(hace($g['created'])) . "</span>";
+        echo "<form class=\"inline\" method=\"post\" action=\"/ignorar-dominio\"><input type=\"hidden\" name=\"d\" value=\"" . h($g['domain']) . "\"><input type=\"hidden\" name=\"act\" value=\"quitar\">";
+        echo "<button class=\"link\" title=\"" . h(t('dejar de ignorar %s', $g['domain'])) . "\" aria-label=\"" . h(t('dejar de ignorar %s', $g['domain'])) . "\" style=\"text-decoration:none;font-size:18px;line-height:1\">×</button></form></div></div>";
+    }
+    echo "<small class=\"hint\">" . t('Los envíos de estos dominios no te salen en el radar ni en las portadas. Un dominio incluye sus subdominios: «ejemplo.com» también oculta «blog.ejemplo.com». Solo te afecta a ti: nadie lo ve ni cambia los votos.') . "</small>";
+    echo "</div>";
+}
 }
 
 page_footer();
