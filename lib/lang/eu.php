@@ -1293,4 +1293,6 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.' => 'Goiko barra ordenagailuko pantailetan bakarrik ikusten da, eta ezkerreko zutabea ordezkatzen du. Mugikorrean eta tabletan dena berdin jarraitzen du.',
 'Menú superior' => 'Goiko menua',
 'Nada en portada todavía.' => 'Oraindik ez dago ezer azalean.',
+'activos hoy' => 'gaur aktibo',
+'Activos hoy' => 'Gaur aktibo',
 ];

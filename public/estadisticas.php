@@ -9,6 +9,7 @@ require __DIR__ . '/../lib/render.php';
 $onlineMin = (int)cfg('online_minutes', 5);
 $u = $pdo->query("SELECT COUNT(*) total,
                          SUM(last_seen >= NOW() - INTERVAL $onlineMin MINUTE) online,
+                         SUM(last_seen >= CURDATE()) activos_hoy,
                          SUM(created  >= CURDATE()) hoy,
                          SUM(created  >= NOW() - INTERVAL 7 DAY) semana
                     FROM users WHERE verified = 1")->fetch();
@@ -37,6 +38,7 @@ echo "<div class=\"grid\">";
 echo $tile((int)$u['online'] + $anon, t('personas ahora'), '/usuarios?v=conectados');
 echo $tile($u['online'], t('con cuenta, conectados'), '/usuarios?v=conectados');
 echo $tile($anon, t('sin cuenta, leyendo'));
+echo $tile($u['activos_hoy'], t('activos hoy'), '/usuarios?v=activos');   // con cuenta y algo hecho desde las 00:00 (04/12/2026)
 echo $tile($u['total'], t('usuarios registrados'), '/usuarios');
 echo $tile($u['hoy'], t('registros hoy'), '/usuarios?v=hoy');
 echo $tile($u['semana'], t('registros últimos 7 días'), '/usuarios?v=7d');

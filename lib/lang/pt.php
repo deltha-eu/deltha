@@ -1329,4 +1329,6 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.' => 'A barra superior só se vê em ecrãs de computador e substitui a coluna esquerda. No telemóvel e no tablet fica tudo igual.',
 'Menú superior' => 'Menu superior',
 'Nada en portada todavía.' => 'Ainda não há nada na primeira página.',
+'activos hoy' => 'ativos hoje',
+'Activos hoy' => 'Ativos hoje',
 ];
