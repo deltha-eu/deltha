@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $st = $pdo->prepare("UPDATE config SET cvalue = ? WHERE ckey = ?");
         // interruptores de grupos de fuentes («Mis canales», «Mis agregadores»): se crean si aun no existen (migra-070 / 103 sin aplicar)
         $up = $pdo->prepare("INSERT INTO config (ckey, cvalue, descr) VALUES (?,?,?) ON DUPLICATE KEY UPDATE cvalue = VALUES(cvalue)");
-        foreach (DDD_CFG_GRUPOS as $k => [, $descr]) if (isset($_POST['cfg'][$k])) { $up->execute([$k, $_POST['cfg'][$k] === '1' ? '1' : '0', $descr]); unset($_POST['cfg'][$k]); }
+        foreach (DDD_CFG_GRUPOS as $k => [, $descr]) if (isset($_POST['cfg'][$k])) { $up->execute([$k, $_POST['cfg'][$k] === '1' ? '1' : '0', mb_substr($descr, 0, 255)]); unset($_POST['cfg'][$k]); }   // config.descr es varchar(255): con una descripción más larga MySQL daba 1406 y el guardado entero caía con un 500
         foreach (($_POST['cfg'] ?? []) as $k => $v) {
             if ($k === 'skin_default' && !isset(DDD_SKINS[(string)$v])) $v = 'editorial';   // solo skins existentes
             if ($k === 'processes_votes_who' && !isset(DDD_PROCESSES_VOTES_WHO[(string)$v])) $v = 'todos';   // solo grupos existentes
