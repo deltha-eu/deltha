@@ -1295,4 +1295,9 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'Nada en portada todavía.' => 'Ancora niente in prima pagina.',
 'activos hoy' => 'attivi oggi',
 'Activos hoy' => 'Attivi oggi',
+'editar etiquetas' => 'modifica etichette',
+'poner etiquetas' => 'aggiungi etichette',
+'etiquetas, separadas por comas' => 'etichette, separate da virgole',
+'más usadas' => 'più usate',
+'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'Le etichette sono comuni a tutti i lettori: se ne esiste già una uguale, si usa quella. Che cosa salvi e come lo etichetti lo vedi solo tu.',
 ];

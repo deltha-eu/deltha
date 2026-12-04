@@ -1346,4 +1346,9 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Nada en portada todavía.' => 'Nothing on the front page yet.',
 'activos hoy' => 'active today',
 'Activos hoy' => 'Active today',
+'editar etiquetas' => 'edit tags',
+'poner etiquetas' => 'add tags',
+'etiquetas, separadas por comas' => 'tags, separated by commas',
+'más usadas' => 'most used',
+'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'Tags are shared by all readers: if the same one already exists, that one is used. What you save and how you tag it is visible only to you.',
 ];

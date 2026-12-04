@@ -1331,4 +1331,9 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'Nada en portada todavía.' => 'Ainda não há nada na primeira página.',
 'activos hoy' => 'ativos hoje',
 'Activos hoy' => 'Ativos hoje',
+'editar etiquetas' => 'editar etiquetas',
+'poner etiquetas' => 'pôr etiquetas',
+'etiquetas, separadas por comas' => 'etiquetas, separadas por vírgulas',
+'más usadas' => 'mais usadas',
+'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'As etiquetas são comuns a todos os leitores: se já existir uma igual, usa-se essa. O que guardas e como o etiquetas só tu vês.',
 ];

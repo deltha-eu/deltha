@@ -225,6 +225,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') === 'fuente_editar') {
     }
 }
 
+/* ---- etiquetas de los favoritos (migra-224, 04/12/2026): el vocabulario es común; aquí se corrige (mayúsculas, erratas), se funde y se borra.
+ *      lib/etiquetas.php, etq_mod_renombrar() y etq_mod_borrar(). ---- */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array(post('act'), ['etiqueta_editar', 'etiqueta_borrar'], true)) {
+    require_once __DIR__ . '/../lib/etiquetas.php';
+    try {
+        if (!etq_on($pdo)) $out[] = 'Falta la migración 224 (tabla fav_tags).';
+        elseif (post('act') === 'etiqueta_editar') $out[] = etq_mod_renombrar($pdo, (int)post('tag_id'), post('name'));
+        elseif (post('seguro') !== '1') $out[] = 'Para borrar una etiqueta marca «seguro»: desaparece de los favoritos de todos los que la usan.';
+        else $out[] = etq_mod_borrar($pdo, (int)post('tag_id'));
+    } catch (Throwable $e) { $out[] = 'No se ha podido: ' . $e->getMessage(); }
+}
+
 /* ---- reclasificar envios de portada (12/11/2026): lo ya enviado desde un dominio que despues entro en el catalogo como substack
  *      (o cambio de tipo) pasa a la portada que le toca hoy. lib/moderacion.php, mod_portada_reclasifica(). ---- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') === 'portada_reclasificar') {
@@ -383,7 +395,7 @@ try {
                                   SUM(category IS NOT NULL AND processed > NOW() - INTERVAL 1 DAY) sen24 FROM mod_queue")->fetch();
 } catch (Throwable $e) { $q = []; $qstats = null; }   // sin la migracion 062
 
-$TABS = ['ia' => 'IA', 'reportes' => 'Reportes', 'fuentes' => 'Fuentes', 'errores' => 'Errores', 'votos' => 'Votos', 'temas' => 'Temas', 'dominios' => 'Correos', 'medios' => 'Medios bloqueados', 'registro' => 'Registro'];
+$TABS = ['ia' => 'IA', 'reportes' => 'Reportes', 'fuentes' => 'Fuentes', 'errores' => 'Errores', 'votos' => 'Votos', 'temas' => 'Temas', 'etiquetas' => 'Etiquetas', 'dominios' => 'Correos', 'medios' => 'Medios bloqueados', 'registro' => 'Registro'];
 $tab = (string)($_GET['t'] ?? $_POST['t'] ?? 'ia');
 if (!isset($TABS[$tab])) $tab = 'ia';
 // pendientes en la pestaña: lo que espera decision (señalado por la IA, reportes abiertos, propuestas de fuentes, fuentes con error)
@@ -678,6 +690,32 @@ if ($vc['conexion']) {
     echo "<table><tr><th>envío</th><th>cuentas desde la misma conexión</th><th>último voto</th></tr>";
     foreach ($vc['conexion'] as $r) echo "<tr><td><a href=\"/hilo/{$r['story_id']}\">" . h(mb_strimwidth($r['title'], 0, 60, '…')) . "</a></td><td><b>{$r['cuentas']}</b>: " . h($r['logins']) . "</td><td>" . h(hace($r['ultimo'])) . "</td></tr>";
     echo "</table>";
+}
+
+} elseif ($tab === 'etiquetas') {
+require_once __DIR__ . '/../lib/etiquetas.php';
+$eq = trim((string)($_GET['eq'] ?? ''));
+echo "<h3 id=\"etiquetas\">Etiquetas de los favoritos</h3>";
+echo "<p class=\"meta\">Las escriben los lectores al guardar un envío y son comunes a todos: la primera persona que escribe una la deja tal cual. Corregid aquí mayúsculas y erratas; si el nombre corregido coincide con otra etiqueta (sin mirar mayúsculas ni tildes), las dos se funden. Qué envíos ha etiquetado cada lector no se ve: es privado, como sus favoritos.</p>";
+if (!etq_on($pdo)) echo "<p class=\"notice\">Falta la migración 224 (tabla <code>fav_tags</code>).</p>";
+else {
+    $ets = etq_mod_lista($pdo, $eq);
+    echo "<form method=\"get\" action=\"/moderacion\" class=\"buscar-u\"><input type=\"hidden\" name=\"t\" value=\"etiquetas\"><input type=\"search\" name=\"eq\" value=\"" . h($eq) . "\" maxlength=\"32\" placeholder=\"buscar una etiqueta\"><button class=\"btn\">Buscar</button></form>";
+    if (!$ets) echo "<p class=\"end\">" . ($eq !== '' ? 'Ninguna etiqueta con ese texto.' : 'Todavía no hay etiquetas.') . "</p>";
+    else {
+        $accion = "/moderacion?t=etiquetas" . ($eq !== '' ? "&amp;eq=" . rawurlencode($eq) : '');
+        echo "<table><tr><th>etiqueta</th><th></th><th>favoritos</th><th>lectores</th><th>la escribió</th><th>borrar</th></tr>";
+        foreach ($ets as $et) {
+            $tid = (int)$et['tag_id'];
+            echo "<tr><td><form method=\"post\" action=\"$accion\" id=\"et$tid\"><input type=\"hidden\" name=\"act\" value=\"etiqueta_editar\"><input type=\"hidden\" name=\"tag_id\" value=\"$tid\">";
+            echo "<input type=\"text\" name=\"name\" value=\"" . h($et['name']) . "\" maxlength=\"" . ETQ_MAX_LARGO . "\" required style=\"width:200px\"></form></td>";
+            echo "<td><button class=\"btn\" form=\"et$tid\">Guardar</button></td><td class=\"num\">" . (int)$et['usos'] . "</td><td class=\"num\">" . (int)$et['lectores'] . "</td>";
+            echo "<td>" . ($et['login'] !== null ? "<a href=\"/u/" . rawurlencode($et['login']) . "\">" . h($et['login']) . "</a>" : '—') . " <small>" . h(substr((string)$et['created'], 0, 10)) . "</small></td>";
+            echo "<td><form method=\"post\" action=\"$accion\" style=\"display:flex;gap:6px;align-items:center\"><input type=\"hidden\" name=\"act\" value=\"etiqueta_borrar\"><input type=\"hidden\" name=\"tag_id\" value=\"$tid\"><label><input type=\"checkbox\" name=\"seguro\" value=\"1\"> seguro</label><button class=\"btn danger\">Borrar</button></form></td></tr>";
+        }
+        echo "</table>";
+        if (count($ets) >= 300) echo "<p class=\"meta\">Se muestran las 300 más recientes: usa el buscador para llegar a las demás.</p>";
+    }
 }
 
 } elseif ($tab === 'temas') {

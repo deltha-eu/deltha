@@ -192,6 +192,26 @@ form.fav.on button { color: var(--accent); }
 form.fav.on .i { fill: currentColor; }
 .actions form.fav:not(.on) span { display: none; }   /* en las tarjetas del listado, sin guardar: solo el icono (v266) */
 @media (max-width: 480px) { .actions form.fav span { display: none; } }   /* en móvil tampoco el «guardado»: basta el icono relleno, y la fila no salta de línea */
+/* etiquetas de los favoritos (migra-224, v335): fichas bajo el envío guardado, el cuadro plegado para ponerlas y el filtro de /favoritos */
+.favtags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 16px 10px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.favtags[hidden] { display: none; }
+.etq { display: inline-flex; align-items: center; font: inherit; font-size: 12px; line-height: 1.2; color: var(--fg); background: none; border: 1px solid var(--line2); border-radius: 999px; padding: 3px 9px; cursor: pointer; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+a.etq:hover, button.etq:hover { border-color: var(--fg); }
+.favtags details { flex: 1 1 100%; min-width: 0; }
+.favtags .etq + details, .favtags details:first-child { margin-top: 0; }
+.favtags summary { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); cursor: pointer; list-style: none; }
+.favtags summary::-webkit-details-marker { display: none; }
+.favtags summary:hover, .favtags details[open] summary { color: var(--fg); }
+.favtags summary .i { width: 15px; height: 15px; }
+.favtags form { display: flex; gap: 6px; margin: 8px 0 6px; }
+.favtags form input[type="text"] { flex: 1 1 auto; min-width: 0; font: inherit; font-size: 16px; padding: 6px 10px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg); color: var(--fg); }
+.favtags .sug { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; color: var(--muted); }
+.favtags .meta { margin: 0; font-size: 12px; color: var(--muted); }
+nav.etqs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+nav.etqs a { font-size: 13px; color: var(--muted); border: 1px solid var(--line2); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+nav.etqs a small { opacity: .7; }
+nav.etqs a:hover { color: var(--fg); }
+nav.etqs a.on { color: var(--bg); background: var(--fg); border-color: var(--fg); }
 .hilo .stats form.fav button { font-size: 14px; }
 [data-fam="comunidad"] .hilo .stats form.fav button { color: #fff; }
 
