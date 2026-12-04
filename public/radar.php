@@ -5,10 +5,11 @@
 require __DIR__ . '/../lib/app.php';
 require __DIR__ . '/../lib/render.php';
 require_once __DIR__ . '/../lib/cola.php';
+require_once __DIR__ . '/../lib/ignorados.php';
 
 $f = (string)($_GET['portada'] ?? '');
 if (!isset(portadas()[$f])) $f = '';
-$w = "s.status='nuevas' AND s.content_type='link'" . ($f ? " AND s.portada = " . $pdo->quote($f) : '') . stories_mylang_sql();   // filtro de idiomas (migra-092/164)
+$w = "s.status='nuevas' AND s.content_type='link'" . ($f ? " AND s.portada = " . $pdo->quote($f) : '') . stories_mylang_sql() . ign_sql();   // filtro de idiomas (migra-092/164) y dominios ignorados por el usuario (migra-225)
 $page = page_num();
 $total = (int)$pdo->query("SELECT COUNT(*) FROM stories s WHERE $w")->fetchColumn();
 $st = $pdo->prepare(story_query_base() . " WHERE $w ORDER BY s.sent_date DESC LIMIT ? OFFSET ?");

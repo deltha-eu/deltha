@@ -106,6 +106,7 @@ if ($s['content_type'] === 'article') {
     if (!foco()) media_block($s, 'media', $dest);
 }
 if ($s['url']) echo "<a class=\"source\" href=\"" . h($dest) . "\" rel=\"noopener nofollow\">" . icon('link') . h($s['source']) . "</a>";
+if ($s['url'] && user()) { require_once __DIR__ . '/../lib/ignorados.php'; echo ign_boton($pdo, (string)$s['source'], "/hilo/$id"); }   // «ignorar dominio» (migra-225)
 if ($s['status'] === 'destacadas') echo "<div class=\"life\"><span style=\"width:" . vida_pct($s['published_date']) . "%\"></span></div>";
 if ($s['status'] === 'nuevas' && $s['content_type'] !== 'article') echo delta_linea($s, t('en el radar, hacia %s', t(DDD_PORTADAS[portada_de($pdo, $s)])));
 echo "</div></article>";
