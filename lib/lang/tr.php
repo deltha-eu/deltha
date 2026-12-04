@@ -1313,4 +1313,6 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.' => 'Üst çubuk yalnızca bilgisayar ekranlarında görünür ve sol sütunun yerini alır. Telefonda ve tablette her şey aynı kalır.',
 'Menú superior' => 'Üst menü',
 'Nada en portada todavía.' => 'Ön sayfada henüz bir şey yok.',
+'activos hoy' => 'bugün aktif',
+'Activos hoy' => 'Bugün aktif',
 ];

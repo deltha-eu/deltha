@@ -1,6 +1,7 @@
 <?php
 /** /usuarios — la gente registrada, del mas reciente al mas antiguo, paginada (solo para registrados).
  *  ?v=conectados  con cuenta y actividad en los ultimos online_minutes (la cifra de /estadisticas)
+ *  ?v=activos     con cuenta y actividad hoy, desde las 00:00 (la cifra «activos hoy» de /estadisticas, 04/12/2026)
  *  ?v=hoy | 7d    registrados hoy / en los ultimos 7 dias
  *  sin ?v         todos los registrados
  *  ?n=usuario | mod | admin   filtro por nivel (tercera fila de pestañas), combinable con vista y orden. Moderador = nivel mod o, sin ser
@@ -14,10 +15,10 @@ require __DIR__ . '/../lib/usuarios.php';   // alta de usuarios por el admin (us
 if (!user()) redirect('/login');
 
 $onlineMin = (int)cfg('online_minutes', 5);
-$VIEWS = ['' => t('Últimos registros'), 'conectados' => t('Conectados ahora'), 'hoy' => t('Registros hoy'), '7d' => t('Registros últimos 7 días')];
+$VIEWS = ['' => t('Últimos registros'), 'conectados' => t('Conectados ahora'), 'activos' => t('Activos hoy'), 'hoy' => t('Registros hoy'), '7d' => t('Registros últimos 7 días')];
 $v = (string)($_GET['v'] ?? '');
 if (!isset($VIEWS[$v])) $v = '';
-$WHERE = ['' => '', 'conectados' => " AND last_seen >= NOW() - INTERVAL $onlineMin MINUTE", 'hoy' => ' AND created >= CURDATE()', '7d' => ' AND created >= NOW() - INTERVAL 7 DAY'][$v];
+$WHERE = ['' => '', 'conectados' => " AND last_seen >= NOW() - INTERVAL $onlineMin MINUTE", 'activos' => ' AND last_seen >= CURDATE()', 'hoy' => ' AND created >= CURDATE()', '7d' => ' AND created >= NOW() - INTERVAL 7 DAY'][$v];
 $modAura = (float)cfg('mod_aura', 20);
 $esMod = "(level = 'mod'" . ($modAura > 0 ? " OR (level <> 'admin' AND aura >= " . number_format($modAura, 3, '.', '') . ")" : '') . ")";
 $NIVELES = ['' => [t('todos'), ''], 'usuario' => [t('Usuarios'), " AND level <> 'admin' AND NOT $esMod"], 'mod' => [t('Moderadores'), " AND $esMod"], 'admin' => [t('Admins'), " AND level = 'admin'"]];
@@ -30,7 +31,7 @@ $q = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 64);
 $qArgs = [];
 if ($q !== '') { $like = '%' . addcslashes($q, '%_\\') . '%'; $WHERE .= is_mod() ? " AND (login LIKE ? OR email LIKE ?)" : " AND login LIKE ?"; $qArgs = is_mod() ? [$like, $like] : [$like]; }   // los velados por ghosteo (en ambos sentidos) no salen: su perfil no esta disponible (lib/ghost.php)
 $ORDERS = ['registro' => t('fecha de registro'), 'acceso' => t('última conexión'), 'aura' => t('más aura'), 'envios' => t('más envíos'), 'comentarios' => t('más comentarios')];
-$o = (string)($_GET['o'] ?? ($v === 'conectados' ? 'acceso' : 'registro'));
+$o = (string)($_GET['o'] ?? (in_array($v, ['conectados', 'activos'], true) ? 'acceso' : 'registro'));
 if (!isset($ORDERS[$o])) $o = 'registro';
 $ORDER = ['registro' => 'u.created DESC, u.user_id DESC', 'acceso' => 'u.last_seen DESC, u.user_id DESC', 'aura' => 'u.aura DESC, u.created ASC',
           'envios' => 'n_stories DESC, u.created ASC', 'comentarios' => 'n_comments DESC, u.created ASC'][$o];
@@ -38,7 +39,7 @@ $ORDER = ['registro' => 'u.created DESC, u.user_id DESC', 'acceso' => 'u.last_se
 $url = function (string $v, string $o, string $n, string $amp = '&amp;') use ($q): string {
     $qs = [];
     if ($v !== '') $qs[] = "v=$v";
-    if ($o !== '' && $o !== ($v === 'conectados' ? 'acceso' : 'registro')) $qs[] = "o=$o";
+    if ($o !== '' && $o !== (in_array($v, ['conectados', 'activos'], true) ? 'acceso' : 'registro')) $qs[] = "o=$o";
     if ($n !== '') $qs[] = "n=$n";
     if ($q !== '') $qs[] = 'q=' . rawurlencode($q);
     return '/usuarios' . ($qs ? '?' . implode($amp, $qs) : '');
@@ -72,7 +73,7 @@ foreach ($NIVELES as $k => [$label]) echo "<a href=\"" . $url($v, $o, $k) . "\""
 echo "</nav>";
 echo "<p class=\"notice\">" . t('La gente de %s y sus <a href="/comunidades"><b>comunidades</b></a>', h(cfg('site_name'))) . (community_quota($pdo, user()) > 0 ? " · <a href=\"/comunidades#crear\">" . t('crear una comunidad') . "</a>" : "") . ".</p>";
 // buscador (09/10/2026): nick (moderadores y admin: nick o correo); conserva vista, orden y nivel
-echo "<form class=\"buscar-u\" method=\"get\" action=\"/usuarios\">" . ($v !== '' ? "<input type=\"hidden\" name=\"v\" value=\"" . h($v) . "\">" : '') . ($o !== ($v === 'conectados' ? 'acceso' : 'registro') ? "<input type=\"hidden\" name=\"o\" value=\"" . h($o) . "\">" : '') . ($n !== '' ? "<input type=\"hidden\" name=\"n\" value=\"" . h($n) . "\">" : '')
+echo "<form class=\"buscar-u\" method=\"get\" action=\"/usuarios\">" . ($v !== '' ? "<input type=\"hidden\" name=\"v\" value=\"" . h($v) . "\">" : '') . ($o !== (in_array($v, ['conectados', 'activos'], true) ? 'acceso' : 'registro') ? "<input type=\"hidden\" name=\"o\" value=\"" . h($o) . "\">" : '') . ($n !== '' ? "<input type=\"hidden\" name=\"n\" value=\"" . h($n) . "\">" : '')
    . "<input type=\"search\" name=\"q\" value=\"" . h($q) . "\" maxlength=\"64\" placeholder=\"" . h(is_mod() ? t('nick o correo') : t('buscar por nick')) . "\"><button>" . t('Buscar') . "</button>" . ($q !== '' ? " <a href=\"" . h(str_replace('&amp;q=' . rawurlencode($q), '', str_replace('?q=' . rawurlencode($q), '', $url($v, $o, $n)))) . "\">" . t('todos') . "</a>" : '') . "</form>";
 echo "<p class=\"notice\">" . ($q !== '' ? t('%d coinciden con «%s».', $total, h($q)) : t('%d en total. Pulsa en un nombre para ver su perfil público.', $total)) . "</p>";
 echo user_create_form('usuarios');   // solo admin: «+ Crear un usuario»

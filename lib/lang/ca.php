@@ -1293,4 +1293,6 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 'La barra superior solo se ve en pantallas de ordenador y sustituye a la columna izquierda. En el móvil y la tableta todo sigue igual.' => 'La barra superior només es veu en pantalles d\'ordinador i substitueix la columna esquerra. Al mòbil i a la tauleta tot continua igual.',
 'Menú superior' => 'Menú superior',
 'Nada en portada todavía.' => 'Encara no hi ha res a la portada.',
+'activos hoy' => 'actius avui',
+'Activos hoy' => 'Actius avui',
 ];
