@@ -541,7 +541,7 @@ function borrar_usuario(PDO $pdo, int $uid): array {
     return $log;
 }
 
-$TABS = ['usuarios' => 'Usuarios', 'ciclo' => 'Ciclo', 'config' => 'Config', 'temas' => 'Temas', 'comunidades' => 'Comunidades', 'foros' => 'Foros', 'usenet' => 'Usenet', 'fuentes' => 'Fuentes', 'lateral' => 'Lateral', 'logo' => 'Logo', 'privacidad' => 'Páginas', 'analitica' => 'Analítica', 'agentes' => 'Agentes', 'ia' => 'IA', 'avisos' => 'Avisos', 'registro' => 'Registro'];
+$TABS = ['usuarios' => 'Usuarios', 'ciclo' => 'Ciclo', 'config' => 'Config', 'temas' => 'Temas', 'comunidades' => 'Comunidades', 'foros' => 'Foros', 'usenet' => 'Usenet', 'fuentes' => 'Fuentes', 'lateral' => 'Lateral', 'logo' => 'Logo', 'privacidad' => 'Páginas', 'analitica' => 'Analítica', 'internas' => 'Internas', 'agentes' => 'Agentes', 'ia' => 'IA', 'avisos' => 'Avisos', 'registro' => 'Registro'];
 $tab = (string)($_GET['t'] ?? $_POST['t'] ?? 'usuarios');
 if (!isset($TABS[$tab])) $tab = 'usuarios';
 $T = "<input type=\"hidden\" name=\"t\" value=\"$tab\">";   // cada formulario vuelve a su pestaña
@@ -807,6 +807,35 @@ if ($tab === 'usuarios') {
 } elseif ($tab === 'analitica') {
     require __DIR__ . '/../lib/analitica-admin.php';
     ana_admin($pdo);
+
+} elseif ($tab === 'internas') {   // estadísticas internas (05/12/2026, pedido por Ángel): lo que más se ignora, se silencia y se guarda. Solo admin.
+    echo "<h3>Estadísticas internas</h3>";
+    echo "<p class=\"meta\">Los diez primeros de cada lista, sumando lo que hace cada usuario en privado. Solo se ven aquí, en admin; no dicen quién ignora, silencia o guarda, solo cuántos.</p>";
+    $nn = fn($v) => number_format((int)$v, 0, ',', '.');
+    $lista = function (string $titulo, string $resumenSql, string $resumenTxt, string $sql, string $col, callable $celda) use ($pdo, $nn) {
+        echo "<h3 style=\"margin-top:22px\">$titulo</h3>";
+        try {
+            $r = $pdo->query($resumenSql)->fetch(PDO::FETCH_NUM);
+            $rows = $pdo->query($sql)->fetchAll();
+        } catch (Throwable $e) { echo "<p class=\"notice\">Todavía no hay datos: falta la tabla (migración sin aplicar).</p>"; return; }
+        echo "<p class=\"meta\">" . sprintf($resumenTxt, $nn($r[0] ?? 0), $nn($r[1] ?? 0)) . "</p>";
+        if (!$rows) { echo "<p class=\"end\">Nada todavía.</p>"; return; }
+        echo "<table><tr><th>#</th><th>$col</th><th class=\"num\">usuarios</th></tr>";
+        foreach ($rows as $i => $row) echo "<tr><td>" . ($i + 1) . "</td><td>" . $celda($row) . "</td><td class=\"num\">" . $nn($row['n']) . "</td></tr>";
+        echo "</table>";
+    };
+    $lista('Dominios más ignorados',
+        "SELECT COUNT(DISTINCT user_id), COUNT(DISTINCT domain) FROM user_ignored_domains", '%s usuarios ignoran algún dominio; %s dominios distintos en total.',
+        "SELECT domain, COUNT(*) AS n FROM user_ignored_domains GROUP BY domain ORDER BY n DESC, domain LIMIT 10", 'dominio',
+        fn($r) => "<a href=\"/medio/" . rawurlencode($r['domain']) . "\">" . h($r['domain']) . "</a>");
+    $lista('Usuarios más silenciados',
+        "SELECT COUNT(DISTINCT user_id), COUNT(DISTINCT target_id) FROM user_ghosts", '%s usuarios han silenciado a alguien; %s usuarios silenciados en total.',
+        "SELECT u.login, COUNT(*) AS n FROM user_ghosts g JOIN users u ON u.user_id = g.target_id GROUP BY g.target_id, u.login ORDER BY n DESC, u.login LIMIT 10", 'usuario',
+        fn($r) => "<a href=\"/u/" . rawurlencode($r['login']) . "\">" . h($r['login']) . "</a>");
+    $lista('Envíos más guardados en favoritos',
+        "SELECT COUNT(DISTINCT user_id), COUNT(DISTINCT story_id) FROM favorites", '%s usuarios tienen algún favorito; %s envíos distintos guardados.',
+        "SELECT s.story_id, s.title, s.source, COUNT(*) AS n FROM favorites f JOIN stories s ON s.story_id = f.story_id GROUP BY s.story_id, s.title, s.source ORDER BY n DESC, s.story_id DESC LIMIT 10", 'envío',
+        fn($r) => "<a href=\"/hilo/" . (int)$r['story_id'] . "\">" . h($r['title']) . "</a>" . ((string)$r['source'] !== '' ? " <small>" . h($r['source']) . "</small>" : ''));
 
 } elseif ($tab === 'avisos') {   // aviso a la comunidad (13/10/2026)
     $atxt = (string)cfg('aviso_txt', ''); $aon = (string)cfg('aviso_on', '0') === '1';

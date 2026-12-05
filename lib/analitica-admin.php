@@ -37,7 +37,7 @@ function ana_admin(PDO $pdo, string $base = '/admin?t=analitica', bool $limitada
     // ---- hoy ----
     $h = ana_day_from_hits($pdo, $hoy);
     echo "<h3>Hoy (hasta ahora)</h3><div class=\"statspage\" style=\"padding:0\"><div class=\"grid\">";
-    foreach ([[$h['visitors'], 'visitantes'], [$h['sessions'], 'sesiones'], [$h['pageviews'], 'páginas vistas'], [$h['logged'], 'páginas con cuenta']] as [$v, $l]) echo "<div class=\"tile\"><b>" . $n($v) . "</b><span>$l</span></div>";
+    foreach ([[$h['visitors'], 'visitantes'], [$h['active_users'], 'usuarios activos'], [$h['sessions'], 'sesiones'], [$h['pageviews'], 'páginas vistas'], [$h['logged'], 'páginas con cuenta']] as [$v, $l]) echo "<div class=\"tile\"><b>" . $n($v) . "</b><span>$l</span></div>";
     // y la actividad de hoy (19/10/2026): envios, portadas, votos y comentarios desde las 0:00
     $hoyN = fn(string $sql) => (int)$pdo->query($sql)->fetchColumn();
     foreach ([[$hoyN("SELECT COUNT(*) FROM stories WHERE sent_date >= CURDATE()"), 'envíos'], [$hoyN("SELECT COUNT(*) FROM stories WHERE status = 'destacadas' AND published_date >= CURDATE()"), 'portadas'],
@@ -73,12 +73,16 @@ function ana_admin(PDO $pdo, string $base = '/admin?t=analitica', bool $limitada
     echo "</div></div>";
     if ($days) {
         $maxV = max(1, max(array_map(fn($d) => (int)$d['pageviews'], $days)));
-        echo "<table class=\"anadays\"><tr><th>día</th><th class=\"num\">visitantes</th><th class=\"num\">sesiones</th><th class=\"num\">páginas</th><th class=\"num\">con cuenta</th><th style=\"width:30%\"></th></tr>";
+        // usuarios activos (migra-226, 05/12/2026, pedido por Ángel): navegadores distintos con la sesión iniciada ese día; «—» en los días sin el dato
+        $conAct = ana_activos_on($pdo);
+        echo "<table class=\"anadays\"><tr><th>día</th><th class=\"num\">visitantes</th><th class=\"num\" title=\"Navegadores distintos que ese día entraron con la sesión iniciada\">usuarios activos</th><th class=\"num\">sesiones</th><th class=\"num\">páginas</th><th class=\"num\">con cuenta</th><th style=\"width:30%\"></th></tr>";
         foreach (array_reverse($days) as $d) {
             $lbl = ['lun','mar','mié','jue','vie','sáb','dom'][(int)date('N', strtotime($d['day'])) - 1] . date(' d/m', strtotime($d['day'])) . ($d['day'] === $hoy ? ' <small>(hoy, parcial)</small>' : '');
-            echo "<tr><td>$lbl</td><td class=\"num\">" . $n($d['visitors']) . "</td><td class=\"num\">" . $n($d['sessions']) . "</td><td class=\"num\">" . $n($d['pageviews']) . "</td><td class=\"num\">" . $n($d['logged']) . "</td><td>" . $bar((int)$d['pageviews'], $maxV) . "</td></tr>";
+            $act_ = ($d['day'] === $hoy || ($conAct && (int)($d['active_users'] ?? 0) > 0)) ? $n($d['active_users'] ?? 0) : '—';
+            echo "<tr><td>$lbl</td><td class=\"num\">" . $n($d['visitors']) . "</td><td class=\"num\">$act_</td><td class=\"num\">" . $n($d['sessions']) . "</td><td class=\"num\">" . $n($d['pageviews']) . "</td><td class=\"num\">" . $n($d['logged']) . "</td><td>" . $bar((int)$d['pageviews'], $maxV) . "</td></tr>";
         }
         echo "</table>";
+        echo "<p><small>«Usuarios activos» cuenta los navegadores distintos que ese día vieron alguna página con la sesión iniciada. La analítica no guarda qué usuario es cada uno: quien entra desde el móvil y desde el ordenador cuenta dos veces. «Con cuenta» son páginas vistas con sesión, no personas.</small></p>";
     } else echo "<p>Sin datos en ese rango.</p>";
 
     // ---- actividad por dias (19/10/2026, pedido por Angel): envios, portadas, votos y comentarios del mismo rango, desde las tablas de verdad
