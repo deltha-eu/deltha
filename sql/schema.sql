@@ -125,6 +125,7 @@ CREATE TABLE `ana_daily` (
   `sessions` int unsigned NOT NULL DEFAULT '0',
   `pageviews` int unsigned NOT NULL DEFAULT '0',
   `logged` int unsigned NOT NULL DEFAULT '0',
+  `active_users` int unsigned NOT NULL DEFAULT '0' COMMENT 'navegadores distintos con la sesión iniciada ese día (migra-226)',
   PRIMARY KEY (`day`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

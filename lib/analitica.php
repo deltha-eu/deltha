@@ -75,9 +75,19 @@ function ana_hit(): void {
     } catch (Throwable $e) { /* tabla aun sin crear: no romper la pagina */ }
 }
 
-/** Totales de un dia calculados desde hits */
+/** ¿Tiene ana_daily la columna active_users (migra-226)? Una consulta por petición. */
+function ana_activos_on(PDO $pdo): bool {
+    static $on = null;
+    if ($on !== null) return $on;
+    try { $pdo->query("SELECT active_users FROM ana_daily LIMIT 1"); $on = true; } catch (Throwable $e) { $on = false; }
+    return $on;
+}
+
+/** Totales de un dia calculados desde hits. active_users (migra-226) = «usuarios activos»: huellas distintas que vieron alguna página
+ *  con la sesión iniciada. La analítica no sabe qué usuario es cada una: quien entra desde dos aparatos cuenta dos veces. */
 function ana_day_from_hits(PDO $pdo, string $day): array {
-    $st = $pdo->prepare("SELECT COUNT(DISTINCT fp) visitors, COALESCE(SUM(new_session),0) sessions, COUNT(*) pageviews, COALESCE(SUM(logged),0) logged
+    $st = $pdo->prepare("SELECT COUNT(DISTINCT fp) visitors, COALESCE(SUM(new_session),0) sessions, COUNT(*) pageviews, COALESCE(SUM(logged),0) logged,
+                                COUNT(DISTINCT CASE WHEN logged = 1 THEN fp END) active_users
                          FROM hits WHERE ts >= ? AND ts < ? + INTERVAL 1 DAY");
     $st->execute([$day, $day]);
     return array_map('intval', $st->fetch());
@@ -98,6 +108,7 @@ function ana_tick(PDO $pdo): array {
             $pdo->prepare("INSERT INTO ana_daily (day, visitors, sessions, pageviews, logged) VALUES (?,?,?,?,?)
                            ON DUPLICATE KEY UPDATE visitors = VALUES(visitors), sessions = VALUES(sessions), pageviews = VALUES(pageviews), logged = VALUES(logged)")
                 ->execute([$day, $d['visitors'], $d['sessions'], $d['pageviews'], $d['logged']]);
+            if (ana_activos_on($pdo)) $pdo->prepare("UPDATE ana_daily SET active_users = ? WHERE day = ?")->execute([$d['active_users'], $day]);   // migra-226; aparte, para que cerrar el día no dependa de ella
             $out[] = "analitica: $day cerrado ({$d['visitors']} visitantes, {$d['sessions']} sesiones, {$d['pageviews']} paginas)";
             $day = date('Y-m-d', strtotime("$day +1 day")); $n++;
         }
