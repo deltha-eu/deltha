@@ -986,6 +986,7 @@ CREATE TABLE `users` (
   `side_order` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'cajas de la columna derecha elegidas por el usuario, en orden (migra-179); NULL = las de config.side_order',
   `rail_order` varchar(400) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'menu de la izquierda elegido por el usuario: claves en orden, con - delante las ocultas (migra-213); NULL = el de Deltha',
   `menu_lugar` varchar(160) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'reparto de menus elegido por el usuario: principal=top,herramientas=cuenta,pie=footer (migra-218); NULL = el de la skin',
+  `ui_hacker` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'modo hacker activo en su último navegador (cookie ddd_hacker), solo para el recuento de Admin > Internas (migra-227)',
   `help_hidden` varchar(1500) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT 'avisos de ayuda cerrados (migra-181): claves separadas por comas; * = todos apagados',
   `aura` decimal(6,3) NOT NULL DEFAULT '5.000',
   `aura_suelo` decimal(8,3) NOT NULL DEFAULT '0.000',

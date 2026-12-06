@@ -837,6 +837,80 @@ if ($tab === 'usuarios') {
         "SELECT s.story_id, s.title, s.source, COUNT(*) AS n FROM favorites f JOIN stories s ON s.story_id = f.story_id GROUP BY s.story_id, s.title, s.source ORDER BY n DESC, s.story_id DESC LIMIT 10", 'envío',
         fn($r) => "<a href=\"/hilo/" . (int)$r['story_id'] . "\">" . h($r['title']) . "</a>" . ((string)$r['source'] !== '' ? " <small>" . h($r['source']) . "</small>" : ''));
 
+    // ---- aspecto, chat y foros (06/12/2026, pedido por Ángel). Población: cuentas activadas; «activos» = con visita en los últimos 30 días.
+    $pct = fn($v, $de) => $de > 0 ? ' <small>(' . str_replace('.', ',', (string)round(100 * $v / $de, 1)) . ' %)</small>' : '';
+    try {
+        [$nU, $nA] = $pdo->query("SELECT COUNT(*), COALESCE(SUM(last_seen >= NOW() - INTERVAL 30 DAY), 0) FROM users WHERE verified = 1")->fetch(PDO::FETCH_NUM);
+        $nU = (int)$nU; $nA = (int)$nA;
+        $tabla = function (string $col, array $filas) use ($nn, $pct, $nU, $nA) {
+            echo "<table><tr><th>$col</th><th class=\"num\">usuarios</th><th class=\"num\">activos en 30 días</th></tr>";
+            foreach ($filas as [$l, $a, $b]) echo "<tr><td>$l</td><td class=\"num\">" . $nn($a) . $pct($a, $nU) . "</td><td class=\"num\">" . $nn($b) . $pct($b, $nA) . "</td></tr>";
+            echo "</table>";
+        };
+        echo "<h3 style=\"margin-top:22px\">Skins más usadas</h3>";
+        echo "<p class=\"meta\">" . $nn($nU) . " cuentas activadas, " . $nn($nA) . " con visita en los últimos 30 días. Quien no ha elegido skin lleva la de fábrica. No cuenta a quien navega sin cuenta (su skin va en una cookie).</p>";
+        $def = isset(DDD_SKINS[(string)cfg('skin_default', 'editorial')]) ? (string)cfg('skin_default', 'editorial') : 'editorial';
+        $sk = [];
+        foreach ($pdo->query("SELECT skin, COUNT(*) n, COALESCE(SUM(last_seen >= NOW() - INTERVAL 30 DAY), 0) a FROM users WHERE verified = 1 GROUP BY skin") as $r) {
+            $k = isset(DDD_SKINS[(string)$r['skin']]) ? (string)$r['skin'] : '';   // '' o una skin retirada = la de fábrica
+            $sk[$k] = [($sk[$k][0] ?? 0) + (int)$r['n'], ($sk[$k][1] ?? 0) + (int)$r['a']];
+        }
+        uasort($sk, fn($x, $y) => $y[0] <=> $x[0]);
+        $filas = [];
+        foreach ($sk as $k => [$a, $b]) $filas[] = [$k === '' ? 'Sin elegir <small>(de fábrica: ' . h(DDD_SKINS[$def]) . ')</small>' : h(DDD_SKINS[$k]), $a, $b];
+        $tabla('skin', $filas);
+
+        echo "<h3 style=\"margin-top:22px\">Aspecto</h3>";
+        $th = ['auto' => [0, 0], 'light' => [0, 0], 'dark' => [0, 0]];
+        foreach ($pdo->query("SELECT theme, COUNT(*) n, COALESCE(SUM(last_seen >= NOW() - INTERVAL 30 DAY), 0) a FROM users WHERE verified = 1 GROUP BY theme") as $r) $th[(string)$r['theme']] = [(int)$r['n'], (int)$r['a']];
+        $filas = [['Tema claro', ...$th['light']], ['Tema oscuro', ...$th['dark']], ['Tema automático <small>(el del aparato; es el de fábrica)</small>', ...$th['auto']]];
+        // menú superior: elegido en las skins clásicas (menu_lugar con clasicas=top) o el de fábrica de las skins con reparto propio, salvo que lo hayan movido
+        require_once __DIR__ . '/../lib/menu.php';
+        $mt = [0, 0];
+        if ((string)cfg('menu_nuevo', '1') === '1') {
+            try {
+                foreach ($pdo->query("SELECT skin, COALESCE(menu_lugar, '') ml, COUNT(*) n, COALESCE(SUM(last_seen >= NOW() - INTERVAL 30 DAY), 0) a FROM users WHERE verified = 1 GROUP BY skin, ml") as $r) {
+                    $s = isset(DDD_SKINS[(string)$r['skin']]) ? (string)$r['skin'] : $def;
+                    $ml = [];
+                    foreach (explode(',', (string)$r['ml']) as $x) { $kv = explode('=', $x, 2); if (count($kv) === 2) $ml[trim($kv[0])] = trim($kv[1]); }
+                    $top = isset(DDD_SKIN_MENUS[$s]) ? ($ml['principal'] ?? (DDD_SKIN_MENUS[$s]['defecto']['principal'] ?? '')) === 'top' : ($ml['clasicas'] ?? '') === 'top';
+                    if ($top) { $mt[0] += (int)$r['n']; $mt[1] += (int)$r['a']; }
+                }
+            } catch (Throwable $e) { /* migra-218 sin aplicar */ }
+        }
+        $filas[] = ['Menú superior <small>(solo se ve en el ordenador)</small>', ...$mt];
+        try {
+            $hk = $pdo->query("SELECT COALESCE(SUM(ui_hacker), 0), COALESCE(SUM(ui_hacker = 1 AND last_seen >= NOW() - INTERVAL 30 DAY), 0) FROM users WHERE verified = 1")->fetch(PDO::FETCH_NUM);
+            $filas[] = ['Modo hacker <small>(va por navegador: se cuenta desde la migra-227, según cada uno vuelve a entrar)</small>', (int)$hk[0], (int)$hk[1]];
+        } catch (Throwable $e) { $filas[] = ['Modo hacker <small>(falta la migración 227)</small>', 0, 0]; }
+        $tabla('preferencia', $filas);
+
+        echo "<h3 style=\"margin-top:22px\">Chat y foros</h3>";
+        echo "<p class=\"meta\">Quién escribe sale de los mensajes y los hilos; quién lee, de las páginas vistas (visitantes distintos al día, con y sin cuenta). Las páginas vistas de los foros cuentan solo el listado <code>/foros</code>: los hilos se abren en <code>/hilo</code>, igual que los envíos.</p>";
+        $uno = fn(string $sql) => (int)$pdo->query($sql)->fetchColumn();
+        $visitas = function (string $like) use ($pdo) {   // media diaria de visitantes distintos en los últimos 30 días cerrados
+            $r = $pdo->query("SELECT COALESCE(AVG(v), 0), COALESCE(MAX(v), 0) FROM (SELECT DATE(ts) d, COUNT(DISTINCT fp) v FROM hits WHERE ts >= CURDATE() - INTERVAL 30 DAY AND ts < CURDATE() AND (path = '/$like' OR path LIKE '/$like?%' OR path LIKE '/$like/%') GROUP BY DATE(ts)) x")->fetch(PDO::FETCH_NUM);
+            return [(int)round((float)$r[0]), (int)$r[1]];
+        };
+        $foro = "s.forum_id IS NOT NULL AND s.status NOT IN ('rejected','discard')";
+        $cv = $visitas('chat'); $fv = $visitas('foros');
+        echo "<table><tr><th></th><th class=\"num\">Chat</th><th class=\"num\">Foros</th></tr>";
+        foreach ([
+            ['Usuarios que han escrito, últimos 30 días',
+                $uno("SELECT COUNT(DISTINCT user_id) FROM chat WHERE user_id IS NOT NULL AND created >= NOW() - INTERVAL 30 DAY"),
+                $uno("SELECT COUNT(DISTINCT uid) FROM (SELECT s.user_id uid FROM stories s WHERE $foro AND s.sent_date >= NOW() - INTERVAL 30 DAY UNION SELECT c.user_id FROM comments c JOIN stories s ON s.story_id = c.story_id WHERE $foro AND c.user_id IS NOT NULL AND c.created >= NOW() - INTERVAL 30 DAY) x WHERE uid IS NOT NULL")],
+            ['Usuarios que han escrito alguna vez',
+                $uno("SELECT COUNT(DISTINCT user_id) FROM chat WHERE user_id IS NOT NULL"),
+                $uno("SELECT COUNT(DISTINCT uid) FROM (SELECT s.user_id uid FROM stories s WHERE $foro UNION SELECT c.user_id FROM comments c JOIN stories s ON s.story_id = c.story_id WHERE $foro AND c.user_id IS NOT NULL) x WHERE uid IS NOT NULL")],
+            ['Mensajes (chat) · hilos y respuestas (foros), últimos 30 días',
+                $uno("SELECT COUNT(*) FROM chat WHERE created >= NOW() - INTERVAL 30 DAY"),
+                $uno("SELECT COUNT(*) FROM stories s WHERE $foro AND s.sent_date >= NOW() - INTERVAL 30 DAY") + $uno("SELECT COUNT(*) FROM comments c JOIN stories s ON s.story_id = c.story_id WHERE $foro AND c.created >= NOW() - INTERVAL 30 DAY")],
+            ['Visitantes al día, media de 30 días', $cv[0], $fv[0]],
+            ['Visitantes en el mejor día', $cv[1], $fv[1]],
+        ] as [$l, $a, $b]) echo "<tr><td>$l</td><td class=\"num\">" . $nn($a) . "</td><td class=\"num\">" . $nn($b) . "</td></tr>";
+        echo "</table>";
+    } catch (Throwable $e) { echo "<p class=\"notice\">No se han podido calcular: " . h($e->getMessage()) . "</p>"; }
+
 } elseif ($tab === 'avisos') {   // aviso a la comunidad (13/10/2026)
     $atxt = (string)cfg('aviso_txt', ''); $aon = (string)cfg('aviso_on', '0') === '1';
     try { $r = $pdo->query("SELECT ckey, cvalue FROM config WHERE ckey IN ('aviso_txt','aviso_on')")->fetchAll(PDO::FETCH_KEY_PAIR); $atxt = (string)($r['aviso_txt'] ?? $atxt); $aon = ($r['aviso_on'] ?? ($aon ? '1' : '0')) === '1'; } catch (Throwable $e) {}
