@@ -89,7 +89,7 @@ if ($tab === 'envios') {
     foreach ($rows as $c) {
         echo "<div class=\"ucom\">";
         comment_block($c, false, null, false, false);
-        echo "<p class=\"hilotit\">" . t('en') . " <a href=\"/hilo/{$c['story_id']}#c{$c['comment_id']}\">" . h($c['story_title']) . "</a></p></div>";
+        echo "<p class=\"hilotit\">" . t('en') . " <a href=\"/hilo/{$c['story_id']}#c{$c['comment_id']}\">" . titulo_html($c['story_title']) . "</a></p></div>";
     }
     echo "</div>";
     if (!$rows) echo "<p class=\"end\">" . ($own ? t('Aún no has comentado.') : t('Nada revelado todavía: sus comentarios siguen vivos o no ha comentado.')) . "</p>";

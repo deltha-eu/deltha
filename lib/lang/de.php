@@ -143,6 +143,7 @@ return [
 'El nombre debe tener entre 3 y 48 caracteres.' => 'Der Name muss zwischen 3 und 48 Zeichen lang sein.',
 'El nombre necesita letras o números.' => 'Der Name braucht Buchstaben oder Zahlen.',
 'El titular es demasiado corto.' => 'Die Schlagzeile ist zu kurz.',
+'Para poner algo en cursiva, escríbelo *entre asteriscos*.' => 'Um etwas kursiv zu setzen, schreib es *zwischen Sternchen*.',
 'elegible en %d min' => 'wählbar in %d Min.',
 'elegible: sube la de mayor delta cada ciclo' => 'wählbar: pro Zyklus steigt der mit dem höchsten Delta auf',
 'Elige un tema.' => 'Wähle ein Thema.',

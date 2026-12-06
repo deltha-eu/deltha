@@ -127,7 +127,7 @@ if ($retire) {
 if (!$retire) {
 if ($err) echo "<p class=\"error\">" . h($err) . "</p>";
 echo "<form class=\"plain\" method=\"post\" enctype=\"multipart/form-data\"><input type=\"hidden\" name=\"id\" value=\"$id\">";
-echo "<label>" . t('Titular') . "</label><input type=\"text\" name=\"title\" maxlength=\"200\" required value=\"" . h($s['title']) . "\">";
+echo "<label>" . t('Titular') . "</label><input type=\"text\" name=\"title\" maxlength=\"200\" required value=\"" . h($s['title']) . "\">" . "<small class=\"hint\">" . t('Para poner algo en cursiva, escríbelo *entre asteriscos*.') . "</small>";
 if (!$isArt && !$own) echo "<label>Enlace (vacío = sin enlace)</label><input type=\"url\" name=\"url\" value=\"" . h((string)$s['url']) . "\" placeholder=\"https://…\">";
 if (!$isArt && $own && $s['url']) echo "<label>" . t('Enlace') . "</label><p class=\"meta\" style=\"padding:0\"><a href=\"" . h($s['url']) . "\" rel=\"noopener nofollow\">" . h((string)$s['source']) . "</a> · " . t('el enlace no se puede cambiar') . "</p>";
 echo "<label>" . ($isArt ? t('Texto del artículo') : t('Entradilla')) . "</label><textarea name=\"content\" rows=\"" . ($isArt ? 16 : 5) . "\" maxlength=\"$maxLen\">" . h((string)$s['content']) . "</textarea>";

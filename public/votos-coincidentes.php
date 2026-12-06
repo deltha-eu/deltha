@@ -69,7 +69,7 @@ try {
                 foreach ($rows as $r) {
                     $d = (int)$r['dif']; $ad = abs($d);
                     $dif = ($d < 0 ? '−' : '+') . ($ad >= 60 ? intdiv($ad, 60) . ' min ' : '') . ($ad % 60) . ' s';
-                    echo "<tr><td><a href=\"/hilo/" . (int)$r['story_id'] . "\">" . h(mb_strimwidth((string)$r['title'], 0, 70, '…')) . "</a></td>"
+                    echo "<tr><td><a href=\"/hilo/" . (int)$r['story_id'] . "\">" . h(mb_strimwidth(titulo_plano((string)$r['title']), 0, 70, '…')) . "</a></td>"
                        . "<td>" . ($r['autor'] !== null ? $ua($r['autor']) : '<small class="meta">anónimo</small>') . "</td>"
                        . "<td>" . ((int)$r['value'] > 0 ? '+1' : '−1') . "</td><td style=\"white-space:nowrap\">" . $fecha($r['ta']) . "</td><td style=\"white-space:nowrap\">$dif</td></tr>";
                 }

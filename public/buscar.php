@@ -137,7 +137,7 @@ function buscar_pinta_comentario(array $c, array $T): void {
     echo "<article class=\"post reply root found\">" . who_avatar($c, $rev, (float)$c['aura'], $n) . "<div class=\"pc\">";
     echo "<div class=\"l1\"><b>" . (shown($c, $rev) ? "<a href=\"/u/" . rawurlencode($c['login']) . "\">" . h($n) . "</a>" : h($n)) . "</b><span class=\"meta\"> · " . h(hace($c['created'])) . "</span></div>";
     echo "<p>" . buscar_extracto($c['content'], $T) . "</p>";
-    echo "<div class=\"actions\"><a href=\"" . h($href) . "\">" . icon('reply') . "<span>" . t('en «%s»', h(mb_strimwidth($c['story_title'], 0, 80, '…'))) . "</span></a>";
+    echo "<div class=\"actions\"><a href=\"" . h($href) . "\">" . icon('reply') . "<span>" . t('en «%s»', h(mb_strimwidth(titulo_plano($c['story_title']), 0, 80, '…'))) . "</span></a>";
     if ((int)$c['likes'] > 0) echo "<span class=\"suns\">" . icon('sun') . "<span>" . (int)$c['likes'] . "</span></span>";
     echo "</div></div></article>";
 }

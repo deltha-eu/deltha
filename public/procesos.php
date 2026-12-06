@@ -87,7 +87,7 @@ if ($v === 'cola') {
         $pd = portada_de($pdo, $s);
         $etaTxt = isset($eta[$sid]) ? eta_txt($eta[$sid], $pd) : t('hacia %s', t(DDD_PORTADAS[$pd])) . ' · ' . radar_falta($s);
         echo "<div class=\"fz cola\" id=\"s$sid\"><span class=\"n\">$pos</span><div class=\"fzt\">";
-        echo "<a class=\"t\" href=\"/hilo/$sid\">" . h($s['title']) . "</a>";
+        echo "<a class=\"t\" href=\"/hilo/$sid\">" . titulo_html($s['title']) . "</a>";
         echo "<span class=\"meta\">" . h($who) . " · " . topic_link($s) . " · " . h(hace($s['sent_date'])) . "</span>";
         echo "<div class=\"delta\" title=\"" . h(delta_explica($s)) . "\">δ " . number_format((float)$s['delta_live'], 1, ',', '') . " · " . h($etaTxt) . "</div></div>";
         echo "<span class=\"vt\">" . icon('up') . (int)$s['votes_pos'] . " " . icon('down') . (int)$s['votes_neg'] . " " . icon('reply') . (int)$s['comments'] . "</span></div>";

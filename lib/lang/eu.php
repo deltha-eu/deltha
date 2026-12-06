@@ -143,6 +143,7 @@ return [
 'El nombre debe tener entre 3 y 48 caracteres.' => 'Izenak 3 eta 48 karaktere artean izan behar ditu.',
 'El nombre necesita letras o números.' => 'Izenak letrak edo zenbakiak behar ditu.',
 'El titular es demasiado corto.' => 'Titularra laburregia da.',
+'Para poner algo en cursiva, escríbelo *entre asteriscos*.' => 'Zerbait letra etzanez jartzeko, idatzi *izartxoen artean*.',
 'elegible en %d min' => 'hautagarri %d min barru',
 'elegible: sube la de mayor delta cada ciclo' => 'hautagarri: delta handienekoa igotzen da ziklo bakoitzean',
 'Elige un tema.' => 'Aukeratu gai bat.',

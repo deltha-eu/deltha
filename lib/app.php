@@ -197,6 +197,17 @@ function saltos(string $html): string {
 }
 /** Titular o entradilla en texto plano: fuera etiquetas HTML (incluidas las que llegan escapadas, como «&lt;span lang="gl"&gt;…»),
  *  entidades decodificadas y espacios normalizados. Para lo que viene de los feeds, de la og:title y de los formularios (08/10/2026). */
+/** Cursivas en los titulares (06/12/2026, pedido por Ángel): lo que va *entre asteriscos* sale en cursiva (el título de un libro, de
+ *  una película, una palabra en otro idioma). Es la única marca que admite un titular: ni negritas ni enlaces. El titular se guarda
+ *  tal cual, con sus asteriscos.
+ *   · titulo_html():  para pintarlo donde sale entero (tarjetas, hilo, foros…). Escapa y pone <i>.
+ *   · titulo_plano(): sin los asteriscos, para donde no cabe HTML o se recorta: <title>, Open Graph, RSS, compartir, listas
+ *     recortadas del lateral y de moderación. Devuelve texto SIN escapar: sigue haciendo falta h().
+ *  Un asterisco suelto, o pegado a una letra por fuera («5*», «a*b*c»), no es una marca y se queda como está. */
+const DDD_TITULO_CURSIVA = '~(?<![\\w*])\\*(?=\\S)([^*\\n]+?)(?<=\\S)\\*(?![\\w*])~u';
+function titulo_html(?string $t): string { return (string)preg_replace(DDD_TITULO_CURSIVA, '<i>$1</i>', h((string)$t)); }
+function titulo_plano(?string $t): string { return (string)preg_replace(DDD_TITULO_CURSIVA, '$1', (string)$t); }
+
 /** Titulos en mayusculas («EL GOBIERNO APRUEBA...»): si mas del 70 % de las letras son mayusculas y hay al menos tres palabras, se
  *  pasa a frase normal: minusculas, mayuscula inicial y tras . ! ? : y las siglas corrientes (PSOE, UE, EEUU...) se respetan. Lo pidio
  *  Angel el 16/11/2026 para que no se envien titulares a gritos. Un titulo normal no se toca. */
@@ -211,7 +222,7 @@ function titulo_normalizar(string $t): string {
     $out = ''; $inicio = true;
     foreach (preg_split('/(\s+)/u', $t, -1, PREG_SPLIT_DELIM_CAPTURE) as $w) {
         if ($w === '' || preg_match('/^\s+$/u', $w)) { $out .= $w; continue; }
-        $nucleo = trim($w, "¿¡?!.,;:()[]\"'«»“”‘’-–—");
+        $nucleo = trim($w, "¿¡?!.,;:()[]\"'«»“”‘’-–—*");   // el * de las cursivas (*UE*) tampoco estorba a las siglas
         if (isset($sig[mb_strtoupper($nucleo)])) { $out .= $w; $inicio = (bool)preg_match('/[.!?:]$/u', $w); continue; }
         $l = mb_strtolower($w);
         if ($inicio) $l = preg_replace_callback('/\p{L}/u', fn($m) => mb_strtoupper($m[0]), $l, 1);

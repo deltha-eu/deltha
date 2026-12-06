@@ -476,7 +476,7 @@ if (!$reps) echo "<p>No hay reportes pendientes.</p>";
 foreach ($reps as $r) {
     $who = ($r['login'] && ghost_over_comment($r['created'])) ? $r['login'] : $r['alias'];
     $motivos = implode(', ', array_map(fn($k) => $RZ[$k] ?? $k, explode(',', $r['reasons'])));
-    echo "<div class=\"repitem\"><div class=\"rephead\"><b>" . h($who) . "</b> en <a href=\"/hilo/{$r['story_id']}#c{$r['comment_id']}\">" . h(mb_strimwidth($r['title'], 0, 70, '…')) . "</a>";
+    echo "<div class=\"repitem\"><div class=\"rephead\"><b>" . h($who) . "</b> en <a href=\"/hilo/{$r['story_id']}#c{$r['comment_id']}\">" . h(mb_strimwidth(titulo_plano($r['title']), 0, 70, '…')) . "</a>";
     echo "<span class=\"meta\"> · " . h(hace($r['created'])) . " · <b>{$r['n']}</b> " . ($r['n'] == 1 ? 'reporte' : 'reportes') . " · " . h($motivos) . "</span></div>";
     echo "<blockquote class=\"quote\">" . saltos(h(mb_strimwidth($r['content'], 0, 600, '…'))) . "</blockquote>";
     if ($nl = mod_note_line($notes[(int)$r['comment_id']] ?? null)) echo "<p class=\"meta\">" . h($nl) . "</p>";
@@ -688,7 +688,7 @@ else {
 }
 if ($vc['conexion']) {
     echo "<table><tr><th>envío</th><th>cuentas desde la misma conexión</th><th>último voto</th></tr>";
-    foreach ($vc['conexion'] as $r) echo "<tr><td><a href=\"/hilo/{$r['story_id']}\">" . h(mb_strimwidth($r['title'], 0, 60, '…')) . "</a></td><td><b>{$r['cuentas']}</b>: " . h($r['logins']) . "</td><td>" . h(hace($r['ultimo'])) . "</td></tr>";
+    foreach ($vc['conexion'] as $r) echo "<tr><td><a href=\"/hilo/{$r['story_id']}\">" . h(mb_strimwidth(titulo_plano($r['title']), 0, 60, '…')) . "</a></td><td><b>{$r['cuentas']}</b>: " . h($r['logins']) . "</td><td>" . h(hace($r['ultimo'])) . "</td></tr>";
     echo "</table>";
 }
 
