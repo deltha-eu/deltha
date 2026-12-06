@@ -1363,4 +1363,8 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
 'etiquetas, separadas por comas' => 'étiquettes, séparées par des virgules',
 'más usadas' => 'les plus utilisées',
 'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'Les étiquettes sont communes à tous les lecteurs : s\'il en existe déjà une identique, c\'est celle-là qui est utilisée. Ce que tu enregistres et la façon dont tu l\'étiquettes, toi seul le vois.',
+'«¿cuáles son los últimos comentarios?»' => '« quels sont les derniers commentaires ? »',
+'No hay comentarios %s.' => 'Aucun commentaire %s.',
+'Comentarios %s: %d.' => 'Commentaires %s : %d.',
+'Los últimos:' => 'Les derniers :',
 ];

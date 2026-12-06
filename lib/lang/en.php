@@ -1364,4 +1364,8 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'etiquetas, separadas por comas' => 'tags, separated by commas',
 'más usadas' => 'most used',
 'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'Tags are shared by all readers: if the same one already exists, that one is used. What you save and how you tag it is visible only to you.',
+'«¿cuáles son los últimos comentarios?»' => '«what are the latest comments?»',
+'No hay comentarios %s.' => 'No comments %s.',
+'Comentarios %s: %d.' => 'Comments %s: %d.',
+'Los últimos:' => 'The latest:',
 ];

@@ -1313,4 +1313,8 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'etiquetas, separadas por comas' => 'etichette, separate da virgole',
 'más usadas' => 'più usate',
 'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'Le etichette sono comuni a tutti i lettori: se ne esiste già una uguale, si usa quella. Che cosa salvi e come lo etichetti lo vedi solo tu.',
+'«¿cuáles son los últimos comentarios?»' => '«quali sono gli ultimi commenti?»',
+'No hay comentarios %s.' => 'Nessun commento %s.',
+'Comentarios %s: %d.' => 'Commenti %s: %d.',
+'Los últimos:' => 'Gli ultimi:',
 ];

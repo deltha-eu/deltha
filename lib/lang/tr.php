@@ -1333,4 +1333,8 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'etiquetas, separadas por comas' => 'etiketler, virgülle ayrılmış',
 'más usadas' => 'en çok kullanılanlar',
 'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'Etiketler tüm okurlar için ortaktır: aynısı zaten varsa o kullanılır. Ne kaydettiğini ve nasıl etiketlediğini yalnızca sen görürsün.',
+'«¿cuáles son los últimos comentarios?»' => '«son yorumlar hangileri?»',
+'No hay comentarios %s.' => '%s yorum yok.',
+'Comentarios %s: %d.' => 'Yorumlar %s: %d.',
+'Los últimos:' => 'Sonuncular:',
 ];

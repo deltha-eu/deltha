@@ -1313,4 +1313,8 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'etiquetas, separadas por comas' => 'Schlagwörter, durch Kommas getrennt',
 'más usadas' => 'meistverwendet',
 'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'Schlagwörter sind für alle Leser gemeinsam: Gibt es schon ein gleiches, wird dieses verwendet. Was du speicherst und wie du es verschlagwortest, siehst nur du.',
+'«¿cuáles son los últimos comentarios?»' => '«Welche sind die neuesten Kommentare?»',
+'No hay comentarios %s.' => 'Keine Kommentare %s.',
+'Comentarios %s: %d.' => 'Kommentare %s: %d.',
+'Los últimos:' => 'Die neuesten:',
 ];

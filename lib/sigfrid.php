@@ -23,7 +23,7 @@
 declare(strict_types=1);
 
 /** Acciones que Sigfrid sabe hacer (las mismas para las reglas y para el esquema del modelo). */
-const SIGFRID_ACCIONES = ['radar', 'portada', 'concurso_ganador', 'concurso_tema', 'medio_leido', 'noticia_top', 'comunidad_activa', 'temas', 'top_enviador', 'conectados', 'proximo_ciclo', 'mis_envios', 'reglas', 'ayuda'];
+const SIGFRID_ACCIONES = ['radar', 'portada', 'concurso_ganador', 'concurso_tema', 'medio_leido', 'noticia_top', 'comunidad_activa', 'temas', 'top_enviador', 'conectados', 'proximo_ciclo', 'mis_envios', 'ultimos_comentarios', 'reglas', 'ayuda'];
 /** Acciones a las que el periodo (hoy / semana / mes) les cambia la respuesta: una continuacion «¿y este mes?» solo tiene sentido con estas. */
 /** Lo que contesta a cualquier pregunta que no vaya de Deltha (decision de Angel, 09/11/2026; sin traducir: es un chiste). Veinte variantes
  *  al estilo de Chiquito de la Calzada, una al azar cada vez (sigfrid_fuera()); todas dicen lo mismo: que solo atiende cosas de Deltha. */
@@ -56,7 +56,7 @@ function sigfrid_fuera(?string $lang = null): string {
     if ($lang !== 'es') return t_in($lang, 'Solo atiendo cuestiones relacionadas con Deltha: pregúntame por el radar, la portada, los medios o las comunidades.');
     return SIGFRID_FUERAS[random_int(0, count(SIGFRID_FUERAS) - 1)];
 }
-const SIGFRID_CON_PERIODO = ['medio_leido', 'noticia_top', 'comunidad_activa', 'temas', 'top_enviador', 'mis_envios'];
+const SIGFRID_CON_PERIODO = ['medio_leido', 'noticia_top', 'comunidad_activa', 'temas', 'top_enviador', 'mis_envios', 'ultimos_comentarios'];
 
 function sigfrid_on(): bool { return (string)cfg('sigfrid_enabled', '1') === '1'; }
 
@@ -152,6 +152,13 @@ function sigfrid_intencion(string $content, string $login = '', bool $reglas = t
     if ($reglas && !preg_match('/\b(mis|mi|my)\s+(env[ií]os?|aura|comentarios?|noticias?)\b|\bcu[aá]nt[ao] aura (tengo|llevo)\b/u', $n)
         && preg_match('/\b(hace falta|hacen falta|necesari[oa]s?|necesit[oa]|requisitos?|m[ií]nim[oa]s?|se puede|se pueden|puedo|podemos|pueden|permit\w*|permisos?|normas?|reglas?|como funciona|cuanto (dura|duran|tarda|tiempo|cuesta|vale)|plazos?|limites?|topes?|maxim[oa]s?|editar|modificar|corregir|borrar|eliminar|cuesta|archiv\w*|caduca\w*|cuant[ao] aura|se (gana|ganan|pierde|pierden|consigue)|que pasa (si|cuando)|que es (el|la|un|una)|que significa|para que sirve|how (do|does|can|much|many|long)|can i|is it possible|peut-on|puis-je|posso|kann (ich|man)|darf)\b/u', $n))
         return ['accion' => 'reglas', 'periodo' => $p];
+    // los ultimos comentarios (06/12/2026): «¿cuáles son los últimos comentarios de hoy?», «¿qué se ha comentado?», «comentarios recientes».
+    // «mis comentarios» es lo de cada uno (mis_envios, mas abajo) y «el más comentado» es un ranking (noticia_top): ninguno de los dos entra aqui.
+    if (!preg_match('/\b(mis|mi|my|meus?|mes|miei|mie|meine?|nire|benim)\b/u', $n) && !preg_match('/\bmas\s+comentad|\bmost commented\b/u', $n)
+        && preg_match('/\b(ultim\w*|recientes?|nuev[oa]s|last|latest|recent|derniers?|recents?|ultimi|letzten?|neueste\w*|azken\w*|darrers?)\b.*\b(comentari\w*|comments?|commentaires?|commenti|kommentare?|iruzkin\w*|yorum\w*)\b'
+                    . '|\b(comentari\w*|comments?|commentaires?|commenti|kommentare?|iruzkin\w*|yorum\w*)\b.*\b(ultim\w*|recientes?|nuev[oa]s|de hoy|de ayer|de esta semana|de este mes|today|recent|latest)\b'
+                    . '|\bque se (ha |esta |han )?coment(a|ado|ando)\b|\bque (han|ha) comentado\b/u', $n))
+        return ['accion' => 'ultimos_comentarios', 'periodo' => $p];
     if (preg_match('/\bradar\b|\b(cola|pendientes?)\b.*\bportada\b/u', $n)) return ['accion' => 'radar', 'periodo' => $p];
     $super = '/\bm[aá]s\s+(leid|visit|clic|lectur|vist|popular|votad|comentad|seguid|activ|movid)|\b(top|mejor|ranking|mas votos|mas lecturas|most|plus|piu|meist|gehien|en cok)\b/u';
     $superIn = '(?:' . substr($super, 1, -2) . ')';   // el mismo patron, agrupado, para meterlo dentro de otra expresion
@@ -257,7 +264,7 @@ function sigfrid_ia(string $content, string $login = ''): ?array {
             . "false si pregunta por el mundo exterior: resultados deportivos, equipos, el tiempo, cultura general, chistes, programacion, otras webs, aunque sea una noticia. "
             . "2) accion: radar=cola de lo que espera para portada; portada=lo que hay en portada; concurso_ganador=quien gana el concurso de relatos; concurso_tema=tema del concurso; "
             . "medio_leido=medio mas leido; noticia_top=noticia mas votada o leida; comunidad_activa=comunidad con mas movimiento; temas=el asunto o noticia del que mas se habla (tematica del dia, tema candente, de que se habla); top_enviador=usuario que mas envia; "
-            . "conectados=cuanta gente hay conectada; proximo_ciclo=cuando sube la siguiente; mis_envios=los envios o aura de quien pregunta; reglas=como funciona Deltha (normas, permisos, cuanta aura hace falta para algo, plazos para editar o votar, topes de envio, que es el aura o el ciclo); "
+            . "conectados=cuanta gente hay conectada; proximo_ciclo=cuando sube la siguiente; mis_envios=los envios o aura de quien pregunta; ultimos_comentarios=los comentarios mas recientes; reglas=como funciona Deltha (normas, permisos, cuanta aura hace falta para algo, plazos para editar o votar, topes de envio, que es el aura o el ciclo); "
             . "conversar=va de Deltha pero no pide exactamente ninguna de las anteriores (vaga, de ambiente, compara o mezcla); ayuda=saludo o pide ayuda. "
             . "Elige una accion concreta solo si la frase la pide claramente; en la duda, conversar. Si deltha es false, accion=ayuda. 3) periodo: hoy, semana (defecto) o mes. "
             . "Ejemplos: «¿cómo quedó el Depor?» → {\"deltha\":false,\"accion\":\"ayuda\",\"periodo\":\"semana\"}; «¿qué tiempo hace?» → deltha false; "
@@ -295,6 +302,7 @@ function sigfrid_ayuda(): string {
     return t('Soy Sigfrid, el ayudante del Chat. Pregúntame con @%s delante:', (string)cfg('sigfrid_login', 'Sigfrid')) . ' '
          . t('«muéstrame el radar» · «¿quién va ganando el concurso de relatos?» · «¿cuál es el tema de la semana?» · «¿cuál es el medio más leído?» · «¿cuál es la noticia más votada hoy?»')
          . ' · ' . t('«¿qué hay en portada?» · «¿cuál es la comunidad más activa?» · «¿cuál es la temática del día?» · «¿quién ha enviado más?» · «¿cuántos estamos conectados?» · «¿cuándo es el próximo ciclo?» · «¿cómo van mis envíos?»')
+         . ' · ' . t('«¿cuáles son los últimos comentarios?»')
          . ' · ' . t('«¿cuánta aura hace falta para editar un comentario?» (y cualquier otra duda sobre cómo funciona Deltha)')
          . ' ' . t('Entiendo «hoy», «esta semana» (por defecto) y «este mes».') . ' ' . t('Y si después me preguntas «¿y este mes?», sé de qué hablabas.');
 }
@@ -383,6 +391,28 @@ function sigfrid_portada(PDO $pdo): string {
     $top = $pdo->query("SELECT story_id, title, votes_pos, votes_neg FROM stories WHERE status = 'destacadas' ORDER BY published_date DESC LIMIT 3")->fetchAll();
     $lista = array_map(fn($s) => sigfrid_enlace((string)$s['title'], "/hilo/{$s['story_id']}") . ' (' . t('%d votos', (int)$s['votes_pos'] - (int)$s['votes_neg']) . ')', $top);
     return t('En portada hay %d noticias', $tot) . ($partes ? ' (' . implode(', ', $partes) . ')' : '') . '. ' . t('Las últimas en llegar:') . ' ' . implode(' · ', $lista) . '. ' . sigfrid_enlace(t('Portada'), '/');
+}
+
+/** Los ultimos comentarios del periodo (06/12/2026, pedido por Ángel: Sigfrid contestaba «eso no lo sé mirar»): cuantos se han escrito y
+ *  los cuatro mas recientes, con quien lo firma, el hilo (enlace al comentario) y un extracto. Lo mismo que cualquiera ve en la web: solo
+ *  comentarios publicados y sin borrar, en hilos visibles (noticias y foros abiertos a todos; los foros con aura minima o apagados no
+ *  salen, porque la respuesta se publica en el Chat), sin los de quien se ha silenciado con quien pregunta, y con el nombre que tocaria ver
+ *  en el hilo (display_name). El extracto va sin marcas y sin @ ni #: en el Chat serian menciones y citas, y avisarian a gente que nadie ha nombrado. */
+function sigfrid_ultimos_comentarios(PDO $pdo, string $periodo): string {
+    if (!function_exists('display_name')) require_once __DIR__ . '/render.php';
+    $w = "c.status = 'ok' AND c.deleted = 0 AND s.status IN ('nuevas','destacadas','archived') AND " . sigfrid_desde($periodo, 'c.created') . foros_cerrados_sql() . ghost_sql_not_in('c.user_id');
+    $from = "FROM comments c JOIN stories s ON s.story_id = c.story_id LEFT JOIN users u ON u.user_id = c.user_id WHERE $w";
+    $tot = (int)$pdo->query("SELECT COUNT(*) $from")->fetchColumn();
+    if ($tot === 0) return t('No hay comentarios %s.', sigfrid_periodo_txt($periodo));
+    $rows = $pdo->query("SELECT c.comment_id, c.story_id, c.content, c.created, c.alias, c.user_id, u.login, s.title $from ORDER BY c.created DESC, c.comment_id DESC LIMIT 4")->fetchAll();
+    $lista = [];
+    foreach ($rows as $r) {
+        $quien = strtr(display_name($r, ghost_over_comment((string)$r['created'])), ['*' => '', '@' => '', '#' => '']);
+        $ex = trim((string)preg_replace('/\s+/u', ' ', strtr(md_plano(strip_tags((string)$r['content'])), ['@' => '', '#' => '', '*' => '', '[' => '(', ']' => ')', '«' => '"', '»' => '"'])));
+        $lista[] = "**$quien** " . t('en') . ' ' . sigfrid_enlace(mb_strimwidth(titulo_plano((string)$r['title']), 0, 50, '…'), "/hilo/{$r['story_id']}#c{$r['comment_id']}")
+                 . ($ex !== '' ? ': «' . mb_strimwidth($ex, 0, 70, '…') . '»' : '');
+    }
+    return t('Comentarios %s: %d.', sigfrid_periodo_txt($periodo), $tot) . ' ' . t('Los últimos:') . ' ' . implode(' · ', $lista);
 }
 
 /** Comunidades con mas movimiento en el periodo: envios añadidos (story_communities.created) y comentarios en sus hilos. */
@@ -719,6 +749,7 @@ function sigfrid_accion(PDO $pdo, string $accion, string $periodo, ?array $u = n
         case 'conectados':       return sigfrid_conectados($pdo);
         case 'proximo_ciclo':    return sigfrid_proximo_ciclo($pdo);
         case 'mis_envios':       return sigfrid_mis_envios($pdo, $u, $periodo);
+        case 'ultimos_comentarios': return sigfrid_ultimos_comentarios($pdo, $periodo);
         case 'reglas':           return sigfrid_reglas_fallback();   // la respuesta con la pregunta a mano la da sigfrid_contestar()
         case 'concurso_ganador': return sigfrid_concurso_ganador($pdo);
         case 'concurso_tema':    return sigfrid_concurso_tema($pdo);
@@ -742,6 +773,7 @@ function sigfrid_paquete(PDO $pdo, ?array $u): string {
     foreach (['radar', 'portada', 'concurso_ganador', 'concurso_tema', 'medio_leido', 'noticia_top', 'comunidad_activa', 'temas', 'top_enviador', 'conectados', 'proximo_ciclo'] as $a) {
         try { $partes[] = "[$a] " . sigfrid_accion($pdo, $a, 'semana', $u); } catch (Throwable $e) {}
     }
+    try { $partes[] = "[ultimos_comentarios] " . sigfrid_accion($pdo, 'ultimos_comentarios', 'hoy', $u); } catch (Throwable $e) {}   // «¿qué se ha comentado?», «¿quién ha comentado lo último?» (06/12/2026)
     try { $partes[] = "[temas_hoy] " . sigfrid_accion($pdo, 'temas', 'hoy', $u); } catch (Throwable $e) {}   // «de qué se habla» suele ser de hoy; el de arriba es de la semana
     if ($u) { try { $partes[] = "[mis_envios] " . sigfrid_accion($pdo, 'mis_envios', 'semana', $u); } catch (Throwable $e) {} }
     sigfrid_etiqueta_modelo($antes);

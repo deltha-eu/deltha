@@ -1313,4 +1313,8 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'etiquetas, separadas por comas' => 'etiquetas, separadas por comas',
 'más usadas' => 'máis usadas',
 'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'As etiquetas son comúns a todos os lectores: se xa existe unha igual, úsase esa. Que gardas e como o etiquetas só o ves ti.',
+'«¿cuáles son los últimos comentarios?»' => '«cales son os últimos comentarios?»',
+'No hay comentarios %s.' => 'Non hai comentarios %s.',
+'Comentarios %s: %d.' => 'Comentarios %s: %d.',
+'Los últimos:' => 'Os últimos:',
 ];

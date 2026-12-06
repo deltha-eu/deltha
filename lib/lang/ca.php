@@ -1313,4 +1313,8 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 'etiquetas, separadas por comas' => 'etiquetes, separades per comes',
 'más usadas' => 'més usades',
 'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'Les etiquetes són comunes a tots els lectors: si ja n\'hi ha una d\'igual, es fa servir aquella. Què deses i com ho etiquetes només ho veus tu.',
+'«¿cuáles son los últimos comentarios?»' => '«quins són els últims comentaris?»',
+'No hay comentarios %s.' => 'No hi ha comentaris %s.',
+'Comentarios %s: %d.' => 'Comentaris %s: %d.',
+'Los últimos:' => 'Els últims:',
 ];
