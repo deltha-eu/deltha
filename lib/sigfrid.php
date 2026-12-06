@@ -23,7 +23,7 @@
 declare(strict_types=1);
 
 /** Acciones que Sigfrid sabe hacer (las mismas para las reglas y para el esquema del modelo). */
-const SIGFRID_ACCIONES = ['radar', 'portada', 'concurso_ganador', 'concurso_tema', 'medio_leido', 'noticia_top', 'comunidad_activa', 'temas', 'top_enviador', 'conectados', 'proximo_ciclo', 'mis_envios', 'ultimos_comentarios', 'reglas', 'ayuda'];
+const SIGFRID_ACCIONES = ['radar', 'portada', 'concurso_ganador', 'concurso_tema', 'medio_leido', 'noticia_top', 'comunidad_activa', 'temas', 'top_enviador', 'conectados', 'proximo_ciclo', 'mis_envios', 'ultimos_comentarios', 'origen', 'reglas', 'ayuda'];
 /** Acciones a las que el periodo (hoy / semana / mes) les cambia la respuesta: una continuacion «¿y este mes?» solo tiene sentido con estas. */
 /** Lo que contesta a cualquier pregunta que no vaya de Deltha (decision de Angel, 09/11/2026; sin traducir: es un chiste). Veinte variantes
  *  al estilo de Chiquito de la Calzada, una al azar cada vez (sigfrid_fuera()); todas dicen lo mismo: que solo atiende cosas de Deltha. */
@@ -145,6 +145,11 @@ function sigfrid_intencion(string $content, string $login = '', bool $reglas = t
     $n = sigfrid_normaliza($content, $login);
     if ($n === '') return ['accion' => 'ayuda', 'periodo' => 'semana'];
     $p = sigfrid_periodo($n);
+    // su nombre y su historia (06/12/2026): «¿por qué te llamas Sigfrid?», «¿cuál es tu historia?», «¿de dónde viene tu nombre?». Lo primero:
+    // «¿qué significa tu nombre?» caia en las reglas de funcionamiento. «¿quién eres?» sigue siendo la ayuda.
+    if (preg_match('/\bte llamas\b|\b(tu|vuestro|el teu|o teu|ton|dein|il tuo|zure|senin) (nombre|nom|nome|name|izena|ad[iı]n?)\b|\btu (historia|origen|biografia|pasado)\b|\bde donde (vienes|sales|viene tu|sale tu)\b|\bquien te (puso|bautizo|llamo)\b'
+                 . '|\b(portico|gateway|pohl|von shrink|heechee|broadhead)\b|\b(why|how) .*\b(your name|you called|you named)\b|\byour (name|story|origin|backstory)\b|\bt appelles\b|\bheisst du\b|\bti chiami\b|\bte chamas\b|\bet dius\b/u', $n))
+        return ['accion' => 'origen', 'periodo' => $p];
     if (preg_match('/\b(ayuda|help|comandos|que sabes|que puedes|que haces|quien eres|hola|aide|aiuto|hilfe|ajuda|laguntza|yardim|yardım)\b/u', $n)) return ['accion' => 'ayuda', 'periodo' => $p];
     // como funciona Deltha: normas, permisos, aura que hace falta, plazos, topes (14/11/2026). Antes que radar, comunidades, portada…:
     // «¿cuántas comunidades puedo crear?» o «¿cuántos votos hacen falta para portada?» son reglas, no la comunidad mas activa ni la portada.
@@ -264,7 +269,7 @@ function sigfrid_ia(string $content, string $login = ''): ?array {
             . "false si pregunta por el mundo exterior: resultados deportivos, equipos, el tiempo, cultura general, chistes, programacion, otras webs, aunque sea una noticia. "
             . "2) accion: radar=cola de lo que espera para portada; portada=lo que hay en portada; concurso_ganador=quien gana el concurso de relatos; concurso_tema=tema del concurso; "
             . "medio_leido=medio mas leido; noticia_top=noticia mas votada o leida; comunidad_activa=comunidad con mas movimiento; temas=el asunto o noticia del que mas se habla (tematica del dia, tema candente, de que se habla); top_enviador=usuario que mas envia; "
-            . "conectados=cuanta gente hay conectada; proximo_ciclo=cuando sube la siguiente; mis_envios=los envios o aura de quien pregunta; ultimos_comentarios=los comentarios mas recientes; reglas=como funciona Deltha (normas, permisos, cuanta aura hace falta para algo, plazos para editar o votar, topes de envio, que es el aura o el ciclo); "
+            . "conectados=cuanta gente hay conectada; proximo_ciclo=cuando sube la siguiente; mis_envios=los envios o aura de quien pregunta; ultimos_comentarios=los comentarios mas recientes; origen=por que se llama Sigfrid, su nombre o su historia; reglas=como funciona Deltha (normas, permisos, cuanta aura hace falta para algo, plazos para editar o votar, topes de envio, que es el aura o el ciclo); "
             . "conversar=va de Deltha pero no pide exactamente ninguna de las anteriores (vaga, de ambiente, compara o mezcla); ayuda=saludo o pide ayuda. "
             . "Elige una accion concreta solo si la frase la pide claramente; en la duda, conversar. Si deltha es false, accion=ayuda. 3) periodo: hoy, semana (defecto) o mes. "
             . "Ejemplos: «¿cómo quedó el Depor?» → {\"deltha\":false,\"accion\":\"ayuda\",\"periodo\":\"semana\"}; «¿qué tiempo hace?» → deltha false; "
@@ -302,9 +307,16 @@ function sigfrid_ayuda(): string {
     return t('Soy Sigfrid, el ayudante del Chat. Pregúntame con @%s delante:', (string)cfg('sigfrid_login', 'Sigfrid')) . ' '
          . t('«muéstrame el radar» · «¿quién va ganando el concurso de relatos?» · «¿cuál es el tema de la semana?» · «¿cuál es el medio más leído?» · «¿cuál es la noticia más votada hoy?»')
          . ' · ' . t('«¿qué hay en portada?» · «¿cuál es la comunidad más activa?» · «¿cuál es la temática del día?» · «¿quién ha enviado más?» · «¿cuántos estamos conectados?» · «¿cuándo es el próximo ciclo?» · «¿cómo van mis envíos?»')
-         . ' · ' . t('«¿cuáles son los últimos comentarios?»')
+         . ' · ' . t('«¿cuáles son los últimos comentarios?»') . ' · ' . t('«¿por qué te llamas Sigfrid?»')
          . ' · ' . t('«¿cuánta aura hace falta para editar un comentario?» (y cualquier otra duda sobre cómo funciona Deltha)')
          . ' ' . t('Entiendo «hoy», «esta semana» (por defecto) y «este mes».') . ' ' . t('Y si después me preguntas «¿y este mes?», sé de qué hablabas.');
+}
+
+/** Por que se llama Sigfrid y de donde sale (06/12/2026, pedido por Ángel): Sigfrid von Shrink, el psicoanalista artificial de «Pórtico»
+ *  (Gateway, Frederik Pohl, 1977). Texto fijo; en los demas idiomas la novela va con su titulo original. */
+function sigfrid_origen(): string {
+    return t('Me llamo Sigfrid por Sigfrid von Shrink, el psicoanalista artificial de *Pórtico* (1977), la novela de Frederik Pohl. Allí, Robinette Broadhead, un prospector que se hizo rico viajando a ciegas en las naves que dejaron los Heechee, le va contando a una máquina paciente lo que no se atreve a contarse a sí mismo; la máquina escucha, pregunta y no se deja engañar.')
+         . ' ' . t('Lo mío es más modesto: no psicoanalizo a nadie, atiendo el Chat de Deltha y contesto lo que sé mirar. Me pusieron el nombre en su honor.');
 }
 
 /** El radar: cuantos esperan por portada y los tres con mas δ. */
@@ -749,6 +761,7 @@ function sigfrid_accion(PDO $pdo, string $accion, string $periodo, ?array $u = n
         case 'conectados':       return sigfrid_conectados($pdo);
         case 'proximo_ciclo':    return sigfrid_proximo_ciclo($pdo);
         case 'mis_envios':       return sigfrid_mis_envios($pdo, $u, $periodo);
+        case 'origen':           return sigfrid_origen();
         case 'ultimos_comentarios': return sigfrid_ultimos_comentarios($pdo, $periodo);
         case 'reglas':           return sigfrid_reglas_fallback();   // la respuesta con la pregunta a mano la da sigfrid_contestar()
         case 'concurso_ganador': return sigfrid_concurso_ganador($pdo);
@@ -770,7 +783,7 @@ function sigfrid_accion(PDO $pdo, string $accion, string $periodo, ?array $u = n
 function sigfrid_paquete(PDO $pdo, ?array $u): string {
     $partes = [];
     $antes = sigfrid_etiqueta_modelo(); sigfrid_etiqueta_modelo(false);   // migra-209: aqui no se espera al modelo del droplet (esto corre dentro del POST del Chat)
-    foreach (['radar', 'portada', 'concurso_ganador', 'concurso_tema', 'medio_leido', 'noticia_top', 'comunidad_activa', 'temas', 'top_enviador', 'conectados', 'proximo_ciclo'] as $a) {
+    foreach (['origen', 'radar', 'portada', 'concurso_ganador', 'concurso_tema', 'medio_leido', 'noticia_top', 'comunidad_activa', 'temas', 'top_enviador', 'conectados', 'proximo_ciclo'] as $a) {
         try { $partes[] = "[$a] " . sigfrid_accion($pdo, $a, 'semana', $u); } catch (Throwable $e) {}
     }
     try { $partes[] = "[ultimos_comentarios] " . sigfrid_accion($pdo, 'ultimos_comentarios', 'hoy', $u); } catch (Throwable $e) {}   // «¿qué se ha comentado?», «¿quién ha comentado lo último?» (06/12/2026)
@@ -857,7 +870,7 @@ function sigfrid_ensayo(PDO $pdo, string $content, ?array $u): array {
     if ($in === null) return $pc();
     // Igual que sigfrid_contestar(): una pregunta abierta que las reglas encajan en una acción la redacta el modelo (migra-210). El ensayo
     // no lo hacía y la batería daba por malas ocho preguntas que en el Chat sí van al PC (03/12/2026).
-    if (!in_array($in['accion'], ['ayuda', 'reglas'], true) && (string)cfg('sigfrid_pc_primero', '1') === '1' && sigfrid_abierta(sigfrid_normaliza($content, $login))) return $pc();
+    if (!in_array($in['accion'], ['ayuda', 'reglas', 'origen'], true) && (string)cfg('sigfrid_pc_primero', '1') === '1' && sigfrid_abierta(sigfrid_normaliza($content, $login))) return $pc();
     if ($in['accion'] === 'reglas') {
         $r = sigfrid_reglas_responder($pdo, $content, $login);
         $alt = $r === null ? sigfrid_intencion($content, $login, false) : null;
@@ -979,7 +992,7 @@ function sigfrid_contestar(PDO $pdo, int $mid, string $content, ?array $u, strin
         $quien = $u ? '@' . $u['login'] : ($alias !== '' ? $alias : '');
         // Pregunta abierta que las reglas habian encajado en una accion (22/11/2026): con el PC a la vista la redacta el modelo, que tiene esa
         // accion y todas las demas en el paquete. Las dudas de funcionamiento (reglas) y la ayuda siguen su camino; sin PC, la accion de siempre.
-        if ($in !== null && !$ctx && !in_array($in['accion'], ['ayuda', 'reglas'], true) && (string)cfg('sigfrid_pc_primero', '1') === '1'
+        if ($in !== null && !$ctx && !in_array($in['accion'], ['ayuda', 'reglas', 'origen'], true) && (string)cfg('sigfrid_pc_primero', '1') === '1'
             && sigfrid_abierta($n) && sigfrid_conversar($pdo, $mid, $content, $u, $quien, $sig)) return;
         if ($in === null) {
             // El PC primero (migra-208, 22/11/2026): si el worker esta a la vista, el «un momento» sale ya y lo redacta el modelo grande, que

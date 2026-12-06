@@ -1317,4 +1317,7 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'No hay comentarios %s.' => 'Keine Kommentare %s.',
 'Comentarios %s: %d.' => 'Kommentare %s: %d.',
 'Los últimos:' => 'Die neuesten:',
+'Me llamo Sigfrid por Sigfrid von Shrink, el psicoanalista artificial de *Pórtico* (1977), la novela de Frederik Pohl. Allí, Robinette Broadhead, un prospector que se hizo rico viajando a ciegas en las naves que dejaron los Heechee, le va contando a una máquina paciente lo que no se atreve a contarse a sí mismo; la máquina escucha, pregunta y no se deja engañar.' => 'Ich heiße Sigfrid nach Sigfrid von Shrink, dem künstlichen Psychoanalytiker aus *Gateway* (1977), dem Roman von Frederik Pohl. Dort erzählt Robinette Broadhead, ein Prospektor, der mit Blindflügen in den Schiffen der Hitschi reich wurde, einer geduldigen Maschine, was er sich selbst nicht einzugestehen wagt; die Maschine hört zu, fragt nach und lässt sich nichts vormachen.',
+'Lo mío es más modesto: no psicoanalizo a nadie, atiendo el Chat de Deltha y contesto lo que sé mirar. Me pusieron el nombre en su honor.' => 'Meine Aufgabe ist bescheidener: Ich psychoanalysiere niemanden, ich betreue den Chat von Deltha und beantworte, was ich nachsehen kann. Den Namen bekam ich ihm zu Ehren.',
+'«¿por qué te llamas Sigfrid?»' => '«Warum heißt du Sigfrid?»',
 ];

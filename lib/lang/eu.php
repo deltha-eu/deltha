@@ -1317,4 +1317,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'No hay comentarios %s.' => 'Ez dago iruzkinik %s.',
 'Comentarios %s: %d.' => 'Iruzkinak %s: %d.',
 'Los últimos:' => 'Azkenak:',
+'Me llamo Sigfrid por Sigfrid von Shrink, el psicoanalista artificial de *Pórtico* (1977), la novela de Frederik Pohl. Allí, Robinette Broadhead, un prospector que se hizo rico viajando a ciegas en las naves que dejaron los Heechee, le va contando a una máquina paciente lo que no se atreve a contarse a sí mismo; la máquina escucha, pregunta y no se deja engañar.' => 'Sigfrid dut izena Sigfrid von Shrink-engatik, Frederik Pohlen *Gateway* (1977) eleberriko psikoanalista artifizialarengatik. Han, Robinette Broadhead-ek, Heecheek utzitako ontzietan itsu-itsuan bidaiatuz aberastu zen prospektoreak, bere buruari kontatzera ausartzen ez dena kontatzen dio makina pazientziadun bati; makinak entzun, galdetu eta ez du ziria sartzen uzten.',
+'Lo mío es más modesto: no psicoanalizo a nadie, atiendo el Chat de Deltha y contesto lo que sé mirar. Me pusieron el nombre en su honor.' => 'Nirea apalagoa da: ez dut inor psikoanalizatzen, Delthako Txata zaintzen dut eta begiratzen dakidana erantzuten dut. Haren omenez jarri zidaten izena.',
+'«¿por qué te llamas Sigfrid?»' => '«zergatik duzu Sigfrid izena?»',
 ];
