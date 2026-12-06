@@ -398,7 +398,7 @@ function side_ciclo(PDO $pdo): void {
     foreach ($rows as $s) {
         if (!isset($eta[(int)$s['story_id']])) continue;   // solo las que llegan al δ minimo
         $sid = (int)$s['story_id'];
-        echo "<a class=\"row\" href=\"/hilo/$sid\"><b>δ " . number_format((float)$s['delta_live'], 1, ',', '') . "</b><span class=\"t\">" . h(mb_strimwidth($s['title'], 0, 70, '…')) . "</span><small>" . h(eta_txt($eta[$sid], portada_de($pdo, $s))) . "</small></a>";
+        echo "<a class=\"row\" href=\"/hilo/$sid\"><b>δ " . number_format((float)$s['delta_live'], 1, ',', '') . "</b><span class=\"t\">" . h(mb_strimwidth(titulo_plano($s['title']), 0, 70, '…')) . "</span><small>" . h(eta_txt($eta[$sid], portada_de($pdo, $s))) . "</small></a>";
         if (++$n >= 3) break;
     }
     if ($n === 0) echo "<p class=\"meta\">" . t('Nada llega aún al δ mínimo.') . "</p>";
@@ -432,7 +432,7 @@ function side_votadas(PDO $pdo): void {
     $i = 0;
     foreach ($rows as $r) {
         $i++;
-        echo "<a class=\"row\" href=\"/hilo/" . (int)$r['story_id'] . "\"><b><i>$i</i>" . icon('up') . (int)$r['votes_pos'] . "</b><span class=\"t\">" . h(mb_strimwidth($r['title'], 0, 80, '…')) . "</span></a>";
+        echo "<a class=\"row\" href=\"/hilo/" . (int)$r['story_id'] . "\"><b><i>$i</i>" . icon('up') . (int)$r['votes_pos'] . "</b><span class=\"t\">" . h(mb_strimwidth(titulo_plano($r['title']), 0, 80, '…')) . "</span></a>";
     }
     echo "</section>";
 }
@@ -451,7 +451,7 @@ function side_comunidades(PDO $pdo): void {
     // «todas» en la cabecera, como en los modulos de substacks y medios
     echo "<section class=\"mod comm\"><h3>" . t('En comunidades') . "<span><a href=\"/comunidades\">" . t('todas') . "</a></span></h3>";
     foreach ($rows as $r) {
-        echo "<div class=\"row\" style=\"--cc:" . h($r['color']) . "\"><i class=\"n\" title=\"" . t('envíos') . "\">" . (int)$r['posts'] . "</i><span class=\"t\"><a class=\"cm\" href=\"/comunidad/" . rawurlencode((string)$r['slug']) . "\"><b>" . h($r['name']) . "</b></a> <a href=\"/hilo/" . (int)$r['story_id'] . "\">" . h(mb_strimwidth($r['title'], 0, 80, '…')) . "</a></span></div>";
+        echo "<div class=\"row\" style=\"--cc:" . h($r['color']) . "\"><i class=\"n\" title=\"" . t('envíos') . "\">" . (int)$r['posts'] . "</i><span class=\"t\"><a class=\"cm\" href=\"/comunidad/" . rawurlencode((string)$r['slug']) . "\"><b>" . h($r['name']) . "</b></a> <a href=\"/hilo/" . (int)$r['story_id'] . "\">" . h(mb_strimwidth(titulo_plano($r['title']), 0, 80, '…')) . "</a></span></div>";
     }
     echo "</section>";
 }
@@ -463,7 +463,7 @@ function side_rows_envios(string $cls, string $title, array $rows, string $more 
     if (!$rows) return;
     echo "<section class=\"mod lista $cls\"><h3>" . h($title) . ($more !== '' ? "<span><a href=\"" . h($more) . "\">" . h($moreTxt) . "</a></span>" : '') . "</h3>";
     foreach ($rows as $r) {
-        echo "<a class=\"row\" href=\"/hilo/" . (int)$r['story_id'] . "\"><span class=\"t\">" . (!empty($r['pre']) ? "<b>" . h($r['pre']) . "</b> " : '') . h(mb_strimwidth((string)$r['title'], 0, 80, '…')) . "</span><small>" . h($r['sub']) . "</small></a>";
+        echo "<a class=\"row\" href=\"/hilo/" . (int)$r['story_id'] . "\"><span class=\"t\">" . (!empty($r['pre']) ? "<b>" . h($r['pre']) . "</b> " : '') . h(mb_strimwidth(titulo_plano((string)$r['title']), 0, 80, '…')) . "</span><small>" . h($r['sub']) . "</small></a>";
     }
     echo "</section>";
 }
@@ -528,7 +528,7 @@ function side_comentarios(PDO $pdo, bool $foros, string $cls, string $title): vo
     foreach ($rows as $r) {
         $quien = display_name($r, true);
         $txt = trim(preg_replace(['/\s+/u', '/\*\*?([^*]+)\*\*?/u', '/\[([^\]]+)\]\([^)]*\)/u', '/(^|\s)>\s*/u'], [' ', '$1', '$1', '$1'], strip_tags((string)$r['content'])));   // sin las marcas del Markdown minimo
-        echo "<a class=\"row\" href=\"/hilo/" . (int)$r['story_id'] . "#c" . (int)$r['comment_id'] . "\"><span class=\"t\"><b>" . h($quien) . "</b> " . h(mb_strimwidth($txt, 0, 90, '…')) . "</span><small>" . h(mb_strimwidth((string)$r['title'], 0, 60, '…')) . " · " . h(hace($r['created'])) . "</small></a>";
+        echo "<a class=\"row\" href=\"/hilo/" . (int)$r['story_id'] . "#c" . (int)$r['comment_id'] . "\"><span class=\"t\"><b>" . h($quien) . "</b> " . h(mb_strimwidth($txt, 0, 90, '…')) . "</span><small>" . h(mb_strimwidth(titulo_plano((string)$r['title']), 0, 60, '…')) . " · " . h(hace($r['created'])) . "</small></a>";
     }
     echo "</section>";
 }

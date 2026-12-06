@@ -87,7 +87,7 @@ if (isset($_GET['rel'])) {
     header('X-Robots-Tag: noindex, nofollow');
     redirect("/hilo/$id");
 }
-page_header(t('Hilo'), $tab, og_tags($s['title'], md_plano((string)$s['content']), $s['image'] ? '/media/' . $s['image'] : '', abs_url('/hilo/' . $id)), $s['title']);
+page_header(t('Hilo'), $tab, og_tags(titulo_plano($s['title']), md_plano((string)$s['content']), $s['image'] ? '/media/' . $s['image'] : '', abs_url('/hilo/' . $id)), titulo_plano($s['title']));
 echo "<div class=\"hilo " . ($porTiempo ? 'plana' : 'arbol') . "\">";
 if ($s['status'] === 'pending_mod') echo "<p class=\"notice keep\">" . t('Hilo pendiente de aprobación: solo lo veis moderadores y admin. Se aprueba o se retira en <a href="/moderacion">Moderación</a>.') . "</p>";   // premoderacion u oculto por la IA (migra-183)
 echo "<article class=\"post main\" id=\"s$id\">" . who_avatar($s, $rev, $aura, $author) . "<div class=\"pc\">";
@@ -95,7 +95,7 @@ echo "<div class=\"l1\"><b>" . h($author) . "</b>" . mod_real(['login' => $s['lo
 story_cuenta($pdo, $s, 'views');   // una lectura por persona y dia (lib/contadores.php)
 $dest = $s['url'] ? ir_url($s) : null;   // la salida al medio pasa por /ir, que cuenta el clic
 if (foco()) media_block($s, 'media', $s['content_type'] === 'article' ? null : $dest);   // sin distracciones: la foto, antes del titular, flota a su derecha
-echo $dest ? "<h2><a href=\"" . h($dest) . "\" rel=\"noopener nofollow\">" . h($s['title']) . "</a></h2>" : "<h2>" . h($s['title']) . "</h2>";
+echo $dest ? "<h2><a href=\"" . h($dest) . "\" rel=\"noopener nofollow\">" . titulo_html($s['title']) . "</a></h2>" : "<h2>" . titulo_html($s['title']) . "</h2>";
 if ($s['content_type'] === 'article') {
     if (!foco()) media_block($s, 'media', null);
     // cada parrafo con su aire (.para): la separacion la da el CSS, no los <br>
@@ -115,7 +115,7 @@ echo "</div></article>";
 if ($rel = story_relacionadas($pdo, $id)) {
     rel_cuenta($pdo, 'shown', $id);   // cuantas veces se enseña la caja, para saber si se usa (migra-200; /analitica)
     echo "<div class=\"related\"><b>" . t('Relacionadas') . "</b><ul>";
-    foreach ($rel as $r) echo "<li><a href=\"/hilo/{$r['story_id']}?rel=$id\" rel=\"nofollow\">" . h($r['title']) . "</a><small>" . ($r['source'] ? h($r['source']) . ' · ' : '') . h(hace($r['sent_date'])) . ($r['note'] ? ' · ' . h($r['note']) : '') . "</small></li>";
+    foreach ($rel as $r) echo "<li><a href=\"/hilo/{$r['story_id']}?rel=$id\" rel=\"nofollow\">" . titulo_html($r['title']) . "</a><small>" . ($r['source'] ? h($r['source']) . ' · ' : '') . h(hace($r['sent_date'])) . ($r['note'] ? ' · ' . h($r['note']) : '') . "</small></li>";
     echo "</ul></div>";
 }
 

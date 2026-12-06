@@ -91,7 +91,7 @@ function hilo_fila(PDO $pdo, array $s, bool $pin = false, bool $unread = false, 
     // toda la fila es pulsable: el enlace del titulo se extiende a la fila con ::after (CSS); el avatar, por encima, sigue llevando al perfil
     echo "<article class=\"trow" . ($pin ? ' pinned' : '') . ($s['status'] === 'archived' ? ' closed' : '') . ($unread ? ' unread' : '') . "\" id=\"s{$s['story_id']}\"" . ($unread ? " title=\"" . t('sin leer') . "\"" : '') . ">";
     echo who_avatar($s, $rev, $aura, $author);
-    echo "<div class=\"tc\"><h2>" . ($pin ? icon('pin') : '') . "<a href=\"" . ($nuevo ? "$href#c$nuevo" : ($n > 0 && !$unread ? "$href#comentarios" : $href)) . "\">" . h($s['title']) . "</a></h2>";
+    echo "<div class=\"tc\"><h2>" . ($pin ? icon('pin') : '') . "<a href=\"" . ($nuevo ? "$href#c$nuevo" : ($n > 0 && !$unread ? "$href#comentarios" : $href)) . "\">" . titulo_html($s['title']) . "</a></h2>";
     echo "<div class=\"meta\"><b>" . h($author) . "</b> · " . h($s['topic']) . lang_tag($s) . " · " . h(hace($s['sent_date']))
        . ($s['status'] === 'archived' ? " · " . t('cerrado') : '')
        . ($p && pin_tag($p) !== '' ? " · " . pin_tag($p) : '') . "</div></div>";

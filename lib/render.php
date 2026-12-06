@@ -92,7 +92,7 @@ function story_post(PDO $pdo, array $s, string $mode = "full", bool $votos = tru
     echo "<div class=\"l1\"><b>" . h($author) . "</b>" . mod_real(['login' => $s['login'], 'user_id' => $s['user_id']], $rev) . "<span class=\"meta\"><span class=\"sep\"> · </span>" . topic_link($s) . community_links($s) . $srcLbl . " · " . h($when) . (!empty($s['edited_at']) ? " · " . t('editado') : "") . ($pin && pin_tag($pin) !== '' ? " · " . pin_tag($pin) : "") . "</span></div>";
     echo "<span class=\"dval\" title=\"" . t('delta en vivo') . "\">δ " . number_format(delta_live($s), 1, ',', '') . "</span>";   // solo lo pinta la plantilla Delta
     if (foco()) media_block($s, $mode === 'full' ? 'media' : 'media sm');   // sin distracciones: la foto va antes del titular para flotar a su derecha
-    echo "<h2><a href=\"" . ((int)$s['comments'] > 0 ? $hrefC : $href) . "\">" . h($s['title']) . "</a></h2>";
+    echo "<h2><a href=\"" . ((int)$s['comments'] > 0 ? $hrefC : $href) . "\">" . titulo_html($s['title']) . "</a></h2>";
     if ($s['content']) echo "<p class=\"lead\">" . h(mb_strimwidth(md_plano((string)$s['content']), 0, $mode === 'full' ? 240 : 210, '…')) . "</p>";   // tambien en el radar (compact), algo mas corto: unas tres lineas (antes 140, dos; 13/11/2026)
     if (!foco()) media_block($s, $mode === 'full' ? 'media' : 'media sm');
     if ($s['status'] === 'destacadas' && $s['published_date']) {
@@ -247,7 +247,7 @@ function flujo_usuarios(PDO $pdo, array $ev): array {
 function flujo_fila(PDO $pdo, array $e, array $U, array $TOPE = [], bool $enHilo = false): string {
     $sid = (int)$e['story_id'];
     $href = "/hilo/$sid";
-    $title = "<a class=\"t\" href=\"$href\">" . h($e['title']) . "</a>";
+    $title = "<a class=\"t\" href=\"$href\">" . titulo_html($e['title']) . "</a>";
     $u = $e['user_id'] ? ($U[(int)$e['user_id']] ?? null) : null;
     $aura = $u ? (float)$u['aura'] : (float)cfg('aura_anon', 5);
     $row = ['login' => $u['login'] ?? null, 'avatar' => $u['avatar'] ?? null];
@@ -268,7 +268,7 @@ function flujo_fila(PDO $pdo, array $e, array $U, array $TOPE = [], bool $enHilo
             $frag = trim(preg_replace('/\s+/', ' ', (string)($e['txt'] ?? '')));
             $txt = "<b>" . h($name) . "</b>" . ($frag !== '' ? ": <span class=\"ctxt\">" . h(mb_strimwidth($frag, 0, 220, '…')) . "</span>" : ' ' . t('comenta'))
                  . ($enHilo ? " <small class=\"enhilo\"><a class=\"t\" href=\"$href#c{$e['ref']}\">" . t('ver') . "</a></small>"
-                            : "<br><small class=\"enhilo\">" . t('en') . " <a class=\"t\" href=\"$href#c{$e['ref']}\">" . h($e['title']) . "</a></small>");
+                            : "<br><small class=\"enhilo\">" . t('en') . " <a class=\"t\" href=\"$href#c{$e['ref']}\">" . titulo_html($e['title']) . "</a></small>");
             $ic = 'reply'; break;
         case 'voto':
             $rev = ghost_over($e['ts']);
@@ -352,7 +352,7 @@ function skin_select(string $cur): string {
 /** «Compartir»: enlace absoluto al hilo. Con JS (/app/share.js) copia el enlace al portapapeles o abre el menu nativo de compartir; sin JS, lleva al hilo. */
 function share_link(array $s): string {
     $url = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/hilo/' . (int)$s['story_id'];
-    return "<a class=\"share\" href=\"" . h($url) . "\" data-share data-title=\"" . h($s['title']) . "\" data-copied=\"" . h(t('enlace copiado')) . "\" title=\"" . h(t('copiar el enlace')) . "\">" . icon('share') . "<span>" . t('compartir') . "</span></a>";
+    return "<a class=\"share\" href=\"" . h($url) . "\" data-share data-title=\"" . h(titulo_plano($s['title'])) . "\" data-copied=\"" . h(t('enlace copiado')) . "\" title=\"" . h(t('copiar el enlace')) . "\">" . icon('share') . "<span>" . t('compartir') . "</span></a>";
 }
 
 /* ---- favoritos --------------------------------------------------- */

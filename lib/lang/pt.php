@@ -143,6 +143,7 @@ return [
 'El nombre debe tener entre 3 y 48 caracteres.' => 'O nome deve ter entre 3 e 48 caracteres.',
 'El nombre necesita letras o números.' => 'O nome precisa de letras ou números.',
 'El titular es demasiado corto.' => 'O título é demasiado curto.',
+'Para poner algo en cursiva, escríbelo *entre asteriscos*.' => 'Para pôr algo em itálico, escreve-o *entre asteriscos*.',
 'elegible en %d min' => 'elegível em %d min',
 'elegible: sube la de mayor delta cada ciclo' => 'elegível: sobe a de maior delta em cada ciclo',
 'Elige un tema.' => 'Escolha um tema.',

@@ -143,6 +143,7 @@ return [
 'El nombre debe tener entre 3 y 48 caracteres.' => 'Ad 3 ile 48 karakter arasında olmalı.',
 'El nombre necesita letras o números.' => 'Adda harf veya rakam bulunmalı.',
 'El titular es demasiado corto.' => 'Başlık çok kısa.',
+'Para poner algo en cursiva, escríbelo *entre asteriscos*.' => 'Bir şeyi italik yazmak için *yıldız işaretleri arasına* yaz.',
 'elegible en %d min' => '%d dk içinde uygun',
 'elegible: sube la de mayor delta cada ciclo' => 'uygun: her döngüde deltası en yüksek olan yükselir',
 'Elige un tema.' => 'Bir konu başlığı seç.',

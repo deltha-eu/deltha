@@ -90,7 +90,7 @@ foreach ($items as $s) {
     $desc = ($lead !== '' ? '<p>' . h($lead) . '</p>' : '') . '<p>' . $meta . '</p>';
 
     echo "<item>\n";
-    echo "<title>" . $x((string)$s['title']) . "</title>\n";
+    echo "<title>" . $x(titulo_plano((string)$s['title'])) . "</title>\n";
     echo "<link>" . $x($url) . "</link>\n";
     echo "<guid isPermaLink=\"true\">" . $x($hilo) . "</guid>\n";
     echo "<comments>" . $x($hilo) . "</comments>\n";

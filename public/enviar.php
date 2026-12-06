@@ -207,7 +207,7 @@ if ($step === '1') {
         foreach ($par as $r) echo "<li><a href=\"/hilo/{$r['story_id']}\">" . h($r['title']) . "</a><small>" . ($r['source'] ? h($r['source']) . ' · ' : '') . h(hace($r['sent_date'])) . " · <a href=\"/hilo/{$r['story_id']}\">" . t('ver y votar') . "</a></small></li>";
         echo "</ul></div>";
     }
-    echo "" . t('<label>Titular</label>') . "<input type=\"text\" name=\"title\" maxlength=\"200\" required value=\"" . h($f['title']) . "\">";
+    echo "" . t('<label>Titular</label>') . "<input type=\"text\" name=\"title\" maxlength=\"200\" required value=\"" . h($f['title']) . "\">" . "<small class=\"hint\">" . t('Para poner algo en cursiva, escríbelo *entre asteriscos*.') . "</small>";
     echo "" . t('<label>Entradilla</label>') . "<textarea name=\"content\" maxlength=\"2000\">" . h($f['content']) . "</textarea>" . md_ayuda(true);   // **negrita**, *cursiva*, [texto](url) (02/11/2026)
     echo "" . t('<label>Tema</label>') . "<select name=\"topic\">";
     foreach ($topics as $t) {

@@ -835,7 +835,7 @@ if ($tab === 'usuarios') {
     $lista('Envíos más guardados en favoritos',
         "SELECT COUNT(DISTINCT user_id), COUNT(DISTINCT story_id) FROM favorites", '%s usuarios tienen algún favorito; %s envíos distintos guardados.',
         "SELECT s.story_id, s.title, s.source, COUNT(*) AS n FROM favorites f JOIN stories s ON s.story_id = f.story_id GROUP BY s.story_id, s.title, s.source ORDER BY n DESC, s.story_id DESC LIMIT 10", 'envío',
-        fn($r) => "<a href=\"/hilo/" . (int)$r['story_id'] . "\">" . h($r['title']) . "</a>" . ((string)$r['source'] !== '' ? " <small>" . h($r['source']) . "</small>" : ''));
+        fn($r) => "<a href=\"/hilo/" . (int)$r['story_id'] . "\">" . titulo_html($r['title']) . "</a>" . ((string)$r['source'] !== '' ? " <small>" . h($r['source']) . "</small>" : ''));
 
     // ---- aspecto, chat y foros (06/12/2026, pedido por Ángel). Población: cuentas activadas; «activos» = con visita en los últimos 30 días.
     $pct = fn($v, $de) => $de > 0 ? ' <small>(' . str_replace('.', ',', (string)round(100 * $v / $de, 1)) . ' %)</small>' : '';
