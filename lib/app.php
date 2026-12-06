@@ -100,6 +100,12 @@ if (isset($_COOKIE[DDD_SESSION])) {
             session_refresca();   // ventana deslizante: mientras entre, no se le cierra la sesion
             $pdo->prepare("UPDATE users SET last_seen = NOW() WHERE user_id = ? AND (last_seen IS NULL OR last_seen < NOW() - INTERVAL 1 MINUTE)")
                 ->execute([$USER['user_id']]);
+            // modo hacker (cookie del navegador): se apunta en users.ui_hacker solo para el recuento de Admin > Internas (migra-227).
+            // Una vez por sesión y cuando cambia; sin la migración, nada.
+            $hk = (string)($_COOKIE['ddd_hacker'] ?? '') === '1' ? 1 : 0;
+            if (($_SESSION['hk'] ?? null) !== $hk) {
+                try { $pdo->prepare("UPDATE users SET ui_hacker = ? WHERE user_id = ? AND ui_hacker <> ?")->execute([$hk, $USER['user_id'], $hk]); $_SESSION['hk'] = $hk; } catch (Throwable $e) { /* migra-227 sin aplicar */ }
+            }
         }
     }
 }
