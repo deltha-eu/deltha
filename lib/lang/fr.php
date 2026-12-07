@@ -620,6 +620,7 @@ return [
 'Todavía no tienes avisos. Te avisaremos cuando alguien te mencione con @%s, responda a un comentario tuyo o te escriba.' => 'Pas encore de notifications. Nous vous préviendrons quand quelqu\'un vous mentionnera avec @%s, répondra à l\'un de vos commentaires ou vous écrira.',
 '<b>%s</b> te ha mencionado en un comentario' => '<b>%s</b> vous a mentionné dans un commentaire',
 '<b>%s</b> ha respondido a tu comentario' => '<b>%s</b> a répondu à votre commentaire',
+'<b>%s</b> ha comentado tu envío' => '<b>%s</b> a commenté ton envoi',
 '<b>%s</b> te ha mencionado en el Chat' => '<b>%s</b> vous a mentionné dans le Chat',
 '<b>%s</b> te ha mencionado en un hilo' => '<b>%s</b> vous a mentionné dans un fil',
 '%d hilos sin leer' => '%d fils non lus',

@@ -581,6 +581,7 @@ return [
 'Todavía no tienes avisos. Te avisaremos cuando alguien te mencione con @%s, responda a un comentario tuyo o te escriba.' => 'Oraindik ez duzu abisurik. Norbaitek @%s aipatzen zaituenean, zure iruzkin bati erantzuten dionean edo idazten dizunean abisatuko dizugu.',
 '<b>%s</b> te ha mencionado en un comentario' => '<b>%s</b>(e)k iruzkin batean aipatu zaitu',
 '<b>%s</b> ha respondido a tu comentario' => '<b>%s</b>(e)k zure iruzkinari erantzun dio',
+'<b>%s</b> ha comentado tu envío' => '<b>%s</b> erabiltzaileak zure bidalketa iruzkindu du',
 '<b>%s</b> te ha mencionado en el Chat' => '<b>%s</b>(e)k Txatean aipatu zaitu',
 '<b>%s</b> te ha mencionado en un hilo' => '<b>%s</b>(e)k hari batean aipatu zaitu',
 '%d hilos sin leer' => 'irakurri gabeko %d hari',

@@ -4,6 +4,7 @@
  *    mention_comment  alguien escribe @tunick en un comentario      → /hilo/S#cN
  *    mention_story    alguien escribe @tunick en un hilo de foro     → /hilo/S          (migra-169, 25/10/2026)
  *    reply_comment    alguien responde a un comentario tuyo         → /hilo/S#cN
+ *    reply_story      alguien comenta un envío tuyo                 → /hilo/S#cN       (migra-228, 07/12/2026)
  *    thread_comment   alguien comenta en un hilo que sigues          → /hilo/S#cN       (migra-192, 11/11/2026)
  *    mod_message      otro moderador escribe en la conversación de un
  *                     elemento pendiente de /moderacion               → ventana de la charla (migra-195, 12/11/2026)
@@ -71,6 +72,18 @@ function avisos_comment(PDO $pdo, array $c, ?array $parent = null, array $skip =
     if ($parent && !empty($parent['user_id']) && !isset($done[(int)$parent['user_id']])) {
         aviso_insert($pdo, (int)$parent['user_id'], $from, $name, 'reply_comment', (int)$c['comment_id'], (int)$c['story_id'], (string)$c['content']);
         $done[(int)$parent['user_id']] = true;
+    }
+    // comentario directo a un envío (no es respuesta a otro comentario): aviso a su autor (migra-228, 07/12/2026, pedido por Ángel).
+    // Solo al publicarlo ($followers = false es una edición). Si además sigue el hilo, se lleva este aviso y no el de «hilo que sigues».
+    if ($followers && !$parent && empty($c['parent_id'])) {
+        try {
+            $q = $pdo->prepare("SELECT user_id FROM stories WHERE story_id = ?"); $q->execute([(int)$c['story_id']]);
+            $autor = (int)$q->fetchColumn();
+        } catch (Throwable $e) { $autor = 0; }
+        if ($autor > 0 && !isset($done[$autor])) {
+            aviso_insert($pdo, $autor, $from, $name, 'reply_story', (int)$c['comment_id'], (int)$c['story_id'], (string)$c['content']);
+            $done[$autor] = true;
+        }
     }
     if ($followers) avisos_thread($pdo, (int)$c['story_id'], $from, $name, (int)$c['comment_id'], (string)$c['content'], $done);
 }
@@ -142,7 +155,7 @@ function avisos_bell(string $cls = ''): string {
 /** Adonde lleva un aviso. */
 function aviso_href(array $n): string {
     switch ($n['kind']) {
-        case 'mention_comment': case 'reply_comment': case 'thread_comment': return "/hilo/" . (int)$n['story_id'] . "#c" . (int)$n['ref_id'];
+        case 'mention_comment': case 'reply_comment': case 'thread_comment': case 'reply_story': return "/hilo/" . (int)$n['story_id'] . "#c" . (int)$n['ref_id'];
         case 'mention_story': return "/hilo/" . (int)$n['story_id'];
         case 'mention_chat':    case 'reply_chat':    return "/chat?m=" . (int)$n['ref_id'] . "#m" . (int)$n['ref_id'];
         case 'dm': return !empty($n['login']) ? "/mensajes?u=" . rawurlencode($n['login']) : "/mensajes";
@@ -157,9 +170,9 @@ function aviso_href(array $n): string {
 /** Como se llama quien avisa, ahora: en comentarios el alias hasta que el hilo revela el nick; en el Chat y privados, el nick (o el alias anonimo). */
 function aviso_who(array $n): string {
     if (!empty($n['login']) && ghost_veiled($n['from_id'] ?? 0)) {   // velado por ghosteo (avisos anteriores al ghosteo): nunca el nick
-        return in_array($n['kind'], ['mention_comment', 'reply_comment', 'thread_comment'], true) && $n['from_name'] !== '' ? $n['from_name'] : ghost_alias((int)$n['from_id']);
+        return in_array($n['kind'], ['mention_comment', 'reply_comment', 'thread_comment', 'reply_story'], true) && $n['from_name'] !== '' ? $n['from_name'] : ghost_alias((int)$n['from_id']);
     }
-    if (in_array($n['kind'], ['mention_comment', 'reply_comment', 'thread_comment'], true)) return (!empty($n['login']) && ghost_over_comment($n['created'])) ? $n['login'] : ($n['from_name'] ?: t('anónimo'));
+    if (in_array($n['kind'], ['mention_comment', 'reply_comment', 'thread_comment', 'reply_story'], true)) return (!empty($n['login']) && ghost_over_comment($n['created'])) ? $n['login'] : ($n['from_name'] ?: t('anónimo'));
     return $n['login'] ?: ($n['from_name'] ?: t('anónimo'));
 }
 /** Texto corto de la linea («Fulano te ha mencionado en un comentario»). $who ya escapado. */
@@ -168,6 +181,7 @@ function aviso_text(array $n, string $who): string {
         'mention_comment' => t('<b>%s</b> te ha mencionado en un comentario', $who),
         'mention_story'   => t('<b>%s</b> te ha mencionado en un hilo', $who),
         'reply_comment'   => t('<b>%s</b> ha respondido a tu comentario', $who),
+        'reply_story'     => t('<b>%s</b> ha comentado tu envío', $who),
         'thread_comment'  => t('<b>%s</b> ha comentado en un hilo que sigues', $who),
         'mention_chat'    => t('<b>%s</b> te ha mencionado en el Chat', $who),
         'reply_chat'      => t('<b>%s</b> ha citado tu mensaje del Chat', $who),

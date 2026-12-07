@@ -616,6 +616,7 @@ return [
 'Todavía no tienes avisos. Te avisaremos cuando alguien te mencione con @%s, responda a un comentario tuyo o te escriba.' => 'Henüz bildirimin yok. Biri senden @%s ile bahsettiğinde, bir yorumunu yanıtladığında veya sana yazdığında haber vereceğiz.',
 '<b>%s</b> te ha mencionado en un comentario' => '<b>%s</b> bir yorumda senden bahsetti',
 '<b>%s</b> ha respondido a tu comentario' => '<b>%s</b> yorumunu yanıtladı',
+'<b>%s</b> ha comentado tu envío' => '<b>%s</b> gönderine yorum yaptı',
 '<b>%s</b> te ha mencionado en el Chat' => '<b>%s</b> Sohbet\'te senden bahsetti',
 '<b>%s</b> te ha mencionado en un hilo' => '<b>%s</b> bir başlıkta senden bahsetti',
 '%d hilos sin leer' => '%d okunmamış başlık',
