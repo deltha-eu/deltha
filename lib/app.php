@@ -1029,7 +1029,7 @@ function comment_purge(PDO $pdo, int $id): bool {
     $pdo->beginTransaction();
     try {
         foreach (["DELETE FROM comment_reports WHERE comment_id = ?", "DELETE FROM comment_votes WHERE comment_id = ?",
-                  "DELETE FROM notifications WHERE kind IN ('mention_comment','reply_comment','thread_comment') AND ref_id = ?",
+                  "DELETE FROM notifications WHERE kind IN ('mention_comment','reply_comment','thread_comment','reply_story') AND ref_id = ?",
                   "DELETE FROM mod_queue WHERE item_type = 'comment' AND ref_id = ?", "DELETE FROM comments WHERE comment_id = ?"] as $sql) {
             try { $pdo->prepare($sql)->execute([$id]); } catch (Throwable $e) { if (str_contains($sql, 'FROM comments ')) throw $e; }   // tablas opcionales: si no estan, se sigue
         }

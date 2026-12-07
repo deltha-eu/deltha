@@ -582,6 +582,7 @@ return [
 'Todavía no tienes avisos. Te avisaremos cuando alguien te mencione con @%s, responda a un comentario tuyo o te escriba.' => 'Noch keine Benachrichtigungen. Wir sagen Bescheid, wenn dich jemand mit @%s erwähnt, auf einen deiner Kommentare antwortet oder dir schreibt.',
 '<b>%s</b> te ha mencionado en un comentario' => '<b>%s</b> hat dich in einem Kommentar erwähnt',
 '<b>%s</b> ha respondido a tu comentario' => '<b>%s</b> hat auf deinen Kommentar geantwortet',
+'<b>%s</b> ha comentado tu envío' => '<b>%s</b> hat deine Einsendung kommentiert',
 '<b>%s</b> te ha mencionado en el Chat' => '<b>%s</b> hat dich im Chat erwähnt',
 '<b>%s</b> te ha mencionado en un hilo' => '<b>%s</b> hat dich in einem Thread erwähnt',
 '%d hilos sin leer' => '%d ungelesene Threads',
