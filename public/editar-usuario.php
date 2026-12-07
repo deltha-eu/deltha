@@ -72,11 +72,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($level !== $p['level']) $pdo->prepare("UPDATE users SET level = ? WHERE user_id = ? AND user_id <> ?")->execute([$level, $id, (int)user()['user_id']]);
         }
         if (is_admin() && agents_on()) {   // seccion «Agente» de la ficha (lib/agente.php): se guarda si la casilla esta marcada o si hay personalidad
-            // escrita o algun cupo puesto (para no perder lo escrito por olvidar la casilla); solo se quita si estaba y se desmarca a proposito
+            // escrita o algun cupo puesto (para no perder lo escrito por olvidar la casilla).
+            // Si ya era agente y se desmarca la casilla, deja de serlo SIEMPRE (07/12/2026): antes la personalidad escrita contaba como
+            // «quiere» y la ficha se volvía a guardar, así que una cuenta con personalidad (Quake) no se podía quitar de agente.
             $ag = agent_from_post();
             $quiere = post('ag_is') === '1' || trim($ag['persona']) !== '' || $ag['enabled'] || $ag['submits_per_day'] > 0;
-            if ($quiere) agent_save($pdo, $id, $ag);
-            elseif (post('ag_was') === '1') agent_delete($pdo, $id);
+            if (post('ag_was') === '1' && post('ag_is') !== '1') agent_delete($pdo, $id);
+            elseif ($quiere) agent_save($pdo, $id, $ag);
         }
         if (is_admin() && $newpass !== '') {
             $pdo->prepare("UPDATE users SET pass = ?, token = NULL, token_sent = NULL WHERE user_id = ?")->execute([password_hash($newpass, PASSWORD_DEFAULT), $id]);

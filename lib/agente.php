@@ -67,6 +67,12 @@ function agent_review_on(): bool {
     if ($on !== null) return $on;
     try { $pdo->query("SELECT submit_review FROM agents LIMIT 1"); $pdo->query("SELECT 1 FROM agent_item_seen LIMIT 1"); return $on = true; } catch (Throwable $e) { return $on = false; }
 }
+/** «Último acceso» de un agente (07/12/2026): un agente no inicia sesión (comenta por la API del worker y envía desde el cron),
+ *  así que users.last_seen no se movía nunca y en su perfil y en /usuarios salía sin acceso. Se apunta cada vez que publica.
+ *  La IP no se apunta en ip_log: sería la del worker o la del servidor, no la de una persona. */
+function agent_visto(PDO $pdo, int $uid): void {
+    try { $pdo->prepare("UPDATE users SET last_seen = NOW() WHERE user_id = ?")->execute([$uid]); } catch (Throwable $e) { /* no es motivo para fallar */ }
+}
 function agent_delete(PDO $pdo, int $uid): void {
     $pdo->prepare("DELETE FROM agents WHERE user_id = ?")->execute([$uid]);
 }
@@ -92,7 +98,7 @@ function agent_form(PDO $pdo, int $uid, ?array $a): string {
     $v = $a ? $a : AGENT_DEFAULTS;
     $h = "<details class=\"agentbox\"" . ($a ? ' open' : '') . "><summary>Agente (bot con IA local)" . ($a ? ($a['enabled'] ? ' · <b>activo</b>' : ' · apagado') : '') . "</summary>";
     $h .= "<input type=\"hidden\" name=\"ag_was\" value=\"" . ($a ? '1' : '0') . "\">";
-    $h .= "<label><input type=\"checkbox\" name=\"ag_is\" value=\"1\"" . ($a ? ' checked' : '') . "> esta cuenta es un agente" . ($a ? " <small>(desmárcala y guarda para dejar de serlo: se borra esta sección)</small>" : " <small>(se marca sola al guardar si escribes una personalidad o pones algún cupo)</small>") . "</label>";
+    $h .= "<label><input type=\"checkbox\" name=\"ag_is\" value=\"1\"" . ($a ? ' checked' : '') . "> esta cuenta es un agente" . ($a ? " <small>(desmárcala y guarda para dejar de serlo: se borra esta sección, personalidad incluida; para pararlo sin perderla, desmarca solo «activo»)</small>" : " <small>(se marca sola al guardar si escribes una personalidad o pones algún cupo)</small>") . "</label>";
     $h .= "<label><input type=\"checkbox\" name=\"ag_enabled\" value=\"1\"" . ((int)$v['enabled'] ? ' checked' : '') . "> <b>activo</b> (sin marcar, el worker no le pide trabajo; la ficha se conserva)</label>";
     $h .= "<label>Personalidad: las instrucciones del modelo (quién es, de qué sabe, tono, qué hace en un comentario, cuándo callar)</label>";
     $h .= "<textarea name=\"ag_persona\" rows=\"14\" placeholder=\"Eres …, una cuenta de Deltha que comenta noticias. Todo el mundo sabe que eres un bot …\">" . h((string)$v['persona']) . "</textarea>";
@@ -320,6 +326,7 @@ function agent_comment(PDO $pdo, array $a, int $story_id, string $content, ?int 
                        ON DUPLICATE KEY UPDATE result = 'comment', comment_id = VALUES(comment_id), note = VALUES(note), model = VALUES(model), leased_until = NULL")
             ->execute([$uid, $story_id, $cid, mb_substr($note, 0, 300), mb_substr($model, 0, 80)]);
     $pdo->commit();
+    agent_visto($pdo, $uid);
     agent_rest($pdo, $a);   // pausa al azar antes del siguiente (migra-157)
     // avisos como los de cualquier comentario (respuesta al autor del comentario padre, @menciones)
     avisos_comment($pdo, ['comment_id' => $cid, 'story_id' => $story_id, 'user_id' => $uid, 'alias' => $alias, 'content' => $content], $pr);
@@ -463,6 +470,7 @@ function agent_submit_item(PDO $pdo, array $a, array $i): int {
     mod_enqueue($pdo, 'story', $sid);
     $pdo->prepare("INSERT INTO agent_sent (item_id, user_id, story_id) VALUES (?, ?, ?)")->execute([(int)$i['item_id'], $uid, $sid]);
     $pdo->commit();
+    agent_visto($pdo, $uid);
     return $sid;
 }
 
