@@ -112,7 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             elseif ($tf = envio_tope_persona_fuente($pdo, user(), (string)$anonKey, $f['pub'])) { $err = $tf; $step = '1'; }   // misma persona y misma fuente: una por hora, tres al dia (migra-217)
             else $aviso = envio_aviso_publicador($pdo, $f['pub']);
         }
-        if (!$err) $step = '2';
+        if (!$err) { $step = '2'; $f['title'] = titulo_sin_emojis((string)$f['title']); }   // el titular propuesto ya sale sin emojis (08/12/2026)
     } elseif (!$err) {
         // paso 2 -> guardar
         // publicador: el dominio sale de la URL (no del formulario); el canal de YouTube viene del paso 1 (campo oculto) y, si no
@@ -126,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($te = envio_tope_publicador($pdo, $f['pub'])) $err = $te;
         elseif ($tf = envio_tope_persona_fuente($pdo, user(), (string)$anonKey, $f['pub'])) $err = $tf;
         $f['lang'] = lang_post();   // idioma elegido ('' = detectar)
-        $f['title']   = mb_substr(titulo_normalizar(texto_plano(post('title'))), 0, 200);     // sin etiquetas HTML (08/10/2026); sin gritos (16/11/2026)
+        $f['title']   = mb_substr(titulo_normalizar(titulo_sin_emojis(texto_plano(post('title')))), 0, 200);     // sin etiquetas HTML (08/10/2026); sin gritos (16/11/2026); sin emojis (08/12/2026)
         $f['content'] = mb_substr(texto_plano(post('content')), 0, 2000);
         $f['topic']   = (int)post('topic');
         $f['community'] = (int)post('community');
