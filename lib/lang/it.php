@@ -1328,4 +1328,5 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'Envío oculto: no volverá a salirte en el radar ni en las portadas.' => 'Invio nascosto: non comparirà più nel radar né nelle prime pagine.',
 'Los has ocultado con el botón «ocultar» de las tarjetas: no te salen en el radar ni en las portadas. Los demás los siguen viendo.' => 'Li hai nascosti con il pulsante «nascondi» delle schede: non compaiono nel radar né nelle prime pagine. Gli altri continuano a vederli.',
 'Con el botón «ocultar» de las tarjetas del radar y de las portadas, un envío deja de salirte en esas listas. Solo te afecta a ti.' => 'Con il pulsante «nascondi» delle schede del radar e delle prime pagine, un invio smette di comparire in quelle liste. Riguarda solo te.',
+'Tienes un envío oculto.' => 'Hai un invio nascosto.',
 ];

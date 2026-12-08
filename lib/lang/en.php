@@ -1379,4 +1379,5 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Envío oculto: no volverá a salirte en el radar ni en las portadas.' => 'Submission hidden: it will not show up again in the radar or on the front pages.',
 'Los has ocultado con el botón «ocultar» de las tarjetas: no te salen en el radar ni en las portadas. Los demás los siguen viendo.' => 'You hid them with the “hide” button on the cards: they do not show up in your radar or front pages. Everyone else still sees them.',
 'Con el botón «ocultar» de las tarjetas del radar y de las portadas, un envío deja de salirte en esas listas. Solo te afecta a ti.' => 'With the “hide” button on the radar and front-page cards, a submission stops showing up in those lists. It only affects you.',
+'Tienes un envío oculto.' => 'You have one hidden submission.',
 ];

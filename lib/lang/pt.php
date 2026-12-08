@@ -1364,4 +1364,5 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'Envío oculto: no volverá a salirte en el radar ni en las portadas.' => 'Envio oculto: não voltará a aparecer-te no radar nem nas capas.',
 'Los has ocultado con el botón «ocultar» de las tarjetas: no te salen en el radar ni en las portadas. Los demás los siguen viendo.' => 'Ocultaste-os com o botão «ocultar» dos cartões: não te aparecem no radar nem nas capas. Os outros continuam a vê-los.',
 'Con el botón «ocultar» de las tarjetas del radar y de las portadas, un envío deja de salirte en esas listas. Solo te afecta a ti.' => 'Com o botão «ocultar» dos cartões do radar e das capas, um envio deixa de te aparecer nessas listas. Só te afeta a ti.',
+'Tienes un envío oculto.' => 'Tens um envio oculto.',
 ];
