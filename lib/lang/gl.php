@@ -1314,4 +1314,6 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'etiquetas, separadas por comas' => 'etiquetas, separadas por comas',
 'más usadas' => 'máis usadas',
 'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'As etiquetas son comúns a todos os lectores: se xa existe unha igual, úsase esa. Que gardas e como o etiquetas só o ves ti.',
+'Abrir en una pestaña nueva los enlaces que salen de Deltha' => 'Abrir nunha lapela nova as ligazóns que saen de Deltha',
+'Las noticias, los vídeos y los enlaces de los comentarios que llevan a otra web se abren aparte, y Deltha se queda donde estaba. Necesita JavaScript.' => 'As noticias, os vídeos e as ligazóns dos comentarios que levan a outra web ábrense á parte, e Deltha queda onde estaba. Precisa JavaScript.',
 ];

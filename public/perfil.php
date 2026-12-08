@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $reset = ['restablecer' => 'cajas', 'rail_restablecer' => 'rail', 'menu_restablecer' => 'menus'][(string)post('reset')] ?? '';
         if ($reset !== '') editor_lateral_restablecer($reset, '/perfil?tab=aspecto');
         redirect('/perfil?tab=aspecto&ok=' . (editor_lateral_guardar_todo() ? '7#menu' : 'guardado'));
-    } elseif ($act === 'lectura') {   // idioma, filtro de idiomas, portada de aterrizaje y seguir hilos propios
+    } elseif ($act === 'lectura') {   // idioma, filtro de idiomas, portada de aterrizaje, seguir hilos propios y enlaces de fuera en pestaña nueva
         $landing = preg_match('/^((t|c):\d{1,9}|u:(medio|sub|yt|agg))$/', post('landing')) ? post('landing') : '';
         $ulang = isset(DDD_LANGS[post('ulang')]) ? post('ulang') : '';
         $mylang = post('src_mylang') === '1';   // filtrar fuentes y envios por los idiomas elegidos (vacio = el de la interfaz)
@@ -66,6 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->prepare("UPDATE users SET landing = ?, lang = ? WHERE user_id = ?")->execute([$landing, $ulang, $u['user_id']]);
         fuentes_guardar_idiomas($pdo, (int)$u['user_id'], $mlangs, $mylang);
         try { $pdo->prepare("UPDATE users SET follow_own = ? WHERE user_id = ?")->execute([post('follow_own') === '1' ? 1 : 0, $u['user_id']]); } catch (Throwable $e) { /* migra-192 sin aplicar */ }
+        try { $eb = post('ext_blank') === '1' ? 1 : 0; $pdo->prepare("UPDATE users SET ext_blank = ? WHERE user_id = ?")->execute([$eb, $u['user_id']]); $_SESSION['ext_blank'] = $eb; } catch (Throwable $e) { /* migra-229 sin aplicar */ }
         redirect('/perfil?tab=lectura&ok=guardado');
     }
 }
@@ -189,6 +190,7 @@ if (fuentes_on()) {
     echo "</div><small class=\"hint\">" . t('Marca uno o varios. Si no marcas ninguno, se usa el idioma de la interfaz (%s). Dejan de salir las fuentes y envíos en los demás idiomas; los de idioma desconocido se ven siempre.', h(DDD_LANGS[lang()] ?? lang())) . "</small>";
 }
 echo "<label id=\"seguir-propios\"><input type=\"checkbox\" name=\"follow_own\" value=\"1\"" . (seguir_propios($pdo, (int)$u['user_id']) ? ' checked' : '') . "> " . t('Seguir hilos propios') . "</label><small class=\"hint\">" . t('Los hilos que abres se marcan solos para seguimiento: te avisamos de cada comentario nuevo que reciban.') . "</small>";
+echo "<label id=\"enlaces-fuera\"><input type=\"checkbox\" name=\"ext_blank\" value=\"1\"" . (ext_blank() ? ' checked' : '') . "> " . t('Abrir en una pestaña nueva los enlaces que salen de Deltha') . "</label><small class=\"hint\">" . t('Las noticias, los vídeos y los enlaces de los comentarios que llevan a otra web se abren aparte, y Deltha se queda donde estaba. Necesita JavaScript.') . "</small>";
 echo "<label id=\"aterrizar\">" . t('Al abrir Deltha, entrar en…') . "</label><select name=\"landing\"><option value=\"\"" . t('>La portada</option>')
    . (fuentes_on() ? "<option value=\"u:medio\"" . (($u['landing'] ?? '') === 'u:medio' ? ' selected' : '') . ">" . t('Mis medios') . "</option><option value=\"u:sub\"" . (($u['landing'] ?? '') === 'u:sub' ? ' selected' : '') . ">" . t('Mis substacks') . "</option>" . (fuente_kind_visible('youtube') && fuentes_activas($pdo, 'youtube') ? "<option value=\"u:yt\"" . (($u['landing'] ?? '') === 'u:yt' ? ' selected' : '') . ">" . t('Mis canales') . "</option>" : '') . (fuente_kind_visible('agregador') ? "<option value=\"u:agg\"" . (($u['landing'] ?? '') === 'u:agg' ? ' selected' : '') . ">" . t('Mis agregadores') . "</option>" : '') : '')
    . "<optgroup label=\"" . t('Un tema') . "\">";

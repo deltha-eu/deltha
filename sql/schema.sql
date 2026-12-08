@@ -983,6 +983,7 @@ CREATE TABLE `users` (
   `show_follows` tinyint(1) NOT NULL DEFAULT '1' COMMENT '1 = los medios y substacks que sigue se ven en su ficha',
   `follow_own` tinyint(1) NOT NULL DEFAULT '0' COMMENT '1 = los hilos que abre se marcan solos para seguimiento (migra-192)',
   `fuentes_orden` varchar(12) NOT NULL DEFAULT '' COMMENT 'ultimo orden elegido en /fuentes; vacio = ultima noticia (migra-207)',
+  `ext_blank` tinyint(1) NOT NULL DEFAULT '0' COMMENT '1 = los enlaces que salen de Deltha se abren en una pestaña nueva (migra-229)',
   `side_order` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'cajas de la columna derecha elegidas por el usuario, en orden (migra-179); NULL = las de config.side_order',
   `rail_order` varchar(400) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'menu de la izquierda elegido por el usuario: claves en orden, con - delante las ocultas (migra-213); NULL = el de Deltha',
   `menu_lugar` varchar(160) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'reparto de menus elegido por el usuario: principal=top,herramientas=cuenta,pie=footer (migra-218); NULL = el de la skin',

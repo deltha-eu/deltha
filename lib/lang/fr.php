@@ -1364,4 +1364,6 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
 'etiquetas, separadas por comas' => 'étiquettes, séparées par des virgules',
 'más usadas' => 'les plus utilisées',
 'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'Les étiquettes sont communes à tous les lecteurs : s\'il en existe déjà une identique, c\'est celle-là qui est utilisée. Ce que tu enregistres et la façon dont tu l\'étiquettes, toi seul le vois.',
+'Abrir en una pestaña nueva los enlaces que salen de Deltha' => 'Ouvrir dans un nouvel onglet les liens qui sortent de Deltha',
+'Las noticias, los vídeos y los enlaces de los comentarios que llevan a otra web se abren aparte, y Deltha se queda donde estaba. Necesita JavaScript.' => 'Les articles, les vidéos et les liens des commentaires qui mènent à un autre site s’ouvrent à part, et Deltha reste où il était. Nécessite JavaScript.',
 ];
