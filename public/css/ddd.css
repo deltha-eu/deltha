@@ -190,6 +190,13 @@ form.fav button:hover { color: var(--fg); }
 form.fav .i { width: 18px; height: 18px; }
 form.fav.on button { color: var(--accent); }
 form.fav.on .i { fill: currentColor; }
+/* ocultar un envío del radar y las portadas (v337, migra-230): como «guardar», solo el icono; en /ocultos, «mostrar de nuevo» con texto */
+form.ocultar { display: inline-flex; align-items: center; margin: 0; }
+form.ocultar button { font: inherit; font-size: 13px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+form.ocultar button:hover { color: var(--fg); }
+form.ocultar .i { width: 18px; height: 18px; }
+.actions form.ocultar:not(.mostrar) span { display: none; }
+.notice.oculto form.ocultar button { text-decoration: underline; font-size: inherit; color: inherit; }
 .actions form.fav:not(.on) span { display: none; }   /* en las tarjetas del listado, sin guardar: solo el icono (v266) */
 @media (max-width: 480px) { .actions form.fav span { display: none; } }   /* en móvil tampoco el «guardado»: basta el icono relleno, y la fila no salta de línea */
 /* etiquetas de los favoritos (migra-224, v335): fichas bajo el envío guardado, el cuadro plegado para ponerlas y el filtro de /favoritos */
@@ -3818,6 +3825,7 @@ p.fz-add.on a::before { content: "× "; }
 .media.playing { aspect-ratio: 16 / 9 !important; float: none !important; width: 100% !important; margin: 8px 0 10px !important; background: #000; }
 .media.playing .pic, .media.playing .tag { display: none; }
 .media.playing iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.plain .media.playing { max-width: 480px; }   /* v336: en /enviar la foto va a 240px; el reproductor, algo mas ancho */
 
 /* ---- skin Phantom (v153): 1) sobre la barra morada, el logo claro y la lupa y la campana en blanco (heredaban el gris del skin claro);
    2) las tarjetas de medios, substacks y canales (.post.medio) no llevan caja de votos: sin la columna izquierda que se le reserva,

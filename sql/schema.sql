@@ -586,7 +586,7 @@ CREATE TABLE `notifications` (
   `user_id` int unsigned NOT NULL,
   `from_id` int unsigned DEFAULT NULL,
   `from_name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
-  `kind` enum('mention_comment','reply_comment','mention_chat','reply_chat','dm','mention_story','thread_comment','mod_message') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kind` enum('mention_comment','reply_comment','mention_chat','reply_chat','dm','mention_story','thread_comment','mod_message','reply_story') COLLATE utf8mb4_unicode_ci NOT NULL,
   `ref_id` int unsigned NOT NULL DEFAULT '0',
   `story_id` int unsigned DEFAULT NULL,
   `snippet` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
@@ -937,6 +937,17 @@ CREATE TABLE `user_ignored_domains` (
   CONSTRAINT `fk_user_ignored_domains_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Envíos ocultos por usuario (migra-230): no le salen en el radar ni en las portadas
+CREATE TABLE `user_hidden_stories` (
+  `user_id` int unsigned NOT NULL,
+  `story_id` int unsigned NOT NULL,
+  `created` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`user_id`,`story_id`),
+  KEY `idx_user_hidden_stories_story` (`story_id`),
+  CONSTRAINT `fk_user_hidden_stories_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_user_hidden_stories_story_id` FOREIGN KEY (`story_id`) REFERENCES `stories` (`story_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `user_ghosts` (
   `user_id` int unsigned NOT NULL,
@@ -983,6 +994,7 @@ CREATE TABLE `users` (
   `show_follows` tinyint(1) NOT NULL DEFAULT '1' COMMENT '1 = los medios y substacks que sigue se ven en su ficha',
   `follow_own` tinyint(1) NOT NULL DEFAULT '0' COMMENT '1 = los hilos que abre se marcan solos para seguimiento (migra-192)',
   `fuentes_orden` varchar(12) NOT NULL DEFAULT '' COMMENT 'ultimo orden elegido en /fuentes; vacio = ultima noticia (migra-207)',
+  `ext_blank` tinyint(1) NOT NULL DEFAULT '0' COMMENT '1 = los enlaces que salen de Deltha se abren en una pestaña nueva (migra-229)',
   `side_order` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'cajas de la columna derecha elegidas por el usuario, en orden (migra-179); NULL = las de config.side_order',
   `rail_order` varchar(400) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'menu de la izquierda elegido por el usuario: claves en orden, con - delante las ocultas (migra-213); NULL = el de Deltha',
   `menu_lugar` varchar(160) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'reparto de menus elegido por el usuario: principal=top,herramientas=cuenta,pie=footer (migra-218); NULL = el de la skin',

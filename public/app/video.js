@@ -19,7 +19,8 @@ document.addEventListener('click', function (e) {
     document.removeEventListener('securitypolicyviolation', bloqueado);
     if (f.parentNode) f.parentNode.removeChild(f);
     box.classList.remove('playing');
-    location.href = fuera;
+    if (a.target === '_blank') window.open(fuera, '_blank', 'noopener');   // en un formulario (/enviar): sin salir de la pagina, que se perderia lo escrito
+    else location.href = fuera;
   };
   document.addEventListener('securitypolicyviolation', bloqueado);
   setTimeout(function () { document.removeEventListener('securitypolicyviolation', bloqueado); }, 4000);

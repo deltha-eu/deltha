@@ -235,7 +235,10 @@ if ($step === '1') {
         echo "" . t('<label>O sube otra</label>') . "";
     } elseif ($f['image']) {
         echo "<input type=\"hidden\" name=\"image\" value=\"" . h($f['image']) . "\">";
-        echo "" . t('<label>Foto encontrada en la página</label>') . "<div class=\"media sm\" style=\"background-image:url('/media/" . h($f['image']) . "')\"></div>";
+        // video de YouTube (08/12/2026): la foto es la del video y se puede pulsar para verlo aqui antes de enviarlo, como en las
+        // tarjetas (/app/video.js). Sin JS o con youtube_embed = 0, el enlace abre el video en YouTube en otra pestaña.
+        if (youtube_video_id($f['url']) !== '') echo "" . t('<label>Foto encontrada en la página</label>') . "<div class=\"media sm yt\"><a class=\"pic\" href=\"" . h($f['url']) . "\" target=\"_blank\" rel=\"noopener nofollow\"" . youtube_attr($f['url']) . " style=\"background-image:url('/media/" . h($f['image']) . "')\"></a></div>";
+        else echo "" . t('<label>Foto encontrada en la página</label>') . "<div class=\"media sm\" style=\"background-image:url('/media/" . h($f['image']) . "')\"></div>";
         echo "<label><input type=\"checkbox\" name=\"quitar\" value=\"1\"" . t('> no usar esta foto</label>') . "";
         echo "" . t('<label>O sube otra</label>') . "";
     } else {

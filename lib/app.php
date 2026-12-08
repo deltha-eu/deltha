@@ -17,7 +17,7 @@ define('DDD_MEDIA_DIR', DDD_ROOT . '/public/media');
 const DDD_BAJA_MOTIVOS = ['' => 'Prefiero no contestar', 'entiendo' => 'No entiendo la plataforma', 'gusta' => 'No me gusta la plataforma',
                           'usuarios' => 'He tenido una mala experiencia con otros usuarios', 'admin' => 'He tenido una mala experiencia con la administración', 'otra' => 'Otra (cuéntanos abajo)'];
 define('DDD_SESSION', 'ddd_s');
-define('DDD_CSS_VER', 335);   // subir al cambiar ddd.css
+define('DDD_CSS_VER', 337);   // subir al cambiar ddd.css
 
 /* ---- credenciales fuera del repo ---------------------------------- */
 $ini = @parse_ini_file('/etc/deltha/config.ini', true);
@@ -135,6 +135,17 @@ if ($USER === null && PHP_SAPI !== 'cli' && !preg_match('~bot|crawl|spider|slurp
     } catch (Throwable $e) { /* tabla aun sin crear: no romper la pagina */ }
 }
 function user(): ?array { global $USER; return $USER; }
+/** «Abrir en una pestaña nueva los enlaces que salen de Deltha» (users.ext_blank, casilla del perfil; migra-229). Por defecto, no.
+ *  Se lee una vez por sesion y se guarda en ella (el perfil la actualiza al guardar); sin la migracion, false. */
+function ext_blank(): bool {
+    global $pdo; $u = user();
+    if (!$u) return false;
+    if (!isset($_SESSION['ext_blank'])) {
+        try { $st = $pdo->prepare("SELECT ext_blank FROM users WHERE user_id = ?"); $st->execute([(int)$u['user_id']]); $_SESSION['ext_blank'] = (int)$st->fetchColumn() === 1 ? 1 : 0; }
+        catch (Throwable $e) { return false; }   // migra-229 sin aplicar: no se guarda, para volver a mirar
+    }
+    return (int)$_SESSION['ext_blank'] === 1;
+}
 function is_admin(): bool { $u = user(); return $u && $u['level'] === 'admin'; }
 /** ¿Modera esta cuenta? Por nivel (mod, admin: lo pone el admin) o por aura: desde config.mod_aura (20; 0 = solo por nivel)
  *  cualquier registrado modera mientras la mantenga (el aura baja cada dia, asi que se pierde solo si deja de participar). */
@@ -1029,7 +1040,7 @@ function comment_purge(PDO $pdo, int $id): bool {
     $pdo->beginTransaction();
     try {
         foreach (["DELETE FROM comment_reports WHERE comment_id = ?", "DELETE FROM comment_votes WHERE comment_id = ?",
-                  "DELETE FROM notifications WHERE kind IN ('mention_comment','reply_comment','thread_comment') AND ref_id = ?",
+                  "DELETE FROM notifications WHERE kind IN ('mention_comment','reply_comment','thread_comment','reply_story') AND ref_id = ?",
                   "DELETE FROM mod_queue WHERE item_type = 'comment' AND ref_id = ?", "DELETE FROM comments WHERE comment_id = ?"] as $sql) {
             try { $pdo->prepare($sql)->execute([$id]); } catch (Throwable $e) { if (str_contains($sql, 'FROM comments ')) throw $e; }   // tablas opcionales: si no estan, se sigue
         }
@@ -1908,6 +1919,7 @@ function icon(string $n): string {
         'sun'    => '<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',   // me gusta (comentarios)
         'tear'   => '<path d="M12 3.5c3.2 4.6 6 7.8 6 11.2a6 6 0 0 1-12 0c0-3.4 2.8-6.6 6-11.2z"/>',   // no me gusta (comentarios): lagrima; relleno via CSS cuando es la tuya
         'eye'    => '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',   // lecturas del hilo (migra-120)
+        'eyeoff' => '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4.5 4.5l15 15"/>',   // ojo tachado: ocultar un envío del radar y las portadas (migra-230)
         'out'    => '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',   // clics de salida al medio (migra-120)
         'search' => '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/>',   // lupa: buscador (/buscar, migra-085)
     ][$n] ?? '';
@@ -2206,6 +2218,7 @@ function page_footer(): void {
         echo "<footer class=\"docked\"><p>" . footer_links() . ($ml !== '' ? "<span class=\"solo-sin-rail\">$ml</span>" : '') . "</p></footer></div>";
     }
     if (youtube_embed_on()) echo "<script src=\"/app/video.js?v=" . DDD_CSS_VER . "\" defer></script>";   // videos de YouTube: al pulsar la miniatura, el reproductor en su sitio; sin JS el enlace abre YouTube
+    if (ext_blank()) echo "<script src=\"/app/fuera.js?v=" . DDD_CSS_VER . "\" defer></script>";   // enlaces que salen de Deltha, en una pestaña nueva: solo a quien lo marca en su perfil (migra-229)
     echo "<script src=\"/app/share.js?v=" . DDD_CSS_VER . "\" defer></script>";   // «compartir»: copia el enlace (o abre el menu nativo); sin JS el enlace lleva al hilo
     if (!empty($GLOBALS['DDD_MENU_TOP'])) echo "<script src=\"/app/menus.js?v=" . DDD_CSS_VER . "\" defer></script>";   // los desplegables de la barra se cierran al pulsar fuera (26/11/2026)
     echo "</body></html>";

@@ -7,7 +7,7 @@
   // actualizado y se cambia en su sitio: ni parpadeo ni salto. Si falla (red, sesion caducada), se envia como siempre.
   document.addEventListener('submit', function (e) {
     var f = e.target;
-    if (!f.matches('form.vote, form.cvote, form.fav') || !window.fetch || !window.FormData) return;
+    if (!f.matches('form.vote, form.cvote, form.fav, form.ocultar:not(.mostrar)') || !window.fetch || !window.FormData) return;   // ocultar un envío (migra-230): el aviso con «deshacer» ocupa el sitio de la tarjeta; «mostrar de nuevo» recarga
     if (f.matches('form.fav') && location.pathname.indexOf('/favoritos') === 0) return;   // ahi el post quitado debe desaparecer: recarga normal
     if (f.dataset.busy) { e.preventDefault(); return; }
     var btn = e.submitter, fd = new FormData(f);
@@ -22,6 +22,7 @@
         var t = document.createElement('div'); t.innerHTML = html;
         var n = t.firstElementChild;
         if (!n) throw 0;
+        if (n.matches('.notice.oculto')) { (f.closest('article.post') || f).replaceWith(n); try { sessionStorage.removeItem(K); } catch (_) {} return; }   // envío ocultado: fuera la tarjeta entera
         f.replaceWith(n);
         if (n.matches('form.fav')) {   // en el hilo, el cuadro de etiquetas del favorito (migra-224) se enseña al guardar y se esconde al quitar
           var ft = document.getElementById('favtags-' + (fd.get('id') || ''));
@@ -45,7 +46,7 @@
   });
   document.addEventListener('submit', function (e) {
     var f = e.target;
-    if (!f.matches('form.vote, form.cvote, form.fav, form.seguir, form#responder, form#escribir')) return;
+    if (!f.matches('form.vote, form.cvote, form.fav, form.ocultar, form.seguir, form#responder, form#escribir')) return;
     if (!f.querySelector('input[name="js"]')) { var i = document.createElement('input'); i.type = 'hidden'; i.name = 'js'; i.value = '1'; f.appendChild(i); }
     try { sessionStorage.setItem(K, JSON.stringify({ u: url, y: window.scrollY, t: Date.now() })); } catch (_) {}
   }, true);

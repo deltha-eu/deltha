@@ -32,6 +32,7 @@ $base = "/u/" . rawurlencode($p['login']);
 echo "<p class=\"meta\">" . t('aura') . " " . number_format((float)$p['aura'], 1, ',', '') . " · " . t('desde') . " " . date('M Y', strtotime($p['created'])) . ($p['last_seen'] ? " · " . h(t('último acceso %s', hace($p['last_seen']))) : '');   // sin «N envíos · N comentarios»: ya están las pestañas justo debajo (28/11/2026, pedido por Ángel)
 if ($own) echo " · " . t('<a href="/perfil">editar</a>') . "";
 if (!$own && user() && (string)cfg('msg_enabled', '1') === '1') echo " · <a href=\"/mensajes?u=" . rawurlencode($p['login']) . "\">" . t('enviar mensaje') . "</a>";
+if (!$own && ($gl = ghost_link($uid, (string)$p['login'], true, 'ghostlink')) !== '') echo " · " . $gl;   // «silenciar» también desde el perfil (07/12/2026): antes solo salía junto a un comentario, y a quien solo envía no había forma de silenciarlo
 $canMod = modedit_puede($p);   // moderadores: usuarios normales; admin: cualquiera (lib/usuarios.php)
 if ($canMod) echo " · <a href=\"#modedit\" onclick=\"document.getElementById('modedit').open = true\">" . t('editar perfil') . "</a>";
 if (is_admin() && ip_log_days() > 0) echo " · <a href=\"/ips?u=" . rawurlencode($p['login']) . "\" title=\"registro de IP: desde dónde actúa y qué otras cuentas comparten conexión (solo admin; la consulta queda apuntada)\">IP y multicuentas</a>";   // migra-193
