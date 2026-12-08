@@ -1328,4 +1328,5 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'Envío oculto: no volverá a salirte en el radar ni en las portadas.' => 'Envío oculto: non volverá saírche no radar nin nas portadas.',
 'Los has ocultado con el botón «ocultar» de las tarjetas: no te salen en el radar ni en las portadas. Los demás los siguen viendo.' => 'Ocultáchelos co botón «ocultar» das tarxetas: non che saen no radar nin nas portadas. Os demais séguenos vendo.',
 'Con el botón «ocultar» de las tarjetas del radar y de las portadas, un envío deja de salirte en esas listas. Solo te afecta a ti.' => 'Co botón «ocultar» das tarxetas do radar e das portadas, un envío deixa de saírche nesas listas. Só che afecta a ti.',
+'Tienes un envío oculto.' => 'Tes un envío oculto.',
 ];

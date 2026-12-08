@@ -1328,4 +1328,5 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Envío oculto: no volverá a salirte en el radar ni en las portadas.' => 'Bidalketa ezkutatuta: ez zaizu berriro agertuko radarrean ez azaletan.',
 'Los has ocultado con el botón «ocultar» de las tarjetas: no te salen en el radar ni en las portadas. Los demás los siguen viendo.' => 'Txarteletako «ezkutatu» botoiarekin ezkutatu dituzu: ez zaizkizu agertzen radarrean ez azaletan. Besteek ikusten jarraitzen dute.',
 'Con el botón «ocultar» de las tarjetas del radar y de las portadas, un envío deja de salirte en esas listas. Solo te afecta a ti.' => 'Radarreko eta azaletako txarteletako «ezkutatu» botoiarekin, bidalketa bat ez zaizu gehiago agertuko zerrenda horietan. Zuri bakarrik eragiten dizu.',
+'Tienes un envío oculto.' => 'Bidalketa ezkutatu bat duzu.',
 ];

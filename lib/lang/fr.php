@@ -1378,4 +1378,5 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
 'Envío oculto: no volverá a salirte en el radar ni en las portadas.' => 'Envoi masqué : il ne réapparaîtra ni dans le radar ni sur les unes.',
 'Los has ocultado con el botón «ocultar» de las tarjetas: no te salen en el radar ni en las portadas. Los demás los siguen viendo.' => 'Vous les avez masqués avec le bouton « masquer » des cartes : ils n’apparaissent ni dans votre radar ni sur les unes. Les autres les voient toujours.',
 'Con el botón «ocultar» de las tarjetas del radar y de las portadas, un envío deja de salirte en esas listas. Solo te afecta a ti.' => 'Avec le bouton « masquer » des cartes du radar et des unes, un envoi cesse d’apparaître dans ces listes. Cela ne concerne que vous.',
+'Tienes un envío oculto.' => 'Vous avez un envoi masqué.',
 ];

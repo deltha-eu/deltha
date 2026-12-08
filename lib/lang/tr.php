@@ -1348,4 +1348,5 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Envío oculto: no volverá a salirte en el radar ni en las portadas.' => 'Gönderi gizlendi: radarda ve ön sayfalarda bir daha görünmez.',
 'Los has ocultado con el botón «ocultar» de las tarjetas: no te salen en el radar ni en las portadas. Los demás los siguen viendo.' => 'Bunları kartlardaki “gizle” düğmesiyle gizledin: radarda ve ön sayfalarda sana görünmezler. Diğerleri görmeye devam eder.',
 'Con el botón «ocultar» de las tarjetas del radar y de las portadas, un envío deja de salirte en esas listas. Solo te afecta a ti.' => 'Radar ve ön sayfa kartlarındaki “gizle” düğmesiyle bir gönderi bu listelerde sana görünmez olur. Yalnızca seni etkiler.',
+'Tienes un envío oculto.' => 'Bir gizlenen gönderin var.',
 ];

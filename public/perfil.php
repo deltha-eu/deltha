@@ -240,7 +240,7 @@ if ($tab === 'lectura') {
     require_once __DIR__ . '/../lib/ocultos.php';
     if (ocu_on($pdo)) {
         $on_ = ocu_cuantos($pdo, (int)$u['user_id']);
-        echo "<div class=\"ghostlist\" id=\"ocultos\"><h3 class=\"sec\">" . t('Envíos ocultos') . "</h3><p>" . ($on_ > 0 ? t('Tienes %d envíos ocultos.', $on_) . " <a href=\"/ocultos\">" . t('ver los ocultos') . "</a>" : t('No tienes envíos ocultos.')) . "</p>";
+        echo "<div class=\"ghostlist\" id=\"ocultos\"><h3 class=\"sec\">" . t('Envíos ocultos') . "</h3><div class=\"ulist\"><div>" . ($on_ > 0 ? ($on_ === 1 ? t('Tienes un envío oculto.') : t('Tienes %d envíos ocultos.', $on_)) . " · <a href=\"/ocultos\" style=\"text-decoration:underline;text-underline-offset:2px\">" . t('ver los ocultos') . "</a>" : t('No tienes envíos ocultos.')) . "</div></div>";   // .ulist: la misma sangría que las filas de «Dominios ignorados»
         echo "<small class=\"hint\">" . t('Con el botón «ocultar» de las tarjetas del radar y de las portadas, un envío deja de salirte en esas listas. Solo te afecta a ti.') . "</small></div>";
     }
 }
