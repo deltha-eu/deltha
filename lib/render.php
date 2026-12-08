@@ -129,6 +129,7 @@ function story_post(PDO $pdo, array $s, string $mode = "full", bool $votos = tru
     echo mod_edit_link($s) . own_edit_link($s);   // mods y admin: «editar» a un clic; el autor, en plazo, tambien
     echo fav_link($s);   // guardar desde el propio listado (24/11/2026, propuesta de un usuario): sin guardar, solo el icono; guardado, icono relleno y «guardado»
     echo share_link($s);
+    if (function_exists('ocu_boton')) echo ocu_boton($s);   // «ocultar» en el radar y las portadas, «mostrar de nuevo» en /ocultos (migra-230)
     echo pin_form($pdo, 'story', (int)$s['story_id'], pin_grupo_story($s), pin_en_portada($s));   // «Destacar» (migra-111)
     echo "</div>";
     echo "</div></article>";

@@ -18,10 +18,15 @@ $page = page_num();
 $ml = stories_mylang_sql();   // filtro de idiomas: fuera los envios en otro idioma (migra-092/164)
 require_once __DIR__ . '/../lib/ignorados.php';
 $ml .= ign_sql();              // dominios ignorados por el usuario (migra-225): fuera sus envíos, también los destacados
+require_once __DIR__ . '/../lib/ocultos.php';
+$ml .= ocu_sql();              // envíos que el usuario ha ocultado (migra-230): fuera, también los destacados
+ocu_modo('ocultar');           // y el botón «ocultar» en cada tarjeta
 // destacadas (migra-111): las primeras en la pagina 1, con halo; mientras lo esten no salen tambien en su sitio por fecha (al quitarlas vuelven a el)
 $pins = [];
 foreach ($ps as $k) foreach (pins_stories($pdo, $k) as $x) $pins[(int)$x['story_id']] = $x;
 $pins = array_values(array_filter($pins, fn($x) => !ign_match($x['source'] ?? '')));
+$ocu = ocu_de($pdo, array_map(fn($x) => (int)$x['story_id'], $pins));
+if ($ocu) $pins = array_values(array_filter($pins, fn($x) => !in_array((int)$x['story_id'], $ocu, true)));
 $np = $pins ? " AND s.story_id NOT IN (" . implode(',', array_map(fn($x) => (int)$x['story_id'], $pins)) . ")" : '';
 $cnt = $pdo->prepare("SELECT COUNT(*) FROM stories s WHERE s.status='destacadas' AND s.portada IN ($in)$ml$np");
 $cnt->execute();
