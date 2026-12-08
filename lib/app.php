@@ -135,6 +135,17 @@ if ($USER === null && PHP_SAPI !== 'cli' && !preg_match('~bot|crawl|spider|slurp
     } catch (Throwable $e) { /* tabla aun sin crear: no romper la pagina */ }
 }
 function user(): ?array { global $USER; return $USER; }
+/** «Abrir en una pestaña nueva los enlaces que salen de Deltha» (users.ext_blank, casilla del perfil; migra-229). Por defecto, no.
+ *  Se lee una vez por sesion y se guarda en ella (el perfil la actualiza al guardar); sin la migracion, false. */
+function ext_blank(): bool {
+    global $pdo; $u = user();
+    if (!$u) return false;
+    if (!isset($_SESSION['ext_blank'])) {
+        try { $st = $pdo->prepare("SELECT ext_blank FROM users WHERE user_id = ?"); $st->execute([(int)$u['user_id']]); $_SESSION['ext_blank'] = (int)$st->fetchColumn() === 1 ? 1 : 0; }
+        catch (Throwable $e) { return false; }   // migra-229 sin aplicar: no se guarda, para volver a mirar
+    }
+    return (int)$_SESSION['ext_blank'] === 1;
+}
 function is_admin(): bool { $u = user(); return $u && $u['level'] === 'admin'; }
 /** ¿Modera esta cuenta? Por nivel (mod, admin: lo pone el admin) o por aura: desde config.mod_aura (20; 0 = solo por nivel)
  *  cualquier registrado modera mientras la mantenga (el aura baja cada dia, asi que se pierde solo si deja de participar). */
@@ -2206,6 +2217,7 @@ function page_footer(): void {
         echo "<footer class=\"docked\"><p>" . footer_links() . ($ml !== '' ? "<span class=\"solo-sin-rail\">$ml</span>" : '') . "</p></footer></div>";
     }
     if (youtube_embed_on()) echo "<script src=\"/app/video.js?v=" . DDD_CSS_VER . "\" defer></script>";   // videos de YouTube: al pulsar la miniatura, el reproductor en su sitio; sin JS el enlace abre YouTube
+    if (ext_blank()) echo "<script src=\"/app/fuera.js?v=" . DDD_CSS_VER . "\" defer></script>";   // enlaces que salen de Deltha, en una pestaña nueva: solo a quien lo marca en su perfil (migra-229)
     echo "<script src=\"/app/share.js?v=" . DDD_CSS_VER . "\" defer></script>";   // «compartir»: copia el enlace (o abre el menu nativo); sin JS el enlace lleva al hilo
     if (!empty($GLOBALS['DDD_MENU_TOP'])) echo "<script src=\"/app/menus.js?v=" . DDD_CSS_VER . "\" defer></script>";   // los desplegables de la barra se cierran al pulsar fuera (26/11/2026)
     echo "</body></html>";

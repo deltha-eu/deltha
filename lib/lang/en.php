@@ -1365,4 +1365,6 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'etiquetas, separadas por comas' => 'tags, separated by commas',
 'más usadas' => 'most used',
 'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'Tags are shared by all readers: if the same one already exists, that one is used. What you save and how you tag it is visible only to you.',
+'Abrir en una pestaña nueva los enlaces que salen de Deltha' => 'Open links that leave Deltha in a new tab',
+'Las noticias, los vídeos y los enlaces de los comentarios que llevan a otra web se abren aparte, y Deltha se queda donde estaba. Necesita JavaScript.' => 'News stories, videos and links in comments that lead to another site open separately, and Deltha stays where it was. Requires JavaScript.',
 ];

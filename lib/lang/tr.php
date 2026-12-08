@@ -1334,4 +1334,6 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'etiquetas, separadas por comas' => 'etiketler, virgülle ayrılmış',
 'más usadas' => 'en çok kullanılanlar',
 'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'Etiketler tüm okurlar için ortaktır: aynısı zaten varsa o kullanılır. Ne kaydettiğini ve nasıl etiketlediğini yalnızca sen görürsün.',
+'Abrir en una pestaña nueva los enlaces que salen de Deltha' => 'Deltha dışına çıkan bağlantıları yeni sekmede aç',
+'Las noticias, los vídeos y los enlaces de los comentarios que llevan a otra web se abren aparte, y Deltha se queda donde estaba. Necesita JavaScript.' => 'Başka bir siteye giden haberler, videolar ve yorumlardaki bağlantılar ayrı açılır, Deltha olduğu yerde kalır. JavaScript gerektirir.',
 ];

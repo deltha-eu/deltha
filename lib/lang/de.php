@@ -1314,4 +1314,6 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'etiquetas, separadas por comas' => 'Schlagwörter, durch Kommas getrennt',
 'más usadas' => 'meistverwendet',
 'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'Schlagwörter sind für alle Leser gemeinsam: Gibt es schon ein gleiches, wird dieses verwendet. Was du speicherst und wie du es verschlagwortest, siehst nur du.',
+'Abrir en una pestaña nueva los enlaces que salen de Deltha' => 'Links, die Deltha verlassen, in einem neuen Tab öffnen',
+'Las noticias, los vídeos y los enlaces de los comentarios que llevan a otra web se abren aparte, y Deltha se queda donde estaba. Necesita JavaScript.' => 'Nachrichten, Videos und Links in Kommentaren, die zu einer anderen Website führen, öffnen sich separat, und Deltha bleibt, wo es war. Erfordert JavaScript.',
 ];

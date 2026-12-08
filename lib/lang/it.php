@@ -1314,4 +1314,6 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'etiquetas, separadas por comas' => 'etichette, separate da virgole',
 'más usadas' => 'più usate',
 'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'Le etichette sono comuni a tutti i lettori: se ne esiste già una uguale, si usa quella. Che cosa salvi e come lo etichetti lo vedi solo tu.',
+'Abrir en una pestaña nueva los enlaces que salen de Deltha' => 'Apri in una nuova scheda i link che escono da Deltha',
+'Las noticias, los vídeos y los enlaces de los comentarios que llevan a otra web se abren aparte, y Deltha se queda donde estaba. Necesita JavaScript.' => 'Le notizie, i video e i link dei commenti che portano a un altro sito si aprono a parte, e Deltha resta dov’era. Richiede JavaScript.',
 ];

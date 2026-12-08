@@ -1314,4 +1314,6 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'etiquetas, separadas por comas' => 'etiketak, komaz bereizita',
 'más usadas' => 'erabilienak',
 'Las etiquetas son comunes a todos los lectores: si ya existe una igual, se usa esa. Qué guardas y cómo lo etiquetas solo lo ves tú.' => 'Etiketak irakurle guztientzat komunak dira: berdin bat badago, hura erabiltzen da. Zer gordetzen duzun eta nola etiketatzen duzun zuk bakarrik ikusten duzu.',
+'Abrir en una pestaña nueva los enlaces que salen de Deltha' => 'Ireki fitxa berri batean Delthatik kanpora doazen estekak',
+'Las noticias, los vídeos y los enlaces de los comentarios que llevan a otra web se abren aparte, y Deltha se queda donde estaba. Necesita JavaScript.' => 'Beste webgune batera daramaten albisteak, bideoak eta iruzkinetako estekak aparte irekitzen dira, eta Deltha zegoen lekuan geratzen da. JavaScript behar du.',
 ];
