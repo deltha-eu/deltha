@@ -219,6 +219,19 @@ const DDD_TITULO_CURSIVA = '~(?<![\\w*])\\*(?=\\S)([^*\\n]+?)(?<=\\S)\\*(?![\\w*
 function titulo_html(?string $t): string { return (string)preg_replace(DDD_TITULO_CURSIVA, '<i>$1</i>', h((string)$t)); }
 function titulo_plano(?string $t): string { return (string)preg_replace(DDD_TITULO_CURSIVA, '$1', (string)$t); }
 
+/** Titular de un envío sin emojis ni dibujitos (08/12/2026, pedido por Ángel): los titulares no los llevan, pero quien envía los
+ *  añadía a mano o venían con el título de la página («🟠 Puede que tengas que…»). Se quitan al guardar el envío (/enviar, /editar,
+ *  agentes) y al proponer el titular en el paso 1. Fuera: pictogramas (U+1F000–1FAFF, con banderas y tonos de piel), símbolos y
+ *  dingbats (☀ ✅ ❤ ⭐ ⬛ ▶ ⌚), y lo que los acompaña (selector de variación, unión de ancho cero, tecla). Se quedan las letras de
+ *  cualquier alfabeto, las flechas (→), ©, ® y ™ y toda la puntuación. Si al quitarlos no queda nada, se deja como estaba. */
+function titulo_sin_emojis(string $t): string {
+    $s = preg_replace('/[\x{1F000}-\x{1FAFF}\x{2300}-\x{23FF}\x{25A0}-\x{27BF}\x{2B00}-\x{2BFF}\x{3030}\x{303D}\x{3297}\x{3299}\x{FE00}-\x{FE0F}\x{200D}\x{20E3}\x{E0020}-\x{E007F}]+/u', ' ', $t);
+    if ($s === null) return $t;
+    $s = trim(preg_replace('/\s{2,}/u', ' ', $s) ?? $s);
+    $s = preg_replace('/^[\s\-–—|·:,;.]+(?=\p{L}|\p{N}|[¿¡«"“(\[*])/u', '', $s) ?? $s;   // «🟠 - Titular» no se queda en «- Titular»
+    return $s !== '' ? $s : trim($t);
+}
+
 /** Titulos en mayusculas («EL GOBIERNO APRUEBA...»): si mas del 70 % de las letras son mayusculas y hay al menos tres palabras, se
  *  pasa a frase normal: minusculas, mayuscula inicial y tras . ! ? : y las siglas corrientes (PSOE, UE, EEUU...) se respetan. Lo pidio
  *  Angel el 16/11/2026 para que no se envien titulares a gritos. Un titulo normal no se toca. */
