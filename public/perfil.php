@@ -235,4 +235,13 @@ if (ign_on($pdo)) {
 }
 }
 
+// envíos ocultos (migra-230): cuántos hay y el enlace a la lista, donde se vuelven a mostrar
+if ($tab === 'lectura') {
+    require_once __DIR__ . '/../lib/ocultos.php';
+    if (ocu_on($pdo)) {
+        $on_ = ocu_cuantos($pdo, (int)$u['user_id']);
+        echo "<div class=\"ghostlist\" id=\"ocultos\"><h3 class=\"sec\">" . t('Envíos ocultos') . "</h3><p>" . ($on_ > 0 ? t('Tienes %d envíos ocultos.', $on_) . " <a href=\"/ocultos\">" . t('ver los ocultos') . "</a>" : t('No tienes envíos ocultos.')) . "</p>";
+        echo "<small class=\"hint\">" . t('Con el botón «ocultar» de las tarjetas del radar y de las portadas, un envío deja de salirte en esas listas. Solo te afecta a ti.') . "</small></div>";
+    }
+}
 page_footer();
