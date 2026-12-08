@@ -631,7 +631,7 @@ function es_poster_youtube(string $url): bool {
 function extraer_meta(string $url, bool $conImagen = true, bool $candidatas = false): array {
     $out = ['title' => '', 'description' => '', 'image' => null, 'channel' => null, 'canonical' => null, 'imgs' => []];   // channel: id del canal (UC…) si es un video de YouTube (topes de envio, 15/10/2026); canonical: el <head> para url_resolver (migra-168)
     $yt = youtube_video_id($url);   // video de YouTube: sus propios datos mandan sobre lo que diga la pagina (29/10/2026)
-    $ytUrl = null;   // el poster del propio video, resuelto contra i.ytimg.com: va el primero en la galeria aunque la pagina no lo traiga
+    $ytUrl = null;   // el poster del propio video, resuelto contra i.ytimg.com: es la unica candidata de la galeria, aunque la pagina no lo traiga
     if ($yt !== '' && ($conImagen || $candidatas)) {
         $r = imagen_youtube_resolver($yt);
         if ($r) {
@@ -648,13 +648,13 @@ function extraer_meta(string $url, bool $conImagen = true, bool $candidatas = fa
     $out['canonical'] = substr($html, 0, 60000);   // solo la cabecera: canonical y og:url van ahi
     if ($candidatas) {
         $out['imgs'] = imagen_candidatas($html, $url);
-        if ($ytUrl !== null) {
-            // (02/12/2026) la miniatura del propio video va siempre la primera, y fuera las otras medidas de la misma foto
-            // (la og:image de la pagina es esa misma, o la que trae un consentimiento o una pagina de bot, que no vale)
+        if ($yt !== '') {
+            // (08/12/2026) de un video de YouTube solo vale su propia miniatura. La pagina trae ademas las de los videos
+            // recomendados, que salian en la rejilla de /enviar como si fueran fotos de la noticia. Si el poster no se pudo
+            // resolver contra i.ytimg.com, quedan las que la pagina da de este mismo video (su og:image); ninguna ajena.
             $misma = '/^https?:\/\/(?:i|img)\.ytimg\.com\/(?:vi|vi_webp)\/' . preg_quote($yt, '/') . '\//i';
-            $out['imgs'] = array_values(array_filter($out['imgs'], function ($u) use ($misma) { return !preg_match($misma, (string)$u); }));
-            array_unshift($out['imgs'], $ytUrl);
-            $out['imgs'] = array_slice($out['imgs'], 0, 6);   // mismo tope que imagen_candidatas()
+            $out['imgs'] = $ytUrl !== null ? [$ytUrl]
+                : array_slice(array_values(array_filter($out['imgs'], function ($u) use ($misma) { return (bool)preg_match($misma, (string)$u); })), 0, 1);
         }
     }
     if (preg_match('/itemprop=["\']channelId["\'][^>]*content=["\'](UC[\w-]{20,40})["\']/i', $html, $m)
