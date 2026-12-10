@@ -1221,6 +1221,8 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'Grupo de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.' => 'Grupo de novas de Usenet, só de lectura: o que se le aquí escríbese fóra de Deltha.',
 'Todavía no hay mensajes de este grupo.' => 'Aínda non hai mensaxes deste grupo.',
 'Grupos de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.' => 'Grupos de novas de Usenet, só de lectura: o que se le aquí escríbese fóra de Deltha.',
+'%d grupos' => '%d grupos',
+'solo lectura' => 'só lectura',
 'hilos' => 'fíos',
 'último mensaje' => 'última mensaxe',
 'Todavía no hay grupos.' => 'Aínda non hai grupos.',

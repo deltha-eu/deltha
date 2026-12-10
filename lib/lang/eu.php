@@ -1221,6 +1221,8 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Grupo de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.' => 'Usenet berri-taldea, irakurtzeko soilik: hemen irakurtzen dena Delthatik kanpo idazten da.',
 'Todavía no hay mensajes de este grupo.' => 'Oraindik ez dago talde honetako mezurik.',
 'Grupos de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.' => 'Usenet berri-taldeak, irakurtzeko soilik: hemen irakurtzen dena Delthatik kanpo idazten da.',
+'%d grupos' => '%d talde',
+'solo lectura' => 'irakurtzeko soilik',
 'hilos' => 'hariak',
 'último mensaje' => 'azken mezua',
 'Todavía no hay grupos.' => 'Oraindik ez dago talderik.',

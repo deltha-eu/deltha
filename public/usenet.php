@@ -43,11 +43,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect($g ? usenet_url($g['name'], $hid) : '/usenet');
 }
 
-/** Pestañas de Foros con «Usenet» encendida. */
+/** Barra de /usenet: la misma que la de dentro de un foro (10/12/2026, como en /foros desde el 02/12): solo la vuelta a la
+ *  lista, sin pestañas de los demás foros, que el título ya dice dónde estás. */
 function usenet_nav(): void {
-    echo "<nav class=\"sub foros\">";
-    foreach (foros(is_admin()) as $x) echo "<a href=\"" . h(foro_url($x)) . "\">" . h($x['name']) . ($x['status'] !== 'on' ? " <small>(" . t('apagado') . ")</small>" : '') . "</a>";
-    echo "<a href=\"/usenet\" class=\"on\">Usenet" . ((string)cfg('usenet_on', '0') !== '1' ? " <small>(" . t('apagado') . ")</small>" : '') . "</a></nav>";
+    echo "<nav class=\"sub foros\"><a href=\"/foros\">" . t('Volver a los foros') . "</a></nav>";
     if ((string)cfg('usenet_on', '0') !== '1') echo "<p class=\"notice keep\">" . t('Usenet está apagado: solo lo ves tú (admin). Se enciende en admin → Usenet.') . "</p>";
 }
 

@@ -564,6 +564,12 @@ nav.sub a.on::after { content: ""; position: absolute; left: 8px; right: 8px; bo
 .fz .neg { color: var(--neg); }
 .fz .delta { display: inline; margin: 0 0 0 4px; }
 .fz > .i { flex: none; color: var(--muted); opacity: .6; }
+/* la fila de Usenet, la primera de /foros (10/12/2026): la misma fila que un foro, con el icono en el color de acento, un fondo
+   muy tenue, la etiqueta «solo lectura» y una linea mas marcada debajo: se ve que es otra cosa sin salirse del formato */
+.fz.unet { background: color-mix(in srgb, var(--accent) 5%, var(--bg)); border-bottom-color: var(--line2); }
+.fz.unet:hover { background: var(--hover); }
+.fz.unet .av.sys { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line2)); }
+.fz.unet .unet-tag { display: inline-block; font-family: var(--sans); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: none; border: 1px solid var(--line2); border-radius: 999px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; vertical-align: 1px; }
 /* cola de procesos: lineas, sin avatar ni foto */
 .fz.cola { align-items: flex-start; }
 .fz.cola .n { flex: none; width: 24px; padding-top: 1px; font-family: var(--serif); font-size: 15px; color: var(--muted); text-align: right; }

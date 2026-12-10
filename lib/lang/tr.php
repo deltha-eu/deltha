@@ -1242,6 +1242,8 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Grupo de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.' => 'Usenet haber grubu, salt okunur: burada okunanlar Deltha dışında yazılır.',
 'Todavía no hay mensajes de este grupo.' => 'Bu gruptan henüz mesaj yok.',
 'Grupos de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.' => 'Usenet haber grupları, salt okunur: burada okunanlar Deltha dışında yazılır.',
+'%d grupos' => '%d grup',
+'solo lectura' => 'salt okunur',
 'hilos' => 'başlıklar',
 'último mensaje' => 'son mesaj',
 'Todavía no hay grupos.' => 'Henüz grup yok.',
