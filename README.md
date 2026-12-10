@@ -498,6 +498,27 @@ y «Lectura» con su «Guardar» al final, y «Aspecto» **sin botón** —allí
   `/perfil?tab=lectura#ghost`, y `comunidad.php` a `/perfil?tab=lectura#aterrizar`. `#baja` y `#ficha-fuentes` no cambian
   porque la pestaña por defecto es «Mi perfil».
 
+## Buscar en lo que ha escrito alguien, en su perfil (10/12/2026)
+
+El perfil público (`/u/<nick>`, el mismo que abre «ver perfil público» desde `/perfil`) tenía las pestañas «Envíos» y
+«Comentarios» con todo lo de esa persona, pero no había forma de buscar dentro. Ahora, debajo de las pestañas, hay un
+**buscador** (`?q=`, `lib/buscar-perfil.php`) que mira **todo lo que ha escrito y sin límite de antigüedad**: envíos
+(radar, portadas, foros, comunidades y artículos), comentarios en hilos, comentarios en hilos de Usenet y mensajes del
+Chat. **Los privados no entran aquí**: se buscan en `/mensajes` (ver más abajo), que es su sitio. Los resultados se
+mezclan por fecha (lo más reciente primero) y se paginan de 20 en 20; los envíos se pintan con la tarjeta de siempre y los
+comentarios con la fila de `/buscar`, con los términos marcados y el extracto alrededor de la primera coincidencia.
+
+- Se respetan las reglas de la casa: lo que aún no se ha revelado (`ghost_minutes`) y lo retirado solo lo ve su dueño, y
+  Usenet solo entra si quien mira puede ver `/usenet` (`usenet_on` o admin).
+- Las piezas de la búsqueda por texto salieron de `public/buscar.php` a `lib/buscar.php` (`buscar_terminos()`,
+  `buscar_where()`, `buscar_like()`, `buscar_orden()`, `buscar_marca()`, `buscar_extracto()` y la fila del comentario),
+  para que las dos páginas usen lo mismo: FULLTEXT de InnoDB donde lo hay (`stories.title/content` y `comments.content`,
+  migra-085) y LIKE palabra a palabra en el resto (`chat`, `usenet_comments`, `messages`), siempre filtrando antes por
+  `user_id`, que es lo que acota el trabajo. Las frases entre comillas se buscan tal cual y las palabras como prefijo.
+- Cadenas nuevas en los nueve diccionarios: «Buscar en lo que has escrito», «Buscar en lo que ha escrito %s»,
+  «Comentario en Usenet», «Mensaje del Chat» y —para la bandeja de privados— «Buscar en tus mensajes privados». Sin
+  migración y sin `DDD_CSS_VER` (todo con lo que ya había: `form.buscar`, `.ucoms` y la fila de `/buscar`).
+
 ## «Aspecto» en un solo desplegable del menú de la izquierda (03/12/2026)
 
 Pedido por Ángel: «combina todo esto en un solo widget e incluye la opción de Menú superior». Las piezas «Aspecto» (tema), «Sin distracciones» y «Modo hacker» del rail eran tres desplegables; ahora hay uno, **«Aspecto»** (`rail_dd_pieza('aspecto')`, `details.rail-dd.ajustes`), con un grupo rotulado por ajuste: Tema, Sin distracciones, Modo hacker y Menú superior. Las claves `foco` y `hacker` salen del catálogo (`DDD_RAIL_ORDEN`, `rail_piezas()`); las que queden guardadas en `users.rail_order` se ignoran. El grupo «Modo hacker» sigue la regla del desplegable que sustituye (solo desde 2400 px, o si ya está activo) y «Menú superior» solo sale donde se puede elegir (skins sin reparto propio, aura del editor, `menu_nuevo`). Al activar el menú superior desde aquí la columna deja de pintarse en el ordenador: se apaga en Perfil → Aspecto. CSS v330.
@@ -541,7 +562,7 @@ quitó después) y este es el sitio donde se ve lo que publica lo que sigues.
 
 ## Qué hay
 - `/` las dos portadas (destacadas): `/?portada=medios` y `/?portada=substacks`; sin `?portada=` se abre la última elegida (cookie `ddd_portada`) o la de `config.portada_default` (Medios de serie; admin → Config, migra-202) — con clave activa y sin ella, redirige a `/delta/clave.php` · `/radar.php` (lo que espera portada, por orden de llegada, con δ en vivo, portada de destino y estimación; filtro `?portada=`) · `/foros.php` (la sección Foros, antes Originales: textos propios por foro; no van a portada). `/nuevas.php` y `/candidatas.php` redirigen a `/radar.php`; `/articulos.php` y `/originales.php`, a `/foros.php`
-- `/mensajes.php` mensajes privados entre registrados (pestaña Mensajes, con contador de no leídos): bandeja por conversaciones, hilo con cada usuario, cuadro de texto sin JS; «enviar mensaje» desde el perfil `/u.php`. Con nick real (sin alias). `msg_enabled`, `msg_per_hour` (30) en config; tabla `messages`, `sql/migra-014-mensajes.sql`. Borrar una cuenta desde admin elimina también sus mensajes Cada uno puede corregir sus propios mensajes durante `msg_edit_minutes` (10; 0 = no se puede) con el enlace «editar» que sale junto a la hora: el cuadro de escribir se abre con el texto, al guardar queda marcado como «editado» y no vuelve a avisar al destinatario (`sql/migra-199-editar-mensajes.sql`).
+- `/mensajes.php` mensajes privados entre registrados (pestaña Mensajes, con contador de no leídos): bandeja por conversaciones, hilo con cada usuario, cuadro de texto sin JS; «enviar mensaje» desde el perfil `/u.php`. Con nick real (sin alias). `msg_enabled`, `msg_per_hour` (30) en config; tabla `messages`, `sql/migra-014-mensajes.sql`. Borrar una cuenta desde admin elimina también sus mensajes Cada uno puede corregir sus propios mensajes durante `msg_edit_minutes` (10; 0 = no se puede) con el enlace «editar» que sale junto a la hora: el cuadro de escribir se abre con el texto, al guardar queda marcado como «editado» y no vuelve a avisar al destinatario (`sql/migra-199-editar-mensajes.sql`). **Buscador en la bandeja** (10/12/2026): `?q=` mira en todos sus privados, enviados y recibidos, y enseña cada mensaje que coincide (quién, cuándo y el extracto marcado) con enlace a su sitio en la conversación (`#mN`), 20 por página; fuera las conversaciones veladas por ghosteo, como en la bandeja, y se apaga con `search_enabled = 0`.
 - Dos menús: arriba el contenido (Medios · Substacks · Radar · Foros · Chat), abajo la comunidad y las herramientas (Usuarios · Plantilla (móvil) · Procesos · Estadísticas · Mensajes)
 - Dominios ignorados (migra-225, `lib/ignorados.php`): cada usuario tiene una lista de dominios y subdominios (`user_ignored_domains`) cuyos envíos no le salen en `/radar` ni en las portadas (`ign_sql()` en `public/radar.php` y `public/index.php`; las destacadas se filtran con `ign_match()`). Un dominio incluye sus subdominios. Se añaden en Perfil → Lectura (un dominio o un enlace pegado) o con «ignorar dominio» bajo la fuente en el hilo; se quitan con la × de la lista. `POST /ignorar-dominio`. Solo afecta a su dueño: ni votos, ni δ, ni lo que ven los demás. Tope `IGN_MAX` (200).
 - Usuarios activos por día (migra-226): `ana_daily.active_users` = huellas distintas de `hits` con `logged = 1` ese día (navegadores con la sesión iniciada; la analítica no guarda qué usuario es). Columna «usuarios activos» en «Por fechas» y ficha en «Hoy» (`lib/analitica-admin.php`); `ana_tick()` la rellena al cerrar el día. Admin → Internas: los diez dominios más ignorados, usuarios más silenciados y envíos más guardados (solo recuentos).

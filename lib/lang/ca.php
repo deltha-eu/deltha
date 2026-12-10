@@ -1336,4 +1336,10 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 'Los has ocultado con el botón «ocultar» de las tarjetas: no te salen en el radar ni en las portadas. Los demás los siguen viendo.' => 'Els has amagat amb el botó «amagar» de les targetes: no et surten al radar ni a les portades. Els altres els continuen veient.',
 'Con el botón «ocultar» de las tarjetas del radar y de las portadas, un envío deja de salirte en esas listas. Solo te afecta a ti.' => 'Amb el botó «amagar» de les targetes del radar i de les portades, un enviament deixa de sortir-te en aquestes llistes. Només t’afecta a tu.',
 'Tienes un envío oculto.' => 'Tens un enviament amagat.',
+    // Buscador del perfil (10/12/2026)
+    'Buscar en lo que has escrito' => 'Cercar en el que has escrit',
+    'Buscar en lo que ha escrito %s' => 'Cercar en el que ha escrit %s',
+    'Comentario en Usenet' => 'Comentari a Usenet',
+    'Mensaje del Chat' => 'Missatge del Xat',
+    'Buscar en tus mensajes privados' => 'Cercar en els teus missatges privats',
 ];

@@ -1336,4 +1336,10 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'Los has ocultado con el botón «ocultar» de las tarjetas: no te salen en el radar ni en las portadas. Los demás los siguen viendo.' => 'Du hast sie mit der Schaltfläche „ausblenden“ der Karten ausgeblendet: Sie erscheinen weder im Radar noch auf den Titelseiten. Alle anderen sehen sie weiterhin.',
 'Con el botón «ocultar» de las tarjetas del radar y de las portadas, un envío deja de salirte en esas listas. Solo te afecta a ti.' => 'Mit der Schaltfläche „ausblenden“ auf den Karten im Radar und auf den Titelseiten erscheint eine Einsendung nicht mehr in diesen Listen. Das betrifft nur dich.',
 'Tienes un envío oculto.' => 'Du hast eine ausgeblendete Einsendung.',
+    // Buscador del perfil (10/12/2026)
+    'Buscar en lo que has escrito' => 'In deinen Beiträgen suchen',
+    'Buscar en lo que ha escrito %s' => 'In den Beiträgen von %s suchen',
+    'Comentario en Usenet' => 'Usenet-Kommentar',
+    'Mensaje del Chat' => 'Chat-Nachricht',
+    'Buscar en tus mensajes privados' => 'In deinen privaten Nachrichten suchen',
 ];

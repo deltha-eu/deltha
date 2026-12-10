@@ -1356,4 +1356,10 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Los has ocultado con el botón «ocultar» de las tarjetas: no te salen en el radar ni en las portadas. Los demás los siguen viendo.' => 'Bunları kartlardaki “gizle” düğmesiyle gizledin: radarda ve ön sayfalarda sana görünmezler. Diğerleri görmeye devam eder.',
 'Con el botón «ocultar» de las tarjetas del radar y de las portadas, un envío deja de salirte en esas listas. Solo te afecta a ti.' => 'Radar ve ön sayfa kartlarındaki “gizle” düğmesiyle bir gönderi bu listelerde sana görünmez olur. Yalnızca seni etkiler.',
 'Tienes un envío oculto.' => 'Bir gizlenen gönderin var.',
+    // Buscador del perfil (10/12/2026)
+    'Buscar en lo que has escrito' => 'Yazdıklarında ara',
+    'Buscar en lo que ha escrito %s' => '%s kullanıcısının yazdıklarında ara',
+    'Comentario en Usenet' => 'Usenet yorumu',
+    'Mensaje del Chat' => 'Sohbet mesajı',
+    'Buscar en tus mensajes privados' => 'Özel mesajlarında ara',
 ];
