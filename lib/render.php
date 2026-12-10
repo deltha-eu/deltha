@@ -460,17 +460,23 @@ function cita_cabecera(array $c): string {
     return t('%s escribió:', (shown($c, $rev) && !empty($c['login'])) ? '@' . $c['login'] : $who);
 }
 /** Bloque de cita listo para el cuadro de texto (lineas con >), a partir del parrafo $p (1..n) del comentario $c. */
-function cita_bloque(array $c, int $p): string {
+function cita_bloque(array $c, int $p, int $max = 1000): string {
     $bs = comentario_bloques((string)($c['content'] ?? ''));
     if (!isset($bs[$p - 1]) || $bs[$p - 1]['quote']) return '';   // una cita no se vuelve a citar (03/12/2026)
     $raw = $bs[$p - 1]['raw'];
-    if (mb_strlen($raw) > 1000) $raw = mb_substr($raw, 0, 1000) . '…';
+    if (mb_strlen($raw) > $max) $raw = mb_substr($raw, 0, $max) . '…';
     $lineas = [];
     foreach (preg_split('/\R/', $raw) as $l) $lineas[] = '> ' . rtrim($l);
     return '> ' . cita_cabecera($c) . "\n" . implode("\n", $lineas) . "\n\n";
 }
-/** Comentario con un boton «citar» por parrafo (multicita): el enlace ?q=ID&p=N funciona sin JS; app/citar.js lo intercepta
- *  para acumular varias citas sin recargar. */
+/** Boton «citar» de un parrafo (multicita). El mismo HTML en los comentarios y en el Chat: app/citar.js lo intercepta
+ *  y, sin JS, el enlace ?q=ID&p=N recarga con la cita puesta. data-cite es el id del comentario o del mensaje. */
+function cita_boton(string $href, int $id, int $p, string $who, string $head, string $raw, string $marca = 'Citar este párrafo'): string {
+    return '<a class="citebtn" href="' . h($href) . '" data-cite="' . $id . '" data-p="' . $p
+        . '" data-who="' . h($who) . '" data-head="' . h($head) . '" data-txt="' . h($raw) . '"'
+        . ' title="' . h(t($marca)) . '" aria-label="' . h(t($marca)) . '">' . icon('cite') . '</a>';
+}
+/** Comentario con un boton «citar» por parrafo (multicita). */
 function md_comentario_citable(array $c, bool $citable = true): string {
     $out = ''; $i = 0;
     $rev = ghost_over_comment((string)$c['created']);
@@ -482,9 +488,7 @@ function md_comentario_citable(array $c, bool $citable = true): string {
         $btn = '';
         if ($citable && !$b['quote']) {   // un párrafo que ya es una cita no se vuelve a citar (03/12/2026)
             $href = '/hilo/' . (int)$c['story_id'] . '?' . ($vt !== '' ? 'v=' . rawurlencode($vt) . '&' : '') . 'q=' . (int)$c['comment_id'] . '&p=' . $i . '#responder';
-            $btn = '<a class="citebtn" href="' . h($href) . '" data-cite="' . (int)$c['comment_id'] . '" data-p="' . $i
-                . '" data-who="' . h($who) . '" data-head="' . h($head) . '" data-txt="' . h(mb_strimwidth($b['raw'], 0, 1000, '…')) . '"'
-                . ' title="' . h(t('Citar este párrafo')) . '" aria-label="' . h(t('Citar este párrafo')) . '">' . icon('cite') . '</a>';
+            $btn = cita_boton($href, (int)$c['comment_id'], $i, $who, $head, mb_strimwidth($b['raw'], 0, 1000, '…'));
         }
         $out .= ($b['quote'] ? '<blockquote class="cita">' : '<p>') . md_comentario_inline($b['raw']) . $btn . ($b['quote'] ? '</blockquote>' : '</p>');
     }

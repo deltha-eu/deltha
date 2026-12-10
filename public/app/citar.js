@@ -4,7 +4,7 @@
    - Sin JS no hay nada de esto: los enlaces ?q=ID&p=N y ?r=ID recargan con la cita o el parent puestos (una por envío). */
 (function () {
   'use strict';
-  var form = document.getElementById('responder');
+  var form = document.getElementById('responder') || document.getElementById('escribir');   // hilos y Chat usan el mismo editor
   if (!form) return;
   var ta = form.querySelector('textarea[name="content"]');
   if (!ta) return;
@@ -14,8 +14,11 @@
   var parentBox = document.getElementById('composer-parent');
   var parentName = document.getElementById('composer-parent-name');
   var parentId = document.getElementById('composer-parent-id');
-  var cites = [];   // [{key,id,p,who,head,block}] en orden de inserción; todas del mismo comentario (el padre)
-  var home = form.closest('.hilo') || form.parentNode;   // al final del hilo, donde vive la caja cuando no respondes a nadie
+  var cites = [];   // [{key,id,p,who,head,block}] en orden de inserción; todas del mismo comentario/mensaje (el destino)
+  var inChat = !!form.closest('.chat');
+  var home = inChat ? form.closest('.chat') : (form.closest('.hilo') || form.parentNode);   // dónde vive la caja cuando no respondes a nadie
+  var homeNext = form.nextElementSibling;   // y justo delante de qué nodo (al cancelar vuelve ahí)
+  var startedWithTarget = !!(parentId && parentId.value);   // la caja ya venía con destino (?r= o ?q=): cancelar recarga como siempre
 
   function hidden(id) { return form.querySelector('input[data-cite-input="' + id + '"]'); }
   function citeKey(id, p) { return 'c' + id + 'p' + (p || 0); }   // una cita por PÁRRAFO, no por comentario (03/12/2026)
@@ -115,12 +118,13 @@
     parentId.value = id || '';
     if (parentBox) parentBox.hidden = !id;
     if (parentName) parentName.textContent = who || '';
-    // la caja sigue al comentario al que respondes y, al cancelar, vuelve al final del hilo (03/12/2026)
+    // la caja sigue al comentario al que respondes y, al cancelar, vuelve a su sitio (03/12/2026)
     if (id && art) {
       if (form.previousElementSibling !== art) art.insertAdjacentElement('afterend', form);
       form.classList.add('inreply');
     } else if (!id) {
-      if (form.parentNode !== home) home.appendChild(form);
+      if (homeNext && homeNext.parentNode) homeNext.parentNode.insertBefore(form, homeNext);   // vuelve a su sitio
+      else if (form.parentNode !== home) home.appendChild(form);
       form.classList.remove('inreply');
     }
     if (doFocus) focusComposer();
@@ -188,6 +192,7 @@
     }
     var px = el.closest('#composer-parent-x');
     if (px) {
+      if (startedWithTarget) return;   // ya venía respondiendo: se recarga al cancelar, como antes
       e.preventDefault();
       clearCites();
       setParent('', '', null, true);
@@ -205,6 +210,8 @@
     atPick.hidden = !open;
     if (atBtn) atBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open && atSearch) { atSearch.value = ''; filterAt(''); atSearch.focus(); }
+    // en móvil el panel puede quedar por debajo de la pantalla: se lleva a la vista (10/12/2026)
+    if (open && atPick.getBoundingClientRect().bottom > (window.innerHeight || 0)) atPick.scrollIntoView({ block: 'nearest' });
   }
   function filterAt(q) {
     if (!atList) return;
@@ -216,20 +223,15 @@
   function insertAt(nick) {
     if (!nick) return;
     var token = '@' + nick + ' ';
-    if (document.activeElement !== ta) {   // el cuadro no tenia el foco: se añade al final
-      ta.value += token;
-      ta.selectionStart = ta.selectionEnd = ta.value.length;
-      ta.focus();
-      return;
-    }
-    var s = ta.selectionStart, e = ta.selectionEnd;
-    if (typeof s === 'number' && typeof e === 'number') {
-      ta.value = ta.value.slice(0, s) + token + ta.value.slice(e);
-      ta.selectionStart = ta.selectionEnd = s + token.length;
-    } else {
-      ta.value += token;
-    }
+    var v = ta.value;
+    // siempre al final del texto, separada de lo anterior por un espacio; el cursor queda al final,
+    // no pegado tras la mención (así, si alguien teclea un espacio de más, no se pega al nick) (10/12/2026)
+    var sep = (v !== '' && !/[\s\u00a0]$/.test(v)) ? ' ' : '';
+    ta.value = v + sep + token;
+    var pos = ta.value.length;
     ta.focus();
+    try { ta.setSelectionRange(pos, pos); } catch (err) {}
+    atOpen(false);   // elegido: se cierra la lista
   }
   if (atBtn && atPick) atBtn.addEventListener('click', function () { atOpen(atPick.hidden); });
   if (atClose) atClose.addEventListener('click', function () { atOpen(false); ta.focus(); });

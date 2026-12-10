@@ -174,15 +174,37 @@ if ($mentions) {
 $previews = [];
 foreach ($rows as $m) $previews[(int)$m['msg_id']] = chat_preview($m, $logins, $ids);
 $encuestas = encuestas_de_chat($pdo, array_keys($ids));   // encuestas de los mensajes de esta pagina (migra-204)
+// a quién se responde: ?r=N («responder») o ?q=N&p=P («citar un párrafo», 10/12/2026; el mismo sistema que en los comentarios)
 $replyTo = (int)($_GET['r'] ?? 0);
+$citePar = max(1, (int)($_GET['p'] ?? 1));
+$citeTo = (int)($_GET['q'] ?? 0);
+$targetId = $replyTo > 0 ? $replyTo : $citeTo;
 $replyWho = '';
-if ($replyTo > 0) {
-    $q = $pdo->prepare("SELECT c.msg_id, c.user_id, c.alias, u.login FROM chat c LEFT JOIN users u ON u.user_id = c.user_id WHERE c.msg_id = ? AND c.status = 'ok' AND c.deleted = 0");
-    $q->execute([$replyTo]);
-    if ($r = $q->fetch()) $replyWho = chat_who($r);
-    else $replyTo = 0;
+$replyRow = null;
+if ($targetId > 0) {
+    $q = $pdo->prepare("SELECT c.msg_id, c.user_id, c.alias, c.content, c.deleted, u.login FROM chat c LEFT JOIN users u ON u.user_id = c.user_id WHERE c.msg_id = ? AND c.status = 'ok' AND c.deleted = 0");
+    $q->execute([$targetId]);
+    if ($r = $q->fetch()) { $replyRow = $r; $replyTo = (int)$r['msg_id']; $replyWho = chat_who($r); }
+    else { $replyTo = 0; $citeTo = 0; }
 }
-$writing = $replyTo > 0 || isset($_GET['ok']) || isset($_GET['premod']) || isset($_GET['anun']) || $err;
+$prefill = ($citeTo > 0 && $replyRow) ? chat_cita_bloque($replyRow, $citePar) : '';   // la cita de ese párrafo, ya con los >
+$writing = $replyTo > 0 || $prefill !== '' || isset($_GET['ok']) || isset($_GET['premod']) || isset($_GET['anun']) || $err;
+
+// participantes del Chat para el selector de @ (quienes han escrito en esta pagina): mismos criterios que en el hilo
+$parts = []; $anons = [];
+$meId = (int)($u['user_id'] ?? 0);
+foreach ($rows as $m) {
+    if (!empty($m['user_id']) && !empty($m['login'])) {
+        $uid = (int)$m['user_id'];
+        if ($uid === $meId || ghost_veiled($uid)) continue;
+        if (!isset($parts[$uid])) $parts[$uid] = ['login' => (string)$m['login'], 'n' => 0];
+        $parts[$uid]['n']++;
+    } elseif (empty($m['user_id']) && !empty($m['alias'])) $anons[(string)$m['alias']] = true;
+}
+$parts = array_values($parts);
+usort($parts, fn($a, $b) => ($b['n'] <=> $a['n']) ?: strcasecmp($a['login'], $b['login']));
+$parts = array_slice($parts, 0, 40);
+foreach (array_slice(array_keys($anons), 0, 10) as $al) $parts[] = ['login' => $al, 'n' => 0, 'anon' => true];
 
 $refrescoJs = max(0, (int)cfg('chat_refresh_sec', 60));   // con JS (fetch, sin recargar): siempre; 0 = nunca
 // Sigfrid conversacional (migra-187): si en esta pagina hay un «un momento, que lo miro» esperando al PC, se refresca mas deprisa hasta que llegue
@@ -195,15 +217,27 @@ echo "<nav class=\"sub\"><a href=\"/chat\"" . ($hilos ? ' class="on"' : '') . ">
 echo "<div class=\"chat" . ($hilos ? ' hilos' : '') . "\"" . ($refrescoJs ? " data-refresh=\"$refrescoJs\" data-refresh-url=\"" . h(refresh_url()) . "\"" : '') . ">";
 // quien es Sigfrid (09/11/2026): aviso de ayuda cerrable (migra-181), solo si esta encendido; con su nombre en vigor
 if (sigfrid_on()) { $sl = h((string)cfg('sigfrid_login', 'Sigfrid')); echo "<p class=\"notice ayuda\" data-k=\"chat-sigfrid\">" . t('Aquí vive <b>%s</b>, el ayudante del Chat. Es un bot: menciónalo con <b>@%s</b> y pregúntale qué hay en el radar o en portada, quién va ganando el concurso de relatos, cuál es el medio más leído o cómo van tus envíos. Responde debajo de tu mensaje y solo lee datos públicos: no modera ni opina. Escribe «@%s ayuda» para ver todo lo que sabe hacer.', $sl, $sl, $sl) . "</p>"; }
-// el cuadro de escribir: arriba; al responder (?r=N) sale justo debajo del mensaje N si esta en esta pagina (asi no hay que subir)
-$box = function (bool $reply) use ($u, $anonAlias, $maxLen, $replyTo, $replyWho, $base, $conImg) {
+// el cuadro de escribir: arriba; al responder (?r=N) o citar un párrafo (?q=N&p=P) sale justo debajo de ese mensaje si está en esta página.
+// Un solo cuadro con los mismos ingredientes que en los hilos (multicita, 10/12/2026): caja «Respondiendo a…», chips de citas y selector de @.
+$box = function (bool $reply) use ($u, $anonAlias, $maxLen, $replyTo, $replyWho, $base, $conImg, $prefill, $parts) {
     echo "<form class=\"chatbox" . ($reply ? ' reply' : '') . "\" method=\"post\" id=\"escribir\"" . ($conImg ? ' enctype="multipart/form-data"' : '') . ">";
-    if ($reply) echo "<div class=\"meta replying\">" . t('Respondiendo a') . " <b>" . h($replyWho) . "</b> · <a href=\"" . h($base) . "\">" . t('cancelar') . "</a></div><input type=\"hidden\" name=\"reply_to\" value=\"$replyTo\">";
+    echo "<input type=\"hidden\" name=\"reply_to\" id=\"composer-parent-id\" value=\"" . ($reply ? (int)$replyTo : '') . "\">";
+    echo "<div class=\"meta replying\" id=\"composer-parent\"" . ($reply ? '' : ' hidden') . ">" . t('Respondiendo a') . " <b id=\"composer-parent-name\">" . h($reply ? $replyWho : '') . "</b> · <a href=\"" . h($base) . "\" id=\"composer-parent-x\">" . t('cancelar') . "</a></div>";
+    echo "<div class=\"citebar\" id=\"composer-cites\" hidden data-one=\"" . h(t('%d cita')) . "\" data-many=\"" . h(t('%d citas')) . "\" data-quitar=\"" . h(t('quitar esta cita')) . "\"><span class=\"citecount\" id=\"composer-citecount\" aria-live=\"polite\"></span><span class=\"citechips\" id=\"composer-citechips\"></span></div>";
     $ph = $u ? t('Escribe como %s', $u['login']) : t('Escribes como %s (anónimo). Con cuenta, con tu nombre.', $anonAlias);
-    echo "<textarea name=\"content\" maxlength=\"$maxLen\" rows=\"2\" placeholder=\"" . h($ph) . "\" required" . ($reply ? " autofocus" : "") . "></textarea>";
+    echo "<textarea name=\"content\" maxlength=\"$maxLen\" rows=\"2\" placeholder=\"" . h($ph) . "\" required" . (($reply || $prefill !== '') ? " autofocus" : "") . ">" . h($prefill) . "</textarea>";
     echo md_ayuda();
+    if ($parts) {   // selector de @: quienes han escrito en esta página; los anónimos, sin aviso
+        echo "<div class=\"atpick\" id=\"composer-atpick\" hidden><input type=\"search\" id=\"composer-atsearch\" placeholder=\"" . h(t('Buscar')) . "\" aria-label=\"" . h(t('Buscar')) . "\" autocomplete=\"off\"><div class=\"atlist\" id=\"composer-atlist\">";
+        foreach ($parts as $pp) {
+            $isAnon = !empty($pp['anon']);
+            echo "<button type=\"button\" class=\"atitem" . ($isAnon ? ' anon' : '') . "\" data-at=\"" . h((string)$pp['login']) . "\"" . ($isAnon ? ' disabled' : '') . "><b>@" . h((string)$pp['login']) . "</b>" . ($isAnon ? "<small>" . h(t('sin aviso')) . "</small>" : '') . "</button>";
+        }
+        echo "</div><button type=\"button\" class=\"atclose\" id=\"composer-atclose\">" . t('cancelar') . "</button></div>";
+    }
     if ($u && !$reply) echo encuesta_form_html($err ? $_POST : []);   // encuesta en el mensaje (migra-204): con cuenta, en el cuadro de arriba
     echo "<div class=\"row\"><small class=\"meta\">" . t('@nick menciona · hasta %d caracteres', $maxLen) . ($reply ? " · <a href=\"" . h($base) . "\">" . t('cancelar') . "</a>" : "") . "</small>";
+    if ($parts) echo "<button type=\"button\" class=\"atbtn\" id=\"composer-at\" aria-expanded=\"false\" aria-controls=\"composer-atpick\" title=\"" . h(t('Mencionar a alguien')) . "\" aria-label=\"" . h(t('Mencionar a alguien')) . "\">@</button>";
     if (is_mod()) echo "<label class=\"anuncio\" title=\"" . h(t('marcar como mensaje a la comunidad')) . "\"><input type=\"checkbox\" name=\"anuncio\" value=\"1\">" . icon('mega') . "<span>" . t('Mensaje a la comunidad') . "</span></label>";   // admin/mod (migra-121)
     if ($conImg) echo "<label class=\"cimgpick\" title=\"" . h(t('Adjuntar una imagen (JPG, PNG, WebP); se guarda reducida. También puedes pegarla con Ctrl+V o arrastrarla al cuadro.')) . "\" data-quitar=\"" . h(t('quitar la imagen')) . "\">" . icon('image') . "<span>" . t('Imagen') . "</span><input type=\"file\" name=\"photo\" accept=\"image/*\"></label>";   // migra-203
     echo "<button>" . t('Enviar') . "</button></div></form>";
@@ -246,7 +280,7 @@ foreach ($rows as $m) {
     echo "<div class=\"ch\"><a class=\"num\" href=\"#m$id\">#$id</a> ";
     echo (!empty($m['login']) && !ghost_veiled($m['user_id'])) ? "<a class=\"who\" href=\"/u/" . rawurlencode($m['login']) . "\">" . h($who) . "</a>" : "<b class=\"who anon\">" . h($who) . "</b>";   // velado por ghosteo: como un anonimo mas
     echo "<span class=\"meta\"> · " . h(hace($m['created'])) . (!empty($m['edited_at']) && !$del ? " · " . t('editado') : "") . "</span>" . ($anun ? " <span class=\"anun\">" . icon('mega') . t('Mensaje a la comunidad') . "</span>" : "") . "</div>";
-    if (!$del && !empty($m['reply_to']) && isset($rtRows[(int)$m['reply_to']])) {   // a quien responde, sin #N en el texto
+    if (!$del && !empty($m['reply_to']) && isset($rtRows[(int)$m['reply_to']]) && !preg_match('/^\s*>/u', (string)$m['content'])) {   // a quién responde; si el texto ya lleva la cita, sobra
         $rt = $rtRows[(int)$m['reply_to']];
         $rtTxt = (int)$rt['deleted'] === 1 ? t(DDD_CHAT_DELETED_TXT) : mb_strimwidth(preg_replace('/\s+/u', ' ', (string)$rt['content']), 0, 90, '…');
         $rtHref = isset($ids[(int)$rt['msg_id']]) ? '#m' . (int)$rt['msg_id'] : '/chat?m=' . (int)$rt['msg_id'] . '#m' . (int)$rt['msg_id'];
@@ -254,12 +288,14 @@ foreach ($rows as $m) {
     }
     if ($del) echo "<p class=\"delmsg\"><i>" . h(t(DDD_CHAT_DELETED_TXT)) . "</i> · <a href=\"/normas\">" . t('normas') . "</a></p>";
     else {
-        echo chat_format($m['content'], $logins, $ids, $previews);
+        // botón «citar» por párrafo, el mismo que en los comentarios (10/12/2026)
+        $cite = $canWrite ? ['id' => $id, 'who' => $who, 'head' => chat_cabecera($m), 'href' => $base . $amp . 'q=' . $id . '&amp;p=%d#escribir'] : null;
+        echo chat_format($m['content'], $logins, $ids, $previews, $cite);
         if (!empty($encuestas[$id])) echo encuesta_html($pdo, $encuestas[$id], $u, $base . $amp . "m=$id#m$id");   // encuesta del mensaje (migra-204)
         if (!empty($m['image'])) echo "<a class=\"cimg\" href=\"/media/" . h($m['image']) . "\" target=\"_blank\" rel=\"noopener\"><img src=\"/media/" . h($m['image']) . "\" alt=\"\" loading=\"lazy\"></a>";   // imagen adjunta (migra-203): miniatura; a tamaño completo en otra pestaña
     }
     $acts = [];
-    if (!$del && $canWrite) $acts[] = "<a class=\"replylink\" href=\"" . h($base . $amp) . "r=$id#escribir\">" . icon('reply') . "<span>" . t('responder') . "</span></a>";
+    if (!$del && $canWrite) $acts[] = "<a class=\"replylink\" href=\"" . h($base . $amp) . "r=$id#escribir\" data-parent=\"$id\" data-parent-who=\"" . h($who) . "\">" . icon('reply') . "<span>" . t('responder') . "</span></a>";   // app/citar.js la maneja sin recargar
     if (!$del && chat_can_delete_own($m, $u, $u ? null : $anonKey)) $acts[] = "<form method=\"post\" class=\"inline\"><input type=\"hidden\" name=\"act\" value=\"borrar\"><input type=\"hidden\" name=\"id\" value=\"$id\"><button class=\"link\" title=\"" . h(t('solo durante %d min', (int)cfg('chat_delete_minutes', 5))) . "\">" . t('borrar') . "</button></form>";
     if (!$del && $u) $acts[] = "<a class=\"replink\" href=\"/reportar?chat=$id\" rel=\"nofollow\">" . t('reportar') . "</a>";
     if (is_admin() && !$del) $acts[] = "<a class=\"modlink\" href=\"/editar-chat?id=$id\">" . t('editar') . "</a>";   // solo administradores (migra-094); los moderadores, solo eliminar
