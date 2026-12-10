@@ -640,8 +640,8 @@ return [
 '%d resultados' => '%d emaitza',
 'Nada encontrado para «%s».' => 'Ez da ezer aurkitu «%s» bilatuta.',
 'Escribe al menos %d letras.' => 'Idatzi gutxienez %d letra.',
-'Busca en los hilos, los comentarios, las noticias de los medios y substacks y la gente.' => 'Bilatu harietan, iruzkinetan, hedabideen eta substacken albisteetan eta jendearen artean.',
-'Busca en los hilos, los comentarios y las noticias de los medios y substacks.' => 'Bilatu harietan, iruzkinetan eta hedabideen eta substacken albisteetan.',
+'Busca en los hilos, los foros, los comentarios, las noticias de los medios y substacks y la gente.' => 'Bilatu harietan, foroetan, iruzkinetan, hedabideen eta substacken albisteetan eta jendearen artean.',
+'Busca en los hilos, los foros, los comentarios y las noticias de los medios y substacks.' => 'Bilatu harietan, foroetan, iruzkinetan eta hedabideen eta substacken albisteetan.',
 'Las palabras se buscan por su comienzo («vacuna» encuentra «vacunas»); una frase entre comillas, tal cual.' => 'Hitzak hasieratik bilatzen dira («txerto» hitzak «txertoak» aurkitzen du); komatxo arteko esaldia, dagoen-dagoenean.',
 // ghostear (lib/ghost.php, migra-086)
 'silenciar' => 'isilarazi',

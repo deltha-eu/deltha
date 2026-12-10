@@ -641,8 +641,8 @@ return [
 '%d resultados' => '%d Treffer',
 'Nada encontrado para «%s».' => 'Nichts gefunden für „%s“.',
 'Escribe al menos %d letras.' => 'Gib mindestens %d Buchstaben ein.',
-'Busca en los hilos, los comentarios, las noticias de los medios y substacks y la gente.' => 'Suche in Threads, Kommentaren, Nachrichten der Medien und Substacks sowie unter den Nutzern.',
-'Busca en los hilos, los comentarios y las noticias de los medios y substacks.' => 'Suche in Threads, Kommentaren und Nachrichten der Medien und Substacks.',
+'Busca en los hilos, los foros, los comentarios, las noticias de los medios y substacks y la gente.' => 'Suche in Threads, Foren, Kommentaren, Nachrichten der Medien und Substacks sowie unter den Nutzern.',
+'Busca en los hilos, los foros, los comentarios y las noticias de los medios y substacks.' => 'Suche in Threads, Foren, Kommentaren und Nachrichten der Medien und Substacks.',
 'Las palabras se buscan por su comienzo («vacuna» encuentra «vacunas»); una frase entre comillas, tal cual.' => 'Wörter werden nach ihrem Anfang gesucht („Impf“ findet „Impfung“); ein Satz in Anführungszeichen wörtlich.',
 // ghostear (lib/ghost.php, migra-086)
 'silenciar' => 'stummschalten',

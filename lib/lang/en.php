@@ -680,8 +680,8 @@ return [
 '%d resultados' => '%d results',
 'Nada encontrado para «%s».' => 'Nothing found for “%s”.',
 'Escribe al menos %d letras.' => 'Type at least %d letters.',
-'Busca en los hilos, los comentarios, las noticias de los medios y substacks y la gente.' => 'Search threads, comments, news from the media and substacks, and people.',
-'Busca en los hilos, los comentarios y las noticias de los medios y substacks.' => 'Search threads, comments and news from the media and substacks.',
+'Busca en los hilos, los foros, los comentarios, las noticias de los medios y substacks y la gente.' => 'Search threads, forums, comments, news from the media and substacks, and people.',
+'Busca en los hilos, los foros, los comentarios y las noticias de los medios y substacks.' => 'Search threads, forums, comments and news from the media and substacks.',
 'Las palabras se buscan por su comienzo («vacuna» encuentra «vacunas»); una frase entre comillas, tal cual.' => 'Words match by their beginning (“vaccin” finds “vaccines”); a phrase in quotes is matched as is.',
 // ghostear (lib/ghost.php, migra-086)
 'silenciar' => 'mute',
