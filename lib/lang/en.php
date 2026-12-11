@@ -1398,4 +1398,10 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Los has ocultado con el botón «ocultar» de las tarjetas: no te salen en el radar ni en las portadas. Los demás los siguen viendo.' => 'You hid them with the “hide” button on the cards: they do not show up in your radar or front pages. Everyone else still sees them.',
 'Con el botón «ocultar» de las tarjetas del radar y de las portadas, un envío deja de salirte en esas listas. Solo te afecta a ti.' => 'With the “hide” button on the radar and front-page cards, a submission stops showing up in those lists. It only affects you.',
 'Tienes un envío oculto.' => 'You have one hidden submission.',
+    // Buscador del perfil (10/12/2026)
+    'Buscar en lo que has escrito' => 'Search what you have written',
+    'Buscar en lo que ha escrito %s' => 'Search what %s has written',
+    'Comentario en Usenet' => 'Usenet comment',
+    'Mensaje del Chat' => 'Chat message',
+    'Buscar en tus mensajes privados' => 'Search your private messages',
 ];

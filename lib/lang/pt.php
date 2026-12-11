@@ -1383,4 +1383,10 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'Los has ocultado con el botón «ocultar» de las tarjetas: no te salen en el radar ni en las portadas. Los demás los siguen viendo.' => 'Ocultaste-os com o botão «ocultar» dos cartões: não te aparecem no radar nem nas capas. Os outros continuam a vê-los.',
 'Con el botón «ocultar» de las tarjetas del radar y de las portadas, un envío deja de salirte en esas listas. Solo te afecta a ti.' => 'Com o botão «ocultar» dos cartões do radar e das capas, um envio deixa de te aparecer nessas listas. Só te afeta a ti.',
 'Tienes un envío oculto.' => 'Tens um envio oculto.',
+    // Buscador del perfil (10/12/2026)
+    'Buscar en lo que has escrito' => 'Pesquisar no que escreveste',
+    'Buscar en lo que ha escrito %s' => 'Pesquisar no que escreveu %s',
+    'Comentario en Usenet' => 'Comentário na Usenet',
+    'Mensaje del Chat' => 'Mensagem do chat',
+    'Buscar en tus mensajes privados' => 'Pesquisar nas tuas mensagens privadas',
 ];

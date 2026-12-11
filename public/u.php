@@ -3,6 +3,7 @@ require __DIR__ . '/../lib/app.php';
 require __DIR__ . '/../lib/render.php';
 require __DIR__ . '/../lib/usuarios.php';
 require __DIR__ . '/../lib/fuentes.php';
+require_once __DIR__ . '/../lib/buscar-perfil.php';   // buscador de todo lo que ha escrito esta persona (10/12/2026)
 
 $login = trim((string)($_GET['u'] ?? ''));
 $st = $pdo->prepare("SELECT user_id, login, level, aura, avatar, bio, created, last_seen FROM users WHERE login = ?");
@@ -19,6 +20,8 @@ $uid = (int)$p['user_id'];
 // Solo lo revelado es publico (ghost_minutes); el dueño ve ademas lo suyo vivo
 $wS = $own ? "s.user_id = $uid AND s.status NOT IN ('rejected','discard')" : "s.user_id = $uid AND (s.revealed = 1 OR s.sent_date <= NOW() - INTERVAL $gm MINUTE) AND s.status NOT IN ('rejected','discard')";
 $wC = "c.user_id = $uid AND c.status = 'ok'" . ($own ? '' : " AND c.created <= NOW() - INTERVAL $gm MINUTE") . " AND s.status NOT IN ('pending_mod','rejected','discard')";
+// los hilos y comentarios de los foros de aura mínima (migra-165) solo salen para quien puede entrar en ellos, como en /buscar (11/12/2026)
+$wS .= foros_cerrados_sql(); $wC .= foros_cerrados_sql();
 $nPub = (int)$pdo->query("SELECT COUNT(*) FROM stories s WHERE $wS")->fetchColumn();
 $nCom = (int)$pdo->query("SELECT COUNT(*) FROM comments c JOIN stories s ON s.story_id = c.story_id WHERE $wC")->fetchColumn();
 // pestañas Envíos / Comentarios (05/10/2026) y Medios / Substacks que sigue (migra-116: si lo permite en su perfil; el dueño siempre)
@@ -51,6 +54,13 @@ echo "<nav class=\"sub\"><a href=\"$base\"" . ($tab === 'envios' ? ' class="on"'
    . (isset($sigue['medios']) ? "<a href=\"$base?t=medios\"" . ($tab === 'medios' ? ' class="on"' : '') . ">" . t('Medios') . " <small>" . count($sigue['medios']) . "</small></a>" : '')
    . (isset($sigue['substacks']) ? "<a href=\"$base?t=substacks\"" . ($tab === 'substacks' ? ' class="on"' : '') . ">" . t('Substacks') . " <small>" . count($sigue['substacks']) . "</small></a>" : '')
    . "</nav>";
+// buscador en sus aportaciones (10/12/2026): envíos, comentarios, Usenet y Chat; los privados, solo su dueño. Con ?q= se
+// enseñan los resultados y se dejan las pestañas para volver. Se apaga con `search_enabled = 0`, como /buscar.
+$qBusca = trim(mb_substr(preg_replace('/\s+/u', ' ', (string)($_GET['q'] ?? '')), 0, 80));
+if ((string)cfg('search_enabled', '1') === '1') {
+    perfil_busca_form($base, $own, (string)$p['login'], $qBusca);
+    if ($qBusca !== '') { perfil_busca($pdo, $uid, $own, $qBusca, $base); page_footer(); exit; }
+}
 $page = page_num(); $per = (int)cfg('per_page', 20);
 if ($tab === 'envios') {
     $q = $pdo->prepare(story_query_base() . " WHERE $wS ORDER BY s.sent_date DESC LIMIT $per OFFSET " . page_offset($page));

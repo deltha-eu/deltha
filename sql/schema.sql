@@ -1153,6 +1153,7 @@ INSERT INTO config (ckey, cvalue, descr) VALUES
 ('usenet_keep_days',     '7',   'Usenet: dias que se conservan los hilos sin actividad; pasados, se borran salvo los que tienen comentarios de Deltha, que se quedan; 0 = no se borra nada'),
 ('usenet_comments',      '1',   'Usenet (migra-212): 1 = los usuarios registrados pueden comentar los hilos de /usenet; los comentarios se quedan en Deltha, no se envian a Usenet. 0 = solo lectura'),
 ('usenet_position',     '0',   'Usenet (migra-233): orden de su fila en /foros. 0 = arriba de todo; 1-250 = entre los foros. Se edita en admin → Foros'),
+('perfil_busca_chat_aura', '10', 'Buscador del perfil (migra-234): aura por encima de la cual un registrado ve tambien los mensajes del Chat de otra persona al buscar en su perfil; el dueño, moderadores y admin, siempre; sin sesion, nunca'),
 ('send_person_per_day',           '15', 'Tope diario de envios por persona (migra-214): noticias que una cuenta o un anonimo puede enviar en 24 horas, de cualquier portada; 0 = sin tope'),
 ('send_person_per_day_medios',    '10', 'Tope diario por persona de noticias que van a la portada de Medios (dentro del total de send_person_per_day); 0 = sin tope'),
 ('send_person_per_day_substacks', '10', 'Tope diario por persona de noticias que van a la portada de Substacks (dentro del total de send_person_per_day); 0 = sin tope'),

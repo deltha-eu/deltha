@@ -15,6 +15,7 @@
  */
 require __DIR__ . '/../lib/app.php';
 require __DIR__ . '/../lib/render.php';
+require_once __DIR__ . '/../lib/buscar.php';   // buscar en los privados del usuario (10/12/2026)
 $me = user();
 if (!$me) redirect('/login');
 if ((string)cfg('msg_enabled', '1') !== '1') { page_header(t('Mensajes'), 'mensajes'); echo "<p class=\"end\">" . t('Los mensajes privados están desactivados.') . "</p>"; page_footer(); exit; }
@@ -131,6 +132,15 @@ $convs = array_values(array_filter($st->fetchAll(), fn($c) => !ghost_veiled($c['
 page_header(t('Mensajes'), 'mensajes');
 if ($err) echo "<p class=\"error\">" . h($err) . "</p>";
 echo "<form class=\"newmsg\" method=\"get\" action=\"/mensajes\"><input type=\"text\" name=\"u\" placeholder=\"" . t('Escribir a… (nick)') . "\" maxlength=\"32\" required autocomplete=\"off\">" . t('<button>Abrir</button>') . "</form>";
+// buscar en los privados (10/12/2026): en las conversaciones que tengo, en los dos sentidos. Se apaga con search_enabled = 0,
+// como /buscar. Con ?q= se enseñan los mensajes que coinciden y se sale; sin él, la bandeja de siempre.
+$qBusca = trim(mb_substr(preg_replace('/\s+/u', ' ', (string)($_GET['q'] ?? '')), 0, 80));
+$buscaOn = (string)cfg('search_enabled', '1') === '1';
+if ($buscaOn) {
+    echo "<form class=\"buscar\" action=\"/mensajes\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" value=\"" . h($qBusca) . "\" placeholder=\""
+       . h(t('Buscar en tus mensajes privados')) . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\"><button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";
+    if ($qBusca !== '') { msg_busca($pdo, $myId, $qBusca); page_footer(); exit; }
+}
 if (!$convs) echo "<p class=\"end\">" . t('No tienes conversaciones. Escribe a alguien por su nick, o desde su perfil con «enviar mensaje».') . "</p>";
 if ($convs) {
     $ids = implode(',', array_map(fn($c) => (int)$c['other'], $convs));
@@ -156,4 +166,43 @@ function msg_day(string $ymd): string {
     $meses = explode(',', t('enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre'));
     [$y, $m, $d] = explode('-', $ymd);
     return t('%d de %s', (int)$d, $meses[(int)$m - 1]) . ($y !== date('Y') ? t(' de %d', (int)$y) : '');
+}
+
+/** Los mensajes privados del usuario que contienen lo buscado, en los dos sentidos (lo que ha enviado y lo que le han
+ *  enviado), lo más reciente primero y 20 por página (10/12/2026). Cada fila lleva a su sitio en la conversación
+ *  (`#mN`), con la frase marcada y el extracto alrededor. Fuera las conversaciones veladas por ghosteo, como en la bandeja. */
+function msg_busca(PDO $pdo, int $myId, string $q): void {
+    $T = buscar_terminos($q);
+    if (mb_strlen(implode('', $T['all'])) < BUSCAR_MIN) {
+        echo "<p class=\"end\">" . t('Escribe al menos %d letras.', BUSCAR_MIN) . "</p>";
+        return;
+    }
+    [$w, $args] = buscar_like($T, ['m.content']);
+    $otro = "IF(m.from_id = $myId, m.to_id, m.from_id)";
+    $base = " FROM messages m WHERE (m.from_id = ? OR m.to_id = ?) AND $w" . ghost_sql_not_in($otro);
+    $par = array_merge([$myId, $myId], $args);
+    $st = $pdo->prepare("SELECT COUNT(*)$base"); $st->execute($par);
+    $total = (int)$st->fetchColumn();
+    if ($total === 0) { echo "<p class=\"end\">" . t('Nada encontrado para «%s».', h($q)) . "</p>"; return; }
+    echo "<p class=\"notice\">" . h(t('%d resultados', $total)) . " · «" . h($q) . "»</p>";
+    $page = page_num(); $per = max(1, (int)cfg('per_page', 20));
+    $st = $pdo->prepare("SELECT m.msg_id, m.from_id, m.to_id, m.content, m.created$base ORDER BY m.created DESC, m.msg_id DESC LIMIT ? OFFSET ?");
+    $i = 1; foreach ($par as $a) $st->bindValue($i++, $a);
+    $st->bindValue($i++, $per, PDO::PARAM_INT); $st->bindValue($i, ($page - 1) * $per, PDO::PARAM_INT);
+    $st->execute(); $rows = $st->fetchAll();
+    $otros = [];
+    foreach ($rows as $r) { $oid = (int)$r['from_id'] === $myId ? (int)$r['to_id'] : (int)$r['from_id']; if (!ghost_veiled($oid)) $otros[$oid] = true; }
+    $U = [];
+    if ($otros) { $in = implode(',', array_keys($otros)); foreach ($pdo->query("SELECT user_id, login, avatar, aura FROM users WHERE user_id IN ($in)") as $x) $U[(int)$x['user_id']] = $x; }
+    foreach ($rows as $r) {
+        $mine = (int)$r['from_id'] === $myId;
+        $oid = $mine ? (int)$r['to_id'] : (int)$r['from_id'];
+        $o = $U[$oid] ?? null;
+        if (!$o) continue;
+        $href = '/mensajes?u=' . rawurlencode($o['login']) . '#m' . (int)$r['msg_id'];
+        echo "<a class=\"fz conv\" href=\"$href\">" . avatar((float)$o['aura'], $o['login'], $o['avatar']);
+        echo "<div class=\"fzt\"><b>" . h($o['login']) . "</b><span class=\"meta\"> · " . h(hace((string)$r['created'])) . "</span>";
+        echo "<div class=\"prev\">" . ($mine ? h(t('Tú')) . ': ' : '') . buscar_extracto((string)$r['content'], $T, 160) . "</div></div></a>";
+    }
+    paginate('/mensajes?q=' . rawurlencode($q), $page, $total);
 }

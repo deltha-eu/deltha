@@ -1348,4 +1348,10 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'Los has ocultado con el botón «ocultar» de las tarjetas: no te salen en el radar ni en las portadas. Los demás los siguen viendo.' => 'Li hai nascosti con il pulsante «nascondi» delle schede: non compaiono nel radar né nelle prime pagine. Gli altri continuano a vederli.',
 'Con el botón «ocultar» de las tarjetas del radar y de las portadas, un envío deja de salirte en esas listas. Solo te afecta a ti.' => 'Con il pulsante «nascondi» delle schede del radar e delle prime pagine, un invio smette di comparire in quelle liste. Riguarda solo te.',
 'Tienes un envío oculto.' => 'Hai un invio nascosto.',
+    // Buscador del perfil (10/12/2026)
+    'Buscar en lo que has escrito' => 'Cerca in quello che hai scritto',
+    'Buscar en lo que ha escrito %s' => 'Cerca in quello che ha scritto %s',
+    'Comentario en Usenet' => 'Commento su Usenet',
+    'Mensaje del Chat' => 'Messaggio della chat',
+    'Buscar en tus mensajes privados' => 'Cerca nei tuoi messaggi privati',
 ];
