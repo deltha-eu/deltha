@@ -9,7 +9,9 @@
  *  siempre filtrando primero por `user_id`, que es lo que acota el trabajo.
  *
  *  Las reglas de la casa, iguales que en las pestañas del perfil: lo que aún no se ha revelado (ghost_minutes) y lo
- *  retirado solo lo ve su dueño, y Usenet solo entra si quien mira puede verlo (`usenet_on` o admin). */
+ *  retirado solo lo ve su dueño, y Usenet solo entra si quien mira puede verlo (`usenet_on` o admin). Además (11/12/2026):
+ *  los hilos y comentarios de los foros de aura mínima solo salen para quien puede entrar en ellos (`foros_cerrados_sql()`),
+ *  y los mensajes del Chat de otra persona, solo para registrados con más aura que `perfil_busca_chat_aura` (migra-234). */
 
 require_once __DIR__ . '/buscar.php';   // trocear la consulta, MATCH/LIKE, resaltado y extracto
 
@@ -20,6 +22,14 @@ function perfil_busca_form(string $base, bool $own, string $login, string $q): v
        . h($own ? t('Buscar en lo que has escrito') : t('Buscar en lo que ha escrito %s', $login))
        . "\" aria-label=\"" . t('Buscar') . "\" maxlength=\"80\">";
     echo "<button type=\"submit\" aria-label=\"" . t('Buscar') . "\">" . icon('search') . "</button></form>";
+}
+
+/** ¿Entran los mensajes del Chat en la búsqueda de este perfil? El dueño, moderadores y admin, siempre; los demás, solo
+ *  registrados con más aura que perfil_busca_chat_aura (10; migra-234). Sin sesión, nunca. */
+function perfil_busca_chat(bool $own): bool {
+    if ($own || is_mod()) return true;
+    $u = user();
+    return $u && (float)($u['aura'] ?? 0) > (float)cfg('perfil_busca_chat_aura', 10);
 }
 
 /** Resultados de la búsqueda en el perfil, paginados. */
@@ -36,15 +46,16 @@ function perfil_busca(PDO $pdo, int $uid, bool $own, string $q, string $base): v
     [$w, $p] = buscar_where($T, 's.title, s.content', ['s.title', 's.content']);
     $vis = $own ? "s.status NOT IN ('rejected','discard')"
                 : "s.status NOT IN ('rejected','discard') AND (s.revealed = 1 OR s.sent_date <= NOW() - INTERVAL $gm MINUTE)";
+    $fc = foros_cerrados_sql();   // fuera los hilos de los foros que quien mira no puede ver (aura mínima), como en /buscar (11/12/2026)
     $partes[] = "SELECT 'e' AS tipo, s.story_id AS id, s.sent_date AS fecha, s.title AS titulo, s.content AS texto, 0 AS ref, '' AS extra
-                 FROM stories s WHERE s.user_id = ? AND $vis AND $w";
+                 FROM stories s WHERE s.user_id = ? AND $vis$fc AND $w";
     $args[] = $uid; foreach ($p as $x) $args[] = $x;
 
     // comentarios en hilos (los de foros y comunidades cuelgan de su hilo, igual que los de las noticias)
     [$w, $p] = buscar_where($T, 'c.content', ['c.content']);
     $vis = "c.status = 'ok'" . ($own ? '' : " AND c.created <= NOW() - INTERVAL $gm MINUTE") . " AND s.status NOT IN ('pending_mod','rejected','discard')";
     $partes[] = "SELECT 'c' AS tipo, c.comment_id AS id, c.created AS fecha, s.title AS titulo, c.content AS texto, s.story_id AS ref, '' AS extra
-                 FROM comments c JOIN stories s ON s.story_id = c.story_id WHERE c.user_id = ? AND $vis AND $w";
+                 FROM comments c JOIN stories s ON s.story_id = c.story_id WHERE c.user_id = ? AND $vis$fc AND $w";
     $args[] = $uid; foreach ($p as $x) $args[] = $x;
 
     // comentarios en hilos de Usenet (migra-212), solo para quien puede ver /usenet
@@ -56,13 +67,17 @@ function perfil_busca(PDO $pdo, int $uid, bool $own, string $q, string $base): v
         $args[] = $uid; foreach ($p as $x) $args[] = $x;
     }
 
-    // mensajes del Chat (los borrados dejan de contar cuando caduca su aviso, como en /chat)
-    [$w, $p] = buscar_like($T, ['ch.content']);
-    $min = (int)cfg('chat_deleted_minutes', 30);
-    $vis = "ch.status = 'ok'" . ($min > 0 ? " AND (ch.deleted = 0 OR ch.deleted_at IS NULL OR ch.deleted_at > NOW() - INTERVAL $min MINUTE)" : '');
-    $partes[] = "SELECT 'h' AS tipo, ch.msg_id AS id, ch.created AS fecha, '' AS titulo, ch.content AS texto, 0 AS ref, '' AS extra
-                 FROM chat ch WHERE ch.user_id = ? AND $vis AND $w";
-    $args[] = $uid; foreach ($p as $x) $args[] = $x;
+    // mensajes del Chat (los borrados dejan de contar cuando caduca su aviso, como en /chat). Los de otra persona solo los
+    // busca un registrado con más aura que perfil_busca_chat_aura (10; migra-234, 11/12/2026, pedido por Ángel): el Chat es
+    // público, pero listarlo por persona y sin límite de antigüedad no es para cualquiera que pase. Dueño, mods y admin, siempre.
+    if (perfil_busca_chat($own)) {
+        [$w, $p] = buscar_like($T, ['ch.content']);
+        $min = (int)cfg('chat_deleted_minutes', 30);
+        $vis = "ch.status = 'ok'" . ($min > 0 ? " AND (ch.deleted = 0 OR ch.deleted_at IS NULL OR ch.deleted_at > NOW() - INTERVAL $min MINUTE)" : '');
+        $partes[] = "SELECT 'h' AS tipo, ch.msg_id AS id, ch.created AS fecha, '' AS titulo, ch.content AS texto, 0 AS ref, '' AS extra
+                     FROM chat ch WHERE ch.user_id = ? AND $vis AND $w";
+        $args[] = $uid; foreach ($p as $x) $args[] = $x;
+    }
 
     $per = max(1, (int)cfg('per_page', 20)); $page = page_num();
     $union = implode(' UNION ALL ', $partes);

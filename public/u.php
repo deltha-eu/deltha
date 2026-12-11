@@ -20,6 +20,8 @@ $uid = (int)$p['user_id'];
 // Solo lo revelado es publico (ghost_minutes); el dueño ve ademas lo suyo vivo
 $wS = $own ? "s.user_id = $uid AND s.status NOT IN ('rejected','discard')" : "s.user_id = $uid AND (s.revealed = 1 OR s.sent_date <= NOW() - INTERVAL $gm MINUTE) AND s.status NOT IN ('rejected','discard')";
 $wC = "c.user_id = $uid AND c.status = 'ok'" . ($own ? '' : " AND c.created <= NOW() - INTERVAL $gm MINUTE") . " AND s.status NOT IN ('pending_mod','rejected','discard')";
+// los hilos y comentarios de los foros de aura mínima (migra-165) solo salen para quien puede entrar en ellos, como en /buscar (11/12/2026)
+$wS .= foros_cerrados_sql(); $wC .= foros_cerrados_sql();
 $nPub = (int)$pdo->query("SELECT COUNT(*) FROM stories s WHERE $wS")->fetchColumn();
 $nCom = (int)$pdo->query("SELECT COUNT(*) FROM comments c JOIN stories s ON s.story_id = c.story_id WHERE $wC")->fetchColumn();
 // pestañas Envíos / Comentarios (05/10/2026) y Medios / Substacks que sigue (migra-116: si lo permite en su perfil; el dueño siempre)

@@ -515,6 +515,12 @@ comentarios con la fila de `/buscar`, con los términos marcados y el extracto a
 
 - Se respetan las reglas de la casa: lo que aún no se ha revelado (`ghost_minutes`) y lo retirado solo lo ve su dueño, y
   Usenet solo entra si quien mira puede ver `/usenet` (`usenet_on` o admin).
+- **Foros de aura mínima** (11/12/2026): los hilos y comentarios de esos foros (Hardusers) solo salen, en el buscador y
+  en las pestañas «Envíos» y «Comentarios» del perfil, para quien puede entrar en ellos (`foros_cerrados_sql()`, como en
+  `/buscar`). Antes las pestañas los listaban para todo el mundo.
+- **El Chat, solo con aura** (migra-234, 11/12/2026, pedido por Ángel): los mensajes del Chat de otra persona solo entran
+  en la búsqueda para registrados con más aura que `perfil_busca_chat_aura` (10). Sin sesión no salen nunca; el dueño del
+  perfil, los moderadores y el admin los ven siempre.
 - Las piezas de la búsqueda por texto salieron de `public/buscar.php` a `lib/buscar.php` (`buscar_terminos()`,
   `buscar_where()`, `buscar_like()`, `buscar_orden()`, `buscar_marca()`, `buscar_extracto()` y la fila del comentario),
   para que las dos páginas usen lo mismo: FULLTEXT de InnoDB donde lo hay (`stories.title/content` y `comments.content`,
