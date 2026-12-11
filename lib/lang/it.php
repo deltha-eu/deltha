@@ -1222,6 +1222,8 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'Grupo de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.' => 'Newsgroup di Usenet, in sola lettura: ciò che si legge qui viene scritto fuori da Deltha.',
 'Todavía no hay mensajes de este grupo.' => 'Non ci sono ancora messaggi di questo gruppo.',
 'Grupos de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.' => 'Newsgroup di Usenet, in sola lettura: ciò che si legge qui viene scritto fuori da Deltha.',
+'%d grupos' => '%d gruppi',
+'solo lectura' => 'sola lettura',
 'hilos' => 'discussioni',
 'último mensaje' => 'ultimo messaggio',
 'Todavía no hay grupos.' => 'Non ci sono ancora gruppi.',

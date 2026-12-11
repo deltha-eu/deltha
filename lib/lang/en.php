@@ -1273,6 +1273,8 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Grupo de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.' => 'Usenet newsgroup, read-only: what you read here is written outside Deltha.',
 'Todavía no hay mensajes de este grupo.' => 'There are no messages from this group yet.',
 'Grupos de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.' => 'Usenet newsgroups, read-only: what you read here is written outside Deltha.',
+'%d grupos' => '%d groups',
+'solo lectura' => 'read-only',
 'hilos' => 'threads',
 'último mensaje' => 'last message',
 'Todavía no hay grupos.' => 'There are no groups yet.',

@@ -1258,6 +1258,8 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'Grupo de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.' => 'Grupo de notícias da Usenet, só de leitura: o que se lê aqui é escrito fora do Deltha.',
 'Todavía no hay mensajes de este grupo.' => 'Ainda não há mensagens deste grupo.',
 'Grupos de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.' => 'Grupos de notícias da Usenet, só de leitura: o que se lê aqui é escrito fora do Deltha.',
+'%d grupos' => '%d grupos',
+'solo lectura' => 'só leitura',
 'hilos' => 'tópicos',
 'último mensaje' => 'última mensagem',
 'Todavía no hay grupos.' => 'Ainda não há grupos.',

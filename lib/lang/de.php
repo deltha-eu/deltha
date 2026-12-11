@@ -1222,6 +1222,8 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'Grupo de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.' => 'Usenet-Newsgroup, nur lesend: Was hier zu lesen ist, wird außerhalb von Deltha geschrieben.',
 'Todavía no hay mensajes de este grupo.' => 'Aus dieser Gruppe gibt es noch keine Nachrichten.',
 'Grupos de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.' => 'Usenet-Newsgroups, nur lesend: Was hier zu lesen ist, wird außerhalb von Deltha geschrieben.',
+'%d grupos' => '%d Gruppen',
+'solo lectura' => 'nur lesen',
 'hilos' => 'Threads',
 'último mensaje' => 'letzte Nachricht',
 'Todavía no hay grupos.' => 'Es gibt noch keine Gruppen.',

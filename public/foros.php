@@ -61,9 +61,7 @@ function foros_lista(array $visibles): void {
     $nl = foros_sin_leer();   // hilos sin leer por foro seguido: burbuja en la fila
 
     page_header(t('Foros'), 'foros');
-    if (usenet_pestana($pdo)) {   // grupos de noticias, en solo lectura (migra-206): el único enlace de esta fila
-        echo "<nav class=\"sub tipos\"><a class=\"ayuda\" href=\"/usenet\">Usenet" . ((string)cfg('usenet_on', '0') !== '1' ? " <small>(" . t('apagado') . ")</small>" : '') . "</a></nav>";
-    }
+    usenet_fila($pdo);   // Usenet va arriba de todo, con su etiqueta: es otra cosa (10/12/2026)
     if (!$rows) echo "<p class=\"end\">" . t('Todavía no hay foros.') . "</p>";
     foreach ($rows as $x) {
         $fid = (int)$x['forum_id'];
@@ -77,6 +75,21 @@ function foros_lista(array $visibles): void {
         else echo "<a class=\"fz comm\" href=\"" . h(foro_url($x)) . "\">$cuerpo</a>";
     }
     page_footer();
+}
+
+/** La fila de Usenet, la primera de la lista de foros (10/12/2026): el mismo formato que la de un foro, con el icono en el color
+ *  de acento, la etiqueta «solo lectura» y una línea más marcada debajo, para que se vea que es otra cosa. Sin «Seguir»: los
+ *  grupos no se siguen. Cuenta los grupos marcados y sus hilos. */
+function usenet_fila(PDO $pdo): void {
+    if (!usenet_pestana($pdo)) return;
+    $gs = usenet_grupos_activos($pdo);
+    $hilos = 0; $last = '';
+    foreach ($gs as $g) { $hilos += (int)$g['threads']; if ((string)($g['last_msg'] ?? '') > $last) $last = (string)$g['last_msg']; }
+    echo "<a class=\"fz comm unet\" href=\"/usenet\"><span class=\"av sys\">" . icon('news') . "</span><div class=\"fzt\"><b>Usenet</b>"
+       . ((string)cfg('usenet_on', '0') !== '1' ? " <small>(" . t('apagado') . ")</small>" : '')
+       . " <span class=\"unet-tag\">" . t('solo lectura') . "</span>"
+       . "<span class=\"meta\"> · " . t('%d grupos', count($gs)) . " · " . t('%d hilos', $hilos) . ($last !== '' ? " · " . h(hace($last)) : '') . "</span>"
+       . "<div class=\"prev\">" . t('Grupos de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.') . "</div></div></a>";
 }
 
 /** Una fila de la lista de hilos: avatar del autor, titulo, y debajo autor · tema · respuestas · ultima actividad. */
