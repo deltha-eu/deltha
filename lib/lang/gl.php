@@ -640,8 +640,8 @@ return [
 '%d resultados' => '%d resultados',
 'Nada encontrado para «%s».' => 'Nada atopado para «%s».',
 'Escribe al menos %d letras.' => 'Escribe polo menos %d letras.',
-'Busca en los hilos, los comentarios, las noticias de los medios y substacks y la gente.' => 'Busca nos fíos, nos comentarios, nas noticias dos medios e substacks e na xente.',
-'Busca en los hilos, los comentarios y las noticias de los medios y substacks.' => 'Busca nos fíos, nos comentarios e nas noticias dos medios e substacks.',
+'Busca en los hilos, los foros, los comentarios, las noticias de los medios y substacks y la gente.' => 'Busca nos fíos, nos foros, nos comentarios, nas noticias dos medios e substacks e na xente.',
+'Busca en los hilos, los foros, los comentarios y las noticias de los medios y substacks.' => 'Busca nos fíos, nos foros, nos comentarios e nas noticias dos medios e substacks.',
 'Las palabras se buscan por su comienzo («vacuna» encuentra «vacunas»); una frase entre comillas, tal cual.' => 'As palabras búscanse polo seu comezo («vacina» atopa «vacinas»); unha frase entre comiñas, tal cal.',
 // ghostear (lib/ghost.php, migra-086)
 'silenciar' => 'silenciar',
