@@ -61,12 +61,16 @@ function foros_lista(array $visibles): void {
     $nl = foros_sin_leer();   // hilos sin leer por foro seguido: burbuja en la fila
 
     page_header(t('Foros'), 'foros');
-    if (usenet_pestana($pdo)) {   // grupos de noticias, en solo lectura (migra-206): el único enlace de esta fila
-        echo "<nav class=\"sub tipos\"><a class=\"ayuda\" href=\"/usenet\">Usenet" . ((string)cfg('usenet_on', '0') !== '1' ? " <small>(" . t('apagado') . ")</small>" : '') . "</a></nav>";
-    }
+    // Usenet se ordena como un foro más (migra-233, 11/12/2026; admin → Foros, columna «orden»): 0 = arriba de todo, por delante
+    // también de los que sigo (como nació, el 10/12/2026); 1–250 = entre los foros que no sigo, delante del primero cuyo orden
+    // no sea menor que el suyo (los que sigo van siempre antes, y Usenet no se sigue). Si no le toca antes de ninguno, el último.
+    $upos = max(0, min(250, (int)cfg('usenet_position', 0)));
+    $upuesto = false;
+    if ($upos === 0) { usenet_fila($pdo); $upuesto = true; }
     if (!$rows) echo "<p class=\"end\">" . t('Todavía no hay foros.') . "</p>";
     foreach ($rows as $x) {
         $fid = (int)$x['forum_id'];
+        if (!$upuesto && !isset($seg[$fid]) && (int)$x['position'] >= $upos) { usenet_fila($pdo); $upuesto = true; }
         [$n, $last] = $nh[$fid] ?? [0, ''];
         $cuerpo = "<span class=\"av sys\">" . icon('chat') . "</span><div class=\"fzt\"><b>" . h($x['name']) . "</b>"
                 . ($x['status'] !== 'on' ? " <small>(" . t('apagado') . ")</small>" : '')
@@ -76,7 +80,23 @@ function foros_lista(array $visibles): void {
         if ($fav = foro_seguir_form($x)) echo "<div class=\"fz comm\"><a class=\"fzl\" href=\"" . h(foro_url($x)) . "\">$cuerpo</a>$fav</div>";
         else echo "<a class=\"fz comm\" href=\"" . h(foro_url($x)) . "\">$cuerpo</a>";
     }
+    if (!$upuesto) usenet_fila($pdo);
     page_footer();
+}
+
+/** La fila de Usenet en la lista de foros (10/12/2026; desde la migra-233 en el sitio que diga usenet_position): el mismo formato que la de un foro, con el icono en el color
+ *  de acento, la etiqueta «solo lectura» y una línea más marcada debajo, para que se vea que es otra cosa. Sin «Seguir»: los
+ *  grupos no se siguen. Cuenta los grupos marcados y sus hilos. */
+function usenet_fila(PDO $pdo): void {
+    if (!usenet_pestana($pdo)) return;
+    $gs = usenet_grupos_activos($pdo);
+    $hilos = 0; $last = '';
+    foreach ($gs as $g) { $hilos += (int)$g['threads']; if ((string)($g['last_msg'] ?? '') > $last) $last = (string)$g['last_msg']; }
+    echo "<a class=\"fz comm unet\" href=\"/usenet\"><span class=\"av sys\">" . icon('news') . "</span><div class=\"fzt\"><b>Usenet</b>"
+       . ((string)cfg('usenet_on', '0') !== '1' ? " <small>(" . t('apagado') . ")</small>" : '')
+       . " <span class=\"unet-tag\">" . t('solo lectura') . "</span>"
+       . "<span class=\"meta\"> · " . t('%d grupos', count($gs)) . " · " . t('%d hilos', $hilos) . ($last !== '' ? " · " . h(hace($last)) : '') . "</span>"
+       . "<div class=\"prev\">" . t('Grupos de noticias de Usenet, en solo lectura: lo que se lee aquí se escribe fuera de Deltha.') . "</div></div></a>";
 }
 
 /** Una fila de la lista de hilos: avatar del autor, titulo, y debajo autor · tema · respuestas · ultima actividad. */
