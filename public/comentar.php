@@ -27,6 +27,8 @@ if ($parent > 0) {
     if ($pr = $q->fetch()) $root = $pr['root_id'] ?: (int)$pr['comment_id'];
     else { $parent = 0; $pr = null; }
 }
+// multicita (02/12/2026): las citas (`>`) van en el texto y solo valen del comentario al que se responde; el padre lo
+// pone el editor (?r=ID o el campo oculto que rellena app/citar.js). Sin padre, es un comentario raíz y no hay citas.
 // imagen adjunta (migra-166): solo con cuenta y aura; si falla, el comentario se publica igual sin ella (el motivo se muestra en el hilo)
 $image = null;
 if ($u && comment_image_can() && !empty($_FILES['photo'])) {
@@ -54,5 +56,5 @@ ip_log_add($pdo, 'comment', $uid ? (int)$uid : null, $cid);   // registro de IP 
 $v = in_array(post('v'), ['tiempo', 'votos'], true) ? '?v=' . post('v') : '';
 if ($premod) redirect("/hilo/$id" . ($v ? "$v&" : '?') . "premod=1#comentarios");   // el aviso de que espera aprobacion
 // avisos: @mencionados y autor del comentario respondido (lib/avisos.php)
-avisos_comment($pdo, ['comment_id' => $cid, 'story_id' => $id, 'user_id' => $uid, 'alias' => $alias, 'content' => $content], $parent ? $pr : null);
-redirect("/hilo/$id$v" . (isset($_POST['js']) ? '' : "#c$cid"));   // con JS (app/scroll.js) sin ancla: el script restaura el scroll
+avisos_comment($pdo, ['comment_id' => $cid, 'story_id' => $id, 'user_id' => $uid, 'alias' => $alias, 'content' => $content], $parent ? $pr : null, [], true);
+redirect("/hilo/$id$v#c$cid");   // siempre al comentario publicado: app/scroll.js lo centra (con o sin JS)

@@ -17,7 +17,7 @@ define('DDD_MEDIA_DIR', DDD_ROOT . '/public/media');
 const DDD_BAJA_MOTIVOS = ['' => 'Prefiero no contestar', 'entiendo' => 'No entiendo la plataforma', 'gusta' => 'No me gusta la plataforma',
                           'usuarios' => 'He tenido una mala experiencia con otros usuarios', 'admin' => 'He tenido una mala experiencia con la administración', 'otra' => 'Otra (cuéntanos abajo)'];
 define('DDD_SESSION', 'ddd_s');
-define('DDD_CSS_VER', 337);   // subir al cambiar ddd.css
+define('DDD_CSS_VER', 347);   // subir al cambiar ddd.css o los .js que se sirven con esta version
 
 /* ---- credenciales fuera del repo ---------------------------------- */
 $ini = @parse_ini_file('/etc/deltha/config.ini', true);
@@ -1935,6 +1935,7 @@ function icon(string $n): string {
         'eyeoff' => '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4.5 4.5l15 15"/>',   // ojo tachado: ocultar un envío del radar y las portadas (migra-230)
         'out'    => '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',   // clics de salida al medio (migra-120)
         'search' => '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/>',   // lupa: buscador (/buscar, migra-085)
+        'cite'   => '<path d="M9.5 6.5 6.5 12H9v5H4v-5l3-5.5z"/><path d="M19.5 6.5 16.5 12H19v5h-5v-5l3-5.5z"/>',   // comillas: citar un parrafo (multicita, 02/12/2026)
     ][$n] ?? '';
     return "<svg class=\"i\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">$p</svg>";
 }
@@ -2093,9 +2094,10 @@ function page_header(string $title, string $tab = '', string $head = '', string 
     if (!empty($GLOBALS['DDD_MENU_PC'])) echo "<script src=\"/app/menu-pc.js?v=" . DDD_CSS_VER . "\"></script>";
     echo "<script src=\"/app/register.js?v=" . DDD_CSS_VER . "\" data-v=\"" . DDD_CSS_VER . "\" defer></script>";
     echo "<script src=\"/app/tabs.js?v=" . DDD_CSS_VER . "\" defer></script>";   // encaja las pestañas de arriba en movil
-    echo "<script src=\"/app/scroll.js?v=" . DDD_CSS_VER . "\" defer></script>";   // votar/guardar/comentar: vuelve al punto de scroll en que estabas (sin JS, manda el ancla)
+    echo "<script src=\"/app/scroll.js?v=" . DDD_CSS_VER . "\" defer></script>";   // votar/guardar/comentar: vuelve al punto de scroll en que estabas; el comentario recien publicado (#cN) se centra
     echo "<script src=\"/app/foto.js?v=" . DDD_CSS_VER . "\" defer></script>";   // previsualiza la foto elegida antes de enviar (enviar, articulo, editar)
     echo "<script src=\"/app/escribir.js?v=" . DDD_CSS_VER . "\" defer></script>";   // cursor detras del «#N» y refresco del Chat que no se lleva lo escrito
+    echo "<script src=\"/app/citar.js?v=" . DDD_CSS_VER . "\" defer></script>";   // multicita: «citar» un parrafo y «responder» sin recargar (02/12/2026)
     if ($u && avisos_on() && (int)cfg('notif_poll_sec', 60) > 0) echo "<script src=\"/app/avisos.js?v=" . DDD_CSS_VER . "\" data-every=\"" . (int)cfg('notif_poll_sec', 60) . "\" defer></script>";   // refresca la burbuja de avisos sin recargar
     echo "<title>" . h($doc ?: $title) . " · " . h(cfg('site_name')) . "</title>";
     echo $robots;   // noindex salvo paginas escaparate y articulos que el autor abre a buscadores
