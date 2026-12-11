@@ -150,6 +150,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($nm === '' || mb_strlen($nm) > 48) { $out[] = "Nombre de foro no válido (#$id): 1–48 caracteres."; continue; }
             $st->execute([!empty($_POST['fon'][$id]) ? 'on' : 'off', $nm, mb_substr(trim((string)($_POST['fdescr'][$id] ?? '')), 0, 300), max(1, min(250, (int)($_POST['fpos'][$id] ?? 1))), ($_POST['forden'][$id] ?? '') === 'actividad' ? 'actividad' : 'fecha', max(0, (float)str_replace(',', '.', (string)($_POST['faura'][$id] ?? '0'))), (int)$id]);   // aura minima (migra-165)
         }
+        // el orden de la fila de Usenet en /foros (migra-233): 0 = arriba de todo; 1–250 = entre los foros, como uno más
+        if (isset($_POST['upos'])) $pdo->prepare("INSERT INTO config (ckey, cvalue, descr) VALUES ('usenet_position', ?, 'Usenet (migra-233): orden de su fila en /foros. 0 = arriba de todo; 1-250 = entre los foros. Se edita en admin → Foros') ON DUPLICATE KEY UPDATE cvalue = VALUES(cvalue)")->execute([(string)max(0, min(250, (int)$_POST['upos']))]);
         $out[] = 'Foros guardados.';
     } elseif ($act === 'foro_nuevo') {
         $slug = mb_strtolower(trim(post('slug')));
@@ -1002,6 +1004,8 @@ if ($tab === 'usuarios') {
             echo "<td><select name=\"forden[$id]\"><option value=\"fecha\"" . ($x['orden'] === 'fecha' ? ' selected' : '') . ">fecha</option><option value=\"actividad\"" . ($x['orden'] === 'actividad' ? ' selected' : '') . ">actividad</option></select></td>";
             echo "<td><input type=\"text\" name=\"faura[$id]\" value=\"" . h(num_es((float)($x['min_aura'] ?? 0))) . "\" style=\"width:4em\"></td></tr>";
         }
+        // Usenet, una fila más para darle orden (migra-233): lo demás se lleva en admin → Usenet
+        if (usenet_configurado()) echo "<tr><td style=\"text-align:center\">" . ((string)cfg('usenet_on', '0') === '1' ? 'sí' : 'no') . "</td><td><code>usenet</code> <a href=\"/usenet\" title=\"ver Usenet\">ver</a></td><td>Usenet</td><td><small>Grupos de noticias, en solo lectura. Se enciende y se configura en <a href=\"/admin?t=usenet\">admin → Usenet</a>. Orden 0 = arriba de todo, por delante también de los foros que cada uno sigue; 1–250 = entre los foros que no sigue, como uno más.</small></td><td class=\"num\">—</td><td><input type=\"text\" name=\"upos\" value=\"" . max(0, min(250, (int)cfg('usenet_position', 0))) . "\" style=\"width:3em\"></td><td>—</td><td>—</td></tr>";
         echo "</table><p><button class=\"btn\">Guardar foros</button></p></form>";
         echo "<h3>Nuevo foro</h3><form method=\"post\" style=\"display:flex;gap:8px;align-items:center;flex-wrap:wrap\">$T<input type=\"hidden\" name=\"act\" value=\"foro_nuevo\">";
         echo "<input type=\"text\" name=\"slug\" placeholder=\"slug (url, p. ej. microrrelatos)\" maxlength=\"16\" pattern=\"[a-z0-9-]{2,16}\" required style=\"width:13em\"> <input type=\"text\" name=\"name\" placeholder=\"nombre\" maxlength=\"48\" required style=\"width:11em\"> <input type=\"text\" name=\"descr\" placeholder=\"descripción\" maxlength=\"300\" style=\"flex:1;min-width:16em\"> hilos por <select name=\"orden\"><option value=\"fecha\">fecha</option><option value=\"actividad\" selected>actividad</option></select> <label><input type=\"checkbox\" name=\"on\" value=\"1\"> activo</label> <button class=\"btn\">Crear foro</button></form>";
