@@ -1,6 +1,7 @@
 // Votar, guardar, seguir un medio o comentar recarga la pagina (POST + redireccion) y el navegador la abre por el ancla, arriba:
-// el scroll «sube». Aqui el formulario avisa de que hay JS (js=1: el servidor redirige sin ancla), se guarda
-// donde estabas y se vuelve ahi al cargar. Sin JS, manda el ancla como siempre.
+// el scroll «sube». Aqui el formulario avisa de que hay JS (js=1), se guarda donde estabas y se vuelve ahi al cargar; si el
+// servidor redirige con ancla (#cN, el comentario recien publicado), manda el ancla y la vista se centra en ese comentario.
+// Sin JS, manda el ancla como siempre.
 (function () {
   var K = 'ddd-scroll', url = location.pathname;   // solo la ruta: el chat vuelve con ?ok=1
   // Votar, sol/lagrima y guardar (10/10/2026): sin recargar. Se envia con fetch (ajax=1), el servidor devuelve solo el widget
@@ -53,7 +54,7 @@
   // «responder» en el chat es un enlace (?r=N): el cuadro se pinta bajo el mensaje, asi que se guarda el sitio y se va sin ancla
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a.replylink');
-    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (!a || a.hasAttribute('data-parent') || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;   // data-parent: responder en un hilo lo lleva app/citar.js
     try { sessionStorage.setItem(K, JSON.stringify({ u: url, y: window.scrollY, t: Date.now() })); } catch (_) {}
     e.preventDefault(); location.href = a.href.split('#')[0];
   });
@@ -68,13 +69,37 @@
   // (19/10/2026) Antes se ponia scrollRestoration = 'manual' siempre y el navegador dejaba de volver al sitio al pulsar «atras»:
   // cada vuelta a la portada empezaba arriba. Ahora solo se toma el mando cuando hay un punto guardado (justo tras votar, guardar,
   // comentar o responder) y se devuelve al navegador en cuanto se ha colocado la pagina.
-  var s = null;
-  try { s = JSON.parse(sessionStorage.getItem(K) || 'null'); sessionStorage.removeItem(K); } catch (_) {}
-  if (!s || s.u !== url || Date.now() - s.t > 15000) { if ('scrollRestoration' in history) history.scrollRestoration = 'auto'; return; }
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  var go = function () { window.scrollTo({ top: s.y, left: 0, behavior: 'instant' }); };
-  go(); requestAnimationFrame(go);
-  window.addEventListener('load', function () { go(); setTimeout(go, 0); setTimeout(function () { go(); if ('scrollRestoration' in history) history.scrollRestoration = 'auto'; }, 100); }, { once: true });
+  // (03/12/2026) Al publicar un comentario (o al llegar por un enlace a #cN) la vista se centra en ese comentario. Manda sobre el
+  // punto guardado: si no, se volveria al sitio donde estaba el formulario y el comentario nuevo quedaba fuera de la pantalla.
+  var cFocus = /^#c\d+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+  var centrar = function () {
+    if (!cFocus) return;
+    // un comentario mas alto que la pantalla se lee desde arriba (el CSS ya le pone scroll-margin-top); uno corto, centrado
+    cFocus.scrollIntoView({ block: cFocus.getBoundingClientRect().height > window.innerHeight * 0.8 ? 'start' : 'center' });
+  };
+  if (cFocus) {
+    try { sessionStorage.removeItem(K); } catch (_) {}
+    if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
+    centrar();
+    window.addEventListener('load', function () { centrar(); setTimeout(centrar, 50); }, { once: true });
+  } else {
+    var s = null;
+    try { s = JSON.parse(sessionStorage.getItem(K) || 'null'); sessionStorage.removeItem(K); } catch (_) {}
+    if (s && s.u === url && Date.now() - s.t <= 15000) {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      var go = function () { window.scrollTo({ top: s.y, left: 0, behavior: 'instant' }); };
+      go(); requestAnimationFrame(go);
+      window.addEventListener('load', function () { go(); setTimeout(go, 0); setTimeout(function () { go(); if ('scrollRestoration' in history) history.scrollRestoration = 'auto'; }, 100); }, { once: true });
+    } else if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'auto';
+    }
+  }
+  // un enlace a otro comentario de la misma pagina («Citado en», avisos) tambien se centra sin recargar
+  window.addEventListener('hashchange', function () {
+    cFocus = /^#c\d+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+    centrar();
+    setTimeout(centrar, 50);
+  });
 
   // la × de los avisos de ayuda (migra-181): se guarda con fetch (js=1 → 204) y se quita el aviso en el sitio; sin JS, el enlace recarga
   document.addEventListener('click', function (e) {

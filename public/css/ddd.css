@@ -315,6 +315,42 @@ form.plain .mdhelp code { font-size: 12px; background: color-mix(in srgb, var(--
 .composer p.error { margin: 0; padding: 6px 10px; }
 .composer textarea { flex: 1; width: 100%; font: inherit; font-size: 16px; line-height: 1.45; border: 0; background: none; color: var(--fg); resize: vertical; min-height: 170px; outline: none; }   /* 12/10/2026: antes 60px, se quedaba muy corta; crece sola al escribir (app/scroll.js) */
 .composer button { align-self: flex-end; font: inherit; font-weight: 700; font-size: 14px; background: var(--accent); color: var(--bg); border: 0; border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+/* multicita (02/12/2026): boton «citar» al final de cada parrafo. En escritorio aparece al pasar el raton o al enfocar;
+   en tactil se queda visible (no hay hover). El margen negativo amplia la zona de toque sin mover el texto. */
+.citebtn { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin: -12px -10px -12px 4px; padding: 12px 10px; color: var(--muted); opacity: 0; border-radius: 999px; text-decoration: none; transition: opacity .12s, color .12s, background .12s; }
+.citebtn .i { width: 16px; height: 16px; }
+.post p:hover > .citebtn, .post blockquote.cita:hover > .citebtn, .post p:focus-within > .citebtn, .post blockquote.cita:focus-within > .citebtn, .citebtn:focus-visible { opacity: .85; }
+.citebtn:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); opacity: 1 !important; }
+@media (hover: none) { .citebtn { opacity: .5; } }
+@media (max-width: 640px) {
+  .citebtn { margin: -14px -12px -14px 0; padding: 14px; opacity: .5; }
+  .composer .atitem, .chatbox .atitem { min-height: 44px; }   /* móvil: filas del selector de @ cómodas para el dedo */
+  .composer .crow .atbtn, .chatbox .row .atbtn { min-width: 40px; min-height: 40px; }
+  .composer .atpick, .chatbox .atpick { padding-bottom: 14px; }
+}
+/* citas acumuladas en el cuadro: chips con el nombre y una ×, y el contador */
+.composer .citebar, .chatbox .citebar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.composer .citebar[hidden], .chatbox .citebar[hidden] { display: none; }
+.composer .citecount, .chatbox .citecount { font-variant-numeric: tabular-nums; }
+.composer .citechips, .chatbox .citechips { display: flex; gap: 6px; flex-wrap: wrap; }
+.composer .citechip, .chatbox .citechip { display: inline-flex; align-items: center; gap: 2px; padding: 2px 3px 2px 9px; border: 1px solid var(--line2); border-radius: 999px; background: color-mix(in srgb, var(--fg) 5%, var(--bg)); color: var(--fg); font-size: 12.5px; line-height: 1.2; }
+.composer .citechip .x, .chatbox .citechip .x { margin: 0; padding: 0 6px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; line-height: 1; cursor: pointer; border-radius: 999px; }
+.composer .citechip .x:hover, .chatbox .citechip .x:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); }
+.composer .replying[hidden], .chatbox .replying[hidden] { display: none; }
+.composer { scroll-margin-top: calc(var(--top-h) + 10px); }   /* el #responder no queda bajo la cabecera */
+/* selector de @ (multicita, 02/12/2026): panel en flujo, con búsqueda y lista; los anónimos, marcados «sin aviso» */
+.composer .crow .atbtn, .chatbox .row .atbtn { margin-left: 0; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1; }
+.composer .crow .atbtn:hover, .composer .crow .atbtn[aria-expanded="true"], .chatbox .row .atbtn:hover, .chatbox .row .atbtn[aria-expanded="true"] { color: var(--fg); border-color: var(--line2); }
+.composer .atpick, .chatbox .atpick { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--line2); border-radius: 10px; background: var(--bg); }
+.composer .atpick[hidden], .chatbox .atpick[hidden] { display: none; }
+.composer .atpick input[type="search"], .chatbox .atpick input[type="search"] { width: 100%; font: inherit; font-size: 15px; padding: 7px 10px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg); color: var(--fg); }
+.composer .atlist, .chatbox .atlist { display: flex; flex-direction: column; gap: 2px; max-height: min(240px, 32vh); overflow: auto; }   /* 32vh: que quepa en pantallas bajas */
+.composer .atitem, .chatbox .atitem { display: flex; align-items: baseline; gap: 8px; width: 100%; margin: 0; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--fg); font: inherit; font-size: 14px; font-weight: 400; text-align: left; cursor: pointer; }
+.composer .atitem:hover:not(:disabled), .chatbox .atitem:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 7%, transparent); }
+.composer .atitem b, .chatbox .atitem b { font-weight: 600; }
+.composer .atitem small, .chatbox .atitem small { color: var(--muted); font-size: 12px; }
+.composer .atitem.anon, .chatbox .atitem.anon { opacity: .55; cursor: default; }
+.composer .atclose, .chatbox .atclose { align-self: flex-end; margin: 0; padding: 2px 8px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 400; cursor: pointer; }
 
 /* ---- fab ---- */
 .fab { position: fixed; right: 20px; bottom: calc(var(--bottom-h) + 20px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 50%;
@@ -700,6 +736,13 @@ header.top .bell > span { display: none; }
 .chat .ref:hover + .refpop, .chat .ref:focus-visible + .refpop { display: block; }
 .chat .ref.arriba + .refpop { top: auto; bottom: calc(100% + 4px); }   /* no cabe debajo: se abre hacia arriba (lo decide app/escribir.js) */
 .chat .cm p a.at { text-decoration: none; font-weight: 600; }
+/* Chat: a quien responde, sin #N en el texto (02/12/2026) */
+.chat .cm .chatquote { display: block; margin: 2px 0 6px; padding: 3px 9px; border-left: 3px solid var(--line2); color: var(--muted); font-size: 12.5px; line-height: 1.35; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat .cm .chatquote b { color: var(--fg); }
+.chat .cm a.chatquote:hover b { color: var(--accent); }
+.chatbox .replying { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 0 0 2px; font-size: 13px; color: var(--muted); }
+.chatbox .replying b { color: var(--fg); }
+.chatbox .replying a { color: var(--accent); }
 .chat .cm.deleted .delmsg { color: var(--muted); }
 /* idioma del envio en la fila de meta, solo si no es el de la interfaz (lang_tag, 08/10/2026) */
 .l1 .meta .lang { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; border: 1px solid var(--line2); border-radius: 4px; padding: 0 4px; color: var(--muted); }
@@ -727,8 +770,7 @@ header.top .bell > span { display: none; }
 .chatbox label.anuncio:has(input:checked) .i { fill: currentColor; }
 .chat .cm .actions { margin-top: 4px; gap: 14px; font-size: 12px; flex-wrap: wrap; }
 .chat .cm .actions .i { width: 15px; height: 15px; }
-.chat .cm .actions .reps { color: var(--muted); display: inline-flex; gap: 4px; align-items: center; }
-.chat .cm .actions .reps .ref { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); }
+
 .chat .cm .actions form.inline { display: inline; margin: 0; }
 .chat .cm .actions button.link { font: inherit; font-size: 12px; background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; }
 .chat .cm .actions button.link:hover, .chat .cm .actions a:hover { text-decoration: underline; }

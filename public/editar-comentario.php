@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (post('quitar_img') === '1' && !empty($c['image'])) { require_once __DIR__ . '/../lib/imagen.php'; imagen_comentario_borrar((string)$c['image']); $pdo->prepare("UPDATE comments SET image = NULL WHERE comment_id = ?")->execute([$id]); }   // migra-166
             if ($own && $st->rowCount()) {
                 mod_requeue($pdo, 'comment', $id);   // lo edita su autor: la IA lo vuelve a mirar
-                avisos_comment($pdo, array_merge($c, ['content' => $txt]), null, avisos_nicks((string)$c['content']), false);   // solo los @nick nuevos; editar no avisa a los seguidores del hilo
+                avisos_comment($pdo, array_merge($c, ['content' => $txt]), null, avisos_nicks(avisos_propio((string)$c['content'])), false);   // solo los @nick nuevos (sin contar los citados); editar no avisa a los seguidores del hilo
             }
             if ($avisar && mb_strlen($motivo) >= 3 && ($st->rowCount() || (post('quitar_img') === '1' && !empty($c['image'])))) {
                 $qt = $pdo->prepare("SELECT title FROM stories WHERE story_id = ?"); $qt->execute([(int)$c['story_id']]);

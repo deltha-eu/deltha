@@ -1,7 +1,8 @@
 <?php
 /** lib/chat.php — el Chat: un solo flujo de mensajes cortos (tipo Nótame), sin anidar.
- *  Se responde citando #ID: cada #N del texto se convierte en enlace al mensaje N, y el mensaje N
- *  enseña «respuestas: #a #b». @nick enlaza al perfil si el usuario existe. Sin avatares: solo el nombre.
+ *  Se responde con «responder»: el destino va en reply_to y la respuesta enseña el chip «≫ autor: extracto»;
+ *  el mensaje citado no lista sus respuestas (03/12/2026). Un #N escrito a mano sigue enlazando al mensaje.
+ *  @nick enlaza al perfil si el usuario existe. Sin avatares: solo el nombre.
  *  Registrados con su nick; anonimos (si chat_anon = 1) con alias estable por IP (Apellido-Lugar).
  *  Borrado propio durante chat_delete_minutes (status gone); borrado de moderacion como en los comentarios
  *  (texto sustituido, original en content_orig). Tablas chat y chat_reports (sql/migra-027-chat.sql). */
@@ -81,6 +82,21 @@ function chat_mentions(string $text): array {
     preg_match_all('/(?<![\w@])@([A-Za-z0-9_\-]{3,32})\b/', $text, $m);
     return array_values(array_unique(array_map('strtolower', $m[1])));
 }
+/** Cabecera de una cita del Chat: «@ana escribió:» o el alias, si es anónimo o está velado por ghosteo (10/12/2026). */
+function chat_cabecera(array $m): string {
+    $login = (string)($m['login'] ?? '');
+    return t('%s escribió:', ($login !== '' && !ghost_veiled((int)($m['user_id'] ?? 0))) ? '@' . $login : chat_who($m));
+}
+/** Bloque de cita (lineas con >) de un parrafo de un mensaje del Chat, recortado a lo que cabe en chat_max_len. */
+function chat_cita_bloque(array $m, int $p, int $max = 280): string {
+    $bs = comentario_bloques((string)($m['content'] ?? ''));
+    if (!isset($bs[$p - 1]) || $bs[$p - 1]['quote']) return '';   // una cita no se vuelve a citar
+    $raw = $bs[$p - 1]['raw'];
+    if (mb_strlen($raw) > $max) $raw = mb_substr($raw, 0, $max) . '…';
+    $lineas = [];
+    foreach (preg_split('/\R/', $raw) as $l) $lineas[] = '> ' . rtrim($l);
+    return '> ' . chat_cabecera($m) . "\n" . implode("\n", $lineas) . "\n\n";
+}
 /** Una linea de mensaje, en linea y sin parrafos: escapado, #N → enlace al mensaje, @nick → perfil (solo si existe:
  *  $logins = nicks existentes en minusculas → nick real, o ['alias' => …] si esta velado por ghosteo), **negrita**,
  *  *cursiva*, [texto](url) y URLs sueltas → enlace (nofollow). $ids = ids de mensajes de la pagina actual (ancla local);
@@ -117,22 +133,33 @@ function chat_preview(array $m, array $logins, array $ids): string {
 /** Texto del mensaje a HTML: parrafos y citas, con lo de chat_inline() dentro (ver arriba).
  *  $previews = id => HTML de chat_preview() de los mensajes de esta pagina: el #N que lo tiene enseña el mensaje
  *  citado al pasar el raton. La caja se añade cuando el texto ya esta formateado, para que ni los enlaces ni las
- *  marcas de dentro de la vista previa se vuelvan a interpretar. */
-function chat_format(string $text, array $logins, array $ids, array $previews = []): string {
-    if (!function_exists('md_bloques')) require_once __DIR__ . '/render.php';   // mismas marcas que en los comentarios
-    $pops = [];
-    $out = md_bloques($text, function (string $t) use ($logins, $ids, $previews, &$pops): string {
-        $h = chat_inline($t, $logins, $ids);
-        if (!$previews) return $h;
-        // el enlace va dentro de un <span> que lo envuelve con la caja: asi la caja puede llevar enlaces (hermana,
-        // nunca dentro del <a>) y se coloca respecto del enlace (.refwrap, ver ddd.css)
-        return preg_replace_callback('~<a class="ref" href="[^"]*">#(\d+)</a>~', function ($m) use (&$pops, $previews) {
-            if (!isset($previews[(int)$m[1]])) return $m[0];
-            $t = "\x02" . count($pops) . "\x03";   // se cambia por la caja al final, fuera de las marcas
-            $pops[$t] = $previews[(int)$m[1]];
-            return '<span class="refwrap">' . $m[0] . $t . '</span>';
-        }, $h);
-    });
+ *  marcas de dentro de la vista previa se vuelvan a interpretar.
+ *  $cite = ['id','who','head','href'] (con %d para el numero de parrafo): pone el boton «citar» de cada parrafo propio,
+ *  el mismo que en los comentarios (10/12/2026). Los parrafos que ya son cita no lo llevan. */
+function chat_format(string $text, array $logins, array $ids, array $previews = [], ?array $cite = null): string {
+    if (!function_exists('chat_inline')) require_once __DIR__ . '/chat.php';
+    if (!function_exists('cita_boton')) require_once __DIR__ . '/render.php';   // mismas marcas que en los comentarios
+    $pops = []; $out = ''; $i = 0;
+    foreach (preg_split('/\R{2,}/', trim($text)) as $para) {
+        $para = trim($para);
+        if ($para === '') continue;
+        $i++;
+        $quote = (bool)preg_match('/^>\s?/u', $para);
+        $raw = $quote ? trim(preg_replace('/^>\s?/mu', '', $para)) : $para;
+        $h = chat_inline($raw, $logins, $ids);
+        if ($previews) {   // el enlace va dentro de un <span> que lo envuelve con la caja: asi la caja puede llevar enlaces (hermana, nunca dentro del <a>)
+            $h = preg_replace_callback('~<a class="ref" href="[^"]*">#(\d+)</a>~', function ($m) use (&$pops, $previews) {
+                if (!isset($previews[(int)$m[1]])) return $m[0];
+                $t = "\x02" . count($pops) . "\x03";   // se cambia por la caja al final, fuera de las marcas
+                $pops[$t] = $previews[(int)$m[1]];
+                return '<span class="refwrap">' . $m[0] . $t . '</span>';
+            }, $h);
+        }
+        if ($cite && !$quote) {   // un mensaje que ya cita no se vuelve a citar
+            $h .= cita_boton(str_replace('%d', (string)$i, (string)$cite['href']), (int)$cite['id'], $i, (string)$cite['who'], (string)$cite['head'], mb_strimwidth($raw, 0, 280, '…'));
+        }
+        $out .= ($quote ? '<blockquote class="cita">' : '<p>') . $h . ($quote ? '</blockquote>' : '</p>');
+    }
     return strtr($out, $pops);
 }
 /** Pagina (1..n) en la que esta el mensaje N, con los mensajes ordenados del mas nuevo al mas viejo. */
