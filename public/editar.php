@@ -33,8 +33,9 @@ $isArt = $s['content_type'] === 'article';
 $forosSel = $isArt && !is_mod() ? [] : ($isArt ? foros(is_admin()) : []);   // mover el hilo a otro foro (19/10/2026): mods, entre los encendidos; admin, tambien a los apagados
 $maxLen = $isArt ? max(2000, (int)cfg('article_max_words', 1000) * 12) : 2000;   // articulos: tope de caracteres derivado del de palabras (config)
 $err = null;
+$log_mod = is_mod() && (int)($s['user_id'] ?? 0) !== (int)user()['user_id'];   // un mod toca un envío ajeno: queda en el registro y se puede deshacer
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && is_mod() && (int)$s['user_id'] !== (int)user()['user_id']) mod_log_post($pdo, 'editar-envio', $err, "envío #$id");   // registro (migra-134): un mod toca un envío ajeno
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $log_mod) mod_log_post($pdo, 'editar-envio', $err, "envío #$id");   // registro (migra-134): un mod toca un envío ajeno
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') === 'eliminar') {
     $esMod = !$own && !$retire;   // un moderador elimina un envio ajeno: motivo obligatorio, al registro (mod_log, va en los campos) y al autor por mensaje (11/10/2026)
     $motivo = mb_substr(trim(preg_replace('/\s+/', ' ', post('motivo'))), 0, 300);
@@ -42,6 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') === 'eliminar') {
     elseif ($esMod && mb_strlen($motivo) < 3) $err = 'Indica el motivo: queda en el registro y se le envía al autor.';
     else {
         // no se borra fisicamente: pasa a "discard" y deja de verse en todas partes (el admin aun puede abrir el hilo)
+        if ($log_mod) mod_undo_row($pdo, 'stories', $id, ['status']);   // se puede deshacer desde el registro
         $pdo->prepare("UPDATE stories SET status = 'discard' WHERE story_id = ?")->execute([$id]);
         if ($esMod && !empty($s['user_id']) && (int)$s['user_id'] !== (int)user()['user_id']) {
             $ql = $pdo->prepare("SELECT lang FROM users WHERE user_id = ?"); $ql->execute([(int)$s['user_id']]);
@@ -92,6 +94,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') !== 'eliminar') {
         $changed = $title !== $s['title'] || $content !== (string)($s['content'] ?? '') || $topic !== (int)$s['topic_id']
                 || (string)$image !== (string)($s['image'] ?? '') || (!$isArt && ($url ?: null) !== $s['url']) || $commChanged;
         $mark = $changed ? ", edited_at = NOW()" : "";
+        $sc_before = null;
+        if ($log_mod) {
+            mod_undo_row($pdo, 'stories', $id, ['title', 'content', 'url', 'source', 'topic_id', 'community_id', 'lang', 'image', 'status', 'forum_id', 'edited_at', 'indexable']);
+            if ($commChanged) { try { $qsc = $pdo->prepare("SELECT story_id, community_id, added_by, created FROM story_communities WHERE story_id = ? ORDER BY community_id"); $qsc->execute([$id]); $sc_before = $qsc->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) { $sc_before = []; } }
+        }
         if ($commChanged) story_set_main_community($pdo, $id, $comm, (int)user()['user_id']);   // solo si el resto valida: una edicion con error no cambia nada
         if ($isArt) {
             $pdo->prepare("UPDATE stories SET title=?, content=?, topic_id=?, image=?, indexable=?, lang=?$mark WHERE story_id=?")
@@ -104,6 +111,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') !== 'eliminar') {
         } else {
             $pdo->prepare("UPDATE stories SET title=?, content=?, topic_id=?, image=?, url=?, source=?, lang=?$mark WHERE story_id=?")
                 ->execute([$title, $content ?: null, $topic, $image, $url ?: null, $url ? source_of($url) : null, $lang, $id]);
+        }
+        if ($log_mod && $commChanged && $sc_before !== null) {
+            try { $qsc = $pdo->prepare("SELECT story_id, community_id, added_by, created FROM story_communities WHERE story_id = ? ORDER BY community_id"); $qsc->execute([$id]); $sc_after = $qsc->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) { $sc_after = []; }
+            $GLOBALS['DDD_UNDO_META']['story_communities'] = ['story_id' => (int)$id, 'before' => $sc_before, 'after' => $sc_after];   // deshacer devuelve también las comunidades
         }
         if ($title !== (string)$s['title'] || $content !== (string)($s['content'] ?? '')) story_relacionadas_calcular($pdo, $id);   // vector y relacionadas con el texto nuevo (lib/vectores.php, migra-175)
         if ($avisar && $changed && mb_strlen($motivo) >= 3) {

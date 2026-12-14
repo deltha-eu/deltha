@@ -17,7 +17,7 @@ define('DDD_MEDIA_DIR', DDD_ROOT . '/public/media');
 const DDD_BAJA_MOTIVOS = ['' => 'Prefiero no contestar', 'entiendo' => 'No entiendo la plataforma', 'gusta' => 'No me gusta la plataforma',
                           'usuarios' => 'He tenido una mala experiencia con otros usuarios', 'admin' => 'He tenido una mala experiencia con la administración', 'otra' => 'Otra (cuéntanos abajo)'];
 define('DDD_SESSION', 'ddd_s');
-define('DDD_CSS_VER', 347);   // subir al cambiar ddd.css o los .js que se sirven con esta version
+define('DDD_CSS_VER', 348);   // subir al cambiar ddd.css o los .js que se sirven con esta version
 
 /* ---- credenciales fuera del repo ---------------------------------- */
 $ini = @parse_ini_file('/etc/deltha/config.ini', true);
@@ -307,7 +307,12 @@ function mod_log_post(PDO $pdo, string $page, &$out = null, string $extra = '', 
         if ($extra !== '') $res = trim($extra . ($res !== null ? " | $res" : ''));
         // migra-176: lo que haga falta para deshacer la acción, sellado con el estado en que quedó (mod_undo_seal)
         $ops = mod_undo_seal($pdo, mod_undo_ops());
-        $undo = $ops ? json_encode(['ops' => $ops], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) : null;
+        $undo = null;
+        if ($ops) {
+            $payload = ['ops' => $ops];
+            if (!empty($GLOBALS['DDD_UNDO_META']) && is_array($GLOBALS['DDD_UNDO_META'])) $payload['meta'] = $GLOBALS['DDD_UNDO_META'];
+            $undo = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        }
         $act = mb_substr($accion, 0, 60);
         try { $pdo->prepare("INSERT INTO mod_log (user_id, action, item_type, ref_id, detail, result, ip, undo_ops) VALUES (?,?,?,?,?,?,?,?)")->execute([$uid, $act, $itType, $itId, $detalle ?: null, $res, $ip, $undo]); }
         catch (Throwable $e) {   // sin la migración 191: la acción se apunta sin elemento
@@ -354,7 +359,7 @@ const MOD_UNDO_COLS = [   // tabla => [clave primaria, columnas restaurables]
     'banned_domains'  => ['domain',     ['domain', 'reason', 'added_by']],
     'allowed_domains' => ['domain',     ['domain', 'reason', 'added_by']],
     'banned_sources'  => ['domain',     ['domain', 'reason', 'added_by']],
-    'stories'         => ['story_id',   ['status', 'comments']],
+    'stories'         => ['story_id',   ['status', 'comments', 'title', 'content', 'url', 'source', 'topic_id', 'community_id', 'lang', 'image', 'forum_id', 'edited_at', 'indexable']],
 ];
 /** Operaciones inversas pendientes de la petición. */
 function mod_undo_add(array $op): void { $GLOBALS['DDD_UNDO'][] = $op; }
@@ -448,6 +453,13 @@ function mod_log_revert(PDO $pdo, int $log_id, int $by): ?string {
     $data = json_decode((string)($row['undo_ops'] ?? ''), true);
     $ops = is_array($data['ops'] ?? null) ? $data['ops'] : [];
     if (!$ops) return 'esa acción no se puede deshacer desde aquí.';
+    $meta = is_array($data['meta'] ?? null) ? $data['meta'] : [];
+    $story_id = 0; $recalc_rel = false;
+    foreach ($ops as $op) {
+        if (($op['table'] ?? '') !== 'stories') continue;
+        $story_id = (int)($op['id'] ?? 0);
+        foreach (['title', 'content', 'url'] as $c) if (isset($op['set'][$c]) && array_key_exists($c, (array)($op['was'] ?? [])) && (string)$op['set'][$c] !== (string)$op['was'][$c]) { $recalc_rel = true; break; }
+    }
     $pdo->beginTransaction();
     try {
         foreach (array_reverse($ops) as $op) {
@@ -478,10 +490,35 @@ function mod_log_revert(PDO $pdo, int $log_id, int $by): ?string {
                 $pdo->prepare("DELETE FROM $tab WHERE $pk = ?")->execute([$op['id']]);
             } else throw new RuntimeException('operación desconocida en el registro.');
         }
+        if (!empty($meta['story_communities']) && is_array($meta['story_communities'])) mod_undo_apply_sc($pdo, $meta['story_communities']);
         $pdo->prepare("UPDATE mod_log SET undone = NOW(), undone_by = ? WHERE log_id = ?")->execute([$by, $log_id]);
         $pdo->commit();
     } catch (Throwable $e) { $pdo->rollBack(); return $e->getMessage(); }
+    if ($recalc_rel && $story_id > 0) { try { story_relacionadas_calcular($pdo, $story_id); } catch (Throwable $e) {} }
     return null;
+}
+/** Restaura las pertenencias a comunidades de un envío (clave compuesta) que cambió una edición deshecha. */
+function mod_undo_apply_sc(PDO $pdo, array $sc): void {
+    $sid = (int)($sc['story_id'] ?? 0);
+    if ($sid <= 0) return;
+    $norm = function (array $rows): array {
+        $out = [];
+        foreach ($rows as $r) {
+            $cid = (int)($r['community_id'] ?? 0);
+            if ($cid <= 0) continue;
+            $out[$cid] = [(int)($r['added_by'] ?? 0), (string)($r['created'] ?? '')];
+        }
+        ksort($out);
+        return $out;
+    };
+    $before = $norm((array)($sc['before'] ?? [])); $after = $norm((array)($sc['after'] ?? []));
+    $q = $pdo->prepare("SELECT community_id, added_by, created FROM story_communities WHERE story_id = ?"); $q->execute([$sid]);
+    if ($norm($q->fetchAll(PDO::FETCH_ASSOC)) !== $after) throw new RuntimeException("alguien ha cambiado las comunidades del envío #$sid después.");
+    $pdo->prepare("DELETE FROM story_communities WHERE story_id = ?")->execute([$sid]);
+    if ($before) {
+        $ins = $pdo->prepare("INSERT INTO story_communities (story_id, community_id, added_by, created) VALUES (?,?,?,?)");
+        foreach ($before as $cid => [$byc, $created]) $ins->execute([$sid, $cid, $byc ?: null, $created]);
+    }
 }
 // Los navegadores envian los textarea con CRLF: se normaliza a LF, que es lo que esperan los parrafos (\n\n) al pintar.
 function post(string $k, string $d = ''): string { return trim(str_replace(["\r\n", "\r"], "\n", (string)($_POST[$k] ?? $d))); }

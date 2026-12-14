@@ -450,16 +450,84 @@ main > p { padding: 0 16px; }
 .admin nav.tabs a { padding: 9px 12px 8px; color: var(--muted); font-size: 14px; white-space: nowrap; position: relative; text-decoration: none; }
 .admin nav.tabs a.on { color: var(--fg); font-weight: 700; }
 .admin nav.tabs a small { color: var(--accent); font-weight: 700; font-size: 12px; }   /* pendientes en la pestaña (moderacion, 09/10/2026) */
-/* registro de moderacion (admin -> Registro, migra-134): las URL y titulos largos se parten; en movil, cada fila es una ficha (10/10/2026) */
-table.modlog td { overflow-wrap: anywhere; vertical-align: top; }
-table.modlog td code { overflow-wrap: anywhere; }
-@media (max-width: 700px) {
-  table.modlog, table.modlog tbody, table.modlog tr, table.modlog td { display: block; width: 100%; box-sizing: border-box; }
-  table.modlog tr:first-child { display: none; }
-  table.modlog tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
-  table.modlog td { border: 0; padding: 1px 0; white-space: normal !important; }
-  table.modlog td:nth-child(1), table.modlog td:nth-child(2), table.modlog td:nth-child(3) { display: inline-block; width: auto; margin-right: 8px; }
-  table.modlog td:nth-child(1) { color: var(--muted); font-size: 13px; }
+/* registro de moderacion (14/12/2026): fichas legibles, filtros y ventanas emergentes */
+.admin { --mlw: #a85f00; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .admin { --mlw: #e0a64a; } }
+:root[data-theme="dark"] .admin { --mlw: #e0a64a; }
+.admin details.help { margin: 0 0 12px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--hover); }
+.admin details.help summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.admin details.help summary:hover { color: var(--fg); }
+.admin details.help p { margin: 8px 0 2px; line-height: 1.5; }
+.admin form.filtros-reg { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; }
+.admin form.filtros-reg input[type=search], .admin form.filtros-reg select, .admin form.filtros-reg input[type=date] { font: inherit; font-size: 13px; border: 1px solid var(--line2); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 5px 12px; min-width: 0; }
+.admin form.filtros-reg input[type=search] { flex: 0 1 140px; min-width: 110px; }
+.admin form.filtros-reg select { padding-right: 24px; }
+.admin form.filtros-reg input[type=date] { flex: none; padding: 4px 9px; }
+.admin .filtro-fecha { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.admin .count { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
+.admin .modlist { display: flex; flex-direction: column; gap: 8px; }
+.admin .modcard { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 11px; background: var(--bg); }
+.admin .modcard:hover { border-color: var(--line2); }
+.admin .modtop { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
+.admin .modmeta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+.admin .modmeta time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.admin .modmeta .who { color: var(--fg); font-size: 13px; white-space: nowrap; }
+.admin .modmeta .who:hover { text-decoration: underline; }
+.admin .modmeta .sep { opacity: .5; }
+.admin .modact { flex: none; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.admin .modact .undone a:hover { text-decoration: underline; }
+.admin .actline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; }
+.admin .actpage { font-size: 11px; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; white-space: nowrap; }
+.admin .actname { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; font-weight: 600; color: var(--fg); white-space: nowrap; }
+.admin .actsep { color: var(--line2); }
+.admin .detailshort { font-size: 12.5px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.admin .actline .ver { margin-left: auto; }
+.admin .resultline { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; font-size: 13px; min-width: 0; }
+.admin .reslabel { flex: none; font-size: 11px; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
+.admin .resume { color: var(--fg); min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin .ver { font: inherit; font-size: 12.5px; border: 0; background: none; padding: 0; color: var(--fg); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; border-radius: 0; }
+.admin .ver:hover { color: var(--muted); }
+.admin .talk { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); }
+.admin .talk:hover { color: var(--fg); }
+.admin .talk svg, .admin .talk .i { width: 15px; height: 15px; }
+/* ventana emergente */
+dialog.modmodal { width: min(640px, calc(100vw - 28px)); max-height: 84vh; border: 1px solid var(--line2); border-radius: 14px; padding: 0; background: var(--bg); color: var(--fg); box-shadow: 0 24px 70px rgba(0,0,0,.28); overflow: hidden; }
+dialog.modmodal::backdrop { background: rgba(0,0,0,.45); backdrop-filter: blur(2px); }
+.modmodal-wrap { position: relative; display: flex; flex-direction: column; max-height: 84vh; }
+.modmodal-head { padding: 16px 52px 12px 20px; border-bottom: 1px solid var(--line); }
+.modmodal-head .mm-date { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+.modmodal-head .mm-act { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; }
+.admin .modmodal-close { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line2); background: var(--bg); color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+.admin .modmodal-close:hover { color: var(--fg); border-color: var(--fg); }
+.modmodal-body { padding: 14px 20px 20px; overflow: auto; }
+.mm-sec { margin: 0 0 14px; }
+.mm-sec:last-child { margin-bottom: 0; }
+.mm-sec-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.mm-sec-title h4 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.admin .mm-copy { font-size: 11px; border: 1px solid var(--line); background: none; color: var(--muted); border-radius: 999px; padding: 1px 8px; cursor: pointer; }
+.admin .mm-copy:hover { color: var(--fg); border-color: var(--line2); }
+.admin .mm-content { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--hover); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--fg); }
+.admin .mm-content.plain { font-family: inherit; font-size: 14px; line-height: 1.5; }
+.admin .mm-content.plain a, .mm-kv dd a { color: var(--fg); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.mm-kv { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 5px 10px; margin: 0; font-size: 13.5px; }
+.mm-kv dt { color: var(--muted); font-size: 12px; padding-top: 1px; }
+.mm-kv dd { margin: 0; overflow-wrap: anywhere; }
+.mm-kv.changes { gap: 10px 10px; }
+.mm-diff { display: flex; flex-direction: column; gap: 4px; }
+.diff-row { display: flex; gap: 6px; align-items: baseline; padding: 5px 8px; border-left: 3px solid var(--line2); border-radius: 0 6px 6px 0; background: var(--hover); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.diff-row.old { color: var(--muted); }
+.diff-row.new { border-left-color: var(--fg); color: var(--fg); }
+.diff-tag { flex: none; min-width: 38px; font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.mm-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.mm-foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.admin .mm-foot .btn { text-decoration: none; display: inline-flex; align-items: center; }
+.admin .mm-foot .btn.danger { border-color: var(--mlw); color: var(--mlw); }
+.retbadge, .keepbadge { display: inline-block; font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; font-weight: 600; border: 1px solid; border-radius: 999px; padding: 1px 7px; margin-left: 4px; vertical-align: 2px; white-space: nowrap; }
+.retbadge { color: var(--mlw); border-color: var(--mlw); }
+.keepbadge { color: var(--fg); border-color: var(--line2); }
+@media (max-width: 640px) {
+  .admin .modcard { padding: 9px 10px 10px; }
+  .mm-kv { grid-template-columns: 72px minmax(0, 1fr); }
 }
 .admin nav.tabs a.on::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 3px; border-radius: 2px; background: var(--accent); }
 /* tabla de usuarios: dos lineas por fila (nick / correo · registro), acciones compactas */
