@@ -154,6 +154,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') === 'talk') {   // conv
     if ($e) $out[] = $e;
     else { $out[] = t('Mensaje guardado.'); $GLOBALS['DDD_TALK_OPEN'] = $type . ':' . $ref; }   // se deja abierta la conversación que se acaba de escribir
 }
+/* ---- sanciones y apelaciones (migra-235, 14/12/2026): imponer, debatir y resolver ---- */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') === 'sancion_crear') {
+    $tid = (int)post('user_id');
+    if ($tid <= 0) {
+        $lg = trim(post('login'));
+        if ($lg !== '') { $q = $pdo->prepare("SELECT user_id FROM users WHERE login = ?"); $q->execute([$lg]); $tid = (int)($q->fetchColumn() ?: 0); }
+    }
+    [$sid, $er] = sancion_crear($pdo, user(), $tid, post('level'), post('reason'));
+    if ($er !== '') $out[] = $er;
+    else {
+        $out[] = "Sanción #$sid guardada.";
+        if (post('volver') === 'u' && post('login') !== '') redirect('/u/' . rawurlencode(post('login')) . '?sancion=' . $sid . '#sanciones');
+    }
+}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') === 'apelacion_escribir') {
+    $e = sancion_apelacion_add($pdo, user(), (int)post('appeal_id'), post('body'));
+    $out[] = $e ?: 'Mensaje guardado.';
+}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') === 'apelacion_resolver') {
+    $e = sancion_resolver($pdo, user(), (int)post('appeal_id'), post('modo'), post('level'), post('response'));
+    $out[] = $e ?: 'Apelación resuelta.';
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') === 'ia') {   // decision humana sobre lo que ha señalado u ocultado la IA
     $item = (int)post('item');
     if ($it = mod_item_of($pdo, $item)) $GLOBALS['DDD_LOG_ITEM'] = [$it['item_type'], (int)$it['ref_id']];   // el registro podrá enseñar la conversación (migra-191)
@@ -395,7 +417,9 @@ try {
                                   SUM(category IS NOT NULL AND processed > NOW() - INTERVAL 1 DAY) sen24 FROM mod_queue")->fetch();
 } catch (Throwable $e) { $q = []; $qstats = null; }   // sin la migracion 062
 
-$TABS = ['ia' => 'IA', 'reportes' => 'Reportes', 'fuentes' => 'Fuentes', 'errores' => 'Errores', 'votos' => 'Votos', 'temas' => 'Temas', 'etiquetas' => 'Etiquetas', 'dominios' => 'Correos', 'medios' => 'Medios bloqueados', 'registro' => 'Registro'];
+$TABS = ['ia' => 'IA', 'reportes' => 'Reportes'];
+if (sancion_es_staff(user())) { $TABS['sanciones'] = 'Sanciones'; $TABS['apelaciones'] = 'Apelaciones'; }   // solo nivel mod/admin (migra-235)
+$TABS += ['fuentes' => 'Fuentes', 'errores' => 'Errores', 'votos' => 'Votos', 'temas' => 'Temas', 'etiquetas' => 'Etiquetas', 'dominios' => 'Correos', 'medios' => 'Medios bloqueados', 'registro' => 'Registro'];
 $tab = (string)($_GET['t'] ?? $_POST['t'] ?? 'ia');
 if (!isset($TABS[$tab])) $tab = 'ia';
 // pendientes en la pestaña: lo que espera decision (señalado por la IA, reportes abiertos, propuestas de fuentes, fuentes con error)
@@ -499,6 +523,109 @@ foreach ($creps as $r) {
     echo "<form method=\"post\"><input type=\"hidden\" name=\"act\" value=\"chat_descartar\"><input type=\"hidden\" name=\"mid\" value=\"{$r['msg_id']}\"><button class=\"btn\" title=\"el mensaje se queda; los reportes se cierran\">Descartar reporte</button></form></div>";
     $kk = 'chat:' . (int)$r['msg_id'];
     echo mod_talk_html('chat', (int)$r['msg_id'], $talk[$kk] ?? [], ($GLOBALS['DDD_TALK_OPEN'] ?? '') === $kk) . "</div>";   // conversación de los moderadores (13/11/2026)
+}
+} elseif ($tab === 'sanciones') {
+/* ---- sanciones (migra-235): imponer y ver las ultimas; el expediente completo de cada persona esta en su perfil ---- */
+echo "<h3 id=\"sanciones\">Sanciones</h3>";
+echo "<p><small>Impón una sanción argumentada. El nivel lo elige quien sanciona; las cifras salen de Admin → Config y quedan congeladas en cada sanción. El historial completo de cada persona está en su perfil, en el bloque «Sanciones y expediente».</small></p>";
+echo "<details class=\"editbox\" id=\"sancionar\"" . (isset($_GET['nueva']) ? ' open' : '') . "><summary>Imponer una sanción</summary>";
+echo "<form class=\"plain\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"sancion_crear\">"
+   . "<label>Usuario (nick)</label><input type=\"text\" name=\"login\" required maxlength=\"32\" autocomplete=\"off\">"
+   . "<label>Nivel</label><select name=\"level\">";
+foreach (SANCION_NIVELES as $k => $lbl) echo "<option value=\"$k\">" . h(sancion_tarifa_linea($k)) . "</option>";
+echo "</select><small class=\"hint\">Tarifa en vigor: ";
+$tarLines = [];
+foreach (SANCION_NIVELES as $k => $lbl) $tarLines[] = sancion_tarifa_linea($k);
+echo h(implode(' · ', $tarLines)) . "</small>";
+echo "<label>Motivo (argumentado, obligatorio)</label><textarea name=\"reason\" rows=\"3\" maxlength=\"" . SANCION_MAX_MOTIVO . "\" required placeholder=\"Qué ha pasado y por qué se sanciona\"></textarea>";
+echo "<button class=\"btn danger\">Imponer sanción</button></form>";
+echo "<p><small>También puedes sancionar desde el perfil del usuario, en el bloque «Sanciones y expediente». El autor de una sanción puede escribir en el debate de su apelación, pero no resolverla.</small></p></details>";
+$srows = sancion_ultimas($pdo, 100);
+if (!$srows) echo "<p class=\"end\">No hay sanciones todavía.</p>";
+else {
+    echo "<h4>Últimas sanciones</h4><table class=\"modlog\"><tr><th>fecha</th><th>usuario</th><th>nivel</th><th>aura</th><th>baneo hasta</th><th>estado</th><th>quién</th><th>apelación</th></tr>";
+    foreach ($srows as $r) {
+        $est = sancion_estado($r);
+        echo "<tr><td style=\"white-space:nowrap\">" . h(date('d/m/Y H:i', strtotime((string)$r['created']))) . "</td>";
+        echo "<td><a href=\"/u/" . rawurlencode((string)$r['login']) . "?sancion=" . (int)$r['sanction_id'] . "#sanciones\">" . h((string)$r['login']) . "</a></td>";
+        echo "<td>" . h(SANCION_NIVELES[(string)$r['level']] ?? (string)$r['level']) . ((string)$r['level'] !== (string)$r['original_level'] ? " <small>(era " . h(SANCION_NIVELES[(string)$r['original_level']] ?? '') . ")</small>" : '') . "</td>";
+        echo "<td>−" . h(num_es((float)$r['aura_net'])) . "</td>";
+        echo "<td>" . (!empty($r['ends_at']) ? h(date('d/m/Y H:i', strtotime((string)$r['ends_at']))) : '—') . "</td>";
+        echo "<td>" . h($est) . "</td>";
+        echo "<td>" . h(($r['by_login'] ?? '') ?: '—') . "</td>";
+        echo "<td>" . (!empty($r['appeal_id']) ? "<a href=\"/moderacion?t=apelaciones&amp;id=" . (int)$r['appeal_id'] . "\">" . (!empty($r['appeal_resolved']) ? 'resuelta' : 'pendiente') . "</a>" : '—') . "</td></tr>";
+    }
+    echo "</table>";
+}
+} elseif ($tab === 'apelaciones') {
+/* ---- apelaciones (migra-235): una por sancion, con debate privado del staff y resolucion con cambio de nivel ---- */
+$aid = (int)($_GET['id'] ?? 0);
+echo "<h3 id=\"apelaciones\">Apelaciones</h3>";
+if ($aid > 0) {
+    $ap = sancion_apelacion($pdo, $aid);
+    if (!$ap) echo "<p class=\"end\">Esa apelación no existe. <a href=\"/moderacion?t=apelaciones\">Volver</a></p>";
+    else {
+        echo "<p><a href=\"/moderacion?t=apelaciones\">← todas las apelaciones</a></p>";
+        $sanct = ['by_id' => $ap['by_id'], 'by_level' => $ap['by_level'], 'show_author' => $ap['show_author'], 'level' => $ap['level'], 'original_level' => $ap['original_level'], 'created' => $ap['sanction_created'], 'ends_at' => $ap['ends_at'], 'revoked_at' => $ap['revoked_at'], 'aura_net' => $ap['aura_net'], 'aura_penalty' => $ap['aura_penalty'], 'reason' => $ap['reason'], 'show_resolver' => $ap['show_resolver']];
+        echo "<div class=\"repitem\"><div class=\"rephead\"><b>Apelación #$aid</b><span class=\"meta\"> · presentada " . h(date('d/m/Y H:i', strtotime((string)$ap['created']))) . "</span></div>";
+        echo "<p class=\"meta\">Sancionado: <a href=\"/u/" . rawurlencode((string)$ap['login']) . "?sancion=" . (int)$ap['sanction_id'] . "#sanciones\">" . h((string)$ap['login']) . "</a> · Sanción #" . (int)$ap['sanction_id'] . " · " . h(SANCION_NIVELES[(string)$ap['original_level']] ?? '') . ((string)$ap['original_level'] !== (string)$ap['level'] ? ' → ' . h(SANCION_NIVELES[(string)$ap['level']] ?? '') : '') . " · aura −" . h(num_es((float)$ap['aura_net'])) . (!empty($ap['ends_at']) ? ' · fin de baneo ' . h(date('d/m/Y H:i', strtotime((string)$ap['ends_at']))) : '') . "</p>";
+        echo "<p class=\"meta\">Impuesta por <b>" . h(($ap['by_login'] ?? '') ?: 'moderación') . "</b>" . ($ap['by_id'] ? ' (' . h((string)$ap['by_level']) . ')' : '') . " el " . h(date('d/m/Y H:i', strtotime((string)$ap['sanction_created']))) . "</p>";
+        echo "<p class=\"meta\">Motivo de la sanción:</p><blockquote class=\"quote\">" . saltos(h((string)$ap['reason'])) . "</blockquote>";
+        echo "<p class=\"meta\"><b>Apelación del usuario:</b></p><blockquote class=\"quote\">" . saltos(h((string)$ap['body'])) . "</blockquote>";
+        $hist = sancion_lista_usuario($pdo, (int)$ap['sanctioned_id']);
+        if ($hist) {
+            echo "<details class=\"modtalk\"><summary>Expediente del usuario (" . count($hist) . ")</summary><div class=\"modtalk-body\"><table>";
+            foreach ($hist as $hs) {
+                echo "<tr><td>#" . (int)$hs['sanction_id'] . "</td><td>" . h(date('d/m/Y', strtotime((string)$hs['created']))) . "</td><td>" . h(SANCION_NIVELES[(string)$hs['level']] ?? '') . "</td><td>−" . h(num_es((float)$hs['aura_net'])) . "</td><td>" . h(sancion_estado($hs)) . "</td><td>" . h((string)$hs['reason']) . "</td></tr>";
+            }
+            echo "</table></div></details>";
+        }
+        $msgs = sancion_mensajes($pdo, $aid);
+        echo "<p class=\"meta\"><b>Conversación privada de moderadores</b> (el usuario sancionado no la ve):</p>";
+        echo "<div class=\"modtalk-thread\">";
+        if (!$msgs) echo "<p class=\"meta\">Sin mensajes todavía.</p>";
+        foreach ($msgs as $m) echo "<div class=\"modtalk-msg\"><b>" . h((string)$m['login']) . "</b> <span class=\"meta\">· " . h(hace((string)$m['created'])) . "</span><p>" . saltos(h((string)$m['body'])) . "</p></div>";
+        echo "</div>";
+        if (empty($ap['resolved_at'])) {
+            echo "<form method=\"post\" class=\"modtalk-form\"><input type=\"hidden\" name=\"act\" value=\"apelacion_escribir\"><input type=\"hidden\" name=\"appeal_id\" value=\"$aid\"><textarea name=\"body\" rows=\"2\" maxlength=\"" . SANCION_MAX_MENSAJE . "\" placeholder=\"Escribe a los demás moderadores…\" required></textarea><button class=\"btn sm\">Enviar mensaje</button></form>";
+        } else {
+            echo "<p class=\"meta\">Solo lectura: la apelación ya está resuelta.</p>";
+        }
+        if (!empty($ap['resolved_at'])) {
+            $res = (string)$ap['resolution'];
+            echo "<div class=\"notice\"><p><b>Resuelta el " . h(date('d/m/Y H:i', strtotime((string)$ap['resolved_at']))) . " por " . h(($ap['resolved_login'] ?? '') ?: 'moderación') . "</b></p>";
+            $resTxt = ['retirada' => 'Retirada', 'mantenida' => 'Mantenida', 'modificada' => 'Modificada de ' . (SANCION_NIVELES[(string)$ap['level_before']] ?? '') . ' a ' . (SANCION_NIVELES[(string)$ap['level_after']] ?? '')][$res] ?? $res;
+            echo "<p>Decisión: <b>" . h($resTxt) . "</b>. Aura devuelta: " . h(num_es((float)$ap['aura_returned'])) . "; aura cobrada: " . h(num_es((float)$ap['aura_charged'])) . ". Baneo: " . (!empty($ap['ban_before']) ? h(date('d/m/Y H:i', strtotime((string)$ap['ban_before']))) : '—') . " → " . (!empty($ap['ban_after']) ? h(date('d/m/Y H:i', strtotime((string)$ap['ban_after']))) : '—') . ".</p>";
+            echo "<p>Respuesta al usuario:</p><blockquote class=\"quote\">" . saltos(h((string)$ap['response'])) . "</blockquote></div>";
+        } else {
+            echo "<h4>Resolver la apelación</h4>";
+            if (sancion_puede_resolver(user(), $sanct)) {
+                echo "<form class=\"plain\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"apelacion_resolver\"><input type=\"hidden\" name=\"appeal_id\" value=\"$aid\">";
+                echo "<label>Decisión</label><select name=\"modo\"><option value=\"mantener\">Mantener la sanción</option><option value=\"retirar\">Retirar la sanción</option><option value=\"cambiar\">Cambiar el nivel</option></select>";
+                echo "<label>Nuevo nivel (solo si cambias)</label><select name=\"level\">";
+                foreach (SANCION_NIVELES as $k => $lbl) echo "<option value=\"$k\"" . ($k === (string)$ap['level'] ? ' selected' : '') . ">" . h(SANCION_NIVELES[$k]) . " — " . h(sancion_tarifa_linea($k)) . "</option>";
+                echo "</select><small class=\"hint\">Recalcula con la tarifa congelada de esta sanción: devuelve o cobra la diferencia de aura y fija el baneo como imposición + días del nuevo nivel (si ya pasó, se levanta; si sube y aún no ha pasado, sigue).</small>";
+                echo "<label>Respuesta para el usuario (obligatoria)</label><textarea name=\"response\" rows=\"3\" maxlength=\"" . SANCION_MAX_RESPUESTA . "\" required></textarea><button class=\"btn\">Resolver apelación</button></form>";
+            } else {
+                echo "<p class=\"notice\">" . (sancion_es_autor(user(), $sanct) ? 'Tú impusiste esta sanción: puedes participar en el debate, pero no resolver la apelación (solo otro moderador o, si la impuso un admin, otro admin).' : 'No puedes resolver esta apelación.') . "</p>";
+            }
+        }
+        echo "</div>";
+    }
+} else {
+    $aps = sancion_apelaciones_lista($pdo, 200);
+    if (!$aps) echo "<p class=\"end\">No hay apelaciones todavía.</p>";
+    else {
+        echo "<table class=\"modlog\"><tr><th>id</th><th>fecha</th><th>usuario</th><th>sanción</th><th>estado</th><th></th></tr>";
+        foreach ($aps as $a) {
+            echo "<tr><td>#" . (int)$a['appeal_id'] . "</td><td>" . h(date('d/m/Y H:i', strtotime((string)$a['created']))) . "</td>";
+            echo "<td><a href=\"/u/" . rawurlencode((string)$a['sanctioned_login']) . "?sancion=" . (int)$a['sanction_id'] . "#sanciones\">" . h((string)$a['sanctioned_login']) . "</a></td>";
+            echo "<td>" . h(SANCION_NIVELES[(string)$a['original_level']] ?? '') . ((string)$a['level'] !== (string)$a['original_level'] ? ' → ' . h(SANCION_NIVELES[(string)$a['level']] ?? '') : '') . "</td>";
+            echo "<td>" . (empty($a['resolved_at']) ? '<b>pendiente</b>' : 'resuelta') . "</td>";
+            echo "<td><a href=\"/moderacion?t=apelaciones&amp;id=" . (int)$a['appeal_id'] . "\">" . (empty($a['resolved_at']) ? 'ver / debatir' : 'ver') . "</a></td></tr>";
+        }
+        echo "</table>";
+    }
 }
 } elseif ($tab === 'fuentes') {
 /* ---- fuentes propuestas ---- */

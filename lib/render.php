@@ -404,7 +404,7 @@ function fav_link(array $s): string {
 function profile_tabs(string $on): void {
     global $pdo;
     // una pestaña por formulario (27/11/2026): identidad y acceso, aspecto, lectura, y las dos listas
-    $tabs = ['perfil' => ['/perfil', t('Mi perfil')], 'aspecto' => ['/perfil?tab=aspecto', t('Aspecto')], 'lectura' => ['/perfil?tab=lectura', t('Lectura')], 'favoritos' => ['/favoritos', t('Favoritos')]];
+    $tabs = ['perfil' => ['/perfil', t('Mi perfil')], 'aspecto' => ['/perfil?tab=aspecto', t('Aspecto')], 'lectura' => ['/perfil?tab=lectura', t('Lectura')], 'sanciones' => ['/perfil?tab=sanciones', t('Sanciones')], 'favoritos' => ['/favoritos', t('Favoritos')]];
     require_once __DIR__ . '/fuentes.php';
     if (fuentes_on() && fuentes_tipos($pdo)) $tabs['fuentes'] = ['/perfil?tab=fuentes', t('Mi selección')];   // dentro del perfil (28/11/2026)
     echo "<nav class=\"sub\">";

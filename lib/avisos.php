@@ -11,6 +11,10 @@
  *    mention_chat     alguien escribe @tunick en el Chat            → /chat?m=N#mN
  *    reply_chat       alguien cita (#N) un mensaje tuyo del Chat    → /chat?m=N#mN
  *    dm               alguien te manda un privado                   → /mensajes?u=nick
+ *    sanction         te han impuesto una sancion (migra-235)      → /sanciones#sN
+ *    appeal_response  han resuelto tu apelacion (migra-235)        → /sanciones#sN
+ *    appeal_new       alguien ha apelado una sancion (staff)       → /moderacion?t=apelaciones&id=N
+ *    appeal_message   mensaje en el debate de una apelacion (staff)→ /moderacion?t=apelaciones&id=N
  *  Se enganchan donde se guarda cada cosa (comentar.php, editar-comentario.php, chat.php, mensajes.php). En la fila se guarda
  *  el tipo y el id del origen (no la URL, que se construye al pintar) y un trozo del texto de entonces. La lista (/avisos)
  *  es el historico: nada se borra, solo cambia read_at. Un aviso pasa a leido al pulsarlo (o con «marcar todo como leido»);
@@ -171,11 +175,15 @@ function aviso_href(array $n): string {
             $g = $GLOBALS['pdo'] ?? null;
             $tg = ($g instanceof PDO) ? mod_talk_target($g, (int)$n['ref_id']) : null;
             return $tg ? "/moderacion?t=charla&type=" . rawurlencode($tg['item_type']) . "&ref=" . (int)$tg['ref_id'] : '/moderacion?t=ia';
+        case 'sanction': case 'appeal_response': return '/sanciones#s' . (int)$n['ref_id'];
+        case 'appeal_new': case 'appeal_message': return '/moderacion?t=apelaciones&id=' . (int)$n['ref_id'];
     }
     return '/avisos';
 }
 /** Como se llama quien avisa, ahora: en comentarios el alias hasta que el hilo revela el nick; en el Chat y privados, el nick (o el alias anonimo). */
 function aviso_who(array $n): string {
+    // sanciones y resoluciones: si la identidad esta oculta el aviso se guardo sin from_id ni from_name, y no se dice «anónimo»
+    if (in_array($n['kind'], ['sanction', 'appeal_response'], true)) return !empty($n['login']) ? (string)$n['login'] : (string)($n['from_name'] ?? '');
     if (!empty($n['login']) && ghost_veiled($n['from_id'] ?? 0)) {   // velado por ghosteo (avisos anteriores al ghosteo): nunca el nick
         return in_array($n['kind'], ['mention_comment', 'reply_comment', 'thread_comment', 'reply_story'], true) && $n['from_name'] !== '' ? $n['from_name'] : ghost_alias((int)$n['from_id']);
     }
@@ -194,12 +202,16 @@ function aviso_text(array $n, string $who): string {
         'reply_chat'      => t('<b>%s</b> ha citado tu mensaje del Chat', $who),
         'dm'              => t('<b>%s</b> te ha enviado un mensaje', $who),
         'mod_message'     => t('<b>%s</b> ha escrito en la conversación de moderación', $who),
+        'sanction'        => $who !== '' ? t('<b>%s</b> te ha impuesto una sanción', $who) : t('Has recibido una sanción'),
+        'appeal_response' => $who !== '' ? t('<b>%s</b> ha resuelto tu apelación', $who) : t('Tu apelación ha sido resuelta'),
+        'appeal_new'      => t('<b>%s</b> ha apelado una sanción', $who),
+        'appeal_message'  => t('<b>%s</b> ha escrito en la conversación de una apelación', $who),
         default           => $who,
     };
 }
 /** Icono por tipo (el mismo que la pestaña de origen). */
 function aviso_icon(array $n): string {
-    return icon(match ($n['kind']) { 'mention_chat', 'reply_chat' => 'chat', 'dm' => 'msg', 'mod_message' => 'shield', default => 'reply' });
+    return icon(match ($n['kind']) { 'mention_chat', 'reply_chat' => 'chat', 'dm' => 'msg', 'mod_message', 'sanction', 'appeal_response', 'appeal_new', 'appeal_message' => 'shield', default => 'reply' });
 }
 
 /* ---- @nick en los comentarios: enlace al perfil si el usuario existe ----------------------------------------------

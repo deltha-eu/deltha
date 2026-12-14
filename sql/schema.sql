@@ -557,6 +557,72 @@ CREATE TABLE `mod_comments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 /*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `sanctions` (
+  `sanction_id` int unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` int unsigned NOT NULL,
+  `by_id` int unsigned DEFAULT NULL,
+  `by_level` enum('mod','admin') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'mod',
+  `level` enum('advertencia','leve','media','grave') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'advertencia',
+  `original_level` enum('advertencia','leve','media','grave') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `reason` varchar(1000) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `aura_penalty` decimal(6,3) NOT NULL DEFAULT '0.000',
+  `aura_net` decimal(6,3) NOT NULL DEFAULT '0.000',
+  `created` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `ends_at` datetime DEFAULT NULL,
+  `show_author` tinyint(1) NOT NULL DEFAULT '1',
+  `tariff` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `revoked_at` datetime DEFAULT NULL,
+  `revoked_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`sanction_id`),
+  KEY `idx_sanctions_user` (`user_id`,`sanction_id`),
+  KEY `idx_sanctions_ban` (`user_id`,`ends_at`,`revoked_at`),
+  CONSTRAINT `fk_sanctions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_sanctions_by` FOREIGN KEY (`by_id`) REFERENCES `users` (`user_id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_sanctions_revoked_by` FOREIGN KEY (`revoked_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `sanction_appeals` (
+  `appeal_id` int unsigned NOT NULL AUTO_INCREMENT,
+  `sanction_id` int unsigned NOT NULL,
+  `user_id` int unsigned NOT NULL,
+  `body` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `created` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `resolved_at` datetime DEFAULT NULL,
+  `resolved_by` int unsigned DEFAULT NULL,
+  `resolved_by_level` enum('mod','admin') COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `resolution` enum('retirada','mantenida','modificada') COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `show_resolver` tinyint(1) NOT NULL DEFAULT '1',
+  `response` text COLLATE utf8mb4_unicode_ci,
+  `level_before` enum('advertencia','leve','media','grave') COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `level_after` enum('advertencia','leve','media','grave') COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `aura_returned` decimal(6,3) NOT NULL DEFAULT '0.000',
+  `aura_charged` decimal(6,3) NOT NULL DEFAULT '0.000',
+  `ban_before` datetime DEFAULT NULL,
+  `ban_after` datetime DEFAULT NULL,
+  PRIMARY KEY (`appeal_id`),
+  UNIQUE KEY `uq_sanction_appeals_sanction` (`sanction_id`),
+  KEY `idx_sanction_appeals_user` (`user_id`,`appeal_id`),
+  KEY `idx_sanction_appeals_pending` (`resolved_at`,`appeal_id`),
+  CONSTRAINT `fk_sanction_appeals_sanction` FOREIGN KEY (`sanction_id`) REFERENCES `sanctions` (`sanction_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_sanction_appeals_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_sanction_appeals_resolved_by` FOREIGN KEY (`resolved_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `sanction_messages` (
+  `message_id` int unsigned NOT NULL AUTO_INCREMENT,
+  `appeal_id` int unsigned NOT NULL,
+  `user_id` int unsigned NOT NULL,
+  `body` varchar(1000) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `created` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`message_id`),
+  KEY `idx_sanction_messages_appeal` (`appeal_id`,`message_id`),
+  CONSTRAINT `fk_sanction_messages_appeal` FOREIGN KEY (`appeal_id`) REFERENCES `sanction_appeals` (`appeal_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_sanction_messages_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `mod_queue` (
   `item_id` int unsigned NOT NULL AUTO_INCREMENT,
   `item_type` enum('story','comment','chat') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'story',
@@ -586,7 +652,7 @@ CREATE TABLE `notifications` (
   `user_id` int unsigned NOT NULL,
   `from_id` int unsigned DEFAULT NULL,
   `from_name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
-  `kind` enum('mention_comment','reply_comment','mention_chat','reply_chat','dm','mention_story','thread_comment','mod_message','reply_story') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kind` enum('mention_comment','reply_comment','mention_chat','reply_chat','dm','mention_story','thread_comment','mod_message','reply_story','sanction','appeal_response','appeal_new','appeal_message') COLLATE utf8mb4_unicode_ci NOT NULL,
   `ref_id` int unsigned NOT NULL DEFAULT '0',
   `story_id` int unsigned DEFAULT NULL,
   `snippet` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
@@ -1258,7 +1324,15 @@ INSERT INTO config (ckey, cvalue, descr) VALUES
 ('parecidas_min',          '0.5',                   'Respaldo sin servicio de vectores: fraccion minima de palabras del titular mas corto que tienen que coincidir'),
 ('mod_flag_score',      '0.60', 'Confianza minima para señalar a los moderadores; por debajo se da por bueno'),
 ('mod_lease_sec',       '300',  'Segundos que el worker tiene reservado un elemento antes de que vuelva a la cola'),
-('mod_worker_seen',     '',     'Ultima conexion del worker de IA local (lo escribe /api/moderacion.php)');
+('mod_worker_seen',     '',     'Ultima conexion del worker de IA local (lo escribe /api/moderacion.php)'),
+('sancion_advertencia_aura', '1',  'Sanciones (migra-235): aura que resta una advertencia (sin baneo; el aura no se devuelve salvo apelacion aceptada)'),
+('sancion_leve_aura',        '2',  'Sanciones (migra-235): aura que resta una sancion leve'),
+('sancion_leve_dias',        '1',  'Sanciones (migra-235): dias de baneo de una sancion leve; 0 = sin baneo'),
+('sancion_media_aura',       '5',  'Sanciones (migra-235): aura que resta una sancion media'),
+('sancion_media_dias',       '7',  'Sanciones (migra-235): dias de baneo de una sancion media; 0 = sin baneo'),
+('sancion_grave_aura',       '10', 'Sanciones (migra-235): aura que resta una sancion grave'),
+('sancion_grave_dias',       '30', 'Sanciones (migra-235): dias de baneo de una sancion grave; 0 = sin baneo'),
+('sancion_mostrar_autor',    '1',  'Sanciones (migra-235): mostrar el nick de quien impone y de quien resuelve las apelaciones; cada sancion congela el valor vigente al imponerse o resolverse; 0 = sale «moderacion»');
 
 INSERT INTO forums (slug, name, descr, status, position, orden, min_aura) VALUES
 ('originales', 'Originales', 'Textos propios de la comunidad. No se permiten textos ya publicados en otros sitios ni extractos de ellos.', 'on', 1, 'fecha', 0),
