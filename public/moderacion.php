@@ -172,8 +172,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') === 'apelacion_escribir
     $e = sancion_apelacion_add($pdo, user(), (int)post('appeal_id'), post('body'));
     $out[] = $e ?: 'Mensaje guardado.';
 }
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') === 'apelacion_resolver') {
-    $e = sancion_resolver($pdo, user(), (int)post('appeal_id'), post('modo'), post('level'), post('response'));
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') === 'apelacion_resolver') {   // una sola elección: mantener | retirar | nivel:<nivel>
+    $res = post('resultado');
+    $modo = 'mantener'; $lvl = '';
+    if ($res === 'retirar') $modo = 'retirar';
+    elseif (str_starts_with($res, 'nivel:')) { $modo = 'cambiar'; $lvl = substr($res, 6); }
+    elseif ($res !== 'mantener') $modo = '';
+    $e = $modo === '' ? 'Decisión no válida.' : sancion_resolver($pdo, user(), (int)post('appeal_id'), $modo, $lvl, post('response'));
     $out[] = $e ?: 'Apelación resuelta.';
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') === 'ia') {   // decision humana sobre lo que ha señalado u ocultado la IA
@@ -600,11 +605,19 @@ if ($aid > 0) {
         } else {
             echo "<h4>Resolver la apelación</h4>";
             if (sancion_puede_resolver(user(), $sanct)) {
+                $curNivel = (string)$ap['level'];
+                $frozen = sancion_tarifa_de($sanct);
                 echo "<form class=\"plain\" method=\"post\"><input type=\"hidden\" name=\"act\" value=\"apelacion_resolver\"><input type=\"hidden\" name=\"appeal_id\" value=\"$aid\">";
-                echo "<label>Decisión</label><select name=\"modo\"><option value=\"mantener\">Mantener la sanción</option><option value=\"retirar\">Retirar la sanción</option><option value=\"cambiar\">Cambiar el nivel</option></select>";
-                echo "<label>Nuevo nivel (solo si cambias)</label><select name=\"level\">";
-                foreach (SANCION_NIVELES as $k => $lbl) echo "<option value=\"$k\"" . ($k === (string)$ap['level'] ? ' selected' : '') . ">" . h(SANCION_NIVELES[$k]) . " — " . h(sancion_tarifa_linea($k)) . "</option>";
-                echo "</select><small class=\"hint\">Recalcula con la tarifa congelada de esta sanción: devuelve o cobra la diferencia de aura y fija el baneo como imposición + días del nuevo nivel (si ya pasó, se levanta; si sube y aún no ha pasado, sigue).</small>";
+                echo "<label>Resultado de la apelación</label><select name=\"resultado\" required>";
+                echo "<optgroup label=\"Mantener\"><option value=\"mantener\">Mantener la sanción — sigue en " . h(SANCION_NIVELES[$curNivel] ?? $curNivel) . "</option></optgroup>";
+                echo "<optgroup label=\"Retirar\"><option value=\"retirar\">Retirar la sanción — devuelve " . h(num_es((float)$ap['aura_net'])) . " de aura y anula el baneo</option></optgroup>";
+                echo "<optgroup label=\"Cambiar de nivel\">";
+                foreach (SANCION_NIVELES as $k => $lbl) {
+                    if ($k === $curNivel) continue;
+                    $c = $frozen[$k];
+                    echo "<option value=\"nivel:$k\">" . h(SANCION_NIVELES[$k]) . " — −" . h(num_es($c['aura'])) . " aura" . ($k === 'advertencia' ? ', sin baneo' : ', ' . (int)$c['dias'] . ' ' . ((int)$c['dias'] === 1 ? 'día' : 'días') . ' de baneo') . "</option>";
+                }
+                echo "</optgroup></select><small class=\"hint\">Recalcula con la tarifa congelada de esta sanción: devuelve o cobra la diferencia de aura y fija el baneo como imposición + días del nuevo nivel (si ya pasó, se levanta; si sube y aún no ha pasado, sigue).</small>";
                 echo "<label>Respuesta para el usuario (obligatoria)</label><textarea name=\"response\" rows=\"3\" maxlength=\"" . SANCION_MAX_RESPUESTA . "\" required></textarea><button class=\"btn\">Resolver apelación</button></form>";
             } else {
                 echo "<p class=\"notice\">" . (sancion_es_autor(user(), $sanct) ? 'Tú impusiste esta sanción: puedes participar en el debate, pero no resolver la apelación (solo otro moderador o, si la impuso un admin, otro admin).' : 'No puedes resolver esta apelación.') . "</p>";
