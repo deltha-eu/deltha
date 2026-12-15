@@ -903,12 +903,7 @@ try {
         }
     }
 } catch (Throwable $e) { echo "<p class=\"error\">Falta la tabla mod_log (migra-134): " . h($e->getMessage()) . "</p>"; }
-$tcopy = json_encode(t('Copiar'), JSON_UNESCAPED_UNICODE); $tcopied = json_encode(t('Copiado'), JSON_UNESCAPED_UNICODE);
-echo '<script>(function(){'
-    . 'document.querySelectorAll(".modlog-ver").forEach(function(b){b.addEventListener("click",function(){var d=document.getElementById(b.getAttribute("data-dialog"));if(d&&d.showModal)d.showModal();});});'
-    . 'document.querySelectorAll("dialog.modmodal").forEach(function(d){d.addEventListener("click",function(e){if(e.target===d)d.close();});d.querySelectorAll("[data-close]").forEach(function(b){b.addEventListener("click",function(){d.close();});});d.querySelectorAll("[data-copy]").forEach(function(b){b.addEventListener("click",function(){var el=document.getElementById(b.getAttribute("data-copy"));if(!el)return;var txt=el.textContent;function done(){b.textContent=' . $tcopied . ';setTimeout(function(){b.textContent=' . $tcopy . ';},1400);}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,done);else done();});});});'
-    . 'document.querySelectorAll(".filtros-reg input, .filtros-reg select").forEach(function(el){el.addEventListener("change",function(){if(el.form)el.form.submit();});});'
-    . '})();</script>';
+echo '<script src="/app/registro.js?v=' . DDD_CSS_VER . '" defer></script>';   // fichero externo: la CSP (script-src 'self') bloquea los scripts en línea
 }
 echo "</div>";
 page_footer();

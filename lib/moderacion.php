@@ -790,8 +790,8 @@ function modlog_dlg_text(array $r, string $accion_html): string {
     $lid = (int)$r['log_id']; $d = (string)($r['detail'] ?? ''); $res = (string)($r['result'] ?? '');
     $o = '<dialog class="modmodal" id="mlog' . $lid . '"><div class="modmodal-wrap"><button class="modmodal-close" type="button" data-close aria-label="' . h(t('Cerrar')) . '">×</button>'
        . modlog_dlg_head($r, $accion_html) . '<div class="modmodal-body">';
-    if ($d !== '') $o .= '<section class="mm-sec"><div class="mm-sec-title"><h4>' . h(t('Detalle')) . '</h4><button class="mm-copy" type="button" data-copy="mlog' . $lid . 'd">' . h(t('Copiar')) . '</button></div><pre class="mm-content" id="mlog' . $lid . 'd">' . h($d) . '</pre></section>';
-    if ($res !== '') $o .= '<section class="mm-sec"><div class="mm-sec-title"><h4>' . h(t('Resultado')) . '</h4><button class="mm-copy" type="button" data-copy="mlog' . $lid . 'r">' . h(t('Copiar')) . '</button></div><pre class="mm-content" id="mlog' . $lid . 'r">' . h($res) . '</pre></section>';
+    if ($d !== '') $o .= '<section class="mm-sec"><div class="mm-sec-title"><h4>' . h(t('Detalle')) . '</h4><button class="mm-copy" type="button" data-copy="mlog' . $lid . 'd" data-copied="' . h(t('Copiado')) . '">' . h(t('Copiar')) . '</button></div><pre class="mm-content" id="mlog' . $lid . 'd">' . h($d) . '</pre></section>';
+    if ($res !== '') $o .= '<section class="mm-sec"><div class="mm-sec-title"><h4>' . h(t('Resultado')) . '</h4><button class="mm-copy" type="button" data-copy="mlog' . $lid . 'r" data-copied="' . h(t('Copiado')) . '">' . h(t('Copiar')) . '</button></div><pre class="mm-content" id="mlog' . $lid . 'r">' . h($res) . '</pre></section>';
     $o .= '<div class="mm-foot"><button class="btn" type="button" data-close>' . h(t('Cerrar')) . '</button></div></div></div></dialog>';
     return $o;
 }
