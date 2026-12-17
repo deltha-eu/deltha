@@ -527,3 +527,271 @@ function mod_portada_reclasifica(PDO $pdo, string $dom = ''): int {
     }
     return $n;
 }
+
+/* ---- registro de moderación: textos legibles y ventanas emergentes (14/12/2026) --------------------------------- */
+
+/** Partes visibles de una acción del registro: [página o '', acción]. */
+function modlog_accion_partes(string $action): array {
+    if ($action === 'moderacion:ia') return [t('Moderación'), 'item_ia'];
+    if ($action === 'ips:consulta') return ['IPs', 'consulta'];
+    if ($action === 'editar-envio') return ['', 'editar-envio'];
+    if (str_starts_with($action, 'editar-envio:')) return ['', $action];
+    $p = strpos($action, ':');
+    if ($p === false) return ['', $action];
+    $pag = substr($action, 0, $p);
+    if ($pag === 'moderacion') $pag = t('Moderación');
+    return [$pag, substr($action, $p + 1)];
+}
+
+function modlog_accion_html(string $action): string {
+    [$pag, $act] = modlog_accion_partes($action);
+    return ($pag !== '' ? '<span class="actpage">' . h($pag) . '</span><span class="actsep">›</span>' : '')
+         . '<code class="actname" title="' . h($action) . '">' . h($act) . '</code>';
+}
+
+function modlog_tipo_item(?string $type): string {
+    return ['story' => t('Envío'), 'comment' => t('Comentario'), 'chat' => t('Mensaje del chat')][(string)$type] ?? t('Elemento');
+}
+
+function modlog_resumen(string $txt, int $max = 140): string {
+    $txt = trim((string)preg_replace('/\s+/u', ' ', $txt));
+    return mb_strlen($txt) > $max ? rtrim(mb_substr($txt, 0, $max - 1)) . '…' : $txt;
+}
+
+function modlog_ips_detalle(string $detail): string {
+    $d = trim($detail);
+    if ($d === '') return '';
+    if (preg_match('/^usuario #(\d+) (.+)$/u', $d, $m)) return t('Consultó las IPs de la cuenta %s (#%d)', $m[2], (int)$m[1]);
+    if (preg_match('/^ip (.+)$/iu', $d, $m)) return t('Consultó la IP %s', $m[1]);
+    if (preg_match('/^(.+) #(\d+)$/u', $d, $m)) return t('Consultó las IPs del %s #%d', $m[1], (int)$m[2]);
+    return t('Consultó las IPs: %s', $d);
+}
+
+function modlog_resultado_humano(array $row): string {
+    $action = (string)($row['action'] ?? '');
+    $res = trim((string)($row['result'] ?? ''));
+    $ref = (int)($row['ref_id'] ?? 0);
+    $tipo = mb_strtolower(modlog_tipo_item($row['item_type'] ?? null), 'UTF-8');
+    if ($action === 'moderacion:ia' && $ref > 0) {
+        if ($res !== '' && preg_match('/^#(\d+):\s*(se queda|retirado)\.?$/u', $res, $m)) {
+            if ($m[2] === 'se queda') return t('Se queda publicado: el %s #%d sigue visible.', $tipo, $ref);
+            return !empty($row['undone']) ? t('Se retiró el %s #%d.', $tipo, $ref) : t('Se retira: el %s #%d deja de verse.', $tipo, $ref);
+        }
+        return $res;
+    }
+    if ($action === 'ips:consulta') return t('Solo consulta: no modifica nada.');
+    if ($action === 'editar-envio' || str_starts_with($action, 'editar-envio:')) {
+        if (str_contains($res, ' | ')) { $e = trim(explode(' | ', $res, 2)[1] ?? ''); if ($e !== '') return t('No se guardó: %s', $e); }
+        return '';
+    }
+    return $res;
+}
+
+function modlog_campo_label(string $k, string $content_type = ''): string {
+    $map = [
+        'id' => t('ID'), 'title' => t('Titular'),
+        'content' => ($content_type === 'article' ? t('Texto del artículo') : t('Entradilla')),
+        'url' => t('Enlace'), 'source' => t('Medio'), 'topic' => t('Tema'), 'topic_id' => t('Tema'),
+        'lang' => t('Idioma'), 'community' => t('Comunidad'), 'community_id' => t('Comunidad'),
+        'forum' => t('Foro'), 'forum_id' => t('Foro'), 'motivo' => t('Motivo'), 'photo' => t('Foto'), 'image' => t('Foto'),
+        'indexable' => t('Indexación'), 'status' => t('Estado'),
+    ];
+    return $map[$k] ?? $k;
+}
+
+function modlog_estado_envio(string $st): string {
+    $m = ['nuevas' => t('en el radar'), 'destacadas' => t('en portada'), 'archived' => t('archivado'),
+          'rejected' => t('retirado'), 'pending_mod' => t('pendiente'), 'discard' => t('eliminado')];
+    return $m[$st] ?? $st;
+}
+
+function modlog_nombre_tema(PDO $pdo, $id): string {
+    static $m = null;
+    if ($m === null) { $m = []; try { foreach ($pdo->query("SELECT topic_id, name FROM topics") as $r) $m[(int)$r['topic_id']] = (string)$r['name']; } catch (Throwable $e) {} }
+    $id = (int)$id;
+    return $id > 0 ? ($m[$id] ?? "#$id") : '—';
+}
+
+function modlog_nombre_comunidad(PDO $pdo, $id): string {
+    static $m = null;
+    if ($m === null) { $m = []; try { foreach ($pdo->query("SELECT community_id, name FROM communities") as $r) $m[(int)$r['community_id']] = (string)$r['name']; } catch (Throwable $e) {} }
+    $id = (int)$id;
+    return $id > 0 ? ($m[$id] ?? "#$id") : t('— ninguna —');
+}
+
+function modlog_valor_campo(PDO $pdo, string $k, $v, string $content_type = ''): string {
+    $s = (string)($v ?? '');
+    if ($k === 'topic_id' || $k === 'topic') return modlog_nombre_tema($pdo, $s);
+    if ($k === 'community_id' || $k === 'community') return modlog_nombre_comunidad($pdo, $s);
+    if ($k === 'status') return modlog_estado_envio($s);
+    if ($k === 'image' || $k === 'photo') return $s !== '' ? $s : t('(sin foto)');
+    if ($k === 'content' && $s === '') return t('(vacía)');
+    return $s;
+}
+
+/** Cambios de una edición a partir del snapshot de undo_ops: [story_id, fields => [[label, before, after], ...]]. */
+function modlog_edit_cambios(PDO $pdo, array $row): array {
+    $out = ['story_id' => 0, 'fields' => []];
+    $data = json_decode((string)($row['undo_ops'] ?? ''), true);
+    if (!is_array($data)) return $out;
+    $op = null;
+    foreach ((array)($data['ops'] ?? []) as $o) {
+        if (($o['table'] ?? '') === 'stories' && ($o['t'] ?? '') === 'set' && !empty($o['set'])) { $op = $o; break; }
+    }
+    if (!$op) return $out;
+    $sid = (int)($op['id'] ?? 0); $out['story_id'] = $sid;
+    $ct = '';
+    try { $q = $pdo->prepare("SELECT content_type FROM stories WHERE story_id = ?"); $q->execute([$sid]); $ct = (string)$q->fetchColumn(); } catch (Throwable $e) {}
+    $set = (array)$op['set']; $was = (array)($op['was'] ?? []);
+    foreach (['title', 'content', 'url', 'source', 'topic_id', 'community_id', 'lang', 'image', 'forum_id', 'indexable', 'status'] as $col) {
+        if (!array_key_exists($col, $set) || !array_key_exists($col, $was)) continue;
+        $a = (string)($set[$col] ?? ''); $b = (string)($was[$col] ?? '');
+        if ($a === $b) continue;
+        $out['fields'][] = ['label' => modlog_campo_label($col, $ct), 'before' => modlog_valor_campo($pdo, $col, $a, $ct), 'after' => modlog_valor_campo($pdo, $col, $b, $ct)];
+    }
+    return $out;
+}
+
+/** Trocea un detail con formato campo=valor · campo=valor (ediciones antiguas). */
+function modlog_campos_de_detalle(PDO $pdo, string $detail, string $content_type = ''): array {
+    $out = [];
+    if (trim($detail) === '') return $out;
+    $parts = preg_split('/\s+·\s+(?=[A-Za-z_][A-Za-z0-9_]*=)/u', trim($detail)) ?: [$detail];
+    foreach ($parts as $p) {
+        $pos = strpos($p, '=');
+        if ($pos === false) { $out[] = ['label' => '', 'value' => $p]; continue; }
+        $k = substr($p, 0, $pos); $v = substr($p, $pos + 1);
+        $out[] = ['label' => modlog_campo_label($k, $content_type), 'value' => modlog_valor_campo($pdo, $k, $v, $content_type)];
+    }
+    return $out;
+}
+
+/** Datos del elemento de un item_ia para la ventana «Ver elemento». */
+function modlog_item_info(PDO $pdo, string $type, int $id): ?array {
+    try {
+        if ($type === 'story') {
+            $q = $pdo->prepare("SELECT s.story_id, s.title, s.url, s.content, s.content_type, s.status, s.sent_date, u.login, s.author_alias
+                                  FROM stories s LEFT JOIN users u ON u.user_id = s.user_id WHERE s.story_id = ?");
+            $q->execute([$id]); $r = $q->fetch(); if (!$r) return null;
+            $login = (string)($r['login'] ?? '');
+            $alias = trim((string)($r['author_alias'] ?? ''));
+            return ['id' => $id, 'kind' => ($r['content_type'] === 'article' ? t('Artículo') : t('Envío')),
+                    'autor' => $login !== '' ? $login : ($alias !== '' ? $alias : t('Anónimo')), 'autor_login' => $login,
+                    'title' => (string)$r['title'], 'url' => (string)($r['url'] ?? ''), 'text' => (string)($r['content'] ?? ''),
+                    'text_label' => ($r['content_type'] === 'article' ? t('Texto del artículo') : t('Entradilla')),
+                    'when' => date('d/m/Y H:i', strtotime((string)$r['sent_date'])), 'link' => "/hilo/$id", 'status' => (string)$r['status']];
+        }
+        if ($type === 'comment') {
+            $q = $pdo->prepare("SELECT c.comment_id, c.content, c.content_orig, c.deleted, c.status, c.created, c.story_id, s.title AS story_title, u.login, c.alias
+                                  FROM comments c JOIN stories s ON s.story_id = c.story_id LEFT JOIN users u ON u.user_id = c.user_id WHERE c.comment_id = ?");
+            $q->execute([$id]); $r = $q->fetch(); if (!$r) return null;
+            $txt = (string)($r['content'] ?? ''); $orig = trim((string)($r['content_orig'] ?? ''));
+            if ($orig !== '' && ((int)$r['deleted'] === 1 || $txt === '' || $txt === DDD_DELETED_TXT)) $txt = $orig;
+            $login = (string)($r['login'] ?? ''); $alias = trim((string)($r['alias'] ?? ''));
+            return ['id' => $id, 'kind' => t('Comentario'), 'autor' => $login !== '' ? $login : ($alias !== '' ? $alias : t('Anónimo')), 'autor_login' => $login,
+                    'story_title' => (string)$r['story_title'], 'text' => $txt, 'text_label' => t('Texto del comentario'),
+                    'when' => date('d/m/Y H:i', strtotime((string)$r['created'])), 'link' => "/hilo/" . (int)$r['story_id'] . "#c$id", 'status' => (string)$r['status']];
+        }
+        if ($type === 'chat') {
+            $q = $pdo->prepare("SELECT c.msg_id, c.content, c.content_orig, c.deleted, c.status, c.created, u.login, c.alias
+                                  FROM chat c LEFT JOIN users u ON u.user_id = c.user_id WHERE c.msg_id = ?");
+            $q->execute([$id]); $r = $q->fetch(); if (!$r) return null;
+            $txt = (string)($r['content'] ?? ''); $orig = trim((string)($r['content_orig'] ?? ''));
+            if ($orig !== '' && ((int)$r['deleted'] === 1 || $txt === '')) $txt = $orig;
+            $login = (string)($r['login'] ?? ''); $alias = trim((string)($r['alias'] ?? ''));
+            return ['id' => $id, 'kind' => t('Mensaje del chat'), 'autor' => $login !== '' ? $login : ($alias !== '' ? $alias : t('Anónimo')), 'autor_login' => $login,
+                    'text' => $txt, 'text_label' => t('Texto'), 'when' => date('d/m/Y H:i', strtotime((string)$r['created'])),
+                    'link' => "/chat?m=$id#m$id", 'status' => (string)$r['status']];
+        }
+    } catch (Throwable $e) {}
+    return null;
+}
+
+/** La opinión de la IA que llevó al elemento hasta esta decisión (del snapshot de mod_queue o de la cola). */
+function modlog_ia_motivo(PDO $pdo, array $r): string {
+    $mq = null;
+    $data = json_decode((string)($r['undo_ops'] ?? ''), true);
+    foreach ((array)($data['ops'] ?? []) as $op) if (($op['table'] ?? '') === 'mod_queue' && ($op['t'] ?? '') === 'set' && !empty($op['set'])) { $mq = (array)$op['set']; break; }
+    if (!$mq) {
+        try { $q = $pdo->prepare("SELECT * FROM mod_queue WHERE item_type = ? AND ref_id = ? ORDER BY item_id DESC LIMIT 1"); $q->execute([(string)($r['item_type'] ?? ''), (int)($r['ref_id'] ?? 0)]); $mq = $q->fetch() ?: null; } catch (Throwable $e) { $mq = null; }
+    }
+    return $mq ? (string)mod_note_line($mq) : '';
+}
+
+function modlog_dlg_head(array $r, string $mid): string {
+    return '<div class="modmodal-head"><div class="mm-date">' . h(date('d/m/Y H:i', strtotime((string)$r['created']))) . ' · ' . h(hace((string)$r['created'])) . ' · ' . h((string)$r['login'])
+         . '</div><div class="mm-act">' . $mid . '</div></div>';
+}
+
+function modlog_dlg_item(PDO $pdo, array $r, ?array $it, bool $puede, string $accion_html): string {
+    $lid = (int)$r['log_id']; $res = (string)($r['result'] ?? ''); $undone = !empty($r['undone']);
+    $retirado = (bool)preg_match('/retirad/i', $res) && !preg_match('/se queda/i', $res);
+    $badge = $retirado ? '<span class="retbadge">' . h(t('Elemento retirado')) . '</span>' : '<span class="keepbadge">' . h(t('Se queda')) . '</span>';
+    $o = '<dialog class="modmodal" id="mlog' . $lid . '"><div class="modmodal-wrap"><button class="modmodal-close" type="button" data-close aria-label="' . h(t('Cerrar')) . '">×</button>'
+       . modlog_dlg_head($r, $accion_html . $badge) . '<div class="modmodal-body">';
+    if ($it) {
+        $o .= '<section class="mm-sec"><div class="mm-sec-title"><h4>' . h(t('Elemento')) . ' #' . (int)$it['id'] . '</h4></div><dl class="mm-kv">';
+        $o .= '<dt>' . h(t('Tipo')) . '</dt><dd>' . h((string)$it['kind']) . '</dd>';
+        $autor = $it['autor_login'] !== '' ? '<a href="/u/' . rawurlencode((string)$it['autor_login']) . '">' . h((string)$it['autor']) . '</a>' : h((string)$it['autor']);
+        $o .= '<dt>' . h(t('Autor')) . '</dt><dd>' . $autor . '</dd>';
+        if (!empty($it['title'])) $o .= '<dt>' . h(t('Título')) . '</dt><dd>' . h((string)$it['title']) . '</dd>';
+        if (!empty($it['story_title'])) $o .= '<dt>' . h(t('Hilo')) . '</dt><dd>' . h((string)$it['story_title']) . '</dd>';
+        if (!empty($it['url'])) $o .= '<dt>' . h(t('Enlace')) . '</dt><dd><a href="' . h((string)$it['url']) . '" target="_blank" rel="noopener nofollow">' . h((string)$it['url']) . '</a></dd>';
+        if (!empty($it['when'])) $o .= '<dt>' . h(t('Cuándo')) . '</dt><dd>' . h((string)$it['when']) . '</dd>';
+        $o .= '</dl></section>';
+        if (trim((string)$it['text']) !== '') $o .= '<section class="mm-sec"><div class="mm-sec-title"><h4>' . h((string)$it['text_label']) . '</h4></div><p class="mm-content plain">' . h((string)$it['text']) . '</p></section>';
+    } else {
+        $o .= '<p class="mm-note">' . h(t('No se ha podido leer el elemento.')) . '</p>';
+    }
+    $mot = modlog_ia_motivo($pdo, $r);
+    if ($mot !== '') $o .= '<section class="mm-sec"><div class="mm-sec-title"><h4>' . h(t('Por qué se señaló')) . '</h4></div><p class="mm-content plain">' . h($mot) . '</p></section>';
+    if ($retirado) $o .= '<p class="mm-note">' . h($undone ? t('La retirada ya se deshizo.') : t('Este contenido está retirado y ya no se ve en el sitio. Aquí lo ves tal como estaba antes de la retirada.')) . '</p>';
+    else $o .= '<p class="mm-note">' . h(t('Este contenido sigue publicado y visible en el sitio.')) . '</p>';
+    if ($retirado && !$undone && !$puede && !empty($r['undo_ops'])) $o .= '<p class="mm-note">' . h(t('Solo un administrador puede deshacer esta retirada.')) . '</p>';
+    $o .= '<div class="mm-foot"><button class="btn" type="button" data-close>' . h(t('Cerrar')) . '</button>';
+    if ($it && (!$retirado || $undone) && !empty($it['link'])) $o .= '<a class="btn" href="' . h((string)$it['link']) . '" target="_blank" rel="noopener">' . h(t('Ver en el sitio')) . '</a>';
+    if ($retirado && !$undone && $puede) $o .= '<form method="post" style="display:inline"><input type="hidden" name="act" value="registro_deshacer"><input type="hidden" name="t" value="registro"><input type="hidden" name="log_id" value="' . $lid . '"><button class="btn danger">' . h(t('Deshacer retirada')) . '</button></form>';
+    $o .= '</div></div></div></dialog>';
+    return $o;
+}
+
+function modlog_dlg_edit(PDO $pdo, array $r, array $edit, string $accion_html, bool $puede, int $story_id): string {
+    $lid = (int)$r['log_id']; $fields = (array)($edit['fields'] ?? []);
+    $o = '<dialog class="modmodal" id="mlog' . $lid . '"><div class="modmodal-wrap"><button class="modmodal-close" type="button" data-close aria-label="' . h(t('Cerrar')) . '">×</button>'
+       . modlog_dlg_head($r, $accion_html) . '<div class="modmodal-body">';
+    if ($fields) {
+        $o .= '<section class="mm-sec"><div class="mm-sec-title"><h4>' . h(t('Campos modificados')) . '</h4></div><dl class="mm-kv changes">';
+        foreach ($fields as $f) {
+            $o .= '<dt>' . h((string)$f['label']) . '</dt><dd><div class="mm-diff">'
+                . '<div class="diff-row old"><span class="diff-tag">' . h(t('Antes')) . '</span><span>' . h((string)$f['before']) . '</span></div>'
+                . '<div class="diff-row new"><span class="diff-tag">' . h(t('ahora')) . '</span><span>' . h((string)$f['after']) . '</span></div>'
+                . '</div></dd>';
+        }
+        $o .= '</dl></section><p class="mm-note">' . h(t('Solo se muestran los campos que cambiaron, con su valor anterior y el nuevo.')) . '</p>';
+    } else {
+        $ct = '';
+        if ($story_id > 0) { try { $q = $pdo->prepare("SELECT content_type FROM stories WHERE story_id = ?"); $q->execute([$story_id]); $ct = (string)$q->fetchColumn(); } catch (Throwable $e) {} }
+        $campos = modlog_campos_de_detalle($pdo, (string)($r['detail'] ?? ''), $ct);
+        if ($campos) {
+            $o .= '<section class="mm-sec"><div class="mm-sec-title"><h4>' . h(t('Campos enviados')) . '</h4></div><dl class="mm-kv">';
+            foreach ($campos as $c) $o .= '<dt>' . h((string)$c['label']) . '</dt><dd>' . h((string)$c['value']) . '</dd>';
+            $o .= '</dl></section>';
+        }
+        $o .= '<p class="mm-note">' . h(t('Este registro es anterior: no se guardó el valor anterior de esta edición.')) . '</p>';
+    }
+    $o .= '<div class="mm-foot"><button class="btn" type="button" data-close>' . h(t('Cerrar')) . '</button>';
+    if ($story_id > 0) $o .= '<a class="btn" href="/hilo/' . $story_id . '">' . h(t('Ir al hilo #%d', $story_id)) . '</a>';
+    if ($puede) $o .= '<form method="post" style="display:inline"><input type="hidden" name="act" value="registro_deshacer"><input type="hidden" name="t" value="registro"><input type="hidden" name="log_id" value="' . $lid . '"><button class="btn danger">' . h(($r['action'] ?? '') === 'editar-envio' ? t('Deshacer edición') : t('Deshacer')) . '</button></form>';
+    $o .= '</div></div></div></dialog>';
+    return $o;
+}
+
+function modlog_dlg_text(array $r, string $accion_html): string {
+    $lid = (int)$r['log_id']; $d = (string)($r['detail'] ?? ''); $res = (string)($r['result'] ?? '');
+    $o = '<dialog class="modmodal" id="mlog' . $lid . '"><div class="modmodal-wrap"><button class="modmodal-close" type="button" data-close aria-label="' . h(t('Cerrar')) . '">×</button>'
+       . modlog_dlg_head($r, $accion_html) . '<div class="modmodal-body">';
+    if ($d !== '') $o .= '<section class="mm-sec"><div class="mm-sec-title"><h4>' . h(t('Detalle')) . '</h4><button class="mm-copy" type="button" data-copy="mlog' . $lid . 'd" data-copied="' . h(t('Copiado')) . '">' . h(t('Copiar')) . '</button></div><pre class="mm-content" id="mlog' . $lid . 'd">' . h($d) . '</pre></section>';
+    if ($res !== '') $o .= '<section class="mm-sec"><div class="mm-sec-title"><h4>' . h(t('Resultado')) . '</h4><button class="mm-copy" type="button" data-copy="mlog' . $lid . 'r" data-copied="' . h(t('Copiado')) . '">' . h(t('Copiar')) . '</button></div><pre class="mm-content" id="mlog' . $lid . 'r">' . h($res) . '</pre></section>';
+    $o .= '<div class="mm-foot"><button class="btn" type="button" data-close>' . h(t('Cerrar')) . '</button></div></div></div></dialog>';
+    return $o;
+}

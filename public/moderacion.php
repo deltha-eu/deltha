@@ -784,53 +784,126 @@ if ($bs) {
     echo "</table></details>";
 }
 } elseif ($tab === 'registro') {
-/* ---- registro de moderación con deshacer (migra-176, 30/10/2026): todo lo que apunta mod_log_post(), con la fecha y la hora,
- *      quién lo hizo y, cuando la acción tiene vuelta atrás, un botón para dejarlo como estaba. ---- */
-$rq = trim(mb_substr((string)($_GET['q'] ?? ''), 0, 64));
+/* ---- registro de moderación (migra-176; mejora visual 14/12/2026): fichas legibles, filtros de quién, tipo y fecha,
+ *      y ventanas emergentes para ver el detalle, los cambios de una edición o el elemento de una decisión de la IA. ---- */
 $ru = trim(mb_substr((string)($_GET['u'] ?? ''), 0, 32));
+$rtipo = (string)($_GET['tipo'] ?? '');
+$rantes = trim((string)($_GET['antes'] ?? ''));
+if ($rantes !== '') { $dt = DateTime::createFromFormat('Y-m-d', $rantes); if (!$dt || $dt->format('Y-m-d') !== $rantes) $rantes = ''; }
 $rp = max(1, (int)($_GET['p'] ?? 1)); $rper = 60;
-echo "<h3 id=\"registro\">Registro de moderación</h3>";
-echo "<p><small>Qué se ha hecho, cuándo y quién: /moderacion, /admin, la ficha de usuario, el chat, los destacados y las ediciones de envíos, comentarios, mensajes y comunidades ajenos hechas por un moderador. Se apunta la acción, los campos enviados (sin contraseñas) y el resultado que se vio en pantalla. Cuando varios moderadores han hablado de un elemento antes de decidir, la <b>conversación</b> se lee aquí y ya no se puede editar. <b>Deshacer</b> devuelve el dato a como estaba justo antes (texto, estado y reportes); si algo ha cambiado después, no se toca nada y se dice por qué. Lo que hizo un administrador solo lo deshace un administrador. Las acciones sin vuelta atrás (borrar o releer una fuente, borrar un tema, avisar a quien propuso una fuente) salen sin botón.</small></p>";
+$ritipos = [
+    'a:item_ia' => "l.action = 'moderacion:ia'",
+    'a:editar-envio' => "(l.action = 'editar-envio' OR l.action LIKE 'editar-envio:%')",
+    'a:fuente_releer' => "l.action = 'moderacion:fuente_releer'",
+    'a:ips:consulta' => "l.action = 'ips:consulta'",
+    'i:story' => "l.item_type = 'story'",
+    'i:comment' => "l.item_type = 'comment'",
+    'i:chat' => "l.item_type = 'chat'",
+];
+if (!isset($ritipos[$rtipo])) $rtipo = '';
+echo "<h3 id=\"registro\">" . h(t('Registro de moderación')) . "</h3>";
+echo "<details class=\"help\"><summary>" . h(t('¿Qué es este registro y cómo funciona Deshacer?')) . "</summary><p><small>Qué se ha hecho, cuándo y quién: /moderacion, /admin, la ficha de usuario, el chat, los destacados y las ediciones de envíos, comentarios, mensajes y comunidades ajenos hechas por un moderador. Se apunta la acción, los campos enviados (sin contraseñas) y el resultado que se vio en pantalla. Cuando varios moderadores han hablado de un elemento antes de decidir, la <b>conversación</b> se lee aquí y ya no se puede editar. <b>Deshacer</b> devuelve el dato a como estaba justo antes (texto, estado y reportes); si algo ha cambiado después, no se toca nada y se dice por qué. Lo que hizo un administrador solo lo deshace un administrador. Las acciones sin vuelta atrás (borrar o releer una fuente, borrar un tema, avisar a quien propuso una fuente) salen sin botón.</small></p></details>";
 try {
-    $quien = $pdo->query("SELECT DISTINCT u.login FROM mod_log l JOIN users u ON u.user_id = l.user_id ORDER BY u.login")->fetchAll(PDO::FETCH_COLUMN);
-    echo "<form method=\"get\" action=\"/moderacion\" class=\"buscar-u\"><input type=\"hidden\" name=\"t\" value=\"registro\"><select name=\"u\"><option value=\"\">— todos —</option>";
-    foreach ($quien as $ql) echo "<option value=\"" . h($ql) . "\"" . ($ru === $ql ? ' selected' : '') . ">" . h($ql) . "</option>";
-    echo "</select><input type=\"search\" name=\"q\" value=\"" . h($rq) . "\" maxlength=\"64\" placeholder=\"acción, campo o resultado (p. ej. rep_borrar, fuente_editar, #123)\"><button class=\"btn sm\">Buscar</button>" . ($rq !== '' || $ru !== '' ? " <a href=\"/moderacion?t=registro\">todo</a>" : '') . "</form>";
+    $sug = [];
+    try {
+        $sug = $pdo->query("SELECT DISTINCT login FROM (
+            SELECT u.login FROM users u WHERE u.level IN ('mod','admin')
+            UNION
+            SELECT u.login FROM mod_log l JOIN users u ON u.user_id = l.user_id WHERE l.created >= NOW() - INTERVAL 90 DAY
+        ) x ORDER BY login LIMIT 200")->fetchAll(PDO::FETCH_COLUMN);
+    } catch (Throwable $e) { $sug = []; }
+    $hay_filtro = ($ru !== '' || $rtipo !== '' || $rantes !== '');
+    echo "<form method=\"get\" action=\"/moderacion\" class=\"filtros-reg\"><input type=\"hidden\" name=\"t\" value=\"registro\">";
+    echo "<input type=\"search\" name=\"u\" id=\"quienFiltro\" list=\"quienList\" value=\"" . h($ru) . "\" maxlength=\"32\" placeholder=\"" . h(t('quién (nick)')) . "\" aria-label=\"" . h(t('Quién')) . "\" autocomplete=\"off\"><datalist id=\"quienList\">";
+    foreach ($sug as $sl) echo "<option value=\"" . h((string)$sl) . "\"></option>";
+    echo "</datalist>";
+    echo "<select name=\"tipo\" id=\"tipoFiltro\" aria-label=\"" . h(t('Tipo')) . "\"><option value=\"\">" . h(t('— todos los tipos —')) . "</option><optgroup label=\"" . h(t('Por acción')) . "\">";
+    foreach (['a:item_ia' => t('Decisión de la IA (item_ia)'), 'a:editar-envio' => t('Editar envío'), 'a:fuente_releer' => t('Releer fuente'), 'a:ips:consulta' => t('Consulta de IPs')] as $tv => $tl)
+        echo "<option value=\"" . h($tv) . "\"" . ($rtipo === $tv ? ' selected' : '') . ">" . h($tl) . "</option>";
+    echo "</optgroup><optgroup label=\"" . h(t('Por elemento')) . "\">";
+    foreach (['i:story' => t('Envíos'), 'i:comment' => t('Comentarios'), 'i:chat' => t('Mensajes del chat')] as $tv => $tl)
+        echo "<option value=\"" . h($tv) . "\"" . ($rtipo === $tv ? ' selected' : '') . ">" . h($tl) . "</option>";
+    echo "</optgroup></select>";
+    echo "<label class=\"filtro-fecha\"><span>" . h(t('anteriores a')) . "</span><input type=\"date\" name=\"antes\" id=\"fechaFiltro\" value=\"" . h($rantes) . "\" aria-label=\"" . h(t('anteriores a')) . "\"></label>";
+    if ($hay_filtro) echo " <a href=\"/moderacion?t=registro\">" . h(t('todo')) . "</a>";
+    echo "</form>";
     $w = []; $args = [];
-    if ($ru !== '') { $w[] = "u.login = ?"; $args[] = $ru; }
-    if ($rq !== '') { $w[] = "(l.action LIKE ? OR l.detail LIKE ? OR l.result LIKE ?)"; $like = '%' . $rq . '%'; array_push($args, $like, $like, $like); }
+    if ($ru !== '') { $w[] = "LOCATE(?, u.login) > 0"; $args[] = $ru; }
+    if ($rtipo !== '') $w[] = $ritipos[$rtipo];
+    if ($rantes !== '') { $w[] = "l.created < ?"; $args[] = $rantes . ' 00:00:00'; }
     $ws = $w ? ' WHERE ' . implode(' AND ', $w) : '';
     $cn = $pdo->prepare("SELECT COUNT(*) FROM mod_log l JOIN users u ON u.user_id = l.user_id$ws"); $cn->execute($args); $rtotal = (int)$cn->fetchColumn();
     $st = $pdo->prepare("SELECT l.*, u.login, d.login AS undone_login FROM mod_log l JOIN users u ON u.user_id = l.user_id LEFT JOIN users d ON d.user_id = l.undone_by$ws ORDER BY l.log_id DESC LIMIT $rper OFFSET " . (($rp - 1) * $rper)); $st->execute($args); $rl = $st->fetchAll();
-    echo "<p><small>$rtotal " . ($rtotal === 1 ? 'acción' : 'acciones') . ($rq !== '' || $ru !== '' ? ' que coinciden' : '') . ".</small></p>";
-    if (!$rl) echo "<p class=\"end\">Nada registrado todavía.</p>";
+    echo "<p class=\"count\">" . h($rtotal . ' ' . ($rtotal === 1 ? 'acción' : 'acciones') . ($hay_filtro ? ' que coinciden' : '') . '.') . "</p>";
+    if (!$rl) echo "<p class=\"end\">" . h(t('Nada registrado todavía.')) . "</p>";
     else {
-        echo "<table class=\"modlog\"><tr><th>fecha y hora</th><th>quién</th><th>acción</th><th>detalle</th><th>resultado</th><th>conversación</th><th></th></tr>";
+        echo '<div class="modlist">';
         $yo = user();
         $rtalk = mod_talk_map($pdo, array_map(fn($r) => [(string)($r['item_type'] ?? ''), (int)($r['ref_id'] ?? 0)], $rl));   // charla previa de cada elemento (migra-191)
+        $dlgs = '';
         foreach ($rl as $r) {
             $puede = mod_revert_puede($pdo, $r, $yo);
-            echo "<tr><td style=\"white-space:nowrap\">" . h(date('d/m/Y H:i', strtotime($r['created']))) . "<br><small class=\"meta\">" . h(hace($r['created'])) . "</small></td>";
-            echo "<td><a href=\"/u/" . rawurlencode($r['login']) . "\">" . h($r['login']) . "</a></td>";
-            echo "<td><code>" . h($r['action']) . "</code></td><td><small>" . h((string)$r['detail']) . "</small></td><td><small>" . h((string)$r['result']) . "</small></td>";
-            $kk = (string)($r['item_type'] ?? '') . ':' . (int)($r['ref_id'] ?? 0);
-            echo "<td>" . (!empty($rtalk[$kk])
-                ? "<a class=\"modtalk-icon\" href=\"/moderacion?t=charla&amp;type=" . h((string)$r['item_type']) . "&amp;ref=" . (int)$r['ref_id'] . "\" target=\"_blank\" rel=\"noopener\" title=\"" . h(t('Conversación de los moderadores sobre este elemento')) . "\">" . icon('chat') . " " . count($rtalk[$kk]) . "</a>"
-                : '<small class="meta">—</small>') . "</td>";   // icono: abre la charla en una ventana aparte, en solo lectura
-            echo "<td style=\"white-space:nowrap\">";
-            if (!empty($r['undone'])) echo "<small class=\"meta\">deshecho" . ($r['undone_login'] ? " por <a href=\"/u/" . rawurlencode($r['undone_login']) . "\">" . h($r['undone_login']) . "</a>" : '') . " " . h(hace($r['undone'])) . "</small>";
-            elseif ($puede) echo "<form method=\"post\" style=\"display:inline\"><input type=\"hidden\" name=\"act\" value=\"registro_deshacer\"><input type=\"hidden\" name=\"t\" value=\"registro\"><input type=\"hidden\" name=\"log_id\" value=\"{$r['log_id']}\"><button class=\"btn sm\" title=\"devolver el dato a como estaba antes de esta acción\">Deshacer</button></form>";
-            elseif (!empty($r['undo_ops'])) echo "<small class=\"meta\" title=\"la hizo un administrador: solo un administrador puede deshacerla\">—</small>";
-            else echo "<small class=\"meta\" title=\"no hay vuelta atrás\">—</small>";
-            echo "</td></tr>";
+            $lid = (int)$r['log_id'];
+            $action = (string)$r['action'];
+            $accion_html = modlog_accion_html($action);
+            $ref = (int)($r['ref_id'] ?? 0);
+            $is_ia = ($action === 'moderacion:ia');
+            $is_ips = ($action === 'ips:consulta');
+            $is_edit = ($action === 'editar-envio' || str_starts_with($action, 'editar-envio:'));
+            $detail = trim((string)($r['detail'] ?? ''));
+            $result_h = modlog_resultado_humano($r);
+            $detail_show = $detail; $result_show = ''; $ver_dialog = ''; $ver_en_result = false; $story_id = 0; $edit = ['story_id' => 0, 'fields' => []];
+            if ($is_ia) {
+                $detail_show = $ref > 0 ? modlog_tipo_item($r['item_type'] ?? null) . ' #' . $ref : $detail;
+                $result_show = $result_h;
+                if ($ref > 0) { $it = modlog_item_info($pdo, (string)($r['item_type'] ?? ''), $ref); $dlgs .= modlog_dlg_item($pdo, $r, $it, $puede, $accion_html); $ver_dialog = 'mlog' . $lid; }
+            } elseif ($is_ips) {
+                $detail_show = modlog_ips_detalle($detail);
+                $result_show = $result_h;
+            } elseif ($is_edit) {
+                $edit = modlog_edit_cambios($pdo, $r);
+                $story_id = (int)$edit['story_id'];
+                if ($story_id <= 0 && preg_match('/\bid=(\d+)/', $detail, $mm)) $story_id = (int)$mm[1];
+                $detail_show = $edit['fields'] ? 'id=' . $story_id . ' · ' . implode(', ', array_map(fn($f) => (string)$f['label'], $edit['fields'])) : modlog_resumen($detail, 120);
+                $result_show = $result_h;
+                $dlgs .= modlog_dlg_edit($pdo, $r, $edit, $accion_html, $puede, $story_id);
+                $ver_dialog = 'mlog' . $lid;
+            } else {
+                $raw_res = (string)($r['result'] ?? '');
+                $detail_largo = mb_strlen($detail) > 140 || str_contains($detail, "\n");
+                $res_largo = mb_strlen($raw_res) > 140 || str_contains($raw_res, "\n");
+                if ($detail_largo) $detail_show = modlog_resumen($detail, 140);
+                $result_show = modlog_resumen($raw_res, 140);
+                if ($detail_largo || $res_largo) { $dlgs .= modlog_dlg_text($r, $accion_html); $ver_dialog = 'mlog' . $lid; $ver_en_result = ($result_show !== ''); }
+            }
+            echo '<article class="modcard"><div class="modtop"><div class="modmeta"><time>' . h(date('d/m/Y H:i', strtotime((string)$r['created']))) . '</time><span class="sep">·</span><span>' . h(hace((string)$r['created'])) . '</span><span class="sep">·</span><a class="who" href="/u/' . rawurlencode((string)$r['login']) . '">' . h((string)$r['login']) . '</a></div><div class="modact">';
+            if (!empty($r['undone'])) echo '<span class="undone">deshecho' . ($r['undone_login'] ? ' por <a href="/u/' . rawurlencode((string)$r['undone_login']) . '">' . h((string)$r['undone_login']) . '</a>' : '') . ' ' . h(hace((string)$r['undone'])) . '</span>';
+            elseif ($puede) echo '<form method="post" style="display:inline"><input type="hidden" name="act" value="registro_deshacer"><input type="hidden" name="t" value="registro"><input type="hidden" name="log_id" value="' . $lid . '"><button class="btn sm" title="' . h(t('devolver el dato a como estaba antes de esta acción')) . '">' . h(t('Deshacer')) . '</button></form>';
+            elseif (!empty($r['undo_ops'])) echo '<span class="undone" title="' . h(t('la hizo un administrador: solo un administrador puede deshacerla')) . '">—</span>';
+            else echo '<span class="undone" title="' . h(t('no hay vuelta atrás')) . '">—</span>';
+            echo '</div></div><div class="actline">' . $accion_html;
+            if ($detail_show !== '') echo ' <span class="detailshort">' . h($detail_show) . '</span>';
+            $kk = (string)($r['item_type'] ?? '') . ':' . $ref;
+            if (!empty($rtalk[$kk]) && $ref > 0) echo ' <a class="talk" href="/moderacion?t=charla&amp;type=' . h((string)$r['item_type']) . '&amp;ref=' . $ref . '" target="_blank" rel="noopener" title="' . h(t('Conversación de los moderadores sobre este elemento')) . '">' . icon('chat') . ' ' . count($rtalk[$kk]) . '</a>';
+            $ver_action = ($ver_dialog !== '' && !$ver_en_result && (!$is_ia || $result_show === ''));
+            if ($ver_action) echo ' <button class="ver modlog-ver" type="button" data-dialog="' . $ver_dialog . '">' . h($is_ia ? t('Ver elemento') : t('Ver')) . '</button>';
+            echo '</div>';
+            if ($result_show !== '') {
+                echo '<div class="resultline"><span class="reslabel">' . h(t('Resultado')) . '</span><span class="resume ok">' . h($result_show) . '</span>';
+                if ($is_ia && $ver_dialog !== '') echo '<button class="ver modlog-ver" type="button" data-dialog="' . $ver_dialog . '">' . h(t('Ver elemento')) . '</button>';
+                elseif (!$is_ia && !$is_edit && $ver_en_result) echo '<button class="ver modlog-ver" type="button" data-dialog="' . $ver_dialog . '">' . h(t('Ver')) . '</button>';
+                echo '</div>';
+            }
+            echo '</article>';
         }
-        echo "</table>";
+        echo '</div>' . $dlgs;
         if ($rtotal > $rper) {
-            $base = "/moderacion?t=registro" . ($ru !== '' ? '&amp;u=' . rawurlencode($ru) : '') . ($rq !== '' ? '&amp;q=' . rawurlencode($rq) : '');
+            $base = '/moderacion?t=registro' . ($ru !== '' ? '&amp;u=' . rawurlencode($ru) : '') . ($rtipo !== '' ? '&amp;tipo=' . rawurlencode($rtipo) : '') . ($rantes !== '' ? '&amp;antes=' . rawurlencode($rantes) : '');
             echo "<p>" . ($rp > 1 ? "<a class=\"btn\" href=\"$base&amp;p=" . ($rp - 1) . "\">← más recientes</a> " : '') . ($rp * $rper < $rtotal ? "<a class=\"btn\" href=\"$base&amp;p=" . ($rp + 1) . "\">anteriores →</a>" : '') . "</p>";
         }
     }
 } catch (Throwable $e) { echo "<p class=\"error\">Falta la tabla mod_log (migra-134): " . h($e->getMessage()) . "</p>"; }
+echo '<script src="/app/registro.js?v=' . DDD_CSS_VER . '" defer></script>';   // fichero externo: la CSP (script-src 'self') bloquea los scripts en línea
 }
 echo "</div>";
 page_footer();
