@@ -17,7 +17,7 @@ define('DDD_MEDIA_DIR', DDD_ROOT . '/public/media');
 const DDD_BAJA_MOTIVOS = ['' => 'Prefiero no contestar', 'entiendo' => 'No entiendo la plataforma', 'gusta' => 'No me gusta la plataforma',
                           'usuarios' => 'He tenido una mala experiencia con otros usuarios', 'admin' => 'He tenido una mala experiencia con la administración', 'otra' => 'Otra (cuéntanos abajo)'];
 define('DDD_SESSION', 'ddd_s');
-define('DDD_CSS_VER', 349);   // subir al cambiar ddd.css o los .js que se sirven con esta version
+define('DDD_CSS_VER', 350);   // subir al cambiar ddd.css o los .js que se sirven con esta version
 
 /* ---- credenciales fuera del repo ---------------------------------- */
 $ini = @parse_ini_file('/etc/deltha/config.ini', true);
@@ -123,6 +123,7 @@ require_once __DIR__ . '/analitica.php';  // analitica propia sin cookies (hits,
 require_once __DIR__ . '/ia.php';         // capa comun de IA: ia_pedir() encola para el worker del PC, cada tarea su handler (migra-173)
 require_once __DIR__ . '/vectores.php';   // vectores de titulares: «¿es la misma noticia?» al enviar y relacionadas del hilo, al momento (migra-175)
 require_once __DIR__ . '/menu.php';       // catálogo de piezas y pestañas de los menús (26/11/2026)
+require_once __DIR__ . '/sanciones.php';  // sanciones y apelaciones (migra-235)
 
 /* ---- presencia anonima: huella no reversible (ip+navegador+dia, HMAC truncado)
  * guardada unos minutos, solo para contar visitantes en /estadisticas.
@@ -184,6 +185,13 @@ function gate_open(): bool {
 // excepcion, con la clave activa redirect() hacia exit y el ciclo moria en silencio
 // (nada salia del radar a las portadas, ni revelado, ni archivo, ni decaimiento de aura).
 if (PHP_SAPI !== 'cli' && !defined('DDD_PUBLIC') && !gate_open()) redirect('/delta/clave.php');   // /que-es, privacidad, normas y algoritmo son publicas (DDD_PUBLIC)
+/* ---- sanciones: un baneo temporal activo bloquea la cuenta (migra-235) ----
+ * Solo afecta a usuarios con sesion: los anonimos siguen viendo el sitio igual. Las paginas que el sancionado tiene que
+ * poder abrir (su expediente, la apelacion y salir) definen DDD_SANCION_OK antes de cargar app.php; el perfil solo deja
+ * ver la pestaña «Sanciones» por GET. El login sigue funcionando y aterriza aqui. */
+if (PHP_SAPI !== 'cli' && !defined('DDD_SANCION_OK') && ($su = user()) && sancion_activa($pdo, (int)$su['user_id'])) {
+    redirect('/sanciones');
+}
 
 /* ---- helpers ------------------------------------------------------- */
 /** Casilla «mostrar contraseña» para un formulario (la activa /app/pw.js; sin JS no aparece). */
@@ -1202,6 +1210,14 @@ function page_body(array $pg): string {
         '{senddom}'  => (string)(int)cfg('send_domain_per_day', 5),
         '{sendsrcgap}' => (string)(int)cfg('send_person_source_gap_min', 60),   // migra-217: misma persona y misma fuente
         '{sendsrcday}' => (string)(int)cfg('send_person_source_per_day', 3),
+        // sanciones (migra-235; apartado «Sanciones» de las normas). La advertencia no lleva baneo.
+        '{sancionadvertenciaaura}' => num_pg($L, sancion_cfg('advertencia')['aura']),
+        '{sancionleveaura}'   => num_pg($L, sancion_cfg('leve')['aura']),
+        '{sancionlevedias}'   => (string)(int)sancion_cfg('leve')['dias'],
+        '{sancionmediaaura}'  => num_pg($L, sancion_cfg('media')['aura']),
+        '{sancionmediadias}'  => (string)(int)sancion_cfg('media')['dias'],
+        '{sanciongraveaura}'  => num_pg($L, sancion_cfg('grave')['aura']),
+        '{sanciongravedias}'  => (string)(int)sancion_cfg('grave')['dias'],
         // parametros del algoritmo (pagina «Como funciona el δ»)
         '{cycle}'    => (string)(int)cfg('cycle_minutes', 5),
         '{minage}'   => (string)(int)cfg('delta_min_age_min', 30),

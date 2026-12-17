@@ -49,6 +49,16 @@ if ($canMod) {
     echo modedit_form($pdo, $ex->fetch(), 'u');
     echo "</details>";
 }
+// moderadores y admin: expediente de sanciones y formulario para imponer otra (migra-235)
+if (sancion_es_staff(user())) {
+    $sanList = sancion_lista_usuario($pdo, $uid);
+    $puedeSancionar = sancion_puede_sancionar(user(), $p);
+    echo "<details class=\"editbox\" id=\"sanciones\"" . (isset($_GET['sancion']) ? ' open' : '') . "><summary>Sanciones y expediente (" . count($sanList) . ")</summary>";
+    if (isset($_GET['sancion'])) echo "<p class=\"notice\">Sanción #" . (int)$_GET['sancion'] . " guardada.</p>";
+    echo sanciones_usuario_html($pdo, $uid, ['staff' => true, 'can_appeal' => false]);
+    if ($puedeSancionar) echo "<h4>Sancionar a " . h($p['login']) . "</h4>" . sancion_form_html($p);
+    echo "</details>";
+}
 
 echo "<nav class=\"sub\"><a href=\"$base\"" . ($tab === 'envios' ? ' class="on"' : '') . ">" . t('Envíos') . " <small>$nPub</small></a><a href=\"$base?t=comentarios\"" . ($tab === 'comentarios' ? ' class="on"' : '') . ">" . t('Comentarios') . " <small>$nCom</small></a>"
    . (isset($sigue['medios']) ? "<a href=\"$base?t=medios\"" . ($tab === 'medios' ? ' class="on"' : '') . ">" . t('Medios') . " <small>" . count($sigue['medios']) . "</small></a>" : '')

@@ -1,4 +1,6 @@
 <?php
+// con un baneo activo solo se puede abrir la pestaña «Sanciones» por GET (migra-235); el resto de pestañas redirige a /sanciones
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && (string)($_GET['tab'] ?? '') === 'sanciones') define('DDD_SANCION_OK', true);
 require __DIR__ . '/../lib/app.php';
 require __DIR__ . '/../lib/render.php';
 require __DIR__ . '/../lib/imagen.php';
@@ -11,7 +13,7 @@ if (!$u) redirect('/login');
 $err = null; $ok = null; $errCom = '';   // $errCom: lo que ha fallado al crear una comunidad en la pestaña «Mi selección»
 
 $tab = (string)($_GET['tab'] ?? 'perfil');   // una pestaña por formulario (27/11/2026): cada una guarda solo sus columnas
-if (!in_array($tab, ['perfil', 'aspecto', 'lectura', 'fuentes'], true)) $tab = 'perfil';
+if (!in_array($tab, ['perfil', 'aspecto', 'lectura', 'fuentes', 'sanciones'], true)) $tab = 'perfil';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $act = post('act');
@@ -177,6 +179,9 @@ echo '<p class="colbtns"><button>' . t('Guardar') . '</button></p></form>';
 echo '<script src="/app/columna.js?v=' . DDD_CSS_VER . '" defer></script>';
 } elseif ($tab === 'fuentes') {   // «Mis fuentes» dentro del perfil (28/11/2026): mismo cuerpo que /mis-fuentes
 mis_fuentes_cuerpo($pdo, $u, $fk, '/perfil?tab=fuentes', (string)($_GET['v'] ?? ''), $errCom);
+} elseif ($tab === 'sanciones') {   // expediente propio y apelaciones (migra-235); las sanciones estan siempre visibles aqui
+echo '<p class="notice ayuda">' . t('Aquí figuran todas tus sanciones, también las ya cumplidas o retiradas. Puedes apelar cada una una sola vez; si se acepta, se retira o se rebaja la sanción y se te devuelve el aura que corresponda.') . '</p>';
+echo sanciones_usuario_html($pdo, (int)$u['user_id'], ['can_appeal' => true, 'volver' => '/perfil?tab=sanciones']);
 } else {   // lectura: qué contenido te llega
 echo '<form class="plain" method="post"><input type="hidden" name="act" value="lectura">';
 echo "<label>" . t('Idioma') . "</label><select name=\"ulang\"><option value=\"\">" . t('El del navegador') . "</option>";

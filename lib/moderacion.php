@@ -26,12 +26,13 @@ function mod_pendientes(): array {
     static $n = null; global $pdo;
     if ($n !== null) return $n;
     require_once __DIR__ . '/fuentes.php';   // DDD_ERROR_FEED_ANTIGUO
-    $n = ['ia' => 0, 'reportes' => 0, 'fuentes' => 0, 'errores' => 0];
+    $n = ['ia' => 0, 'reportes' => 0, 'fuentes' => 0, 'errores' => 0, 'apelaciones' => 0];
     $cuenta = function (string $sql) use ($pdo): int { try { return (int)$pdo->query($sql)->fetchColumn(); } catch (Throwable $e) { return 0; } };   // sin la migración, 0
     $n['ia'] = $cuenta("SELECT COUNT(*) FROM mod_queue WHERE status IN ('hidden','flag','needs_human')");
     $n['reportes'] = $cuenta("SELECT (SELECT COUNT(DISTINCT r.comment_id) FROM comment_reports r JOIN comments c ON c.comment_id = r.comment_id WHERE r.status = 'open' AND c.status = 'ok' AND c.deleted = 0) + (SELECT COUNT(DISTINCT r.msg_id) FROM chat_reports r JOIN chat c ON c.msg_id = r.msg_id WHERE r.status = 'open' AND c.status = 'ok' AND c.deleted = 0)");
     $n['fuentes'] = $cuenta("SELECT COUNT(*) FROM source_proposals WHERE status = 'pending'");
     $n['errores'] = $cuenta("SELECT COUNT(*) FROM sources WHERE status = 'ok' AND last_error IS NOT NULL AND last_error <> '' AND last_error NOT LIKE '%" . DDD_ERROR_FEED_ANTIGUO . "%'");
+    $n['apelaciones'] = (function_exists('sancion_es_staff') && sancion_es_staff(user())) ? $cuenta("SELECT COUNT(*) FROM sanction_appeals WHERE resolved_at IS NULL") : 0;
     return $n;
 }
 
