@@ -8,7 +8,7 @@ require_once __DIR__ . '/../lib/mis-fuentes.php';  // el cuerpo de «Mis fuentes
 require_once __DIR__ . '/../lib/proponer-fuente.php';  // el formulario de proponer, que se abre dentro de la pestaña (28/11/2026)
 $u = user();
 if (!$u) redirect('/login');
-$err = null; $ok = null; $errCom = ''; $errCorreo = false;   // $errCorreo: el error es del cambio de correo (se abre su desplegable)   // $errCom: lo que ha fallado al crear una comunidad en la pestaña «Mi selección»
+$err = null; $ok = null; $errCom = ''; $errCorreo = false; $errClave = false;   // $errCorreo / $errClave: el error es del cambio de correo o de contraseña (se abre su desplegable)   // $errCom: lo que ha fallado al crear una comunidad en la pestaña «Mi selección»
 
 $tab = (string)($_GET['tab'] ?? 'perfil');   // una pestaña por formulario (27/11/2026): cada una guarda solo sus columnas
 if (!in_array($tab, ['perfil', 'aspecto', 'lectura', 'fuentes'], true)) $tab = 'perfil';
@@ -49,6 +49,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             elseif ($r = email_rejected($pdo, $nuevo)) $err = $r === email_temp_msg() ? t('No admitimos correos de ese dominio.') : html_entity_decode(strip_tags($r), ENT_QUOTES | ENT_HTML5, 'UTF-8');   // el aviso de la lista negra habla de registrarse, y aquí ya hay cuenta; los demás llevan un enlace y $err se pinta con h()
             elseif (!send_email_change($pdo, (int)$u['user_id'], $nuevo, (string)$row['email'])) $err = t('No se ha podido enviar el correo de confirmación. Inténtalo de nuevo en unos minutos o escríbenos.');
             else redirect('/perfil?tab=perfil&ok=correo#correo');
+        }
+    }
+    // Cambio de contraseña sin salir de la cuenta (19/12/2026, pedido por Ángel: «si solo quiero cambiar la contraseña y no el correo»).
+    // Hasta ahora solo se podía con el enlace de /recuperar, que exige haber salido. Pide la actual y la nueva dos veces; la sesión sigue
+    // abierta y se avisa por correo, por si no ha sido su dueño.
+    if ($act === 'clave') {
+        $q = $pdo->prepare("SELECT email, pass FROM users WHERE user_id = ?"); $q->execute([$u['user_id']]); $row = $q->fetch();
+        $nueva = post('pass');   // con post(), que recorta los espacios de los extremos: así la lee /login, y guardada sin recortar no dejaría entrar
+        $errClave = true;
+        if (!$row || !password_verify(post('actual'), (string)$row['pass'])) $err = t('Contraseña incorrecta.');
+        elseif (strlen($nueva) < 8) $err = t('Contraseña de al menos 8 caracteres.');
+        elseif ($nueva !== post('pass2')) $err = t('Las dos contraseñas no coinciden.');
+        else {
+            $pdo->prepare("UPDATE users SET pass = ?, reset_token = NULL, reset_sent = NULL WHERE user_id = ?")->execute([password_hash($nueva, PASSWORD_DEFAULT), $u['user_id']]);
+            session_regenerate_id(true);
+            require_once __DIR__ . '/../lib/mail.php';
+            try { send_pass_changed((string)$row['email']); } catch (Throwable $e) { error_log('cambio de contraseña, aviso: ' . $e->getMessage()); }
+            redirect('/perfil?tab=perfil&ok=clave-cambiada#clave');
         }
     }
     if ($act === 'perfil') {   // identidad, ficha pública y acceso
@@ -95,6 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 if (($_GET['ok'] ?? '') === 'guardado') $ok = t('Perfil guardado.');   // palabra, para no pisar los códigos 1-7 del editor de la barra lateral
+if (($_GET['ok'] ?? '') === 'clave-cambiada') $ok = t('Contraseña cambiada.');
 if (($_GET['ok'] ?? '') === 'correo-cancelado') $ok = t('Cambio de correo cancelado.');
 if (($_GET['ok'] ?? '') === 'correo-cambiado') $ok = t('Correo cambiado.');   // viene de /confirmar-correo
 if (isset($_GET['clave'])) $ok = t('Contraseña cambiada: ya has entrado con la nueva.');   // viene de /nueva-clave
@@ -148,10 +167,18 @@ if ($ec) {
     echo "<details class=\"editbox\"" . ($errCorreo ? ' open' : '') . "><summary>" . t('Cambiar el correo') . "</summary>";
     echo "<form class=\"plain\" method=\"post\" action=\"/perfil?tab=perfil#correo\"><input type=\"hidden\" name=\"act\" value=\"correo\">";
     echo "<p class=\"hint\">" . t('Te enviaremos un enlace a la dirección nueva. El correo no cambia hasta que lo abras; el enlace vale %d horas.', $th) . "</p>";
-    echo "<label>" . t('Correo nuevo') . "</label><input type=\"email\" name=\"email\" required maxlength=\"128\" autocomplete=\"email\" value=\"" . ($errCorreo ? h(post('email')) : '') . "\">";
+    echo "<label>" . t('Correo nuevo') . "</label><input type=\"email\" name=\"email\" required maxlength=\"128\" autocomplete=\"off\" value=\"" . ($errCorreo ? h(post('email')) : '') . "\">";
     echo "<label>" . t('Tu contraseña, para confirmar') . "</label><input type=\"password\" name=\"pass\" required autocomplete=\"current-password\">";
     echo "<button>" . t('Enviar el enlace de confirmación') . "</button></form></details>";
 }
+// contraseña: cambiarla aquí, con la actual (19/12/2026). Quien la ha olvidado sigue teniendo /recuperar
+echo '<h3 class="sec" id="clave">' . t('Contraseña') . '</h3>';
+echo "<details class=\"editbox\"" . ($errClave ? ' open' : '') . "><summary>" . t('Cambiar la contraseña') . "</summary>";
+echo "<form class=\"plain\" method=\"post\" action=\"/perfil?tab=perfil#clave\"><input type=\"hidden\" name=\"act\" value=\"clave\">";
+echo "<label>" . t('Contraseña actual') . "</label><input type=\"password\" name=\"actual\" data-pw required autocomplete=\"current-password\">";
+echo "<label>" . t('Contraseña nueva (mínimo 8 caracteres)') . "</label><input type=\"password\" name=\"pass\" data-pw required minlength=\"8\" autocomplete=\"new-password\">";
+echo t('<label>Repite la contraseña</label>') . "<input type=\"password\" name=\"pass2\" data-pw required minlength=\"8\" autocomplete=\"new-password\">";
+echo pw_toggle() . "<button>" . t('Guardar la contraseña') . "</button></form></details>";
 // baja voluntaria (08/10/2026): /baja borra la cuenta; lo escrito se queda como anonimo salvo que marque la casilla. Los admin no pueden.
 if (($u['level'] ?? '') !== 'admin') {
     echo '<h3 class="sec">' . t('Cuenta y baja') . '</h3>';   // el título va dentro: a un admin no se le enseña un bloque vacío

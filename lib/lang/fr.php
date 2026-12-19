@@ -1503,4 +1503,11 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
 '%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.' => '%s est sur la liste blanche : les e-mails de ce domaine sont acceptés à l\'inscription.',
 '%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.' => '%s n\'est ni sur la liste blanche ni sur la noire. Avec un e-mail de ce domaine, l\'inscription vérifie que le domaine existe et que son site répond ; sinon, le compte n\'est pas créé.',
 'No veo ningún dominio con ese nombre en la lista blanca ni en la negra.' => 'Je ne vois aucun domaine de ce nom ni sur la liste blanche ni sur la noire.',
+// cambio de contraseña desde el perfil (19/12/2026)
+'Contraseña' => 'Mot de passe',
+'Cambiar la contraseña' => 'Changer le mot de passe',
+'Contraseña actual' => 'Mot de passe actuel',
+'Contraseña nueva (mínimo 8 caracteres)' => 'Nouveau mot de passe (8 caractères minimum)',
+'Contraseña cambiada.' => 'Mot de passe modifié.',
+'La contraseña se cambia en tu perfil, en el apartado «Contraseña»: %s. Si la has olvidado, sal de tu cuenta y pide un enlace en %s; vale %d horas.' => 'Le mot de passe se change dans votre profil, à la rubrique « Mot de passe » : %s. Si vous l\'avez oublié, déconnectez-vous et demandez un lien sur %s ; il est valable %d heures.',
 ];

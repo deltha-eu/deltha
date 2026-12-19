@@ -62,6 +62,7 @@ El selector de idioma al enviar o editar muestra los nombres traducidos al idiom
 - Comprobaciones al pedirlo: contraseña, formato, que no sea el mismo, que no lo use otra cuenta, `email_rejected()` (las mismas listas y DNS que el registro) y una petición cada 10 minutos; cancelar el cambio no salta esa espera.
 - Cambiar la contraseña con el enlace de `/recuperar` anula un cambio de correo pendiente.
 - CSS v351 (`p.cuenta-correo`). Cadenas nuevas en los nueve diccionarios.
+- **Cambiar la contraseña desde el perfil (19/12/2026)**, pedido por Ángel: «si solo quiero cambiar la contraseña y no el correo». Hasta entonces solo se podía con el enlace de `/recuperar`, que exige haber salido. Perfil → apartado «Contraseña» (`#clave`), acto `clave`: pide la actual y la nueva dos veces, deja la sesión abierta y avisa por correo (`send_pass_changed()`). No cierra las sesiones abiertas en otros dispositivos. Sigfrid (`cuenta_clave`) manda ya al perfil, y a `/recuperar` solo a quien la ha olvidado. El campo «Correo nuevo» lleva `autocomplete="off"`: el navegador metía ahí el correo de siempre. Sin migración.
 
 ## Sigfrid, el ayudante del Chat (migra-182)
 

@@ -1454,4 +1454,11 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 '%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.' => '%s és a la llista blanca: els correus d\'aquest domini s\'admeten en registrar-se.',
 '%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.' => '%s no és a la llista blanca ni a la negra. Amb un correu d\'aquest domini, en registrar-se es comprova que el domini existeix i que la seva web respon; si no, el compte no es crea.',
 'No veo ningún dominio con ese nombre en la lista blanca ni en la negra.' => 'No veig cap domini amb aquest nom a la llista blanca ni a la negra.',
+// cambio de contraseña desde el perfil (19/12/2026)
+'Contraseña' => 'Contrasenya',
+'Cambiar la contraseña' => 'Canviar la contrasenya',
+'Contraseña actual' => 'Contrasenya actual',
+'Contraseña nueva (mínimo 8 caracteres)' => 'Contrasenya nova (mínim 8 caràcters)',
+'Contraseña cambiada.' => 'Contrasenya canviada.',
+'La contraseña se cambia en tu perfil, en el apartado «Contraseña»: %s. Si la has olvidado, sal de tu cuenta y pide un enlace en %s; vale %d horas.' => 'La contrasenya es canvia al teu perfil, a l\'apartat «Contrasenya»: %s. Si l\'has oblidada, surt del teu compte i demana un enllaç a %s; val %d hores.',
 ];

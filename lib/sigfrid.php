@@ -297,7 +297,7 @@ function sigfrid_cuenta(string $accion): string {
         case 'cuenta_correo':
             return t('El correo se cambia en tu perfil, en el apartado «Correo»: escribes la dirección nueva y tu contraseña, y te enviamos un enlace para confirmarla. Hasta que lo abras sigue valiendo la de antes. %s', sigfrid_enlace(t('Abrir mi perfil'), '/perfil#correo'));
         case 'cuenta_clave':
-            return t('La contraseña se cambia con un enlace que te enviamos por correo: sal de tu cuenta y pídelo en %s. Vale %d horas.', sigfrid_enlace(t('Recuperar contraseña'), '/recuperar'), (int)cfg('reset_hours', 2));
+            return t('La contraseña se cambia en tu perfil, en el apartado «Contraseña»: %s. Si la has olvidado, sal de tu cuenta y pide un enlace en %s; vale %d horas.', sigfrid_enlace(t('Abrir mi perfil'), '/perfil#clave'), sigfrid_enlace(t('Recuperar contraseña'), '/recuperar'), (int)cfg('reset_hours', 2));
         case 'cuenta_baja':
             return t('La cuenta se borra desde tu perfil, en «Cuenta y baja» → «Borrar mi cuenta». Te pide la contraseña y no se puede deshacer. %s', sigfrid_enlace(t('Abrir mi perfil'), '/perfil#baja'));
         default:   // cuenta_nick
