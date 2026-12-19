@@ -16,9 +16,9 @@ $err = null;
 // 16/11/2026 page_header() iba antes y la contraseña se guardaba, pero el header Location fallaba («headers already sent»): la pagina se
 // quedaba en blanco con el titulo «Nueva contraseña» y el usuario creia que no habia pasado nada (lo avisó Foucault-Mandalay en el Chat).
 if (!$mal && !$caducado && $_SERVER['REQUEST_METHOD'] === 'POST') {
-    $pass = (string)($_POST['pass'] ?? '');
+    $pass = post('pass');   // con post(), como /login y /registro (19/12/2026): se guardaba sin recortar y una contraseña acabada en espacio no dejaba entrar después
     if (strlen($pass) < 8) $err = t('Contraseña de al menos 8 caracteres.');
-    elseif ($pass !== (string)($_POST['pass2'] ?? '')) $err = t('Las dos contraseñas no coinciden.');
+    elseif ($pass !== post('pass2')) $err = t('Las dos contraseñas no coinciden.');
     else {
         $pdo->prepare("UPDATE users SET pass = ?, reset_token = NULL, reset_sent = NULL WHERE user_id = ?")->execute([password_hash($pass, PASSWORD_DEFAULT), $uid]);
         // un cambio de correo que estuviera pendiente se anula (migra-235): quien recupera la cuenta por su correo de siempre no debe perderla por un enlace que pidió otro

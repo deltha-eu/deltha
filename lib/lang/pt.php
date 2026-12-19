@@ -1489,4 +1489,11 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 '%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.' => '%s está na lista branca: os e-mails desse domínio são aceites no registo.',
 '%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.' => '%s não está na lista branca nem na negra. Com um e-mail desse domínio, no registo verifica-se que o domínio existe e que o seu site responde; caso contrário, a conta não é criada.',
 'No veo ningún dominio con ese nombre en la lista blanca ni en la negra.' => 'Não vejo nenhum domínio com esse nome na lista branca nem na negra.',
+// cambio de contraseña desde el perfil (19/12/2026)
+'Contraseña' => 'Palavra-passe',
+'Cambiar la contraseña' => 'Mudar a palavra-passe',
+'Contraseña actual' => 'Palavra-passe atual',
+'Contraseña nueva (mínimo 8 caracteres)' => 'Palavra-passe nova (mínimo 8 caracteres)',
+'Contraseña cambiada.' => 'Palavra-passe alterada.',
+'La contraseña se cambia en tu perfil, en el apartado «Contraseña»: %s. Si la has olvidado, sal de tu cuenta y pide un enlace en %s; vale %d horas.' => 'A palavra-passe muda-se no teu perfil, na secção «Palavra-passe»: %s. Se te esqueceste dela, sai da tua conta e pede uma ligação em %s; é válida durante %d horas.',
 ];

@@ -1454,4 +1454,11 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 '%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.' => '%s è nella lista bianca: le email di questo dominio sono accettate alla registrazione.',
 '%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.' => '%s non è né nella lista bianca né in quella nera. Con un\'email di questo dominio, alla registrazione si verifica che il dominio esista e che il suo sito risponda; altrimenti l\'account non viene creato.',
 'No veo ningún dominio con ese nombre en la lista blanca ni en la negra.' => 'Non vedo nessun dominio con quel nome né nella lista bianca né in quella nera.',
+// cambio de contraseña desde el perfil (19/12/2026)
+'Contraseña' => 'Password',
+'Cambiar la contraseña' => 'Cambiare la password',
+'Contraseña actual' => 'Password attuale',
+'Contraseña nueva (mínimo 8 caracteres)' => 'Nuova password (minimo 8 caratteri)',
+'Contraseña cambiada.' => 'Password cambiata.',
+'La contraseña se cambia en tu perfil, en el apartado «Contraseña»: %s. Si la has olvidado, sal de tu cuenta y pide un enlace en %s; vale %d horas.' => 'La password si cambia nel tuo profilo, nella sezione «Password»: %s. Se l\'hai dimenticata, esci dal tuo account e chiedi un link su %s; vale %d ore.',
 ];

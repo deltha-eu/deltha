@@ -195,6 +195,15 @@ function send_email_change(PDO $pdo, int $uid, string $nuevo, string $actual): b
     return true;
 }
 
+/** Aviso de que la contraseña se ha cambiado desde el perfil (19/12/2026). Texto fijo; no lleva enlace. */
+function send_pass_changed(string $email): bool {
+    $site = (string)cfg('site_name', 'Deltha');
+    $url  = rtrim((string)cfg('site_url', 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost')), '/') . '/recuperar';
+    $body = "Hola.\n\nLa contraseña de tu cuenta en $site se acaba de cambiar desde el perfil.\n\n"
+          . "Si has sido tú, no tienes que hacer nada.\n\nSi no has sido tú, pide un enlace para poner otra en:\n\n$url\n\n— $site\n";
+    return send_mail($email, "Tu contraseña en $site ha cambiado", $body);
+}
+
 /** Recuperar contraseña (migra-129): genera reset_token, lo guarda y envia el enlace a /nueva-clave. Texto fijo, como la activacion. */
 function send_reset(PDO $pdo, int $uid, string $email): bool {
     $token = bin2hex(random_bytes(16));
