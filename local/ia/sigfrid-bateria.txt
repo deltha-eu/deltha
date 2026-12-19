@@ -93,3 +93,4 @@ reglas,pc         | es | ¿puedo cambiar el nombre de una comunidad?
 dominio_correo    | es | ¿Está netscape.net en la lista blanca?
 dominio_correo    | es | ¿puedo registrarme con un correo de alumnos.us.es?
 dominio_correo    | en | is example.org on the whitelist?
+dominio_correo    | es | ¿Está netscape en la lista blanca de correos?

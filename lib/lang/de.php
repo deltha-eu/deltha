@@ -1453,4 +1453,5 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 '%s está en la lista negra: no se admiten registros con correos de ese dominio. Si crees que es un error, escribe a %s.' => '%s steht auf der schwarzen Liste: Registrierungen mit E-Mail-Adressen dieser Domain werden nicht angenommen. Wenn du das für einen Fehler hältst, schreib an %s.',
 '%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.' => '%s steht auf der weißen Liste: E-Mail-Adressen dieser Domain werden bei der Registrierung angenommen.',
 '%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.' => '%s steht weder auf der weißen noch auf der schwarzen Liste. Mit einer Adresse dieser Domain wird bei der Registrierung geprüft, ob die Domain existiert und ihre Website antwortet; wenn nicht, wird das Konto nicht angelegt.',
+'No veo ningún dominio con ese nombre en la lista blanca ni en la negra.' => 'Ich sehe weder auf der weißen noch auf der schwarzen Liste eine Domain mit diesem Namen.',
 ];

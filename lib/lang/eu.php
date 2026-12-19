@@ -1453,4 +1453,5 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 '%s está en la lista negra: no se admiten registros con correos de ese dominio. Si crees que es un error, escribe a %s.' => '%s zerrenda beltzean dago: ez da onartzen domeinu horretako postekin izena ematea. Akatsa dela uste baduzu, idatzi %s helbidera.',
 '%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.' => '%s zerrenda zurian dago: domeinu horretako postak onartzen dira izena ematean.',
 '%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.' => '%s ez dago ez zerrenda zurian ez beltzean. Domeinu horretako posta batekin, izena ematean domeinua existitzen dela eta bere webguneak erantzuten duela egiaztatzen da; bestela, kontua ez da sortzen.',
+'No veo ningún dominio con ese nombre en la lista blanca ni en la negra.' => 'Ez dut izen hori duen domeinurik ikusten ez zerrenda zurian ez beltzean.',
 ];

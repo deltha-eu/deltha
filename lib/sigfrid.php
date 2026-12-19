@@ -164,6 +164,13 @@ function sigfrid_intencion(string $content, string $login = '', bool $reglas = t
         $GLOBALS['SIGFRID_DOMINIO'] = $d;
         return ['accion' => 'dominio_correo', 'periodo' => $p];
     }
+    // lo mismo con el nombre a secas (19/12/2026): «¿está netscape en la lista blanca de correos?». Sin extensión no hay dominio que mirar,
+    // así que se buscan en las dos listas los que se llamen así (netscape.net, netscape.com…). Solo cuando se pregunta si algo ESTÁ en una
+    // lista: «¿qué es la lista blanca?» sigue siendo una duda de funcionamiento.
+    if ($d === null && preg_match('/\b(esta|estan|estais|figura\w*|aparece\w*|sale|salen|teneis|tienes|hay|is|are)\b.*\b(en|in|on)\b (la |las |the )?(lista (blanca|negra)|listas|(white|black|allow|block) ?list)/u', $n)) {
+        $GLOBALS['SIGFRID_DOMINIO'] = implode(',', sigfrid_dominios_por_nombre($n)) ?: '?';   // «?»: no hay ninguno con ese nombre, y se pide el dominio entero
+        return ['accion' => 'dominio_correo', 'periodo' => $p];
+    }
     // le dicen que no sirve (19/12/2026): no es una pregunta ajena a Deltha, asi que nada de Chiquito; se contesta con lo que sabe hacer
     if (preg_match('/\binutil(es)?\b|\bno (pareces|eres|resultas|estas siendo) (muy |nada |demasiado |tan |de mucha )?(util|listo|inteligente|ayuda)\b|\bno (sirves|vales|ayudas|te enteras|aportas)\b|\bno sabes (nada|mucho|ni)\b|\bpoco util\b|\bpara que (sirves|vales|estas)\b'
                  . '|\buseless\b|\bnot (very |really |that )?(useful|helpful|smart)\b|\binutile\b|\bnutzlos\b/u', $n)) return ['accion' => 'ayuda', 'periodo' => $p];
@@ -247,14 +254,36 @@ function sigfrid_dominio_en(string $n): ?string {
     return ($d === $propio || $d === 'deltha.eu' || strlen($d) > 120) ? null : $d;
 }
 
+/** Dominios de las dos listas que se llaman como alguna palabra de la frase («netscape» → netscape.net, netscape.com), hasta tres.
+ *  Solo nombres: la primera etiqueta del dominio o de uno de sus subdominios. */
+function sigfrid_dominios_por_nombre(string $n): array {
+    global $pdo;
+    $no = ['esta', 'estan', 'estais', 'lista', 'listas', 'blanca', 'negra', 'correo', 'correos', 'email', 'emails', 'mail', 'mails', 'dominio', 'dominios', 'del', 'los', 'las', 'que', 'hay', 'the', 'and', 'are',
+           'whitelist', 'blacklist', 'allowlist', 'blocklist', 'white', 'black', 'list', 'domain', 'domains', 'figura', 'aparece', 'sale', 'salen', 'tienes', 'teneis', 'para', 'por', 'con', 'una', 'uno', 'registro', 'registrarse'];
+    $out = [];
+    foreach (array_unique(preg_split('/[^a-z0-9-]+/', $n, -1, PREG_SPLIT_NO_EMPTY)) as $w) {
+        if (strlen($w) < 3 || strlen($w) > 60 || in_array($w, $no, true)) continue;
+        foreach (['allowed_domains', 'banned_domains'] as $tabla) {
+            try {
+                $q = $pdo->prepare("SELECT domain FROM $tabla WHERE domain LIKE ? OR domain LIKE ? ORDER BY LENGTH(domain), domain LIMIT 3");
+                $q->execute([addcslashes($w, '%_\\') . '.%', '%.' . addcslashes($w, '%_\\') . '.%']);
+                foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $dm) $out[(string)$dm] = true;
+            } catch (Throwable $e) { /* sin las tablas (migra-058) */ }
+        }
+    }
+    return array_slice(array_keys($out), 0, 3);
+}
+
 /** ¿Se admite ese dominio de correo al registrarse? (19/12/2026, pedido por Ángel: a «¿está netscape.net en la lista blanca?» contestaba
  *  «eso no lo sé mirar»). Mira las dos listas de Moderación → Dominios (con sus subdominios, como el registro) y dice en cuál está, o que
  *  en ninguna y qué se comprueba entonces. Solo de un dominio cada vez y solo sí o no: ni la lista entera ni el motivo del veto, que es
  *  cosa de moderación. Es lo mismo que cualquiera averigua intentando registrarse. */
 function sigfrid_dominio_correo(PDO $pdo, string $d): string {
     require_once __DIR__ . '/mail.php';
+    if (str_contains($d, ',')) return implode(' ', array_map(fn($x) => sigfrid_dominio_correo($pdo, $x), explode(',', $d)));   // varios con el mismo nombre: uno detrás de otro
+    $sin = $d === '?';
     $d = (string)(email_domain_normalize($d) ?? '');
-    if ($d === '') return t('Dime el dominio y te lo miro: por ejemplo, «¿está ejemplo.org en la lista blanca?».');
+    if ($d === '') return ($sin ? t('No veo ningún dominio con ese nombre en la lista blanca ni en la negra.') . ' ' : '') . t('Dime el dominio y te lo miro: por ejemplo, «¿está ejemplo.org en la lista blanca?».');
     if (email_domain_listed($pdo, 'banned_domains', $d)) return t('%s está en la lista negra: no se admiten registros con correos de ese dominio. Si crees que es un error, escribe a %s.', $d, SIGFRID_CONTACTO);
     if (email_domain_listed($pdo, 'allowed_domains', $d)) return t('%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.', $d);
     return t('%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.', $d);
