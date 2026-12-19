@@ -1467,4 +1467,9 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'La cuenta se borra desde tu perfil, en «Cuenta y baja» → «Borrar mi cuenta». Te pide la contraseña y no se puede deshacer. %s' => 'Hesap, profilindeki «Hesap ve silme» → «Hesabımı sil» bölümünden silinir. Parolanı ister ve geri alınamaz. %s',
 'El nombre de usuario se cambia en tu perfil, en el primer campo. %s' => 'Kullanıcı adı profilinde, ilk alanda değiştirilir. %s',
 'No admitimos correos de ese dominio.' => 'Bu alan adından e-posta kabul etmiyoruz.',
+// Sigfrid: ¿se admite este dominio de correo? (19/12/2026)
+'Dime el dominio y te lo miro: por ejemplo, «¿está ejemplo.org en la lista blanca?».' => 'Alan adını söyle, bakayım: örneğin «ornek.org beyaz listede mi?».',
+'%s está en la lista negra: no se admiten registros con correos de ese dominio. Si crees que es un error, escribe a %s.' => '%s kara listede: bu alan adından e-postalarla kayıt kabul edilmiyor. Bunun bir hata olduğunu düşünüyorsan %s adresine yaz.',
+'%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.' => '%s beyaz listede: bu alan adından e-postalar kayıtta kabul edilir.',
+'%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.' => '%s ne beyaz listede ne de kara listede. Bu alan adından bir e-postayla kayıt olurken alan adının var olduğu ve web sitesinin yanıt verdiği kontrol edilir; değilse hesap oluşturulmaz.',
 ];

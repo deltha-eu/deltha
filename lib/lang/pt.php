@@ -1483,4 +1483,9 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'La cuenta se borra desde tu perfil, en «Cuenta y baja» → «Borrar mi cuenta». Te pide la contraseña y no se puede deshacer. %s' => 'A conta apaga-se a partir do teu perfil, em «Conta e eliminação» → «Apagar a minha conta». Pede-te a palavra-passe e não pode ser desfeito. %s',
 'El nombre de usuario se cambia en tu perfil, en el primer campo. %s' => 'O nome de utilizador muda-se no teu perfil, no primeiro campo. %s',
 'No admitimos correos de ese dominio.' => 'Não aceitamos e-mails desse domínio.',
+// Sigfrid: ¿se admite este dominio de correo? (19/12/2026)
+'Dime el dominio y te lo miro: por ejemplo, «¿está ejemplo.org en la lista blanca?».' => 'Diz-me o domínio e eu vejo: por exemplo, «exemplo.org está na lista branca?».',
+'%s está en la lista negra: no se admiten registros con correos de ese dominio. Si crees que es un error, escribe a %s.' => '%s está na lista negra: não se aceitam registos com e-mails desse domínio. Se achas que é um erro, escreve para %s.',
+'%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.' => '%s está na lista branca: os e-mails desse domínio são aceites no registo.',
+'%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.' => '%s não está na lista branca nem na negra. Com um e-mail desse domínio, no registo verifica-se que o domínio existe e que o seu site responde; caso contrário, a conta não é criada.',
 ];

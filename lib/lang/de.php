@@ -1448,4 +1448,9 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'La cuenta se borra desde tu perfil, en «Cuenta y baja» → «Borrar mi cuenta». Te pide la contraseña y no se puede deshacer. %s' => 'Das Konto löschst du in deinem Profil unter „Konto und Löschung“ → „Mein Konto löschen“. Dafür wird dein Passwort verlangt, und es lässt sich nicht rückgängig machen. %s',
 'El nombre de usuario se cambia en tu perfil, en el primer campo. %s' => 'Den Benutzernamen änderst du in deinem Profil, im ersten Feld. %s',
 'No admitimos correos de ese dominio.' => 'E-Mail-Adressen dieser Domain nehmen wir nicht an.',
+// Sigfrid: ¿se admite este dominio de correo? (19/12/2026)
+'Dime el dominio y te lo miro: por ejemplo, «¿está ejemplo.org en la lista blanca?».' => 'Nenn mir die Domain, dann schaue ich nach: zum Beispiel „Steht beispiel.org auf der weißen Liste?“.',
+'%s está en la lista negra: no se admiten registros con correos de ese dominio. Si crees que es un error, escribe a %s.' => '%s steht auf der schwarzen Liste: Registrierungen mit E-Mail-Adressen dieser Domain werden nicht angenommen. Wenn du das für einen Fehler hältst, schreib an %s.',
+'%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.' => '%s steht auf der weißen Liste: E-Mail-Adressen dieser Domain werden bei der Registrierung angenommen.',
+'%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.' => '%s steht weder auf der weißen noch auf der schwarzen Liste. Mit einer Adresse dieser Domain wird bei der Registrierung geprüft, ob die Domain existiert und ihre Website antwortet; wenn nicht, wird das Konto nicht angelegt.',
 ];
