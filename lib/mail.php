@@ -59,16 +59,29 @@ function email_domain(string $email): string { return mb_strtolower(substr(strrc
  *   1. banned_domains (lista negra: moderacion, desechables conocidos y los que no pasan la comprobacion) -> no se crea la cuenta.
  *   2. allowed_domains (lista blanca: proveedores reconocidos y revisiones manuales de moderacion) -> se admite sin mas.
  *   3. Sin registros MX ni A -> «ese dominio de correo no existe».
- *   4. email_web_check=1: la web del dominio (https://dominio/, https://www.dominio/ y, salvo email_web_https=1, http://dominio/)
- *      tiene que responder 2xx tras seguir redirecciones (www, https…). Ojo: los navegadores prueban primero https; un dominio que solo
- *      contesta por http (iol.ie: webmail de Blacknight) lo da por caido el navegador, pero es valido. Si no, el dominio entra solo en la lista negra (motivo «auto: …») y no se crea la cuenta.
+ *   4. email_web_check=1: se mira si la web del dominio (https://dominio/, https://www.dominio/ y, salvo email_web_https=1,
+ *      http://dominio/) responde 2xx tras seguir redirecciones (www, https…). Ojo: los navegadores prueban primero https; un dominio que solo
+ *      contesta por http (iol.ie: webmail de Blacknight) lo da por caido el navegador, pero es valido.
+ *      Desde el 19/12/2026 (migra-235) que la web no responda ya no veta a nadie por si solo: hasta entonces el dominio entraba en la lista
+ *      negra («auto: …») y la persona veia el aviso de «email temporal», y asi se quedaban fuera dominios propios sin web o con una web que
+ *      contesta 403 a las IP de centro de datos («cualquier email que no sea hotmail, gmail… es temporal», en el Chat). Ahora:
+ *        - con registros MX (el dominio recibe correo): se admite, y queda anotado en el historico de registros (email_nota() → reg_log.motivo)
+ *          para que moderacion lo vea en Procesos → Registros;
+ *        - sin MX (solo A) y sin web: no se crea la cuenta, con un aviso que no habla de correos temporales, y nada entra en la lista negra.
  * Las dos listas cubren tambien los subdominios (alumnos.us.es cae con us.es). Se gestionan en /moderacion#dominios.
  * Tablas y config: sql/migra-058-dominios-correo.sql. */
 
-/** Mensaje al rechazar un dominio (lista negra o web que no responde). */
+/** Mensaje al rechazar un dominio de la lista negra. */
 function email_temp_msg(): string {
     return t('No se ha registrado la cuenta por el uso de un email temporal. Recuerda que no necesitas cuenta para enviar o comentar. Si crees que es un error, puedes <a href="/privacidad">escribirnos</a> para que te activemos la cuenta manualmente.');
 }
+
+/** Mensaje al rechazar un dominio sin MX cuya web tampoco responde (19/12/2026): no se sabe si es temporal, asi que no se dice. */
+function email_nocheck_msg(): string {
+    return t('No hemos podido comprobar ese dominio de correo. Si la dirección es correcta, puedes <a href="/privacidad">escribirnos</a> para que te activemos la cuenta manualmente.');
+}
+/** Lo que email_rejected() ha visto raro en un correo que aun asi ha admitido ('' si nada): va al historico de registros. */
+function email_nota(): string { return (string)($GLOBALS['DDD_EMAIL_NOTA'] ?? ''); }
 
 /** Normaliza lo que pegue un moderador (dominio, correo entero o URL) a un dominio; null si no vale. */
 function email_domain_normalize(string $raw): ?string {
@@ -131,16 +144,18 @@ function email_web_check(string $d): array {
 
 /** ¿Se rechaza este correo al registrarse? Devuelve el motivo (HTML seguro, texto fijo) o null si se admite. */
 function email_rejected(PDO $pdo, string $email): ?string {
+    $GLOBALS['DDD_EMAIL_NOTA'] = '';
     $d = email_domain($email);
     if ($d === '') return t('Correo no válido.');
     if (email_domain_listed($pdo, 'banned_domains', $d)) return email_temp_msg();
     if (email_domain_listed($pdo, 'allowed_domains', $d)) return null;
-    if (function_exists('checkdnsrr') && !checkdnsrr($d . '.', 'MX') && !checkdnsrr($d . '.', 'A')) return t('Ese dominio de correo no existe.');
+    $mx = !function_exists('checkdnsrr') || checkdnsrr($d . '.', 'MX');   // sin checkdnsrr no se puede saber: se da por bueno
+    if (!$mx && !checkdnsrr($d . '.', 'A')) return t('Ese dominio de correo no existe.');
     if ((string)cfg('email_web_check', '1') === '1') {
         [$ok, $info] = email_web_check($d);
         if (!$ok) {
-            try { $pdo->prepare("INSERT IGNORE INTO banned_domains (domain, reason, added_by) VALUES (?,?,NULL)")->execute([$d, mb_substr('auto: la web no responde (' . $info . ')', 0, 120)]); } catch (Throwable $e) {}
-            return email_temp_msg();
+            if (!$mx) return email_nocheck_msg();   // ni correo ni web: no se crea, pero tampoco se veta el dominio
+            $GLOBALS['DDD_EMAIL_NOTA'] = mb_substr('la web del dominio no responde; admitido por tener MX (' . $info . ')', 0, 160);   // reg_log.motivo es VARCHAR(160)
         }
     }
     return null;
@@ -169,6 +184,30 @@ function send_activation(PDO $pdo, int $uid, string $email): bool {
           . "Para activarla, abre este enlace en las próximas " . (int)cfg('token_hours', 48) . " horas:\n\n$url\n\n"
           . "Si no has sido tú, no hagas nada: la cuenta no se activará y este correo no se repetirá.\n\n— $site\n";
     return send_mail($email, "Activa tu cuenta en $site", $body);
+}
+
+/** Cambio de correo desde el perfil (migra-235, 19/12/2026): guarda la direccion nueva con un token y envia el enlace de confirmacion
+ *  A LA NUEVA (/confirmar-correo); users.email no cambia hasta que se abre. Si el correo sale, avisa tambien a la direccion de siempre,
+ *  por si no ha sido su dueño. Si no sale, no deja nada pendiente. Texto fijo, como la activacion. */
+function send_email_change(PDO $pdo, int $uid, string $nuevo, string $actual): bool {
+    $token = bin2hex(random_bytes(16));
+    $pdo->prepare("UPDATE users SET email_new = ?, email_token = ?, email_sent = NOW() WHERE user_id = ?")->execute([$nuevo, $token, $uid]);
+    $site = (string)cfg('site_name', 'Deltha');
+    $horas = (int)cfg('token_hours', 48);
+    $url  = rtrim((string)cfg('site_url', 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost')), '/') . "/confirmar-correo?u=$uid&t=$token";
+    $body = "Hola.\n\nAlguien (probablemente tú) ha pedido que su cuenta en $site use esta dirección de correo.\n\n"
+          . "Para confirmarlo, abre este enlace en las próximas $horas horas:\n\n$url\n\n"
+          . "Si no has sido tú, no hagas nada: el cambio no se hará y este correo no se repetirá.\n\n— $site\n";
+    if (!send_mail($nuevo, "Confirma tu nuevo correo en $site", $body)) {
+        $pdo->prepare("UPDATE users SET email_new = NULL, email_token = NULL, email_sent = NULL WHERE user_id = ?")->execute([$uid]);
+        return false;
+    }
+    require_once __DIR__ . '/twofa.php';   // twofa_mask()
+    $aviso = "Hola.\n\nSe ha pedido cambiar el correo de tu cuenta en $site a " . twofa_mask($nuevo) . ".\n\n"
+           . "El cambio no se hace hasta que se confirme desde la dirección nueva. Si has sido tú, no tienes que hacer nada más aquí.\n\n"
+           . "Si no has sido tú, entra en tu perfil, cancela el cambio y cambia tu contraseña: alguien la conoce.\n\n— $site\n";
+    try { send_mail($actual, "Cambio de correo pedido en $site", $aviso); } catch (Throwable $e) { error_log('cambio de correo, aviso: ' . $e->getMessage()); }
+    return true;
 }
 
 /** Recuperar contraseña (migra-129): genera reset_token, lo guarda y envia el enlace a /nueva-clave. Texto fijo, como la activacion. */

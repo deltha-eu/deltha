@@ -21,6 +21,8 @@ if (!$mal && !$caducado && $_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif ($pass !== (string)($_POST['pass2'] ?? '')) $err = t('Las dos contraseñas no coinciden.');
     else {
         $pdo->prepare("UPDATE users SET pass = ?, reset_token = NULL, reset_sent = NULL WHERE user_id = ?")->execute([password_hash($pass, PASSWORD_DEFAULT), $uid]);
+        // un cambio de correo que estuviera pendiente se anula (migra-235): quien recupera la cuenta por su correo de siempre no debe perderla por un enlace que pidió otro
+        try { $pdo->prepare("UPDATE users SET email_new = NULL, email_token = NULL, email_sent = NULL WHERE user_id = ?")->execute([$uid]); } catch (Throwable $e) { /* migra-235 sin aplicar */ }
         session_arranca();
         session_regenerate_id(true);
         $_SESSION = ['uid' => $uid];

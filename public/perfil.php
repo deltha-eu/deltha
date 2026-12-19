@@ -8,7 +8,7 @@ require_once __DIR__ . '/../lib/mis-fuentes.php';  // el cuerpo de «Mis fuentes
 require_once __DIR__ . '/../lib/proponer-fuente.php';  // el formulario de proponer, que se abre dentro de la pestaña (28/11/2026)
 $u = user();
 if (!$u) redirect('/login');
-$err = null; $ok = null; $errCom = '';   // $errCom: lo que ha fallado al crear una comunidad en la pestaña «Mi selección»
+$err = null; $ok = null; $errCom = ''; $errCorreo = false;   // $errCorreo: el error es del cambio de correo (se abre su desplegable)   // $errCom: lo que ha fallado al crear una comunidad en la pestaña «Mi selección»
 
 $tab = (string)($_GET['tab'] ?? 'perfil');   // una pestaña por formulario (27/11/2026): cada una guarda solo sus columnas
 if (!in_array($tab, ['perfil', 'aspecto', 'lectura', 'fuentes'], true)) $tab = 'perfil';
@@ -26,6 +26,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $slug = '';
         $errCom = comunidad_crear($pdo, $u, community_quota($pdo, $u), $slug);
         if ($errCom === '') redirect('/perfil?tab=fuentes&k=comunidad&ok=creada&c=' . rawurlencode((string)$slug));
+    }
+    // Cambio de correo (migra-235, 19/12/2026): pide la dirección nueva y la contraseña, y envía un enlace de confirmación A LA NUEVA
+    // (/confirmar-correo). users.email no cambia hasta que se abre; mientras, el cambio se puede cancelar. Uno cada 10 minutos.
+    if ($act === 'correo' || $act === 'correo_cancelar') {
+        require_once __DIR__ . '/../lib/mail.php';
+        try { $q = $pdo->prepare("SELECT email, pass, email_new, email_sent FROM users WHERE user_id = ?"); $q->execute([$u['user_id']]); $row = $q->fetch(); } catch (Throwable $e) { $row = null; /* migra-235 sin aplicar */ }
+        if (!$row) redirect('/perfil?tab=perfil');
+        if ($act === 'correo_cancelar') {
+            $pdo->prepare("UPDATE users SET email_new = NULL, email_token = NULL WHERE user_id = ?")->execute([$u['user_id']]);   // email_sent se queda: cancelar no salta la espera de 10 minutos entre peticiones
+            redirect('/perfil?tab=perfil&ok=correo-cancelado#correo');
+        }
+        $nuevo = mb_strtolower(post('email'));
+        $errCorreo = true;
+        if (!password_verify(post('pass'), (string)$row['pass'])) $err = t('Contraseña incorrecta.');
+        elseif (!filter_var($nuevo, FILTER_VALIDATE_EMAIL) || mb_strlen($nuevo) > 128) $err = t('Correo no válido.');
+        elseif ($nuevo === mb_strtolower((string)$row['email'])) $err = t('Ese ya es tu correo.');
+        elseif ($row['email_sent'] && strtotime((string)$row['email_sent']) > time() - 600) $err = t('Acabas de pedir un cambio de correo. Espera unos minutos antes de pedir otro.');
+        else {
+            $q = $pdo->prepare("SELECT 1 FROM users WHERE email = ? AND user_id <> ?"); $q->execute([$nuevo, $u['user_id']]);
+            if ($q->fetchColumn()) $err = t('Ese correo ya lo usa otra cuenta.');
+            elseif ($r = email_rejected($pdo, $nuevo)) $err = $r === email_temp_msg() ? t('No admitimos correos de ese dominio.') : html_entity_decode(strip_tags($r), ENT_QUOTES | ENT_HTML5, 'UTF-8');   // el aviso de la lista negra habla de registrarse, y aquí ya hay cuenta; los demás llevan un enlace y $err se pinta con h()
+            elseif (!send_email_change($pdo, (int)$u['user_id'], $nuevo, (string)$row['email'])) $err = t('No se ha podido enviar el correo de confirmación. Inténtalo de nuevo en unos minutos o escríbenos.');
+            else redirect('/perfil?tab=perfil&ok=correo#correo');
+        }
     }
     if ($act === 'perfil') {   // identidad, ficha pública y acceso
         $bio = mb_substr(post('bio'), 0, 160);
@@ -71,6 +95,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 if (($_GET['ok'] ?? '') === 'guardado') $ok = t('Perfil guardado.');   // palabra, para no pisar los códigos 1-7 del editor de la barra lateral
+if (($_GET['ok'] ?? '') === 'correo-cancelado') $ok = t('Cambio de correo cancelado.');
+if (($_GET['ok'] ?? '') === 'correo-cambiado') $ok = t('Correo cambiado.');   // viene de /confirmar-correo
 if (isset($_GET['clave'])) $ok = t('Contraseña cambiada: ya has entrado con la nueva.');   // viene de /nueva-clave
 if (($_GET['ok'] ?? '') === 'creada') {   // viene de crear una comunidad en «Mi selección» (28/11/2026)
     $c = community_by_slug($pdo, (string)($_GET['c'] ?? ''));
@@ -106,6 +132,26 @@ try {
     }
 } catch (Throwable $e) { /* migra-095 sin aplicar: sin casilla */ }
 echo t('<button>Guardar</button>') . "</form>";
+// correo de la cuenta y su cambio, con confirmación en la dirección nueva (migra-235, 19/12/2026). Formulario aparte: pide la contraseña
+try { $q = $pdo->prepare("SELECT email, email_new, email_sent FROM users WHERE user_id = ?"); $q->execute([$u['user_id']]); $ec = $q->fetch(); } catch (Throwable $e) { $ec = null; /* migra-235 sin aplicar: sin apartado */ }
+if ($ec) {
+    $th = (int)cfg('token_hours', 48);
+    $pend = (string)($ec['email_new'] ?? '') !== '' && $ec['email_sent'] && strtotime((string)$ec['email_sent']) >= time() - $th * 3600;
+    echo '<h3 class="sec" id="correo">' . t('Correo') . '</h3>';
+    echo "<p class=\"cuenta-correo\">" . t('Tu correo es %s.', '<b>' . h((string)$ec['email']) . '</b>') . "</p>";
+    if ($pend) {
+        echo "<p class=\"notice\">" . (($_GET['ok'] ?? '') === 'correo'
+                ? t('Hemos enviado un enlace de confirmación a %s. Ábrelo para terminar el cambio; hasta entonces tu correo sigue siendo el de antes. Si no lo ves, mira en la carpeta de spam.', '<b>' . h((string)$ec['email_new']) . '</b>')
+                : t('Cambio pendiente de confirmar: %s.', '<b>' . h((string)$ec['email_new']) . '</b>')) . "</p>";
+        echo "<form class=\"plain\" method=\"post\" action=\"/perfil?tab=perfil\"><input type=\"hidden\" name=\"act\" value=\"correo_cancelar\"><button class=\"danger\">" . t('Cancelar el cambio') . "</button></form>";
+    }
+    echo "<details class=\"editbox\"" . ($errCorreo ? ' open' : '') . "><summary>" . t('Cambiar el correo') . "</summary>";
+    echo "<form class=\"plain\" method=\"post\" action=\"/perfil?tab=perfil#correo\"><input type=\"hidden\" name=\"act\" value=\"correo\">";
+    echo "<p class=\"hint\">" . t('Te enviaremos un enlace a la dirección nueva. El correo no cambia hasta que lo abras; el enlace vale %d horas.', $th) . "</p>";
+    echo "<label>" . t('Correo nuevo') . "</label><input type=\"email\" name=\"email\" required maxlength=\"128\" autocomplete=\"email\" value=\"" . ($errCorreo ? h(post('email')) : '') . "\">";
+    echo "<label>" . t('Tu contraseña, para confirmar') . "</label><input type=\"password\" name=\"pass\" required autocomplete=\"current-password\">";
+    echo "<button>" . t('Enviar el enlace de confirmación') . "</button></form></details>";
+}
 // baja voluntaria (08/10/2026): /baja borra la cuenta; lo escrito se queda como anonimo salvo que marque la casilla. Los admin no pueden.
 if (($u['level'] ?? '') !== 'admin') {
     echo '<h3 class="sec">' . t('Cuenta y baja') . '</h3>';   // el título va dentro: a un admin no se le enseña un bloque vacío
