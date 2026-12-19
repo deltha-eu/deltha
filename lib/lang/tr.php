@@ -1472,4 +1472,5 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 '%s está en la lista negra: no se admiten registros con correos de ese dominio. Si crees que es un error, escribe a %s.' => '%s kara listede: bu alan adından e-postalarla kayıt kabul edilmiyor. Bunun bir hata olduğunu düşünüyorsan %s adresine yaz.',
 '%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.' => '%s beyaz listede: bu alan adından e-postalar kayıtta kabul edilir.',
 '%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.' => '%s ne beyaz listede ne de kara listede. Bu alan adından bir e-postayla kayıt olurken alan adının var olduğu ve web sitesinin yanıt verdiği kontrol edilir; değilse hesap oluşturulmaz.',
+'No veo ningún dominio con ese nombre en la lista blanca ni en la negra.' => 'Ne beyaz listede ne de kara listede bu adda bir alan adı görüyorum.',
 ];

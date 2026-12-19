@@ -1502,4 +1502,5 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
 '%s está en la lista negra: no se admiten registros con correos de ese dominio. Si crees que es un error, escribe a %s.' => '%s est sur la liste noire : les inscriptions avec des e-mails de ce domaine ne sont pas acceptées. Si tu penses que c\'est une erreur, écris à %s.',
 '%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.' => '%s est sur la liste blanche : les e-mails de ce domaine sont acceptés à l\'inscription.',
 '%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.' => '%s n\'est ni sur la liste blanche ni sur la noire. Avec un e-mail de ce domaine, l\'inscription vérifie que le domaine existe et que son site répond ; sinon, le compte n\'est pas créé.',
+'No veo ningún dominio con ese nombre en la lista blanca ni en la negra.' => 'Je ne vois aucun domaine de ce nom ni sur la liste blanche ni sur la noire.',
 ];

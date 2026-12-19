@@ -1503,4 +1503,5 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 '%s está en la lista negra: no se admiten registros con correos de ese dominio. Si crees que es un error, escribe a %s.' => '%s is on the blacklist: sign-ups with email addresses from that domain are not accepted. If you think this is a mistake, write to %s.',
 '%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.' => '%s is on the whitelist: email addresses from that domain are accepted at sign-up.',
 '%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.' => '%s is on neither the whitelist nor the blacklist. With an address from that domain, sign-up checks that the domain exists and that its website responds; if not, the account is not created.',
+'No veo ningún dominio con ese nombre en la lista blanca ni en la negra.' => 'I cannot see any domain with that name on the whitelist or the blacklist.',
 ];

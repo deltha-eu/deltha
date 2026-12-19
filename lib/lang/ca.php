@@ -1453,4 +1453,5 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 '%s está en la lista negra: no se admiten registros con correos de ese dominio. Si crees que es un error, escribe a %s.' => '%s és a la llista negra: no s\'admeten registres amb correus d\'aquest domini. Si creus que és un error, escriu a %s.',
 '%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.' => '%s és a la llista blanca: els correus d\'aquest domini s\'admeten en registrar-se.',
 '%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.' => '%s no és a la llista blanca ni a la negra. Amb un correu d\'aquest domini, en registrar-se es comprova que el domini existeix i que la seva web respon; si no, el compte no es crea.',
+'No veo ningún dominio con ese nombre en la lista blanca ni en la negra.' => 'No veig cap domini amb aquest nom a la llista blanca ni a la negra.',
 ];
