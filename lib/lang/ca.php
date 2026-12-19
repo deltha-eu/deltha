@@ -1423,7 +1423,7 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 'Ver' => 'Veure',
 'Se queda' => 'Es queda',
 'Comentario' => 'Comentari',
-// cambio de correo, dominio sin comprobar y dudas de cuenta de Sigfrid (migra-235, 19/12/2026)
+// cambio de correo y dudas de cuenta de Sigfrid (migra-235, 19/12/2026)
 'Correo' => 'Correu',
 'Tu correo es %s.' => 'El teu correu és %s.',
 'Cambiar el correo' => 'Canviar el correu',
@@ -1440,7 +1440,6 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 'Cambio de correo cancelado.' => 'Canvi de correu cancel·lat.',
 'Correo cambiado.' => 'Correu canviat.',
 'Desde ahora los correos de Deltha te llegarán a la dirección nueva.' => 'A partir d\'ara els correus de Deltha t\'arribaran a l\'adreça nova.',
-'No hemos podido comprobar ese dominio de correo. Si la dirección es correcta, puedes <a href="/privacidad">escribirnos</a> para que te activemos la cuenta manualmente.' => 'No hem pogut comprovar aquest domini de correu. Si l\'adreça és correcta, pots <a href="/privacidad">escriure\'ns</a> perquè t\'activem el compte manualment.',
 'Si no te llega el correo de activación, mira primero en la carpeta de spam y, si no está, pide otro enlace en %s. Si sigue sin llegar, escribe a %s desde ese correo y activamos la cuenta a mano.' => 'Si no t\'arriba el correu d\'activació, mira primer a la carpeta de correu brossa i, si no hi és, demana un altre enllaç a %s. Si continua sense arribar, escriu a %s des d\'aquest correu i activem el compte a mà.',
 'Reenviar el enlace' => 'Reenviar l\'enllaç',
 'El correo se cambia en tu perfil, en el apartado «Correo»: escribes la dirección nueva y tu contraseña, y te enviamos un enlace para confirmarla. Hasta que lo abras sigue valiendo la de antes. %s' => 'El correu es canvia al teu perfil, a l\'apartat «Correu»: hi escrius l\'adreça nova i la contrasenya, i t\'enviem un enllaç per confirmar-la. Fins que l\'obris continua valent la d\'abans. %s',

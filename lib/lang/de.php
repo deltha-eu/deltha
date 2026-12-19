@@ -1423,7 +1423,7 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'Ver' => 'Ansehen',
 'Se queda' => 'Bleibt',
 'Comentario' => 'Kommentar',
-// cambio de correo, dominio sin comprobar y dudas de cuenta de Sigfrid (migra-235, 19/12/2026)
+// cambio de correo y dudas de cuenta de Sigfrid (migra-235, 19/12/2026)
 'Correo' => 'E-Mail',
 'Tu correo es %s.' => 'Deine E-Mail-Adresse ist %s.',
 'Cambiar el correo' => 'E-Mail-Adresse ändern',
@@ -1440,7 +1440,6 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'Cambio de correo cancelado.' => 'Änderung der E-Mail-Adresse abgebrochen.',
 'Correo cambiado.' => 'E-Mail-Adresse geändert.',
 'Desde ahora los correos de Deltha te llegarán a la dirección nueva.' => 'Ab jetzt kommen die E-Mails von Deltha an der neuen Adresse an.',
-'No hemos podido comprobar ese dominio de correo. Si la dirección es correcta, puedes <a href="/privacidad">escribirnos</a> para que te activemos la cuenta manualmente.' => 'Wir konnten diese E-Mail-Domain nicht prüfen. Wenn die Adresse stimmt, kannst du <a href="/privacidad">uns schreiben</a>, damit wir das Konto von Hand aktivieren.',
 'Si no te llega el correo de activación, mira primero en la carpeta de spam y, si no está, pide otro enlace en %s. Si sigue sin llegar, escribe a %s desde ese correo y activamos la cuenta a mano.' => 'Wenn die Aktivierungsmail nicht ankommt, schau zuerst im Spam-Ordner nach und fordere, wenn sie dort nicht ist, unter %s einen neuen Link an. Kommt sie weiterhin nicht an, schreib von dieser Adresse aus an %s, und wir aktivieren das Konto von Hand.',
 'Reenviar el enlace' => 'Link erneut senden',
 'El correo se cambia en tu perfil, en el apartado «Correo»: escribes la dirección nueva y tu contraseña, y te enviamos un enlace para confirmarla. Hasta que lo abras sigue valiendo la de antes. %s' => 'Die E-Mail-Adresse änderst du in deinem Profil unter „E-Mail“: Du gibst die neue Adresse und dein Passwort ein, und wir senden dir einen Link zur Bestätigung. Bis du ihn öffnest, gilt weiter die alte. %s',

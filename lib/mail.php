@@ -59,29 +59,16 @@ function email_domain(string $email): string { return mb_strtolower(substr(strrc
  *   1. banned_domains (lista negra: moderacion, desechables conocidos y los que no pasan la comprobacion) -> no se crea la cuenta.
  *   2. allowed_domains (lista blanca: proveedores reconocidos y revisiones manuales de moderacion) -> se admite sin mas.
  *   3. Sin registros MX ni A -> «ese dominio de correo no existe».
- *   4. email_web_check=1: se mira si la web del dominio (https://dominio/, https://www.dominio/ y, salvo email_web_https=1,
- *      http://dominio/) responde 2xx tras seguir redirecciones (www, https…). Ojo: los navegadores prueban primero https; un dominio que solo
- *      contesta por http (iol.ie: webmail de Blacknight) lo da por caido el navegador, pero es valido.
- *      Desde el 19/12/2026 (migra-235) que la web no responda ya no veta a nadie por si solo: hasta entonces el dominio entraba en la lista
- *      negra («auto: …») y la persona veia el aviso de «email temporal», y asi se quedaban fuera dominios propios sin web o con una web que
- *      contesta 403 a las IP de centro de datos («cualquier email que no sea hotmail, gmail… es temporal», en el Chat). Ahora:
- *        - con registros MX (el dominio recibe correo): se admite, y queda anotado en el historico de registros (email_nota() → reg_log.motivo)
- *          para que moderacion lo vea en Procesos → Registros;
- *        - sin MX (solo A) y sin web: no se crea la cuenta, con un aviso que no habla de correos temporales, y nada entra en la lista negra.
+ *   4. email_web_check=1: la web del dominio (https://dominio/, https://www.dominio/ y, salvo email_web_https=1, http://dominio/)
+ *      tiene que responder 2xx tras seguir redirecciones (www, https…). Ojo: los navegadores prueban primero https; un dominio que solo
+ *      contesta por http (iol.ie: webmail de Blacknight) lo da por caido el navegador, pero es valido. Si no, el dominio entra solo en la lista negra (motivo «auto: …») y no se crea la cuenta.
  * Las dos listas cubren tambien los subdominios (alumnos.us.es cae con us.es). Se gestionan en /moderacion#dominios.
  * Tablas y config: sql/migra-058-dominios-correo.sql. */
 
-/** Mensaje al rechazar un dominio de la lista negra. */
+/** Mensaje al rechazar un dominio (lista negra o web que no responde). */
 function email_temp_msg(): string {
     return t('No se ha registrado la cuenta por el uso de un email temporal. Recuerda que no necesitas cuenta para enviar o comentar. Si crees que es un error, puedes <a href="/privacidad">escribirnos</a> para que te activemos la cuenta manualmente.');
 }
-
-/** Mensaje al rechazar un dominio sin MX cuya web tampoco responde (19/12/2026): no se sabe si es temporal, asi que no se dice. */
-function email_nocheck_msg(): string {
-    return t('No hemos podido comprobar ese dominio de correo. Si la dirección es correcta, puedes <a href="/privacidad">escribirnos</a> para que te activemos la cuenta manualmente.');
-}
-/** Lo que email_rejected() ha visto raro en un correo que aun asi ha admitido ('' si nada): va al historico de registros. */
-function email_nota(): string { return (string)($GLOBALS['DDD_EMAIL_NOTA'] ?? ''); }
 
 /** Normaliza lo que pegue un moderador (dominio, correo entero o URL) a un dominio; null si no vale. */
 function email_domain_normalize(string $raw): ?string {
@@ -144,18 +131,16 @@ function email_web_check(string $d): array {
 
 /** ¿Se rechaza este correo al registrarse? Devuelve el motivo (HTML seguro, texto fijo) o null si se admite. */
 function email_rejected(PDO $pdo, string $email): ?string {
-    $GLOBALS['DDD_EMAIL_NOTA'] = '';
     $d = email_domain($email);
     if ($d === '') return t('Correo no válido.');
     if (email_domain_listed($pdo, 'banned_domains', $d)) return email_temp_msg();
     if (email_domain_listed($pdo, 'allowed_domains', $d)) return null;
-    $mx = !function_exists('checkdnsrr') || checkdnsrr($d . '.', 'MX');   // sin checkdnsrr no se puede saber: se da por bueno
-    if (!$mx && !checkdnsrr($d . '.', 'A')) return t('Ese dominio de correo no existe.');
+    if (function_exists('checkdnsrr') && !checkdnsrr($d . '.', 'MX') && !checkdnsrr($d . '.', 'A')) return t('Ese dominio de correo no existe.');
     if ((string)cfg('email_web_check', '1') === '1') {
         [$ok, $info] = email_web_check($d);
         if (!$ok) {
-            if (!$mx) return email_nocheck_msg();   // ni correo ni web: no se crea, pero tampoco se veta el dominio
-            $GLOBALS['DDD_EMAIL_NOTA'] = mb_substr('la web del dominio no responde; admitido por tener MX (' . $info . ')', 0, 160);   // reg_log.motivo es VARCHAR(160)
+            try { $pdo->prepare("INSERT IGNORE INTO banned_domains (domain, reason, added_by) VALUES (?,?,NULL)")->execute([$d, mb_substr('auto: la web no responde (' . $info . ')', 0, 120)]); } catch (Throwable $e) {}
+            return email_temp_msg();
         }
     }
     return null;

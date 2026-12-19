@@ -1423,7 +1423,7 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'Ver' => 'Vedi',
 'Se queda' => 'Resta',
 'Comentario' => 'Commento',
-// cambio de correo, dominio sin comprobar y dudas de cuenta de Sigfrid (migra-235, 19/12/2026)
+// cambio de correo y dudas de cuenta de Sigfrid (migra-235, 19/12/2026)
 'Correo' => 'Email',
 'Tu correo es %s.' => 'La tua email è %s.',
 'Cambiar el correo' => 'Cambiare l\'email',
@@ -1440,7 +1440,6 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'Cambio de correo cancelado.' => 'Cambio di email annullato.',
 'Correo cambiado.' => 'Email cambiata.',
 'Desde ahora los correos de Deltha te llegarán a la dirección nueva.' => 'D\'ora in poi le email di Deltha ti arriveranno al nuovo indirizzo.',
-'No hemos podido comprobar ese dominio de correo. Si la dirección es correcta, puedes <a href="/privacidad">escribirnos</a> para que te activemos la cuenta manualmente.' => 'Non siamo riusciti a verificare questo dominio di posta. Se l\'indirizzo è corretto, puoi <a href="/privacidad">scriverci</a> perché ti attiviamo l\'account manualmente.',
 'Si no te llega el correo de activación, mira primero en la carpeta de spam y, si no está, pide otro enlace en %s. Si sigue sin llegar, escribe a %s desde ese correo y activamos la cuenta a mano.' => 'Se l\'email di attivazione non arriva, controlla prima nella cartella dello spam e, se non c\'è, chiedi un altro link su %s. Se continua a non arrivare, scrivi a %s da quell\'indirizzo e attiviamo l\'account a mano.',
 'Reenviar el enlace' => 'Reinvia il link',
 'El correo se cambia en tu perfil, en el apartado «Correo»: escribes la dirección nueva y tu contraseña, y te enviamos un enlace para confirmarla. Hasta que lo abras sigue valiendo la de antes. %s' => 'L\'email si cambia nel tuo profilo, nella sezione «Email»: scrivi il nuovo indirizzo e la tua password, e ti inviamo un link per confermarlo. Finché non lo apri resta valido quello di prima. %s',

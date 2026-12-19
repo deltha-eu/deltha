@@ -1473,7 +1473,7 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Ver' => 'View',
 'Se queda' => 'Kept',
 'Comentario' => 'Comment',
-// cambio de correo, dominio sin comprobar y dudas de cuenta de Sigfrid (migra-235, 19/12/2026)
+// cambio de correo y dudas de cuenta de Sigfrid (migra-235, 19/12/2026)
 'Correo' => 'Email',
 'Tu correo es %s.' => 'Your email is %s.',
 'Cambiar el correo' => 'Change email',
@@ -1490,7 +1490,6 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Cambio de correo cancelado.' => 'Email change cancelled.',
 'Correo cambiado.' => 'Email changed.',
 'Desde ahora los correos de Deltha te llegarán a la dirección nueva.' => 'From now on, emails from Deltha will reach you at the new address.',
-'No hemos podido comprobar ese dominio de correo. Si la dirección es correcta, puedes <a href="/privacidad">escribirnos</a> para que te activemos la cuenta manualmente.' => 'We could not check that email domain. If the address is correct, you can <a href="/privacidad">write to us</a> and we will activate the account by hand.',
 'Si no te llega el correo de activación, mira primero en la carpeta de spam y, si no está, pide otro enlace en %s. Si sigue sin llegar, escribe a %s desde ese correo y activamos la cuenta a mano.' => 'If the activation email does not arrive, check your spam folder first and, if it is not there, ask for another link at %s. If it still does not arrive, write to %s from that address and we will activate the account by hand.',
 'Reenviar el enlace' => 'Resend the link',
 'El correo se cambia en tu perfil, en el apartado «Correo»: escribes la dirección nueva y tu contraseña, y te enviamos un enlace para confirmarla. Hasta que lo abras sigue valiendo la de antes. %s' => 'You change your email in your profile, under “Email”: enter the new address and your password, and we send you a link to confirm it. Until you open it, the old one still applies. %s',

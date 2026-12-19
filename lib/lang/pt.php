@@ -1458,7 +1458,7 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'Ver' => 'Ver',
 'Se queda' => 'Fica',
 'Comentario' => 'Comentário',
-// cambio de correo, dominio sin comprobar y dudas de cuenta de Sigfrid (migra-235, 19/12/2026)
+// cambio de correo y dudas de cuenta de Sigfrid (migra-235, 19/12/2026)
 'Correo' => 'E-mail',
 'Tu correo es %s.' => 'O teu e-mail é %s.',
 'Cambiar el correo' => 'Mudar o e-mail',
@@ -1475,7 +1475,6 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'Cambio de correo cancelado.' => 'Mudança de e-mail cancelada.',
 'Correo cambiado.' => 'E-mail alterado.',
 'Desde ahora los correos de Deltha te llegarán a la dirección nueva.' => 'A partir de agora os e-mails do Deltha chegam-te ao endereço novo.',
-'No hemos podido comprobar ese dominio de correo. Si la dirección es correcta, puedes <a href="/privacidad">escribirnos</a> para que te activemos la cuenta manualmente.' => 'Não conseguimos verificar esse domínio de e-mail. Se o endereço estiver correto, podes <a href="/privacidad">escrever-nos</a> para ativarmos a conta manualmente.',
 'Si no te llega el correo de activación, mira primero en la carpeta de spam y, si no está, pide otro enlace en %s. Si sigue sin llegar, escribe a %s desde ese correo y activamos la cuenta a mano.' => 'Se o e-mail de ativação não chegar, procura primeiro na pasta de spam e, se não estiver lá, pede outra ligação em %s. Se continuar sem chegar, escreve para %s a partir desse e-mail e ativamos a conta à mão.',
 'Reenviar el enlace' => 'Reenviar a ligação',
 'El correo se cambia en tu perfil, en el apartado «Correo»: escribes la dirección nueva y tu contraseña, y te enviamos un enlace para confirmarla. Hasta que lo abras sigue valiendo la de antes. %s' => 'O e-mail muda-se no teu perfil, na secção «E-mail»: escreves o endereço novo e a tua palavra-passe, e enviamos-te uma ligação para o confirmar. Até a abrires continua a valer o de antes. %s',

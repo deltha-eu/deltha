@@ -1423,7 +1423,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Ver' => 'Ikusi',
 'Se queda' => 'Geratzen da',
 'Comentario' => 'Iruzkin',
-// cambio de correo, dominio sin comprobar y dudas de cuenta de Sigfrid (migra-235, 19/12/2026)
+// cambio de correo y dudas de cuenta de Sigfrid (migra-235, 19/12/2026)
 'Correo' => 'Posta elektronikoa',
 'Tu correo es %s.' => 'Zure posta elektronikoa %s da.',
 'Cambiar el correo' => 'Posta elektronikoa aldatu',
@@ -1440,7 +1440,6 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Cambio de correo cancelado.' => 'Posta-aldaketa bertan behera utzi da.',
 'Correo cambiado.' => 'Posta elektronikoa aldatu da.',
 'Desde ahora los correos de Deltha te llegarán a la dirección nueva.' => 'Hemendik aurrera Deltharen mezuak helbide berrira iritsiko zaizkizu.',
-'No hemos podido comprobar ese dominio de correo. Si la dirección es correcta, puedes <a href="/privacidad">escribirnos</a> para que te activemos la cuenta manualmente.' => 'Ezin izan dugu posta-domeinu hori egiaztatu. Helbidea zuzena bada, <a href="/privacidad">idatz diezagukezu</a> kontua eskuz aktiba dezagun.',
 'Si no te llega el correo de activación, mira primero en la carpeta de spam y, si no está, pide otro enlace en %s. Si sigue sin llegar, escribe a %s desde ese correo y activamos la cuenta a mano.' => 'Aktibazio-mezua iristen ez bazaizu, begiratu lehenik spam karpetan eta, han ez badago, eskatu beste esteka bat hemen: %s. Oraindik iristen ez bada, idatzi %s helbidera posta horretatik eta kontua eskuz aktibatuko dugu.',
 'Reenviar el enlace' => 'Esteka berriro bidali',
 'El correo se cambia en tu perfil, en el apartado «Correo»: escribes la dirección nueva y tu contraseña, y te enviamos un enlace para confirmarla. Hasta que lo abras sigue valiendo la de antes. %s' => 'Posta elektronikoa zure profilean aldatzen da, «Posta elektronikoa» atalean: helbide berria eta pasahitza idatzi, eta berresteko esteka bat bidaliko dizugu. Ireki arte lehengoak balio du. %s',

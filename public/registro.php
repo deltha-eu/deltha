@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ip_log_add($pdo, 'registro', $uid);   // registro de IP con caducidad (migra-193)
             $pdo->prepare("INSERT INTO reg_attempts (fp) VALUES (?)")->execute([$fp]);
             $enviado = send_activation($pdo, $uid, $email);
-            reg_log_add($pdo, $login, $email, 'pendiente', $enviado ? email_nota() : 'no se pudo enviar el correo de activación', $uid);   // email_nota(): «la web del dominio no responde; admitido por tener MX» (19/12/2026)
+            reg_log_add($pdo, $login, $email, 'pendiente', $enviado ? '' : 'no se pudo enviar el correo de activación', $uid);
             if ($enviado) $done = $email;
             else $err = t('No se ha podido enviar el correo de activación. Inténtalo de nuevo en unos minutos o escríbenos.');
         } catch (PDOException $e) { $err = t('Ese usuario o correo ya existe.'); $mot = 'usuario o correo ya existe'; }

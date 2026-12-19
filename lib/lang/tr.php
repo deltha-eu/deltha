@@ -1442,7 +1442,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Ver' => 'Gör',
 'Se queda' => 'Kalıyor',
 'Comentario' => 'Yorum',
-// cambio de correo, dominio sin comprobar y dudas de cuenta de Sigfrid (migra-235, 19/12/2026)
+// cambio de correo y dudas de cuenta de Sigfrid (migra-235, 19/12/2026)
 'Correo' => 'E-posta',
 'Tu correo es %s.' => 'E-posta adresin: %s.',
 'Cambiar el correo' => 'E-postayı değiştir',
@@ -1459,7 +1459,6 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Cambio de correo cancelado.' => 'E-posta değişikliği iptal edildi.',
 'Correo cambiado.' => 'E-posta değiştirildi.',
 'Desde ahora los correos de Deltha te llegarán a la dirección nueva.' => 'Bundan sonra Deltha\'nın e-postaları yeni adresine gelecek.',
-'No hemos podido comprobar ese dominio de correo. Si la dirección es correcta, puedes <a href="/privacidad">escribirnos</a> para que te activemos la cuenta manualmente.' => 'Bu e-posta alan adını doğrulayamadık. Adres doğruysa hesabı elle etkinleştirmemiz için <a href="/privacidad">bize yazabilirsin</a>.',
 'Si no te llega el correo de activación, mira primero en la carpeta de spam y, si no está, pide otro enlace en %s. Si sigue sin llegar, escribe a %s desde ese correo y activamos la cuenta a mano.' => 'Etkinleştirme e-postası gelmiyorsa önce spam klasörüne bak; orada da yoksa %s sayfasından yeni bir bağlantı iste. Yine gelmezse o adresten %s adresine yaz, hesabı elle etkinleştirelim.',
 'Reenviar el enlace' => 'Bağlantıyı yeniden gönder',
 'El correo se cambia en tu perfil, en el apartado «Correo»: escribes la dirección nueva y tu contraseña, y te enviamos un enlace para confirmarla. Hasta que lo abras sigue valiendo la de antes. %s' => 'E-posta, profilindeki «E-posta» bölümünden değiştirilir: yeni adresi ve parolanı yazarsın, biz de onaylaman için bir bağlantı göndeririz. Bağlantıyı açana kadar eskisi geçerli kalır. %s',
