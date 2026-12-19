@@ -17,7 +17,7 @@ define('DDD_MEDIA_DIR', DDD_ROOT . '/public/media');
 const DDD_BAJA_MOTIVOS = ['' => 'Prefiero no contestar', 'entiendo' => 'No entiendo la plataforma', 'gusta' => 'No me gusta la plataforma',
                           'usuarios' => 'He tenido una mala experiencia con otros usuarios', 'admin' => 'He tenido una mala experiencia con la administración', 'otra' => 'Otra (cuéntanos abajo)'];
 define('DDD_SESSION', 'ddd_s');
-define('DDD_CSS_VER', 349);   // subir al cambiar ddd.css o los .js que se sirven con esta version
+define('DDD_CSS_VER', 350);   // subir al cambiar ddd.css o los .js que se sirven con esta version
 
 /* ---- credenciales fuera del repo ---------------------------------- */
 $ini = @parse_ini_file('/etc/deltha/config.ini', true);
@@ -2168,19 +2168,19 @@ function nav_tabs_def(string $cls): array {
     $tabs = [];
     foreach (menu_tabs() as $k => $t) {
         if (!in_array($cls, $t[3], true)) continue;
-        $tabs[$k] = [$t[0], $cls === 'rail-top' && isset($t[4]) ? $t[4] : $t[1], $t[2]];   // en escritorio (rail) la pestaña anuncia tambien la ayuda; en movil sigue «Chat», que no cabe mas (07/10/2026)
+        $tabs[$k] = [$t[0], $cls === 'rail-top' && isset($t[4]) ? $t[4] : $t[1], $cls === 'rail-top' && $k === 'portada' ? 'home' : $t[2]];   // en la columna «Portada» lleva la casa: el periódico ya es el de Medios, que cuelga de ella (19/12/2026)   // en escritorio (rail) la pestaña anuncia tambien la ayuda; en movil sigue «Chat», que no cabe mas (07/10/2026)
     }
     return $tabs;
 }
 /** Una pestaña: enlace con icono, rotulo y burbuja (mensajes sin leer, hilos de foro sin leer). */
-function nav_tab_a(string $k, array $def, string $tab): string {
+function nav_tab_a(string $k, array $def, string $tab, string $cls = ''): string {   // $cls: clase de más («sub», las portadas que cuelgan de «Portada» en la columna)
     [$href, $label, $ic] = $def;
     if ($href === null) return "<span class=\"soon\" title=\"" . t('pronto') . "\">" . icon($ic) . "<span>" . h($label) . "</span></span>";
     $n = $k === 'mensajes' ? unread_msgs() : ($k === 'foros' ? foros_sin_leer_total() : 0);   // Foros: hilos sin leer en los foros seguidos (migra-170)
     $badge = $n > 0 ? "<i class=\"badge\" title=\"" . ($k === 'foros' ? h(t('%d hilos sin leer', $n)) : '') . "\">" . ($n > 99 ? '99+' : $n) . "</i>" : '';
     // «Foros» lleva siempre a /foros, la lista (02/12/2026): antes, con algo sin leer, saltaba al foro (o al hilo) que lo tenía
-    return "<a href=\"" . h($href) . "\"" . ($k === $tab ? ' class="on"' : '') . ">" . icon($ic) . "<span>" . h($label) . "</span>" . $badge . "</a>";   // la burbuja, detras del rotulo (en el rail queda a la derecha y el rotulo alineado)
-    return "<a href=\"" . h($href) . "\"" . ($k === $tab ? ' class="on"' : '') . ">" . icon($ic) . "<span>" . h($label) . "</span>" . $badge . "</a>";   // la burbuja, detras del rotulo (en el rail queda a la derecha y el rotulo alineado)
+    $c = trim(($k === $tab ? 'on ' : '') . $cls);
+    return "<a href=\"" . h($href) . "\"" . ($c !== '' ? " class=\"$c\"" : '') . ">" . icon($ic) . "<span>" . h($label) . "</span>" . $badge . "</a>";   // la burbuja, detras del rotulo (en el rail queda a la derecha y el rotulo alineado)
 }
 function nav_tabs(string $tab, string $cls): void {
     $tabs = nav_tabs_def($cls);
