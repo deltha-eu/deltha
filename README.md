@@ -55,7 +55,22 @@ El selector de idioma al enviar o editar muestra los nombres traducidos al idiom
 ## Páginas explicativas en nueve idiomas
 `/que-es.php`, `/algoritmo.php`, `/normas.php` y `/privacidad.php` salen en el idioma de la interfaz. Cada traducción es una fila de `pages` con slug `<página>.<idioma>` (`que-es.en`, `normas.fr`…; `sql/migra-050-paginas-idiomas.sql` siembra las 28 de ca…it y `sql/migra-063-portugues.sql` las 4 en portugués); `page_get($pdo, $slug, $lang = lang())` la busca y, si no existe, sirve la española. `page_body()` formatea los números (punto decimal en inglés) y `{auradl}` en el idioma de la página (`fecha_larga($ymd, $lang)`). Se editan en admin → Páginas eligiendo el idioma arriba; sin traducción, el editor sale con la española para traducirla, y una traducción se puede borrar para volver a la española. Cambiar el texto español no actualiza las traducciones.
 
+## Cambio de correo desde el perfil (migra-235)
+19/12/2026, pedido por Ángel: en el Chat preguntaron a Sigfrid cómo se cambia el correo y no había forma de hacerlo. Perfil → apartado «Correo» (`#correo`): enseña el correo de la cuenta y un desplegable «Cambiar el correo» que pide la dirección nueva y la contraseña.
+- `users.email_new`, `email_token`, `email_sent`. `send_email_change()` (`lib/mail.php`) guarda el pendiente y envía el enlace **a la dirección nueva**; si sale, avisa también a la de siempre (con la nueva enmascarada), por si no ha sido su dueño. Si no sale, no deja nada pendiente.
+- `/confirmar-correo?u&t` (`public/confirmar-correo.php`, visible sin clave): comprueba el token, que vale `token_hours` y una sola vez, y pasa `email_new` a `email`. No abre sesión. Si entre tanto otra cuenta se ha quedado con esa dirección (`uq_email`), lo dice y borra el pendiente.
+- Comprobaciones al pedirlo: contraseña, formato, que no sea el mismo, que no lo use otra cuenta, `email_rejected()` (las mismas listas y DNS que el registro) y una petición cada 10 minutos; cancelar el cambio no salta esa espera.
+- Cambiar la contraseña con el enlace de `/recuperar` anula un cambio de correo pendiente.
+- CSS v351 (`p.cuenta-correo`). Cadenas nuevas en los nueve diccionarios.
+
 ## Sigfrid, el ayudante del Chat (migra-182)
+
+**Arreglos del 19/12/2026**, tras otra conversación mala en el Chat (#740–#744: «como cambio el email» → «eso no lo sé mirar»; «y que sabes entonces?» sin respuesta; «no pareces muy útil» → una de Chiquito):
+- **Dudas de la cuenta:** `sigfrid_cuenta_intencion()` las reconoce antes que la ayuda y que las reglas de funcionamiento, y `sigfrid_cuenta()` contesta con texto fijo y enlace: el correo de activación que no llega (`cuenta_activacion`), cambiar el correo (`cuenta_correo`), la contraseña (`cuenta_clave`), darse de baja (`cuenta_baja`) y el nombre de usuario (`cuenta_nick`). No pasan por el modelo aunque sean preguntas abiertas («¿por qué no me llega…?»); las mismas cinco líneas van también en el paquete del modelo, para las que las reglas no encajen. Reglas estrechas a propósito: «¿puedo borrar un comentario de otro usuario?» sigue siendo una duda de funcionamiento.
+- **Le responden sin mencionarle:** quien pulsa «responder» en un mensaje de Sigfrid le habla a él aunque no escriba `@Sigfrid` (`sigfrid_le_responden()`). Sin mención es más prudente: solo contesta lo que entienden las reglas, una continuación («¿y este mes?») o algo con signo de interrogación; a un «gracias» o un «jajaja» no contesta.
+- **Le dicen que no sirve:** va a la ayuda (lo que sabe hacer), no a la frase de «eso no va de Deltha».
+- Batería: doce líneas nuevas en `local/ia/sigfrid-bateria.txt`.
+
 
 **Arreglos del 03/12/2026 (migra-221)**, tras tres respuestas malas en el Chat (#676, #678, #681):
 - **Idioma:** contesta en el idioma de la pregunta (`sigfrid_idioma()`: palabras corrientes de los diez idiomas; si no está claro, el de la interfaz), no en el de la interfaz de quien pregunta. `lang_forzar()` / `lang_restaurar()` en `lib/i18n.php` cambian `t()` y `lang()` mientras contesta; el trabajo del PC viaja con ese idioma.

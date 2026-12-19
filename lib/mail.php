@@ -171,6 +171,30 @@ function send_activation(PDO $pdo, int $uid, string $email): bool {
     return send_mail($email, "Activa tu cuenta en $site", $body);
 }
 
+/** Cambio de correo desde el perfil (migra-235, 19/12/2026): guarda la direccion nueva con un token y envia el enlace de confirmacion
+ *  A LA NUEVA (/confirmar-correo); users.email no cambia hasta que se abre. Si el correo sale, avisa tambien a la direccion de siempre,
+ *  por si no ha sido su dueño. Si no sale, no deja nada pendiente. Texto fijo, como la activacion. */
+function send_email_change(PDO $pdo, int $uid, string $nuevo, string $actual): bool {
+    $token = bin2hex(random_bytes(16));
+    $pdo->prepare("UPDATE users SET email_new = ?, email_token = ?, email_sent = NOW() WHERE user_id = ?")->execute([$nuevo, $token, $uid]);
+    $site = (string)cfg('site_name', 'Deltha');
+    $horas = (int)cfg('token_hours', 48);
+    $url  = rtrim((string)cfg('site_url', 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost')), '/') . "/confirmar-correo?u=$uid&t=$token";
+    $body = "Hola.\n\nAlguien (probablemente tú) ha pedido que su cuenta en $site use esta dirección de correo.\n\n"
+          . "Para confirmarlo, abre este enlace en las próximas $horas horas:\n\n$url\n\n"
+          . "Si no has sido tú, no hagas nada: el cambio no se hará y este correo no se repetirá.\n\n— $site\n";
+    if (!send_mail($nuevo, "Confirma tu nuevo correo en $site", $body)) {
+        $pdo->prepare("UPDATE users SET email_new = NULL, email_token = NULL, email_sent = NULL WHERE user_id = ?")->execute([$uid]);
+        return false;
+    }
+    require_once __DIR__ . '/twofa.php';   // twofa_mask()
+    $aviso = "Hola.\n\nSe ha pedido cambiar el correo de tu cuenta en $site a " . twofa_mask($nuevo) . ".\n\n"
+           . "El cambio no se hace hasta que se confirme desde la dirección nueva. Si has sido tú, no tienes que hacer nada más aquí.\n\n"
+           . "Si no has sido tú, entra en tu perfil, cancela el cambio y cambia tu contraseña: alguien la conoce.\n\n— $site\n";
+    try { send_mail($actual, "Cambio de correo pedido en $site", $aviso); } catch (Throwable $e) { error_log('cambio de correo, aviso: ' . $e->getMessage()); }
+    return true;
+}
+
 /** Recuperar contraseña (migra-129): genera reset_token, lo guarda y envia el enlace a /nueva-clave. Texto fijo, como la activacion. */
 function send_reset(PDO $pdo, int $uid, string $email): bool {
     $token = bin2hex(random_bytes(16));
