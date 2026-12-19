@@ -1448,4 +1448,9 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 'La cuenta se borra desde tu perfil, en «Cuenta y baja» → «Borrar mi cuenta». Te pide la contraseña y no se puede deshacer. %s' => 'El compte s\'esborra des del teu perfil, a «Compte i baixa» → «Esborrar el meu compte». Et demana la contrasenya i no es pot desfer. %s',
 'El nombre de usuario se cambia en tu perfil, en el primer campo. %s' => 'El nom d\'usuari es canvia al teu perfil, al primer camp. %s',
 'No admitimos correos de ese dominio.' => 'No admetem correus d\'aquest domini.',
+// Sigfrid: ¿se admite este dominio de correo? (19/12/2026)
+'Dime el dominio y te lo miro: por ejemplo, «¿está ejemplo.org en la lista blanca?».' => 'Digues-me el domini i t\'ho miro: per exemple, «és exemple.org a la llista blanca?».',
+'%s está en la lista negra: no se admiten registros con correos de ese dominio. Si crees que es un error, escribe a %s.' => '%s és a la llista negra: no s\'admeten registres amb correus d\'aquest domini. Si creus que és un error, escriu a %s.',
+'%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.' => '%s és a la llista blanca: els correus d\'aquest domini s\'admeten en registrar-se.',
+'%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.' => '%s no és a la llista blanca ni a la negra. Amb un correu d\'aquest domini, en registrar-se es comprova que el domini existeix i que la seva web respon; si no, el compte no es crea.',
 ];
