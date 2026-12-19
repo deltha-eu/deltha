@@ -3413,6 +3413,10 @@ html:not([data-foco])[data-fam="orange"] .hilo .post.main .pc > :is(.source, .li
   .rail nav a .i { width: 24px; height: 24px; flex: none; }
   .rail nav a.on { font-weight: 700; }
   .rail nav a.on .i { stroke-width: 2.4; }
+  /* Medios, Substacks, Canales y Agregadores cuelgan de «Portada» (v350): sangradas y un punto más pequeñas. El margen, y no el
+     padding, para que la sangría aguante en las skins que redefinen el padding de las pestañas. */
+  .rail nav a.sub { margin-left: 24px; padding-top: 7px; padding-bottom: 7px; font-size: 15px; gap: 12px; }
+  .rail nav a.sub .i { width: 20px; height: 20px; }
   .rail nav .soon { color: var(--muted); opacity: .5; cursor: default; }
   .rail nav .badge { position: static; margin-left: auto; }
   .rail .pub { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 6px 4px 0; padding: 13px 18px; border-radius: 999px; background: var(--accent); color: var(--bg); font-weight: 700; font-size: 16px; }

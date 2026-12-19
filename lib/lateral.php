@@ -33,13 +33,20 @@ function rail(string $tab): void {
     // es el de siempre: nav.rail-top, a.pub, nav.rail-bottom, los desplegables y las fuentes.
     $piezas = rail_piezas($tab);
     $abierto = '';
+    // «Portada» y, colgando de ella, Medios, Substacks, Canales y Agregadores (19/12/2026): las que van seguidas justo debajo se
+    // pintan como submenú (a.sub). Si el usuario las ha movido a otro sitio o ha ocultado «Portada», salen como una pestaña más.
+    $bajo = false;
     foreach (rail_orden_actual() as $k => $ver) {
         if (!$ver || !isset($piezas[$k])) continue;
         [, $grupo, $pinta] = $piezas[$k];
         $nav = $grupo === 'top' ? 'rail-top' : ($grupo === 'bottom' ? 'rail-bottom' : '');
         if ($nav !== $abierto) { if ($abierto !== '') echo "</nav>"; if ($nav !== '') echo "<nav class=\"$nav\">"; $abierto = $nav; }
+        $hija = in_array($k, DDD_RAIL_PORTADAS, true);
+        $GLOBALS['DDD_RAIL_SUB'] = $bajo && $hija;
         $pinta();
+        $bajo = $k === 'portada' || ($bajo && $hija);
     }
+    unset($GLOBALS['DDD_RAIL_SUB']);
     if ($abierto !== '') echo "</nav>";
     // pie (¿Que es Deltha?, manifiesto, privacidad, normas...) al final del rail: asi las dos columnas laterales terminan igual
     echo "<footer class=\"sidefoot\"><a class=\"ctr\" href=\"https://contralgoritmia.com/\" rel=\"noopener\" title=\"" . t('Manifiesto contralgorítmico') . "\"><img src=\"/img/contralgoritmia.png\" alt=\"" . t('Sello contralgorítmico') . "\"></a><p>" . footer_links() . menu_barra_links() . "</p></footer>";
@@ -110,7 +117,9 @@ function rail_skins(): void { foreach (['skin', 'aspecto', 'idioma'] as $k) rail
  * users.rail_order guarda las claves en orden, con «-» delante las ocultas; NULL = el orden de Deltha. Solo afecta al rail de escritorio:
  * las pestañas de arriba y el muelle del movil no cambian. */
 /** Todas las claves, en el orden de Deltha. */
-const DDD_RAIL_ORDEN = ['medios', 'substacks', 'canales', 'agregadores', 'radar', 'foros', 'chat', 'publicar', 'temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'skin', 'aspecto', 'idioma', 'misfuentes', 'fuentes'];   // «foco» y «hacker» van dentro de «aspecto» desde el 03/12/2026
+const DDD_RAIL_ORDEN = ['portada', 'medios', 'substacks', 'canales', 'agregadores', 'radar', 'foros', 'chat', 'publicar', 'temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'skin', 'aspecto', 'idioma', 'misfuentes', 'fuentes'];   // «foco» y «hacker» van dentro de «aspecto» desde el 03/12/2026
+/** Las portadas que cuelgan de «Portada» en la columna (19/12/2026). */
+const DDD_RAIL_PORTADAS = ['medios', 'substacks', 'canales', 'agregadores'];
 /** Piezas que hoy puede ver quien mira: clave => [nombre, grupo (top | bottom | ''), funcion que la pinta].
  *  El catálogo vive en lib/menu.php (26/11/2026); aquí solo se decide el orden y se envuelve cada pieza. */
 function rail_piezas(string $tab = ''): array {
@@ -144,7 +153,9 @@ function rail_parse(string $csv): array {
     foreach (DDD_RAIL_ORDEN as $i => $k) {
         if (isset($o[$k])) continue;
         $pos = 0;   // detras de la anterior del orden de Deltha que si este; si no hay ninguna, la primera
-        for ($j = $i - 1; $j >= 0; $j--) { $at = array_search(DDD_RAIL_ORDEN[$j], array_keys($o), true); if ($at !== false) { $pos = $at + 1; break; } }
+        // «Portada» (19/12/2026) no tiene anterior: en un orden guardado antes de existir entra justo encima de la primera de sus portadas
+        if ($k === 'portada') foreach (array_keys($o) as $at => $k2) if (in_array($k2, DDD_RAIL_PORTADAS, true)) { $pos = $at; break; }
+        if ($k !== 'portada') for ($j = $i - 1; $j >= 0; $j--) { $at = array_search(DDD_RAIL_ORDEN[$j], array_keys($o), true); if ($at !== false) { $pos = $at + 1; break; } }
         $o = array_slice($o, 0, $pos, true) + [$k => true] + array_slice($o, $pos, null, true);
     }
     return $o;
