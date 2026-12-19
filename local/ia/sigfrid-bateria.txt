@@ -89,3 +89,7 @@ ayuda             | es | no pareces muy útil
 # lo que se parece pero es de funcionamiento, no de la cuenta
 reglas,pc         | es | ¿puedo borrar un comentario de otro usuario?
 reglas,pc         | es | ¿puedo cambiar el nombre de una comunidad?
+# ¿Se admite este dominio de correo? (19/12/2026): mira las listas de Moderación → Dominios
+dominio_correo    | es | ¿Está netscape.net en la lista blanca?
+dominio_correo    | es | ¿puedo registrarme con un correo de alumnos.us.es?
+dominio_correo    | en | is example.org on the whitelist?

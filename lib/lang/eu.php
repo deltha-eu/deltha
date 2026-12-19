@@ -1448,4 +1448,9 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'La cuenta se borra desde tu perfil, en «Cuenta y baja» → «Borrar mi cuenta». Te pide la contraseña y no se puede deshacer. %s' => 'Kontua zure profiletik ezabatzen da, «Kontua eta baja» → «Nire kontua ezabatu» atalean. Pasahitza eskatzen dizu eta ezin da desegin. %s',
 'El nombre de usuario se cambia en tu perfil, en el primer campo. %s' => 'Erabiltzaile-izena zure profilean aldatzen da, lehen eremuan. %s',
 'No admitimos correos de ese dominio.' => 'Ez dugu domeinu horretako postarik onartzen.',
+// Sigfrid: ¿se admite este dominio de correo? (19/12/2026)
+'Dime el dominio y te lo miro: por ejemplo, «¿está ejemplo.org en la lista blanca?».' => 'Esadazu domeinua eta begiratuko dut: adibidez, «adibidea.org zerrenda zurian dago?».',
+'%s está en la lista negra: no se admiten registros con correos de ese dominio. Si crees que es un error, escribe a %s.' => '%s zerrenda beltzean dago: ez da onartzen domeinu horretako postekin izena ematea. Akatsa dela uste baduzu, idatzi %s helbidera.',
+'%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.' => '%s zerrenda zurian dago: domeinu horretako postak onartzen dira izena ematean.',
+'%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.' => '%s ez dago ez zerrenda zurian ez beltzean. Domeinu horretako posta batekin, izena ematean domeinua existitzen dela eta bere webguneak erantzuten duela egiaztatzen da; bestela, kontua ez da sortzen.',
 ];

@@ -158,6 +158,12 @@ function sigfrid_intencion(string $content, string $login = '', bool $reglas = t
     // la cuenta (19/12/2026): correo de activación que no llega, cambiar el correo o la contraseña, darse de baja, cambiar el nombre. Antes que
     // la ayuda («hola, ¿cómo cambio el email?») y que las reglas de funcionamiento, que se quedaban con «borrar», «editar» y «puedo».
     if (($c = sigfrid_cuenta_intencion($n)) !== null) return ['accion' => $c, 'periodo' => $p];
+    // ¿se admite este dominio de correo? (19/12/2026): «¿está netscape.net en la lista blanca?», «¿puedo registrarme con un correo de x.org?».
+    // Hace falta un dominio (o un correo entero) en la frase y que hable de las listas o del correo: «¿está vetado elmundo.es?» a secas es de fuentes.
+    if (($d = sigfrid_dominio_en($n)) !== null && preg_match('/\blista (blanca|negra)\b|\b(white|black|allow|block) ?list\w*\b|\b(correos?|e ?-?mails?|mails?|registr\w*|cuentas?|temporal(es)?|desechables?)\b/u', $n)) {
+        $GLOBALS['SIGFRID_DOMINIO'] = $d;
+        return ['accion' => 'dominio_correo', 'periodo' => $p];
+    }
     // le dicen que no sirve (19/12/2026): no es una pregunta ajena a Deltha, asi que nada de Chiquito; se contesta con lo que sabe hacer
     if (preg_match('/\binutil(es)?\b|\bno (pareces|eres|resultas|estas siendo) (muy |nada |demasiado |tan |de mucha )?(util|listo|inteligente|ayuda)\b|\bno (sirves|vales|ayudas|te enteras|aportas)\b|\bno sabes (nada|mucho|ni)\b|\bpoco util\b|\bpara que (sirves|vales|estas)\b'
                  . '|\buseless\b|\bnot (very |really |that )?(useful|helpful|smart)\b|\binutile\b|\bnutzlos\b/u', $n)) return ['accion' => 'ayuda', 'periodo' => $p];
@@ -230,6 +236,28 @@ function sigfrid_cuenta_intencion(string $n): ?string {
     if (preg_match("/\\b$camb\\b.*\\b(nick|nombre de usuario|mi nombre|mi usuario|username|user name|my name|nom d.utilisateur|benutzername|nome utente|erabiltzaile izena)\\b"
                  . "|\\b(nick|nombre de usuario|username)\\b.*\\b$camb\\b/u", $n)) return 'cuenta_nick';
     return null;
+}
+
+/** El dominio del que se habla en la frase ya normalizada: el de un correo entero («pepe@x.org») o uno suelto («x.org»); null si no hay.
+ *  El de Deltha no cuenta («¿cómo me registro en deltha.eu?»). */
+function sigfrid_dominio_en(string $n): ?string {
+    if (!preg_match('/(?<![\w.@-])(?:[\w.+-]+@)?((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,})(?![\w-])/u', $n, $m)) return null;
+    $d = $m[1];
+    $propio = preg_replace('/^www\./', '', mb_strtolower((string)parse_url((string)cfg('site_url', 'https://deltha.eu'), PHP_URL_HOST)));
+    return ($d === $propio || $d === 'deltha.eu' || strlen($d) > 120) ? null : $d;
+}
+
+/** ¿Se admite ese dominio de correo al registrarse? (19/12/2026, pedido por Ángel: a «¿está netscape.net en la lista blanca?» contestaba
+ *  «eso no lo sé mirar»). Mira las dos listas de Moderación → Dominios (con sus subdominios, como el registro) y dice en cuál está, o que
+ *  en ninguna y qué se comprueba entonces. Solo de un dominio cada vez y solo sí o no: ni la lista entera ni el motivo del veto, que es
+ *  cosa de moderación. Es lo mismo que cualquiera averigua intentando registrarse. */
+function sigfrid_dominio_correo(PDO $pdo, string $d): string {
+    require_once __DIR__ . '/mail.php';
+    $d = (string)(email_domain_normalize($d) ?? '');
+    if ($d === '') return t('Dime el dominio y te lo miro: por ejemplo, «¿está ejemplo.org en la lista blanca?».');
+    if (email_domain_listed($pdo, 'banned_domains', $d)) return t('%s está en la lista negra: no se admiten registros con correos de ese dominio. Si crees que es un error, escribe a %s.', $d, SIGFRID_CONTACTO);
+    if (email_domain_listed($pdo, 'allowed_domains', $d)) return t('%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.', $d);
+    return t('%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.', $d);
 }
 
 /** Respuesta fija a una duda de la cuenta: dónde se hace y, si solo se arregla a mano, a quién escribir. */
@@ -825,6 +853,7 @@ function sigfrid_accion(PDO $pdo, string $accion, string $periodo, ?array $u = n
         case 'proximo_ciclo':    return sigfrid_proximo_ciclo($pdo);
         case 'mis_envios':       return sigfrid_mis_envios($pdo, $u, $periodo);
         case 'origen':           return sigfrid_origen();
+        case 'dominio_correo':   return sigfrid_dominio_correo($pdo, (string)($GLOBALS['SIGFRID_DOMINIO'] ?? ''));   // el dominio lo deja sigfrid_intencion()
         case 'cuenta_activacion': case 'cuenta_correo': case 'cuenta_clave': case 'cuenta_baja': case 'cuenta_nick':
                                  return sigfrid_cuenta($accion);   // dudas de la cuenta: texto fijo (19/12/2026)
         case 'ultimos_comentarios': return sigfrid_ultimos_comentarios($pdo, $periodo);
@@ -936,7 +965,7 @@ function sigfrid_ensayo(PDO $pdo, string $content, ?array $u): array {
     if ($in === null) return $pc();
     // Igual que sigfrid_contestar(): una pregunta abierta que las reglas encajan en una acción la redacta el modelo (migra-210). El ensayo
     // no lo hacía y la batería daba por malas ocho preguntas que en el Chat sí van al PC (03/12/2026).
-    if (!in_array($in['accion'], array_merge(['ayuda', 'reglas', 'origen'], SIGFRID_CUENTA), true) && (string)cfg('sigfrid_pc_primero', '1') === '1' && sigfrid_abierta(sigfrid_normaliza($content, $login))) return $pc();
+    if (!in_array($in['accion'], array_merge(['ayuda', 'reglas', 'origen', 'dominio_correo'], SIGFRID_CUENTA), true) && (string)cfg('sigfrid_pc_primero', '1') === '1' && sigfrid_abierta(sigfrid_normaliza($content, $login))) return $pc();
     if ($in['accion'] === 'reglas') {
         $r = sigfrid_reglas_responder($pdo, $content, $login);
         $alt = $r === null ? sigfrid_intencion($content, $login, false) : null;
@@ -1063,7 +1092,7 @@ function sigfrid_contestar(PDO $pdo, int $mid, string $content, ?array $u, strin
         $quien = $u ? '@' . $u['login'] : ($alias !== '' ? $alias : '');
         // Pregunta abierta que las reglas habian encajado en una accion (22/11/2026): con el PC a la vista la redacta el modelo, que tiene esa
         // accion y todas las demas en el paquete. Las dudas de funcionamiento (reglas) y la ayuda siguen su camino; sin PC, la accion de siempre.
-        if ($in !== null && !$ctx && !in_array($in['accion'], array_merge(['ayuda', 'reglas', 'origen'], SIGFRID_CUENTA), true) && (string)cfg('sigfrid_pc_primero', '1') === '1'
+        if ($in !== null && !$ctx && !in_array($in['accion'], array_merge(['ayuda', 'reglas', 'origen', 'dominio_correo'], SIGFRID_CUENTA), true) && (string)cfg('sigfrid_pc_primero', '1') === '1'
             && sigfrid_abierta($n) && sigfrid_conversar($pdo, $mid, $content, $u, $quien, $sig)) return;
         if ($in === null) {
             // El PC primero (migra-208, 22/11/2026): si el worker esta a la vista, el «un momento» sale ya y lo redacta el modelo grande, que
