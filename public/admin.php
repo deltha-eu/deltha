@@ -426,7 +426,7 @@ function logo_desde_subida(array $file, string $mode): string {
 
 /**
  * Icono del sitio: PNG/WebP cuadrado de 192 px o mas. Genera en /media/logo las variantes 64 (favicon), 180 (iOS),
- * 192 y 512 (PWA) y 512m (maskable: el icono al 80 %% sobre fondo blanco, para que Android lo recorte sin comerselo).
+ * 192 y 512 (PWA) y 512m (maskable); las hace imagen_icono_variantes() (lib/imagen.php): el favicon y el de iOS, sobre fondo blanco.
  * Devuelve la base del nombre (icon-<hex>) o "ERR:mensaje".
  */
 function icono_desde_subida(array $file): string {
@@ -438,21 +438,12 @@ function icono_desde_subida(array $file): string {
     $sw = imagesx($src); $sh = imagesy($src);
     if (min($sw, $sh) < 192) { imagedestroy($src); return 'ERR:demasiado pequeño: al menos 192×192 px (mejor 512×512).'; }
     if (abs($sw - $sh) > max($sw, $sh) * 0.05) { imagedestroy($src); return "ERR:tiene que ser cuadrado (es de {$sw}×{$sh})."; }
-    $side = min($sw, $sh); $cx = intdiv($sw - $side, 2); $cy = intdiv($sh - $side, 2);
     $dir = DDD_MEDIA_DIR . '/logo'; if (!is_dir($dir)) mkdir($dir, 0775, true);
     $base = 'icon-' . bin2hex(random_bytes(6));
-    foreach ([64 => '64', 180 => '180', 192 => '192', 512 => '512'] as $px => $suf) {
-        $dst = imagecreatetruecolor($px, $px); imagealphablending($dst, false); imagesavealpha($dst, true);
-        imagefill($dst, 0, 0, imagecolorallocatealpha($dst, 0, 0, 0, 127));
-        imagecopyresampled($dst, $src, 0, 0, $cx, $cy, $px, $px, $side, $side);
-        $ok = imagepng($dst, "$dir/$base-$suf.png", 6); imagedestroy($dst);
-        if (!$ok) { imagedestroy($src); return 'ERR:no se pudo escribir en /media/logo (permisos).'; }
-    }
-    // maskable: fondo blanco y el icono al 80 %% centrado (zona segura de Android)
-    $dst = imagecreatetruecolor(512, 512); imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
-    imagealphablending($dst, true);
-    imagecopyresampled($dst, $src, 51, 51, $cx, $cy, 410, 410, $side, $side);
-    imagepng($dst, "$dir/$base-512m.png", 6); imagedestroy($dst); imagedestroy($src);
+    require_once __DIR__ . '/../lib/imagen.php';
+    $ok = imagen_icono_variantes($src, $dir, $base);   // favicon e iOS con fondo blanco (20/12/2026)
+    imagedestroy($src);
+    if (!$ok) return 'ERR:no se pudo escribir en /media/logo (permisos).';
     return $base;
 }
 
