@@ -1100,6 +1100,32 @@ CREATE TABLE usenet_comments (
   CONSTRAINT fk_usenet_comments_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Bluesky: lo que llega a portada se publica en la cuenta de Deltha (migra-236)
+CREATE TABLE IF NOT EXISTS bluesky_posts (
+  story_id  INT UNSIGNED NOT NULL,
+  status    ENUM('pendiente','publicado','error','caducado','omitido') NOT NULL DEFAULT 'pendiente',
+  uri       VARCHAR(255) DEFAULT NULL COMMENT 'at://... de la publicacion',
+  error     VARCHAR(255) DEFAULT NULL COMMENT 'ultimo fallo de la API',
+  tries     TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  created   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  tried_at  DATETIME DEFAULT NULL,
+  posted_at DATETIME DEFAULT NULL,
+  PRIMARY KEY (story_id),
+  KEY idx_status_created (status, created),
+  CONSTRAINT fk_bluesky_posts_story FOREIGN KEY (story_id) REFERENCES stories (story_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS bluesky_session (
+  id          TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  ident       VARCHAR(190) NOT NULL DEFAULT '' COMMENT 'la cuenta de config.ini con la que se abrio (si cambia, sesion nueva)',
+  did         VARCHAR(190) NOT NULL,
+  handle      VARCHAR(190) NOT NULL DEFAULT '',
+  access_jwt  TEXT NOT NULL,
+  refresh_jwt TEXT NOT NULL,
+  updated     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;
 -- ---------------------------------------------------------------------------------------------
 -- Datos de partida del esquema v0 (config, temas y primeras fuentes). El resto lo ponen las migraciones.
@@ -1282,3 +1308,13 @@ INSERT INTO sources (slug, kind, name, home, descr, skin, topic_id, feed_portada
 ('meneame',  'agregador', 'Menéame',          'https://www.meneame.net/',        NULL, 'orange', NULL, 'https://www.meneame.net/rss', 'https://www.meneame.net/rss?status=queued', 5),
 ('jotdown',  'medio',     'Jot Down',         'https://www.jotdown.es/',         'Contemporary Culture Mag', '', 3, 'https://www.jotdown.es/feed/', '', 60),
 ('mercurio', 'medio',     'Revista Mercurio', 'https://www.revistamercurio.es/', 'Revista de libros y cultura', '', 3, 'https://revistamercurio.es/feed/', '', 60);
+
+-- Bluesky (migra-236)
+INSERT IGNORE INTO config (ckey, cvalue, descr) VALUES
+('bluesky_on',        '0',    'Bluesky (migra-236): 1 = lo que llega a portada se publica en la cuenta de [bluesky] de config.ini; 0 = apagado'),
+('bluesky_portadas',  '',     'Bluesky: portadas que se publican, separadas por comas (medios,substacks,canales); vacio = todas'),
+('bluesky_link',      'hilo', 'Bluesky: a donde lleva la tarjeta. hilo = al hilo de Deltha; medio = al articulo del medio (con utm)'),
+('bluesky_per_tick',  '2',    'Bluesky: publicaciones como mucho en cada pasada del cron (cada minuto)'),
+('bluesky_max_tries', '3',    'Bluesky: intentos antes de dar un envio por fallido'),
+('bluesky_max_hours', '6',    'Bluesky: horas que un envio puede esperar a publicarse; pasadas, se deja (una portada vieja no se publica)'),
+('bluesky_timeout',   '15',   'Bluesky: segundos de espera por llamada a la API');

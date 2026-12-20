@@ -33,3 +33,12 @@ token = ""
 [lector]
 ; token del lector local de feeds (local/lector/lector.ini lleva el mismo). Vacio = vale el de [mod] o el de [agent].
 token = ""
+
+[bluesky]
+; Cuenta de Bluesky en la que se publica lo que llega a portada (migra-236). Vacio = no se publica nada.
+; app_password es una «contraseña de aplicación» (Bluesky → Ajustes → Privacidad y seguridad → Contraseñas de aplicación),
+; nunca la contraseña de la cuenta. Despues, bluesky_on = 1 en admin → Config. Probar: php scripts/bluesky.php --probar
+handle = ""
+app_password = ""
+; servidor de la cuenta; solo se cambia si la cuenta no esta en bsky.social
+service = "https://bsky.social"
