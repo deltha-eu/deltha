@@ -18,6 +18,7 @@
  *  El minuto de ejecucion dentro de cada ventana es imprevisible (ciclo_toca, lib/app.php). */
 declare(strict_types=1);
 require_once __DIR__ . '/aura.php';
+require_once __DIR__ . '/bluesky.php';   // lo que sube a portada queda pendiente de publicar en Bluesky (migra-236)
 
 const TEST_MODE_MINUTES = 60;   // modo test: minutos sin promocion tras los que se publica el de mas δ aunque no llegue al umbral
 
@@ -127,6 +128,7 @@ function run_cycle(PDO $pdo, ?int $now = null): array {
             if ($best['user_id'] !== null) aura_add($pdo, (int)$best['user_id'], (float)cfg('aura_portada', 0.5), 'portada', (int)$best['story_id']);
             $como = $test ? "MODO TEST: la de mayor δ sin umbrales, " . TEST_MODE_MINUTES . " min sin promocion"
                   : (cfg('cycle_lottery', '1') === '1' ? "sorteo entre " . count($cands) . ", δ máx " . num_es((float)$cands[0]['delta']) : "la de mayor δ");
+            $aBluesky = [(int)$best['story_id'], $donde];   // se apunta para Bluesky tras el commit (migra-236)
             $log[] = "PUBLICADA en $donde" . ($donde === 'canales' ? " (turno condicionado)" : ($donde !== $turno ? " (turno cedido por $turno)" : "")) . " #{$best['story_id']} delta={$best['delta']} ($como; {$best['n_radar']} en su radar, {$best['commenters']} comentaristas)";
         }
         $pdo->commit();
@@ -134,6 +136,8 @@ function run_cycle(PDO $pdo, ?int $now = null): array {
         $pdo->rollBack();
         $log[] = "ERROR: " . $e->getMessage();
     }
+    // Bluesky (migra-236): lo recien subido a portada queda pendiente de publicar; lo publica bluesky_tick() desde el cron, fuera de aqui
+    if (!empty($aBluesky) && function_exists('bluesky_encolar')) bluesky_encolar($pdo, $aBluesky[0], $aBluesky[1]);
 
     // 4. revelado sigiloso: cada envio muestra su nombre a los ghost_minutes de enviarse
     $r = $pdo->prepare("UPDATE stories SET revealed=1
