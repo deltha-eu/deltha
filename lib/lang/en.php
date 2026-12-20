@@ -1019,7 +1019,7 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Adjuntar una imagen (JPG, PNG, WebP); se guarda reducida. También puedes pegarla con Ctrl+V o arrastrarla al cuadro.' => 'Attach an image (JPG, PNG, WebP); it is stored reduced. You can also paste it with Ctrl+V or drag it onto the box.',
 'quitar la imagen' => 'remove the image',
 'La imagen no es válida: vale JPG, PNG, WebP o AVIF.' => 'The image is not valid: JPG, PNG, WebP or AVIF.',
-'La imagen es demasiado pequeña (%d×%d): hace falta al menos 120×120.' => 'The image is too small (%d×%d): at least 120×120 needed.',
+'La imagen es demasiado pequeña (%d×%d): hace falta al menos %d px por lado.' => 'The image is too small (%d×%d): at least %d px per side needed.',
 'La imagen no se ha podido guardar. Prueba con otra.' => 'The image could not be saved. Try another one.',
 'Modo hacker' => 'Hacker mode',
 'Con el modo hacker activo la columna sigue oculta aunque elijas «Nunca»: apaga el modo hacker para verla.' => 'With hacker mode on the column stays hidden even if you pick «Nunca»: turn hacker mode off to see it.',
