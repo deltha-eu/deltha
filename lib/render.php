@@ -89,7 +89,14 @@ function story_post(PDO $pdo, array $s, string $mode = "full", bool $votos = tru
     echo who_avatar($s, $rev, $aura, $author);
     echo "<div class=\"pc\">";
     $srcLbl = ($s['content_type'] === 'article' ? ' · ' . t('original') : ($s['source'] ? " · " . source_link($s) : '')) . lang_tag($s);   // + idioma si no es el de la interfaz (08/10/2026)
-    echo "<div class=\"l1\"><b>" . h($author) . "</b>" . mod_real(['login' => $s['login'], 'user_id' => $s['user_id']], $rev) . "<span class=\"meta\"><span class=\"sep\"> · </span>" . topic_link($s) . community_links($s) . $srcLbl . " · " . h($when) . (!empty($s['edited_at']) ? " · " . t('editado') : "") . ($pin && pin_tag($pin) !== '' ? " · " . pin_tag($pin) : "") . "</span></div>";
+    // En el móvil (20/12/2026, pedido por Ángel: «no se ve cuándo se publicó una noticia porque se sale de la pantalla») la cabecera va en
+    // dos líneas: arriba autor, tema, comunidades y la hora, que ya no se corta; debajo, el medio. Por eso el medio sale dos veces: en su
+    // sitio de siempre (.src, lo que se ve en escritorio) y en .l1src (oculto salvo en móvil); la hora va en su propio .meta.cuando para
+    // que no encoja. .l1a envuelve la primera línea. El separador del medio va sin span.sep: las skins pintan la categoría con «.sep + a».
+    $src2 = (string)preg_replace('/^ · /u', '', $srcLbl);
+    echo "<div class=\"l1\"><span class=\"l1a\"><b>" . h($author) . "</b>" . mod_real(['login' => $s['login'], 'user_id' => $s['user_id']], $rev) . "<span class=\"meta\"><span class=\"sep\"> · </span>" . topic_link($s) . community_links($s) . "<span class=\"src\">" . $srcLbl . "</span></span>"
+       . "<span class=\"meta cuando\"> · " . h($when) . (!empty($s['edited_at']) ? " · " . t('editado') : "") . ($pin && pin_tag($pin) !== '' ? " · " . pin_tag($pin) : "") . "</span></span>"
+       . ($src2 !== '' ? "<span class=\"meta l1src\">" . $src2 . "</span>" : '') . "</div>";
     echo "<span class=\"dval\" title=\"" . t('delta en vivo') . "\">δ " . number_format(delta_live($s), 1, ',', '') . "</span>";   // solo lo pinta la plantilla Delta
     if (foco()) media_block($s, $mode === 'full' ? 'media' : 'media sm');   // sin distracciones: la foto va antes del titular para flotar a su derecha
     echo "<h2><a href=\"" . ((int)$s['comments'] > 0 ? $hrefC : $href) . "\">" . titulo_html($s['title']) . "</a></h2>";

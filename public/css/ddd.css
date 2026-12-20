@@ -4767,3 +4767,17 @@ html[data-menu="top"] .menubar { max-width: var(--box-w); margin-left: auto; mar
   html[data-menu="top"][data-fam="orange"] .side .mod.temas .chip::before { display: none; }
   html[data-menu="top"][data-fam="orange"] .side .mod.temas .chip b { color: var(--or); }
 }
+
+/* Cabecera de las tarjetas en el móvil, en dos líneas (v352, 20/12/2026): la hora se salía de la pantalla detrás del tema, las
+   comunidades y el medio. Arriba, autor · tema · comunidades · hora: lo que encoge con puntos suspensivos es el tramo del medio hacia
+   atrás, nunca la hora. Debajo, el medio (.l1src; en escritorio no se ve, y allí el medio sigue en su sitio, .src). */
+.l1 .l1src { display: none; }
+@media (max-width: 640px) {
+  .post.full .l1, .post.compact .l1 { white-space: normal; overflow: visible; }
+  .post.full .l1 .l1a, .post.compact .l1 .l1a { display: flex; min-width: 0; white-space: nowrap; }
+  .post.full .l1 .l1a > b, .post.compact .l1 .l1a > b { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; }   /* el nombre no encoge (lo hace el tramo siguiente), salvo que pase de media línea */
+  .post.full .l1 .l1a > .meta, .post.compact .l1 .l1a > .meta { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }   /* pre: el « · » del principio no pierde su espacio */
+  .post.full .l1 .l1a > .meta.cuando, .post.compact .l1 .l1a > .meta.cuando { flex: none; overflow: visible; }
+  .post.full .l1 .meta .src, .post.compact .l1 .meta .src { display: none; }
+  .post.full .l1 .l1src, .post.compact .l1 .l1src { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9em; line-height: 1.3; margin-top: -3px; padding-bottom: 4px; }
+}
