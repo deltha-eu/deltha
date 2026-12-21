@@ -1462,4 +1462,5 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'Contraseña nueva (mínimo 8 caracteres)' => 'Neues Passwort (mindestens 8 Zeichen)',
 'Contraseña cambiada.' => 'Passwort geändert.',
 'La contraseña se cambia en tu perfil, en el apartado «Contraseña»: %s. Si la has olvidado, sal de tu cuenta y pide un enlace en %s; vale %d horas.' => 'Das Passwort änderst du in deinem Profil unter „Passwort“: %s. Wenn du es vergessen hast, melde dich ab und fordere unter %s einen Link an; er gilt %d Stunden.',
+'Sigue a Deltha en %s' => 'Folge Deltha auf %s',
 ];

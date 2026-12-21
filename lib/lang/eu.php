@@ -1462,4 +1462,5 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Contraseña nueva (mínimo 8 caracteres)' => 'Pasahitz berria (gutxienez 8 karaktere)',
 'Contraseña cambiada.' => 'Pasahitza aldatu da.',
 'La contraseña se cambia en tu perfil, en el apartado «Contraseña»: %s. Si la has olvidado, sal de tu cuenta y pide un enlace en %s; vale %d horas.' => 'Pasahitza zure profilean aldatzen da, «Pasahitza» atalean: %s. Ahaztu baduzu, irten zure kontutik eta eskatu esteka bat hemen: %s; %d ordu balio du.',
+'Sigue a Deltha en %s' => 'Jarraitu Deltha %s-en',
 ];

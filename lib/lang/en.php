@@ -1512,4 +1512,5 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Contraseña nueva (mínimo 8 caracteres)' => 'New password (at least 8 characters)',
 'Contraseña cambiada.' => 'Password changed.',
 'La contraseña se cambia en tu perfil, en el apartado «Contraseña»: %s. Si la has olvidado, sal de tu cuenta y pide un enlace en %s; vale %d horas.' => 'You change your password in your profile, under “Password”: %s. If you have forgotten it, log out and ask for a link at %s; it is valid for %d hours.',
+'Sigue a Deltha en %s' => 'Follow Deltha on %s',
 ];
