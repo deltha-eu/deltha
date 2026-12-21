@@ -1447,6 +1447,7 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'La contraseña se cambia con un enlace que te enviamos por correo: sal de tu cuenta y pídelo en %s. Vale %d horas.' => 'Das Passwort änderst du mit einem Link, den wir dir per E-Mail senden: Melde dich ab und fordere ihn unter %s an. Er gilt %d Stunden.',
 'La cuenta se borra desde tu perfil, en «Cuenta y baja» → «Borrar mi cuenta». Te pide la contraseña y no se puede deshacer. %s' => 'Das Konto löschst du in deinem Profil unter „Konto und Löschung“ → „Mein Konto löschen“. Dafür wird dein Passwort verlangt, und es lässt sich nicht rückgängig machen. %s',
 'El nombre de usuario se cambia en tu perfil, en el primer campo. %s' => 'Den Benutzernamen änderst du in deinem Profil, im ersten Feld. %s',
+'El idioma de la interfaz se cambia en tu perfil, en la pestaña «Lectura» → «Idioma»: eliges uno y pulsas «Guardar». %s También vale, con cuenta o sin ella, la lista de idiomas de %s.' => 'Die Sprache der Oberfläche änderst du in deinem Profil, im Reiter „Lesen“ → „Sprache“: eine auswählen und auf „Speichern“ drücken. %s Die Sprachliste unter %s geht auch, mit oder ohne Konto.',
 'No admitimos correos de ese dominio.' => 'E-Mail-Adressen dieser Domain nehmen wir nicht an.',
 // Sigfrid: ¿se admite este dominio de correo? (19/12/2026)
 'Dime el dominio y te lo miro: por ejemplo, «¿está ejemplo.org en la lista blanca?».' => 'Nenn mir die Domain, dann schaue ich nach: zum Beispiel „Steht beispiel.org auf der weißen Liste?“.',

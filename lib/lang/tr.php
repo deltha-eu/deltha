@@ -1466,6 +1466,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'La contraseña se cambia con un enlace que te enviamos por correo: sal de tu cuenta y pídelo en %s. Vale %d horas.' => 'Parola, e-postayla gönderdiğimiz bir bağlantıyla değiştirilir: hesabından çık ve %s sayfasından iste. %d saat geçerlidir.',
 'La cuenta se borra desde tu perfil, en «Cuenta y baja» → «Borrar mi cuenta». Te pide la contraseña y no se puede deshacer. %s' => 'Hesap, profilindeki «Hesap ve silme» → «Hesabımı sil» bölümünden silinir. Parolanı ister ve geri alınamaz. %s',
 'El nombre de usuario se cambia en tu perfil, en el primer campo. %s' => 'Kullanıcı adı profilinde, ilk alanda değiştirilir. %s',
+'El idioma de la interfaz se cambia en tu perfil, en la pestaña «Lectura» → «Idioma»: eliges uno y pulsas «Guardar». %s También vale, con cuenta o sin ella, la lista de idiomas de %s.' => 'Arayüz dili profilinde, «Okuma» sekmesi → «Dil» bölümünden değiştirilir: birini seç ve «Kaydet»e bas. %s Hesabın olsun ya da olmasın, %s bölümündeki dil listesi de işe yarar.',
 'No admitimos correos de ese dominio.' => 'Bu alan adından e-posta kabul etmiyoruz.',
 // Sigfrid: ¿se admite este dominio de correo? (19/12/2026)
 'Dime el dominio y te lo miro: por ejemplo, «¿está ejemplo.org en la lista blanca?».' => 'Alan adını söyle, bakayım: örneğin «ornek.org beyaz listede mi?».',

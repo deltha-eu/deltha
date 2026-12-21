@@ -1447,6 +1447,7 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'La contraseña se cambia con un enlace que te enviamos por correo: sal de tu cuenta y pídelo en %s. Vale %d horas.' => 'La password si cambia con un link che ti inviamo per email: esci dal tuo account e chiedilo su %s. Vale %d ore.',
 'La cuenta se borra desde tu perfil, en «Cuenta y baja» → «Borrar mi cuenta». Te pide la contraseña y no se puede deshacer. %s' => 'L\'account si elimina dal tuo profilo, in «Account e cancellazione» → «Eliminare il mio account». Ti chiede la password e non si può annullare. %s',
 'El nombre de usuario se cambia en tu perfil, en el primer campo. %s' => 'Il nome utente si cambia nel tuo profilo, nel primo campo. %s',
+'El idioma de la interfaz se cambia en tu perfil, en la pestaña «Lectura» → «Idioma»: eliges uno y pulsas «Guardar». %s También vale, con cuenta o sin ella, la lista de idiomas de %s.' => 'La lingua dell’interfaccia si cambia nel tuo profilo, nella scheda «Lettura» → «Lingua»: ne scegli una e premi «Salva». %s Va bene anche, con o senza account, l’elenco delle lingue di %s.',
 'No admitimos correos de ese dominio.' => 'Non accettiamo email di questo dominio.',
 // Sigfrid: ¿se admite este dominio de correo? (19/12/2026)
 'Dime el dominio y te lo miro: por ejemplo, «¿está ejemplo.org en la lista blanca?».' => 'Dimmi il dominio e controllo: per esempio, «esempio.org è nella lista bianca?».',

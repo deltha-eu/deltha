@@ -1447,6 +1447,7 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 'La contraseña se cambia con un enlace que te enviamos por correo: sal de tu cuenta y pídelo en %s. Vale %d horas.' => 'La contrasenya es canvia amb un enllaç que t\'enviem per correu: surt del teu compte i demana\'l a %s. Val %d hores.',
 'La cuenta se borra desde tu perfil, en «Cuenta y baja» → «Borrar mi cuenta». Te pide la contraseña y no se puede deshacer. %s' => 'El compte s\'esborra des del teu perfil, a «Compte i baixa» → «Esborrar el meu compte». Et demana la contrasenya i no es pot desfer. %s',
 'El nombre de usuario se cambia en tu perfil, en el primer campo. %s' => 'El nom d\'usuari es canvia al teu perfil, al primer camp. %s',
+'El idioma de la interfaz se cambia en tu perfil, en la pestaña «Lectura» → «Idioma»: eliges uno y pulsas «Guardar». %s También vale, con cuenta o sin ella, la lista de idiomas de %s.' => 'L’idioma de la interfície es canvia al teu perfil, a la pestanya «Lectura» → «Idioma»: en tries un i prems «Desa». %s També serveix, amb compte o sense, la llista d’idiomes de %s.',
 'No admitimos correos de ese dominio.' => 'No admetem correus d\'aquest domini.',
 // Sigfrid: ¿se admite este dominio de correo? (19/12/2026)
 'Dime el dominio y te lo miro: por ejemplo, «¿está ejemplo.org en la lista blanca?».' => 'Digues-me el domini i t\'ho miro: per exemple, «és exemple.org a la llista blanca?».',

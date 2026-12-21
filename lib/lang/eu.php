@@ -1447,6 +1447,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'La contraseña se cambia con un enlace que te enviamos por correo: sal de tu cuenta y pídelo en %s. Vale %d horas.' => 'Pasahitza postaz bidaltzen dizugun esteka batekin aldatzen da: irten zure kontutik eta eskatu hemen: %s. %d ordu balio du.',
 'La cuenta se borra desde tu perfil, en «Cuenta y baja» → «Borrar mi cuenta». Te pide la contraseña y no se puede deshacer. %s' => 'Kontua zure profiletik ezabatzen da, «Kontua eta baja» → «Nire kontua ezabatu» atalean. Pasahitza eskatzen dizu eta ezin da desegin. %s',
 'El nombre de usuario se cambia en tu perfil, en el primer campo. %s' => 'Erabiltzaile-izena zure profilean aldatzen da, lehen eremuan. %s',
+'El idioma de la interfaz se cambia en tu perfil, en la pestaña «Lectura» → «Idioma»: eliges uno y pulsas «Guardar». %s También vale, con cuenta o sin ella, la lista de idiomas de %s.' => 'Interfazearen hizkuntza zure profilean aldatzen da, «Irakurketa» fitxan → «Hizkuntza»: bat aukeratu eta «Gorde» sakatu. %s Kontuarekin edo gabe, %s ataleko hizkuntzen zerrendak ere balio du.',
 'No admitimos correos de ese dominio.' => 'Ez dugu domeinu horretako postarik onartzen.',
 // Sigfrid: ¿se admite este dominio de correo? (19/12/2026)
 'Dime el dominio y te lo miro: por ejemplo, «¿está ejemplo.org en la lista blanca?».' => 'Esadazu domeinua eta begiratuko dut: adibidez, «adibidea.org zerrenda zurian dago?».',

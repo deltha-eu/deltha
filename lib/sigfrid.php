@@ -58,7 +58,7 @@ function sigfrid_fuera(?string $lang = null): string {
 }
 /** Dudas de la cuenta (19/12/2026, pedido por Ángel: a «¿cómo cambio el email?» contestaba «eso no lo sé mirar»): respuestas fijas, sin
  *  modelo. No estan en SIGFRID_ACCIONES porque el clasificador del droplet no las necesita: las encajan las reglas o no las encaja nadie. */
-const SIGFRID_CUENTA = ['cuenta_activacion', 'cuenta_correo', 'cuenta_clave', 'cuenta_baja', 'cuenta_nick'];
+const SIGFRID_CUENTA = ['cuenta_activacion', 'cuenta_correo', 'cuenta_clave', 'cuenta_baja', 'cuenta_nick', 'cuenta_idioma'];
 /** Correo de contacto que da Sigfrid cuando algo solo se arregla a mano (el de /privacidad). */
 const SIGFRID_CONTACTO = 'info@deltha.eu';
 const SIGFRID_CON_PERIODO = ['medio_leido', 'noticia_top', 'comunidad_activa', 'temas', 'top_enviador', 'mis_envios', 'ultimos_comentarios'];
@@ -155,7 +155,7 @@ function sigfrid_intencion(string $content, string $login = '', bool $reglas = t
     if (preg_match('/\bte llamas\b|\b(tu|vuestro|el teu|o teu|ton|dein|il tuo|zure|senin) (nombre|nom|nome|name|izena|ad[iı]n?)\b|\btu (historia|origen|biografia|pasado)\b|\bde donde (vienes|sales|viene tu|sale tu)\b|\bquien te (puso|bautizo|llamo)\b'
                  . '|\b(portico|gateway|pohl|von shrink|heechee|broadhead)\b|\b(why|how) .*\b(your name|you called|you named)\b|\byour (name|story|origin|backstory)\b|\bt appelles\b|\bheisst du\b|\bti chiami\b|\bte chamas\b|\bet dius\b/u', $n))
         return ['accion' => 'origen', 'periodo' => $p];
-    // la cuenta (19/12/2026): correo de activación que no llega, cambiar el correo o la contraseña, darse de baja, cambiar el nombre. Antes que
+    // la cuenta (19/12/2026): correo de activación que no llega, cambiar el correo o la contraseña, darse de baja, cambiar el nombre, el idioma de la interfaz (21/12). Antes que
     // la ayuda («hola, ¿cómo cambio el email?») y que las reglas de funcionamiento, que se quedaban con «borrar», «editar» y «puedo».
     if (($c = sigfrid_cuenta_intencion($n)) !== null) return ['accion' => $c, 'periodo' => $p];
     // ¿se admite este dominio de correo? (19/12/2026): «¿está netscape.net en la lista blanca?», «¿puedo registrarme con un correo de x.org?».
@@ -242,6 +242,16 @@ function sigfrid_cuenta_intencion(string $n): ?string {
     // cambiar el nombre de usuario
     if (preg_match("/\\b$camb\\b.*\\b(nick|nombre de usuario|mi nombre|mi usuario|username|user name|my name|nom d.utilisateur|benutzername|nome utente|erabiltzaile izena)\\b"
                  . "|\\b(nick|nombre de usuario|username)\\b.*\\b$camb\\b/u", $n)) return 'cuenta_nick';
+    // el idioma de la interfaz (21/12/2026): «¿cómo cambio el idioma?», «me aparece todo en inglés y lo quiero en español». En el Chat (#762)
+    // acabó en una de Chiquito. Hace falta que se hable de cambiarlo o de que la interfaz (todo, los menús, la web) sale en un idioma:
+    // «¿hay fuentes en inglés?» o «¿en qué idiomas está Deltha?» no entran.
+    $idi  = '(?:idiomas?|lenguas?|lenguajes?|languages?|langues?|sprachen?|lingua|lingue|hizkuntza\w*|dili?|llengua|llengues)';
+    $leng = '(?:ingles|english|castellano|español|espanol|spanish|catalan|catala|euskera|euskara|vasco|gallego|galego|frances|francais|french|aleman|deutsch|german|italiano|italian|portugues|portuguese|turco|turkce|turkish)';
+    $pon  = "(?:$camb|pon\\w*|pongo|elegir|elijo|eli[gj]\\w*|selecc\\w*|configur\\w*|ajust\\w*|quit\\w*|volver|vuelv\\w*|set|switch\\w*|choose|select|pick)";
+    if (preg_match("/\\b$pon\\b.*\\b$idi\\b|\\b$idi\\b.*\\b$pon\\b"
+                 . "|\\b(todo|interfaz|interface|menus?|botones|la web|la pagina|el sitio|deltha|everything|the site)\\b.{0,40}\\ben $leng\\b"
+                 . "|\\b(me|se|lo|la) (sale|salen|aparece\\w*|apatece\\w*|muestra\\w*|ve|veo|pone|ha puesto|quiero|gustaria)\\b.{0,25}\\ben $leng\\b"
+                 . "|\\b(in|to|into) $leng\\b.*\\b(interface|menus?|site|everything)\\b/u", $n)) return 'cuenta_idioma';
     return null;
 }
 
@@ -300,6 +310,8 @@ function sigfrid_cuenta(string $accion): string {
             return t('La contraseña se cambia en tu perfil, en el apartado «Contraseña»: %s. Si la has olvidado, sal de tu cuenta y pide un enlace en %s; vale %d horas.', sigfrid_enlace(t('Abrir mi perfil'), '/perfil#clave'), sigfrid_enlace(t('Recuperar contraseña'), '/recuperar'), (int)cfg('reset_hours', 2));
         case 'cuenta_baja':
             return t('La cuenta se borra desde tu perfil, en «Cuenta y baja» → «Borrar mi cuenta». Te pide la contraseña y no se puede deshacer. %s', sigfrid_enlace(t('Abrir mi perfil'), '/perfil#baja'));
+        case 'cuenta_idioma':
+            return t('El idioma de la interfaz se cambia en tu perfil, en la pestaña «Lectura» → «Idioma»: eliges uno y pulsas «Guardar». %s También vale, con cuenta o sin ella, la lista de idiomas de %s.', sigfrid_enlace(t('Abrir mi perfil'), '/perfil?tab=lectura'), sigfrid_enlace(t('Skin'), '/plantilla'));
         default:   // cuenta_nick
             return t('El nombre de usuario se cambia en tu perfil, en el primer campo. %s', sigfrid_enlace(t('Abrir mi perfil'), '/perfil'));
     }
@@ -883,7 +895,7 @@ function sigfrid_accion(PDO $pdo, string $accion, string $periodo, ?array $u = n
         case 'mis_envios':       return sigfrid_mis_envios($pdo, $u, $periodo);
         case 'origen':           return sigfrid_origen();
         case 'dominio_correo':   return sigfrid_dominio_correo($pdo, (string)($GLOBALS['SIGFRID_DOMINIO'] ?? ''));   // el dominio lo deja sigfrid_intencion()
-        case 'cuenta_activacion': case 'cuenta_correo': case 'cuenta_clave': case 'cuenta_baja': case 'cuenta_nick':
+        case 'cuenta_activacion': case 'cuenta_correo': case 'cuenta_clave': case 'cuenta_baja': case 'cuenta_nick': case 'cuenta_idioma':
                                  return sigfrid_cuenta($accion);   // dudas de la cuenta: texto fijo (19/12/2026)
         case 'ultimos_comentarios': return sigfrid_ultimos_comentarios($pdo, $periodo);
         case 'reglas':           return sigfrid_reglas_fallback();   // la respuesta con la pregunta a mano la da sigfrid_contestar()

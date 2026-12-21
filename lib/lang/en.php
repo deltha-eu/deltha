@@ -1497,6 +1497,7 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'La contraseña se cambia con un enlace que te enviamos por correo: sal de tu cuenta y pídelo en %s. Vale %d horas.' => 'You change your password with a link we send you by email: log out and ask for it at %s. It is valid for %d hours.',
 'La cuenta se borra desde tu perfil, en «Cuenta y baja» → «Borrar mi cuenta». Te pide la contraseña y no se puede deshacer. %s' => 'You delete your account from your profile, under “Account and deletion” → “Delete my account”. It asks for your password and cannot be undone. %s',
 'El nombre de usuario se cambia en tu perfil, en el primer campo. %s' => 'You change your username in your profile, in the first field. %s',
+'El idioma de la interfaz se cambia en tu perfil, en la pestaña «Lectura» → «Idioma»: eliges uno y pulsas «Guardar». %s También vale, con cuenta o sin ella, la lista de idiomas de %s.' => 'You change the interface language in your profile, under the “Reading” tab → “Language”: pick one and press “Save”. %s The language list in %s also works, with or without an account.',
 'No admitimos correos de ese dominio.' => 'We do not accept email addresses from that domain.',
 // Sigfrid: ¿se admite este dominio de correo? (19/12/2026)
 'Dime el dominio y te lo miro: por ejemplo, «¿está ejemplo.org en la lista blanca?».' => 'Tell me the domain and I will check: for example, “is example.org on the whitelist?”.',
