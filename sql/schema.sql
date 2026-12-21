@@ -1126,6 +1126,21 @@ CREATE TABLE IF NOT EXISTS bluesky_session (
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Telegram: lo que llega a portada se manda al canal de Deltha (migra-237)
+CREATE TABLE IF NOT EXISTS telegram_posts (
+  story_id   INT UNSIGNED NOT NULL,
+  status     ENUM('pendiente','publicado','error','caducado','omitido') NOT NULL DEFAULT 'pendiente',
+  message_id BIGINT NOT NULL DEFAULT 0 COMMENT 'id del mensaje en el canal',
+  error      VARCHAR(255) DEFAULT NULL COMMENT 'ultimo fallo de la API',
+  tries      TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  created    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  tried_at   DATETIME DEFAULT NULL,
+  posted_at  DATETIME DEFAULT NULL,
+  PRIMARY KEY (story_id),
+  KEY idx_status_created (status, created),
+  CONSTRAINT fk_telegram_posts_story FOREIGN KEY (story_id) REFERENCES stories (story_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;
 -- ---------------------------------------------------------------------------------------------
 -- Datos de partida del esquema v0 (config, temas y primeras fuentes). El resto lo ponen las migraciones.
@@ -1318,3 +1333,15 @@ INSERT IGNORE INTO config (ckey, cvalue, descr) VALUES
 ('bluesky_max_tries', '3',    'Bluesky: intentos antes de dar un envio por fallido'),
 ('bluesky_max_hours', '6',    'Bluesky: horas que un envio puede esperar a publicarse; pasadas, se deja (una portada vieja no se publica)'),
 ('bluesky_timeout',   '15',   'Bluesky: segundos de espera por llamada a la API');
+
+-- Telegram (migra-237)
+INSERT IGNORE INTO config (ckey, cvalue, descr) VALUES
+('telegram_on',        '0',          'Telegram (migra-237): 1 = lo que llega a portada se manda al canal con el bot de [telegram] de config.ini; 0 = apagado'),
+('telegram_chat',      '@deltha_eu', 'Telegram: canal donde se publica, @nombre o su numero (-100...). El bot tiene que ser administrador con permiso para publicar'),
+('telegram_portadas',  '',           'Telegram: portadas que se publican, separadas por comas (medios,substacks,canales); vacio = todas'),
+('telegram_link',      'hilo',       'Telegram: a donde lleva el titular. hilo = al hilo de Deltha; medio = al articulo del medio (con utm), y el hilo aparte'),
+('telegram_lead',      '280',        'Telegram: caracteres de entradilla bajo el titular (0 = sin entradilla)'),
+('telegram_per_tick',  '2',          'Telegram: mensajes como mucho en cada pasada del cron (cada minuto)'),
+('telegram_max_tries', '3',          'Telegram: intentos antes de dar un envio por fallido'),
+('telegram_max_hours', '6',          'Telegram: horas que un envio puede esperar a publicarse; pasadas, se deja'),
+('telegram_timeout',   '20',         'Telegram: segundos de espera por llamada a la API');

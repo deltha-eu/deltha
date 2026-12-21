@@ -19,6 +19,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/aura.php';
 require_once __DIR__ . '/bluesky.php';   // lo que sube a portada queda pendiente de publicar en Bluesky (migra-236)
+require_once __DIR__ . '/telegram.php';  // y en el canal de Telegram (migra-237)
 
 const TEST_MODE_MINUTES = 60;   // modo test: minutos sin promocion tras los que se publica el de mas δ aunque no llegue al umbral
 
@@ -138,6 +139,7 @@ function run_cycle(PDO $pdo, ?int $now = null): array {
     }
     // Bluesky (migra-236): lo recien subido a portada queda pendiente de publicar; lo publica bluesky_tick() desde el cron, fuera de aqui
     if (!empty($aBluesky) && function_exists('bluesky_encolar')) bluesky_encolar($pdo, $aBluesky[0], $aBluesky[1]);
+    if (!empty($aBluesky) && function_exists('telegram_encolar')) telegram_encolar($pdo, $aBluesky[0], $aBluesky[1]);   // Telegram (migra-237), igual
 
     // 4. revelado sigiloso: cada envio muestra su nombre a los ghost_minutes de enviarse
     $r = $pdo->prepare("UPDATE stories SET revealed=1

@@ -14,6 +14,7 @@ require __DIR__ . '/../lib/app.php';
 require __DIR__ . '/../lib/ciclo.php';
 require __DIR__ . '/../lib/fuentes.php';
 require_once __DIR__ . '/../lib/bluesky.php';   // Bluesky (migra-236): lo que sube a portada se publica en la cuenta de Deltha
+require_once __DIR__ . '/../lib/telegram.php';
 $force = in_array('--force', $argv, true);
 $lock = fopen('/tmp/deltha-promo.lock', 'c');
 if (!flock($lock, LOCK_EX | LOCK_NB)) exit(0);
@@ -24,6 +25,7 @@ if ($force || ciclo_toca(time())) {
     catch (Throwable $e) { echo date('c') . "  sigfrid: ERROR " . $e->getMessage() . "\n"; }
 }
 try { foreach (bluesky_tick($pdo) as $l) echo date('c') . "  $l\n"; } catch (Throwable $e) { echo date('c') . "  bluesky: ERROR " . $e->getMessage() . "\n"; }
+try { foreach (telegram_tick($pdo) as $l) echo date('c') . "  $l\n"; } catch (Throwable $e) { echo date('c') . "  telegram: ERROR " . $e->getMessage() . "\n"; }   // Telegram (migra-237)
 try { foreach (fuentes_tick($pdo, $force) as $l) echo date('c') . "  $l\n"; }
 catch (Throwable $e) { echo date('c') . "  fuentes: ERROR " . $e->getMessage() . "\n"; }
 require __DIR__ . '/../lib/agente.php';   // agentes: envios al radar de noticias de las fuentes (sin modelo)
