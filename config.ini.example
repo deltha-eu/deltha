@@ -42,3 +42,9 @@ handle = ""
 app_password = ""
 ; servidor de la cuenta; solo se cambia si la cuenta no esta en bsky.social
 service = "https://bsky.social"
+
+[telegram]
+; Bot de Telegram que publica en el canal de Deltha lo que llega a portada (migra-237). Vacio = no se publica nada.
+; El token lo da @BotFather al crear el bot. El bot tiene que ser administrador del canal (telegram_chat en admin → Config)
+; con el permiso «Publicar mensajes». Despues, telegram_on = 1. Probar: php scripts/telegram.php --probar
+token = ""
