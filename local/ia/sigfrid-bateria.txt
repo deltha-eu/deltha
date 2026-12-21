@@ -94,3 +94,9 @@ dominio_correo    | es | ¿Está netscape.net en la lista blanca?
 dominio_correo    | es | ¿puedo registrarme con un correo de alumnos.us.es?
 dominio_correo    | en | is example.org on the whitelist?
 dominio_correo    | es | ¿Está netscape en la lista blanca de correos?
+# El idioma de la interfaz (21/12/2026): en el Chat (#762) acabó en una de Chiquito. Respuesta fija: Perfil → Lectura → Idioma.
+cuenta_idioma     | es | cómo cambio el idioma que me aparece como principal? Ahora me aparece todo en inglés y me gustaría en español
+cuenta_idioma     | es | ¿cómo cambio el idioma?
+cuenta_idioma     | en | how do I change the language?
+# lo que se parece pero no es el idioma de la interfaz
+pc                | es | ¿hay fuentes en inglés?
