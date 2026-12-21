@@ -1481,4 +1481,5 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Contraseña nueva (mínimo 8 caracteres)' => 'Yeni parola (en az 8 karakter)',
 'Contraseña cambiada.' => 'Parola değiştirildi.',
 'La contraseña se cambia en tu perfil, en el apartado «Contraseña»: %s. Si la has olvidado, sal de tu cuenta y pide un enlace en %s; vale %d horas.' => 'Parola, profilindeki «Parola» bölümünden değiştirilir: %s. Unuttuysan hesabından çık ve %s sayfasından bir bağlantı iste; %d saat geçerlidir.',
+'Sigue a Deltha en %s' => 'Deltha’yı %s’ta takip et',
 ];

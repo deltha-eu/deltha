@@ -1462,4 +1462,5 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 'Contraseña nueva (mínimo 8 caracteres)' => 'Contrasenya nova (mínim 8 caràcters)',
 'Contraseña cambiada.' => 'Contrasenya canviada.',
 'La contraseña se cambia en tu perfil, en el apartado «Contraseña»: %s. Si la has olvidado, sal de tu cuenta y pide un enlace en %s; vale %d horas.' => 'La contrasenya es canvia al teu perfil, a l\'apartat «Contrasenya»: %s. Si l\'has oblidada, surt del teu compte i demana un enllaç a %s; val %d hores.',
+'Sigue a Deltha en %s' => 'Segueix Deltha a %s',
 ];

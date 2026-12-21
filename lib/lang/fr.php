@@ -1511,4 +1511,5 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
 'Contraseña nueva (mínimo 8 caracteres)' => 'Nouveau mot de passe (8 caractères minimum)',
 'Contraseña cambiada.' => 'Mot de passe modifié.',
 'La contraseña se cambia en tu perfil, en el apartado «Contraseña»: %s. Si la has olvidado, sal de tu cuenta y pide un enlace en %s; vale %d horas.' => 'Le mot de passe se change dans votre profil, à la rubrique « Mot de passe » : %s. Si vous l\'avez oublié, déconnectez-vous et demandez un lien sur %s ; il est valable %d heures.',
+'Sigue a Deltha en %s' => 'Suivez Deltha sur %s',
 ];

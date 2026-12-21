@@ -1497,4 +1497,5 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'Contraseña nueva (mínimo 8 caracteres)' => 'Palavra-passe nova (mínimo 8 caracteres)',
 'Contraseña cambiada.' => 'Palavra-passe alterada.',
 'La contraseña se cambia en tu perfil, en el apartado «Contraseña»: %s. Si la has olvidado, sal de tu cuenta y pide un enlace en %s; vale %d horas.' => 'A palavra-passe muda-se no teu perfil, na secção «Palavra-passe»: %s. Se te esqueceste dela, sai da tua conta e pede uma ligação em %s; é válida durante %d horas.',
+'Sigue a Deltha en %s' => 'Segue a Deltha no %s',
 ];

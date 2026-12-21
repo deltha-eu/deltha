@@ -1462,4 +1462,5 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'Contraseña nueva (mínimo 8 caracteres)' => 'Nuova password (minimo 8 caratteri)',
 'Contraseña cambiada.' => 'Password cambiata.',
 'La contraseña se cambia en tu perfil, en el apartado «Contraseña»: %s. Si la has olvidado, sal de tu cuenta y pide un enlace en %s; vale %d horas.' => 'La password si cambia nel tuo profilo, nella sezione «Password»: %s. Se l\'hai dimenticata, esci dal tuo account e chiedi un link su %s; vale %d ore.',
+'Sigue a Deltha en %s' => 'Segui Deltha su %s',
 ];
