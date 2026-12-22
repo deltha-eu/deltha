@@ -1376,6 +1376,7 @@ INSERT IGNORE INTO config (ckey, cvalue, descr) VALUES
 -- X (migra-238)
 INSERT IGNORE INTO config (ckey, cvalue, descr) VALUES
 ('x_on',        '0',    'X (migra-238): 1 = lo que llega a portada queda como borrador en /x para publicarlo a mano en la cuenta de X; 0 = apagado'),
+('x_cuenta',    'delthaeu', 'X: la cuenta de Deltha en X, sin la @. Con x_on = 1 sale enlazada en el pie, junto a Bluesky y Telegram'),
 ('x_portadas',  '',     'X: portadas que dejan borrador, separadas por comas (medios,substacks,canales); vacio = todas'),
 ('x_link',      'hilo', 'X: enlace del tuit. hilo = al hilo de Deltha; medio = al articulo del medio (con utm)'),
 ('x_max_hours', '48',   'X: horas que un borrador espera en /x; pasadas, se retira de la lista'),

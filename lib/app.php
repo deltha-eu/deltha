@@ -2230,12 +2230,14 @@ function footer_links(): string {
     if (fuentes_on() && fuentes_tipos($pdo)) $h .= " · <a href=\"/fuentes\">" . t('Todas las fuentes') . "</a>";
     $h .= " · <a href=\"/rss?portada=" . portada_actual() . "\" type=\"application/rss+xml\">RSS</a>";   // el feed de la portada que se esta viendo (o la ultima elegida)
     // Deltha en Bluesky y en Telegram (21/12/2026, pedido por Angel): junto al RSS, que es lo mismo por otro camino. Solo salen si esa
-    // difusion esta encendida (bluesky_on / telegram_on), y la direccion se saca de lo ya configurado: el handle de [bluesky] de
+    // difusion esta encendida (bluesky_on / telegram_on / x_on), y la direccion se saca de lo ya configurado: el handle de [bluesky] de
     // config.ini y el canal de telegram_chat. Sin recursos de terceros: son enlaces de texto.
     $bh = ltrim(trim((string)($GLOBALS['ini']['bluesky']['handle'] ?? '')), '@');
     if (cfg('bluesky_on', '0') === '1' && preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/i', $bh)) $h .= " · <a href=\"https://bsky.app/profile/" . h($bh) . "\" rel=\"me noopener\" title=\"" . h(t('Sigue a Deltha en %s', 'Bluesky')) . "\">Bluesky</a>";
     $tc = trim((string)cfg('telegram_chat', ''));
     if (cfg('telegram_on', '0') === '1' && preg_match('/^@[A-Za-z0-9_]{5,}$/', $tc)) $h .= " · <a href=\"https://t.me/" . h(substr($tc, 1)) . "\" rel=\"me noopener\" title=\"" . h(t('Sigue a Deltha en %s', 'Telegram')) . "\">Telegram</a>";
+    $xc = ltrim(trim((string)cfg('x_cuenta', '')), '@');   // X (migra-238): la cuenta va en config; sale con x_on = 1, como las otras dos
+    if (cfg('x_on', '0') === '1' && preg_match('/^[A-Za-z0-9_]{1,15}$/', $xc)) $h .= " · <a href=\"https://x.com/" . h($xc) . "\" rel=\"me noopener\" title=\"" . h(t('Sigue a Deltha en %s', 'X')) . "\">X</a>";
     $h .= " · " . t('Sin cookies para quien no inicia sesión (salvo las de skin, tema, idioma y portada, si los eliges) · sin rastreo · sin algoritmo oculto');
     // «moderación» y «admin» ya no van en el pie (27/11/2026): son piezas del menú, o van en /perfil en las skins sin menús
     return $h;
