@@ -4,6 +4,7 @@
  *  dos cosas, el texto y la mención, y «Abrir en X» abre el redactor de X con el tuit escrito: quien publica es la persona, en X.
  *  Deltha no publica nada en X por su cuenta (ni por la API ni manejando la web).
  *    POST act=publicar   id, texto, handle   confirma, apunta la cuenta si ha cambiado y redirige al redactor de X
+ *    POST act=copiar     id, texto, handle   lo mismo, pero deja el tuit para copiarlo y pegarlo en X (cuentas delegadas)
  *    POST act=descartar  id                  lo quita de la lista
  *    POST act=devolver   id                  un publicado o descartado vuelve a pendientes
  *    POST act=cuenta     dominio, handle     apunta a mano la cuenta de un medio (vacío = sin mención) */
@@ -20,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $act = post('act');
     $id = (int)post('id');
     $uid = (int)$u['user_id'];
-    if ($act === 'publicar') {
+    if ($act === 'publicar' || $act === 'copiar') {   // copiar: lo mismo, pero en vez de abrir el redactor deja el tuit listo para pegarlo (cuentas delegadas)
         $q = $pdo->prepare("SELECT s.*, p.status AS x_status FROM x_posts p JOIN stories s ON s.story_id = p.story_id WHERE p.story_id = ?"); $q->execute([$id]);
         $st = $q->fetch();
         $texto = x_texto_limpio(post('texto'));
@@ -34,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             x_cuenta_apuntar($pdo, x_dominio($st['url'] ?? ''), $handle, 'mano', $uid);   // la última confirmada es la que saldrá la próxima vez
             $final = $texto . x_cola($handle);
             $pdo->prepare("UPDATE x_posts SET status = 'publicado', final = ?, handle = ?, user_id = ?, posted_at = NOW() WHERE story_id = ?")->execute([$final, $handle, $uid, $id]);
-            redirect('/x?abrir=' . $id);   // no directamente a x.com: la CSP del sitio (form-action 'self') corta la redirección de un formulario hacia fuera
+            redirect('/x?' . ($act === 'copiar' ? 'copiar' : 'abrir') . '=' . $id);   // no directamente a x.com: la CSP del sitio (form-action 'self') corta la redirección de un formulario hacia fuera
         }
     } elseif ($act === 'descartar') {
         $pdo->prepare("UPDATE x_posts SET status = 'descartado', user_id = ? WHERE story_id = ? AND status = 'pendiente'")->execute([$uid, $id]);
@@ -50,6 +51,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         elseif ($crudo !== '' && $handle === '') $err = 'La cuenta «' . $crudo . '» no es una cuenta de X válida.';
         else { x_cuenta_apuntar($pdo, $dom, $handle, 'mano', $uid); redirect('/x#cuentas'); }
     }
+}
+
+// «Copiar tuit» (22/12/2026): con una cuenta delegada de X (X Delega) el redactor que abre el enlace vuelve al perfil propio de quien
+// pulsa; así que se deja el tuit entero, con su enlace, para copiarlo y pegarlo en la pestaña de X donde está activa la cuenta de Deltha.
+if (($cp = (int)($_GET['copiar'] ?? 0)) > 0) {
+    $q = $pdo->prepare("SELECT s.*, p.final FROM x_posts p JOIN stories s ON s.story_id = p.story_id WHERE p.story_id = ? AND p.status = 'publicado' AND p.final IS NOT NULL"); $q->execute([$cp]);
+    if ($st = $q->fetch()) {
+        $cta = ltrim(trim((string)cfg('x_cuenta', 'delthaeu')), '@');
+        page_header('X');
+        echo "<div class=\"admin\"><nav class=\"tabs\"><a href=\"/x\">← Borradores</a></nav><h1>Tuit listo para pegar</h1>"
+           . "<p><textarea id=\"xtuit\" rows=\"5\" style=\"width:100%\" readonly>" . h((string)$st['final'] . ' ' . x_enlace($st)) . "</textarea></p>"
+           . "<p><button type=\"button\" class=\"xcopiar\" data-de=\"xtuit\" data-ok=\"Copiado\">Copiar</button> <small class=\"meta\">y pégalo en X, en la pestaña donde tengas activa <b>@" . h($cta) . "</b>. La tarjeta con la foto la pone X al pegar el enlace.</small></p>"
+           . "<p><a href=\"/x\">Volver a los borradores</a></p></div>";
+        echo '<script src="/app/x.js?v=' . DDD_CSS_VER . '" defer></script>';
+        page_footer(); exit;
+    }
+    redirect('/x');
 }
 
 // Paso intermedio de «Abrir en X»: una página de Deltha que salta sola al redactor de X (meta refresh, que es una navegación normal
@@ -90,7 +108,7 @@ foreach ($pend as $st) {
        . "<p style=\"margin:0 0 6px\"><label>1. Texto<br><textarea name=\"texto\" rows=\"3\" style=\"width:100%\" required>" . h(x_propuesta($st)) . "</textarea></label></p>"
        . "<p style=\"margin:0 0 6px\"><label>2. Mención al medio &nbsp;@<input name=\"handle\" value=\"" . h((string)$cta) . "\" size=\"16\" maxlength=\"40\" autocomplete=\"off\" spellcheck=\"false\"></label> <small class=\"meta\">$nota · vacío = sin mención</small></p>"
        . "<p style=\"margin:0 0 6px\"><small class=\"meta\">Enlace: " . h($uri) . " · <span class=\"xn\"></span></small></p>"
-       . "<p style=\"margin:0\"><button name=\"act\" value=\"publicar\">Abrir en X</button> <button name=\"act\" value=\"descartar\" formtarget=\"_self\" formnovalidate>Descartar</button></p></form>";
+       . "<p style=\"margin:0\"><button name=\"act\" value=\"publicar\">Abrir en X</button> <button name=\"act\" value=\"copiar\" formtarget=\"_self\" title=\"deja el tuit listo para copiarlo y pegarlo en X: para publicar con una cuenta delegada, que el redactor no respeta\">Copiar tuit</button> <button name=\"act\" value=\"descartar\" formtarget=\"_self\" formnovalidate>Descartar</button></p></form>";
 }
 
 echo "<h2 id=\"cuentas\">Cuentas de X de los medios</h2>";
