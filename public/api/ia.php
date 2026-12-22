@@ -19,6 +19,7 @@ define('DDD_PUBLIC', 1);   // sin la puerta de la clave de acceso: la protege el
 require __DIR__ . '/../../lib/app.php';
 require_once __DIR__ . '/../../lib/moderacion.php';   // lib/ia.php ya lo carga app.php
 require_once __DIR__ . '/../../lib/sigfrid.php';      // handler de la tarea «sigfrid» (Sigfrid conversacional, migra-187)
+require_once __DIR__ . '/../../lib/x.php';            // handler de la tarea «x_post» (texto de los borradores para X, migra-238)
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
