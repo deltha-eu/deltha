@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             x_cuenta_apuntar($pdo, x_dominio($st['url'] ?? ''), $handle, 'mano', $uid);   // la última confirmada es la que saldrá la próxima vez
             $final = $texto . x_cola($handle);
             $pdo->prepare("UPDATE x_posts SET status = 'publicado', final = ?, handle = ?, user_id = ?, posted_at = NOW() WHERE story_id = ?")->execute([$final, $handle, $uid, $id]);
-            redirect(x_intent($final, x_enlace($st)));
+            redirect('/x?abrir=' . $id);   // no directamente a x.com: la CSP del sitio (form-action 'self') corta la redirección de un formulario hacia fuera
         }
     } elseif ($act === 'descartar') {
         $pdo->prepare("UPDATE x_posts SET status = 'descartado', user_id = ? WHERE story_id = ? AND status = 'pendiente'")->execute([$uid, $id]);
@@ -52,12 +52,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Paso intermedio de «Abrir en X»: una página de Deltha que salta sola al redactor de X (meta refresh, que es una navegación normal
+// y no un envío de formulario) y deja el enlace a la vista por si el navegador no salta.
+if (($ab = (int)($_GET['abrir'] ?? 0)) > 0) {
+    $q = $pdo->prepare("SELECT s.*, p.final FROM x_posts p JOIN stories s ON s.story_id = p.story_id WHERE p.story_id = ? AND p.status = 'publicado' AND p.final IS NOT NULL"); $q->execute([$ab]);
+    if ($st = $q->fetch()) {
+        $url = x_intent((string)$st['final'], x_enlace($st));
+        page_header('X', '', '<meta http-equiv="refresh" content="0;url=' . h($url) . '">');
+        echo "<div class=\"admin\"><h1>Abriendo X…</h1><p>" . h((string)$st['final']) . " <small class=\"meta\">" . h(x_enlace($st)) . "</small></p>"
+           . "<p><a class=\"xabrir\" href=\"" . h($url) . "\" rel=\"noopener noreferrer\"><b>Abrir el redactor de X</b></a> <small class=\"meta\">si no se abre solo</small> · <small class=\"meta\">se publica con la cuenta de X abierta en este navegador: que sea @" . h(ltrim(trim((string)cfg('x_cuenta', 'delthaeu')), '@')) . "</small> · <a href=\"/x\">volver a los borradores</a></p></div>";
+        page_footer(); exit;
+    }
+    redirect('/x');
+}
+
 $fecha = fn($d) => h(date('d/m H:i', strtotime((string)$d)));
 $pend = x_pendientes($pdo);
 page_header('X');
 echo "<div class=\"admin\"><nav class=\"tabs\"><a href=\"/admin\">← Admin</a><a href=\"/x\" class=\"on\">X</a></nav><h1>Borradores para X</h1>";
 echo "<p><small>Lo que sube a portada queda aquí con el texto que propone la IA local y la cuenta de X del medio. Repasa las dos cosas y pulsa <b>Abrir en X</b>: se abre el redactor de X con el tuit escrito y lo publicas tú. Deltha no publica en X por su cuenta. "
-   . (x_on() ? '' : "<b>Ahora está apagado</b> (<code>x_on</code> = 0 en Config): no entran borradores nuevos.") . "</small></p>";
+   . "El redactor publica con <b>la cuenta de X que tengas abierta en este navegador</b>: comprueba que es <b>@" . h(ltrim(trim((string)cfg('x_cuenta', 'delthaeu')), '@')) . "</b> y no la tuya. " . (x_on() ? '' : "<b>Ahora está apagado</b> (<code>x_on</code> = 0 en Config): no entran borradores nuevos.") . "</small></p>";
 if ($err !== '') echo "<p class=\"end\" style=\"color:var(--neg)\">" . h($err) . "</p>";
 
 if (!$pend) echo "<p class=\"end\">No hay borradores pendientes.</p>";
@@ -104,23 +118,5 @@ if ($hechos) {
     echo "</table><p><small>«Publicado» quiere decir que se abrió el redactor de X: si allí no llegaste a publicarlo, <i>devolver</i> lo trae de nuevo.</small></p>";
 }
 echo "</div>";
-?>
-<script>
-document.querySelectorAll('form.xb').forEach(function (f) {
-  var t = f.elements.texto, a = f.elements.handle, n = f.querySelector('.xn'), b = f.querySelector('button[value=publicar]');
-  function cuenta() {
-    var h = a.value.trim().replace(/^@/, ''), via = f.dataset.via;
-    var cola = h ? 1 + (via ? via.length + 1 : 0) + 1 + h.length : 0;
-    var queda = +f.dataset.max - +f.dataset.url - 1 - cola - Array.from(t.value.trim()).length;
-    n.textContent = queda >= 0 ? 'quedan ' + queda + ' caracteres' : 'sobran ' + (-queda) + ' caracteres';
-    n.style.color = queda < 0 ? '#b32d2e' : '';
-    b.disabled = queda < 0;
-  }
-  t.addEventListener('input', cuenta); a.addEventListener('input', cuenta); cuenta();
-  f.addEventListener('submit', function (e) {
-    if (e.submitter && e.submitter.value === 'publicar') setTimeout(function () { f.remove(); }, 400);   // el redactor de X se abre en otra pestaña; aquí el borrador ya está confirmado
-  });
-});
-</script>
-<?php
+echo '<script src="/app/x.js?v=' . DDD_CSS_VER . '" defer></script>';   // fichero externo: la CSP (script-src 'self') bloquea los scripts en línea
 page_footer();
