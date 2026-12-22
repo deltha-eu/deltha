@@ -396,23 +396,29 @@ function side(): void {
     echo "</div></aside>";
 }
 
-/** Proximo ciclo (y a que portada le toca) + las primeras del radar con estimacion (mini fisgona). */
+/** Proximo ciclo (y a que portada le toca) + los SIDE_CICLO_N envios del radar con mas δ, en el orden en que entrarian en portada
+ *  (22/12/2026, pedido por Ángel; antes, solo las tres primeras con estimacion, y nada si ninguna llegaba al minimo). Primero las que
+ *  tienen estimacion (cola_eta), por su ciclo; detras, por δ, las que aun no pueden entrar, con lo que les falta (radar_falta). */
+const SIDE_CICLO_N = 10;
 function side_ciclo(PDO $pdo): void {
     $prox = proximo_ciclo();
     $st = $pdo->query(str_replace('SELECT s.*,', 'SELECT s.*, ' . delta_sql() . ' AS delta_live,', story_query_base()) . " WHERE s.status='nuevas' AND s.content_type='link' ORDER BY delta_live DESC, s.sent_date ASC LIMIT 60");
     $rows = $st->fetchAll();
     $total = (int)$pdo->query("SELECT COUNT(*) FROM stories WHERE status='nuevas' AND content_type='link'")->fetchColumn();
-    $eta = cola_eta($rows);
+    $eta = cola_eta($rows);   // sobre las 60: el turno de una depende de las que tiene delante en su portada
     echo "<section class=\"mod ciclo\"><h3>" . t('Próximo ciclo') . "<span>" . h(t(DDD_PORTADAS[portada_turno($prox)])) . " · " . h(proximo_ciclo_txt()) . "</span></h3>";
     echo "<p class=\"meta\">" . t('%d en el radar · cada ciclo, una portada, a suertes según el δ', $total) . "</p>";
-    $n = 0;
-    foreach ($rows as $s) {
-        if (!isset($eta[(int)$s['story_id']])) continue;   // solo las que llegan al δ minimo
+    $top = array_slice($rows, 0, SIDE_CICLO_N);   // las de mas δ (la consulta ya viene por δ)
+    $con = array_values(array_filter($top, fn($s) => isset($eta[(int)$s['story_id']])));
+    $sin = array_values(array_filter($top, fn($s) => !isset($eta[(int)$s['story_id']])));
+    usort($con, fn($a, $b) => [$eta[(int)$a['story_id']], -(float)$a['delta_live']] <=> [$eta[(int)$b['story_id']], -(float)$b['delta_live']]);
+    if (!$con && $top) echo "<p class=\"meta\">" . t('Nada llega aún al δ mínimo.') . "</p>";
+    foreach (array_merge($con, $sin) as $s) {
         $sid = (int)$s['story_id'];
-        echo "<a class=\"row\" href=\"/hilo/$sid\"><b>δ " . number_format((float)$s['delta_live'], 1, ',', '') . "</b><span class=\"t\">" . h(mb_strimwidth(titulo_plano($s['title']), 0, 70, '…')) . "</span><small>" . h(eta_txt($eta[$sid], portada_de($pdo, $s))) . "</small></a>";
-        if (++$n >= 3) break;
+        $cuando = isset($eta[$sid]) ? eta_txt($eta[$sid], portada_de($pdo, $s)) : t(DDD_PORTADAS[portada_de($pdo, $s)] ?? 'Portada') . ' · ' . radar_falta($s);
+        echo "<a class=\"row\" href=\"/hilo/$sid\"><b>δ " . number_format((float)$s['delta_live'], 1, ',', '') . "</b><span class=\"t\">" . h(mb_strimwidth(titulo_plano($s['title']), 0, 70, '…')) . "</span><small>" . h($cuando) . "</small></a>";
     }
-    if ($n === 0) echo "<p class=\"meta\">" . t('Nada llega aún al δ mínimo.') . "</p>";
+    if (!$top) echo "<p class=\"meta\">" . t('Nada llega aún al δ mínimo.') . "</p>";
     echo "<p class=\"more\"><a href=\"/procesos\">" . t('ver el radar entero') . "</a></p></section>";
 }
 
