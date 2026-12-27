@@ -1519,4 +1519,7 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 // ONCF: comentarios federados (migra-240)
 'Comentario federado: se escribió en %s' => 'Comentario federado: escribiuse en %s',
 'Comentario original eliminado' => 'Comentario orixinal eliminado',
+// Sigfrid: avisos de fallo de la interfaz y orientación de la pantalla (27/12/2026)
+'Eso suena a un fallo de la interfaz, no a nada de tu cuenta, y yo no veo tu pantalla. Cuéntalo aquí en el Chat diciendo qué dispositivo, navegador y skin usas, o escribe a %s con una captura, y el equipo lo mira. Mientras tanto, prueba a recargar la página o a girar el dispositivo.' => 'Iso soa a un fallo da interface, non a nada da túa conta, e eu non vexo a túa pantalla. Cóntao aquí no Chat dicindo que dispositivo, navegador e skin usas, ou escribe a %s cunha captura, e o equipo mírao. Mentres tanto, proba a recargar a páxina ou a xirar o dispositivo.',
+'Deltha no tiene un ajuste de orientación: sigue la del dispositivo. Si la pantalla no gira, mira el bloqueo de rotación en los ajustes de tu móvil o tableta.' => 'Deltha non ten un axuste de orientación: segue a do dispositivo. Se a pantalla non xira, mira o bloqueo de rotación nos axustes do teu móbil ou tableta.',
 ];

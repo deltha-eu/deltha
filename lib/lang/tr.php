@@ -1538,4 +1538,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 // ONCF: comentarios federados (migra-240)
 'Comentario federado: se escribió en %s' => 'Federe yorum: %s sitesinde yazıldı',
 'Comentario original eliminado' => 'Özgün yorum silindi',
+// Sigfrid: avisos de fallo de la interfaz y orientación de la pantalla (27/12/2026)
+'Eso suena a un fallo de la interfaz, no a nada de tu cuenta, y yo no veo tu pantalla. Cuéntalo aquí en el Chat diciendo qué dispositivo, navegador y skin usas, o escribe a %s con una captura, y el equipo lo mira. Mientras tanto, prueba a recargar la página o a girar el dispositivo.' => 'Bu, hesabınla ilgili bir şeye değil, arayüzdeki bir hataya benziyor; ben de ekranını göremiyorum. Hangi cihazı, tarayıcıyı ve skin’i kullandığını belirterek burada, Sohbet’te anlat ya da bir ekran görüntüsüyle %s adresine yaz; ekip ilgilenir. Bu arada sayfayı yenilemeyi veya cihazı döndürmeyi dene.',
+'Deltha no tiene un ajuste de orientación: sigue la del dispositivo. Si la pantalla no gira, mira el bloqueo de rotación en los ajustes de tu móvil o tableta.' => 'Deltha’nın bir yön ayarı yok: cihazınkini izler. Ekran dönmüyorsa telefonunun veya tabletinin ayarlarındaki döndürme kilidine bak.',
 ];

@@ -1519,4 +1519,7 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 // ONCF: comentarios federados (migra-240)
 'Comentario federado: se escribió en %s' => 'Föderierter Kommentar: Er wurde auf %s geschrieben',
 'Comentario original eliminado' => 'Ursprünglicher Kommentar gelöscht',
+// Sigfrid: avisos de fallo de la interfaz y orientación de la pantalla (27/12/2026)
+'Eso suena a un fallo de la interfaz, no a nada de tu cuenta, y yo no veo tu pantalla. Cuéntalo aquí en el Chat diciendo qué dispositivo, navegador y skin usas, o escribe a %s con una captura, y el equipo lo mira. Mientras tanto, prueba a recargar la página o a girar el dispositivo.' => 'Das klingt nach einem Fehler der Oberfläche, nicht nach etwas an deinem Konto, und ich sehe deinen Bildschirm nicht. Beschreib es hier im Chat und nenne Gerät, Browser und Skin, oder schreib mit einem Screenshot an %s, dann sieht sich das Team das an. Versuch inzwischen, die Seite neu zu laden oder das Gerät zu drehen.',
+'Deltha no tiene un ajuste de orientación: sigue la del dispositivo. Si la pantalla no gira, mira el bloqueo de rotación en los ajustes de tu móvil o tableta.' => 'Deltha hat keine eigene Einstellung für die Ausrichtung: Es folgt der des Geräts. Wenn sich der Bildschirm nicht dreht, prüf die Drehsperre in den Einstellungen deines Handys oder Tablets.',
 ];

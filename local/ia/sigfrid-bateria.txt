@@ -100,3 +100,11 @@ cuenta_idioma     | es | ¿cómo cambio el idioma?
 cuenta_idioma     | en | how do I change the language?
 # lo que se parece pero no es el idioma de la interfaz
 pc                | es | ¿hay fuentes en inglés?
+# La interfaz (27/12/2026): en el Chat (#770-#775) un aviso de botones tapados acabó en «eso no lo sé mirar» y en una causa inventada (el aura), y girar la pantalla, en una de Chiquito
+interfaz_fallo    | es | los botones imagen y enviar mensaje quedan tapados por el menú herramientas. ¿Como puedo visibilizarlos?
+interfaz_fallo    | es | los botones de imagen y enviar quedan ocultos por el menu herramientas.
+interfaz_fallo    | en | the send button is hidden behind the bottom bar
+interfaz_giro     | es | ¿Se puede cambiar de orientación la pantalla?
+# lo que se parece pero no es un fallo de la interfaz
+reglas,pc         | es | ¿por qué no veo el botón de editar comentarios?
+reglas,pc         | es | ¿en qué menú están los envíos ocultos?
