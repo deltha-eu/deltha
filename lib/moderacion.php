@@ -348,6 +348,40 @@ function mod_report_open(PDO $pdo, string $type, int $id): bool {
     } catch (Throwable $e) { return false; }
 }
 
+/** Reportes abiertos de varios comentarios o mensajes del chat, con quien los hizo: [id => [fila, …]]. */
+function mod_reporters_map(PDO $pdo, string $type, array $ids): array {
+    if (!in_array($type, ['comment', 'chat'], true)) return [];
+    $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+    if (!$ids) return [];
+    $tab = $type === 'comment' ? 'comment_reports' : 'chat_reports';
+    $col = $type === 'comment' ? 'comment_id' : 'msg_id';
+    try {
+        $in = implode(',', array_fill(0, count($ids), '?'));
+        $q = $pdo->prepare("SELECT r.$col AS ref_id, r.report_id, r.created, r.reason, u.login
+                              FROM $tab r LEFT JOIN users u ON u.user_id = r.user_id
+                             WHERE r.status = 'open' AND r.$col IN ($in)
+                             ORDER BY r.created, r.report_id");
+        $q->execute($ids);
+        $out = [];
+        foreach ($q as $row) $out[(int)$row['ref_id']][] = $row;
+        return $out;
+    } catch (Throwable $e) { return []; }
+}
+
+/** Nombres en negrita de las filas de mod_reporters_map(): «<b>quien1</b>, <b>quien2</b>». Un reporte sin cuenta (o de una cuenta borrada) sale como Anónimo. */
+function mod_reporters_html(array $rows): string {
+    $names = []; $anon = 0;
+    foreach ($rows as $row) {
+        $login = trim((string)($row['login'] ?? ''));
+        if ($login === '') $anon++;
+        else $names[] = $login;
+    }
+    $names = array_values(array_unique($names));
+    $out = array_map(fn($n) => '<b>' . h($n) . '</b>', $names);
+    if ($anon > 0) $out[] = '<b>' . h(t('Anónimo') . ($anon > 1 ? " ×$anon" : '')) . '</b>';
+    return implode(', ', $out);
+}
+
 /** ¿Se puede escribir en la conversación de este elemento? Mientras espera algo de un moderador: la decisión de la IA
  *  (cola) o el reporte de un usuario (pestaña Reportes). Cerrado lo uno y lo otro, la conversación es de solo lectura. */
 function mod_talk_abierta(PDO $pdo, string $type, int $id): bool {

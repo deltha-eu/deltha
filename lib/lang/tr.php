@@ -670,6 +670,7 @@ return [
 'Lo enviado que aún no está en portada, por orden de llegada. Cada %d min un ciclo publica en Medios o en Substacks, por turnos, un envío de esa portada que lleve más de %d min en el radar y cuyo δ llegue a %s (Medios) o %s (Substacks): a suertes, con más probabilidad cuanto mayor es el δ. En <a href="/procesos">Procesos</a> está ordenado por δ, con la estimación de cada uno.' => 'Henüz ön sayfada olmayan gönderiler, geliş sırasına göre. Her %d dakikada bir döngü, sırayla Medya\'da veya Substacks\'te, o ön sayfaya ait olup Radar\'da %d dakikadan uzun süredir bekleyen ve δ değeri %s (Medya) veya %s (Substacks) düzeyine ulaşan bir gönderi yayımlar: kurayla, δ ne kadar yüksekse olasılık o kadar artar. <a href="/procesos">İşlemler</a> bölümünde δ değerine göre sıralıdır, her birinin tahminiyle birlikte.',
 'tu voto' => 'senin oyun',
 'reportado por %d personas' => '%d kişi bildirdi',
+'Reportado por %s' => 'Bildiren: %s',
 'Motivos: %s' => 'Gerekçeler: %s',
 'necesita %d votos que cuenten' => 'sayılan %d oy gerekiyor',
 'Buscar' => 'Ara',

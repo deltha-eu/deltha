@@ -639,6 +639,7 @@ return [
 'Lo enviado que aún no está en portada, por orden de llegada. Cada %d min un ciclo publica en Medios o en Substacks, por turnos, un envío de esa portada que lleve más de %d min en el radar y cuyo δ llegue a %s (Medios) o %s (Substacks): a suertes, con más probabilidad cuanto mayor es el δ. En <a href="/procesos">Procesos</a> está ordenado por δ, con la estimación de cada uno.' => 'El que s’ha enviat i encara no és a portada, per ordre d’arribada. Cada %d min un cicle publica a Mitjans o a Substacks, per torns, un enviament d’aquesta portada que faci més de %d min que és al radar i el δ del qual arribi a %s (Mitjans) o %s (Substacks): a sorts, amb més probabilitat quant més gran és el δ. A <a href="/procesos">Processos</a> està ordenat per δ, amb l’estimació de cadascun.',
 'tu voto' => 'el teu vot',
 'reportado por %d personas' => 'reportat per %d persones',
+'Reportado por %s' => 'Reportat per %s',
 'Motivos: %s' => 'Motius: %s',
 'necesita %d votos que cuenten' => 'necessita %d vots que comptin',
 // buscador (migra-085)

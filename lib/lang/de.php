@@ -640,6 +640,7 @@ return [
 'Lo enviado que aún no está en portada, por orden de llegada. Cada %d min un ciclo publica en Medios o en Substacks, por turnos, un envío de esa portada que lleve más de %d min en el radar y cuyo δ llegue a %s (Medios) o %s (Substacks): a suertes, con más probabilidad cuanto mayor es el δ. En <a href="/procesos">Procesos</a> está ordenado por δ, con la estimación de cada uno.' => 'Eingereichtes, das noch nicht auf einer Titelseite ist, in der Reihenfolge des Eingangs. Alle %d Min. veröffentlicht ein Zyklus abwechselnd auf Medien oder Substacks einen Beitrag dieser Titelseite, der länger als %d Min. im Radar ist und dessen δ %s (Medien) bzw. %s (Substacks) erreicht: per Los, je höher das δ, desto wahrscheinlicher. Unter <a href="/procesos">Prozesse</a> ist alles nach δ geordnet, mit der Schätzung für jeden Beitrag.',
 'tu voto' => 'deine Stimme',
 'reportado por %d personas' => 'von %d Personen gemeldet',
+'Reportado por %s' => 'Gemeldet von %s',
 'Motivos: %s' => 'Gründe: %s',
 'necesita %d votos que cuenten' => 'braucht %d zählende Stimmen',
 // buscador (migra-085)
