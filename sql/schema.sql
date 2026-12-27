@@ -1508,6 +1508,7 @@ INSERT INTO config (ckey, cvalue, descr) VALUES
 ('msg_enabled',         '1',    '1 = mensajes privados entre registrados activos'),
 ('msg_per_hour',        '30',   'Mensajes privados maximos que puede enviar un usuario por hora'),
 ('msg_edit_minutes',    '10',   'Minutos tras enviar un mensaje privado en los que su autor puede corregirlo (0 = no se puede)'),
+('msg_read_receipts',   '1',    'Mostrar en los mensajes privados propios si el destinatario ya los ha leido (1 = si; 0 = no)'),
 ('notif_enabled',       '1',    '1 = avisos (campanita): menciones @nick, respuestas y privados'),
 ('notif_per_page',      '30',   'Avisos por pagina en /avisos.php'),
 ('notif_poll_sec',      '60',   'Segundos entre consultas del contador de avisos desde el navegador (0 = solo al cargar la pagina)'),

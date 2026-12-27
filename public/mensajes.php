@@ -10,6 +10,8 @@
  *  /mensajes?u=nick&e=N  corregir un mensaje propio: el cuadro de escribir sale con su texto (migra-199)
  *  POST to + edit + content   guarda la corrección; solo el autor y durante msg_edit_minutes (config, 10; 0 = no se edita).
  *                             Queda marcado como «editado»; no cuenta para msg_per_hour ni vuelve a avisar al destinatario.
+ *  Acuse de lectura (migra-242): en la conversación, cada mensaje propio dice «no leído» o «leído <fecha y hora>» según
+ *  messages.read_at (se rellena al abrir el destinatario la conversación). Se apaga con msg_read_receipts = 0 (config).
  * Limite msg_per_hour por remitente (config). Sin JS, sin refresco automatico (no se
  * pierde lo que se este escribiendo). Los moderadores no ven los privados de nadie.
  */
@@ -88,7 +90,7 @@ if ($u !== '') {
     $pdo->prepare("UPDATE messages SET read_at = NOW() WHERE to_id = ? AND from_id = ? AND read_at IS NULL")->execute([$myId, $oid]);
     avisos_dm_read($pdo, $myId, $oid);
 
-    $st = $pdo->prepare("SELECT * FROM (SELECT msg_id, from_id, content, created, edited_at FROM messages
+    $st = $pdo->prepare("SELECT * FROM (SELECT msg_id, from_id, content, created, edited_at, read_at FROM messages
                           WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?)
                           ORDER BY msg_id DESC LIMIT 200) x ORDER BY msg_id ASC");
     $st->execute([$myId, $oid, $oid, $myId]);
@@ -103,11 +105,17 @@ if ($u !== '') {
     $editing = null;   // el mensaje que se corrige, si es mío y sigue en plazo
     if ($editId) { foreach ($msgs as $m) if ((int)$m['msg_id'] === $editId && msg_editable($m, $myId)) $editing = $m; if (!$editing && !$err) $err = t('Ese mensaje ya no se puede editar: el plazo es de %d minutos.', (int)cfg('msg_edit_minutes', 10)); }
     $conv = '/mensajes?u=' . rawurlencode($other['login']);
+    $recibos = (string)cfg('msg_read_receipts', '1') === '1';   // acuse de lectura de los mensajes propios (migra-242)
     foreach ($msgs as $m) {
         $day = date('Y-m-d', strtotime($m['created']));
         if ($day !== $lastDay) { echo "<div class=\"msgday\">" . h(msg_day($day)) . "</div>"; $lastDay = $day; }
         $mine = (int)$m['from_id'] === $myId;
+        $recibo = '';
+        if ($mine && $recibos) $recibo = !empty($m['read_at'])
+            ? ' · <span class="recibo leido">' . h(t('leído %s', date('d/m/Y H:i', strtotime((string)$m['read_at'])))) . '</span>'
+            : ' · <span class="recibo no">' . t('no leído') . '</span>';
         echo "<div class=\"msg " . ($mine ? 'me' : 'them') . "\" id=\"m{$m['msg_id']}\"><div class=\"bubble\">" . md_comentario($m['content']) . "</div><span class=\"meta\">" . date('H:i', strtotime($m['created']))
+           . $recibo
            . (!empty($m['edited_at']) ? ' · ' . t('editado') : '')
            . ($mine && msg_editable($m, $myId) ? " · <a href=\"$conv&amp;e={$m['msg_id']}#fin\">" . t('editar') . "</a>" : '') . "</span></div>";
     }
