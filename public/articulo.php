@@ -2,7 +2,7 @@
 require __DIR__ . '/../lib/app.php';
 require __DIR__ . '/../lib/encuesta.php';   // encuesta en el hilo (migra-204)
 require __DIR__ . '/../lib/imagen.php';
-require __DIR__ . '/../lib/aura.php';
+require_once __DIR__ . '/../lib/aura.php';
 require __DIR__ . '/../lib/moderacion.php';
 
 if (!user() && cfg('anon_can_submit') !== '1') redirect('/login');
