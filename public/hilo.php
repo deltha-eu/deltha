@@ -28,8 +28,13 @@ $can_comment = $open && !$cerrados && (user() || cfg('anon_can_comment') === '1'
 $tab = $s['content_type'] === 'article' ? 'foros' : (['destacadas' => (string)$s['portada'], 'nuevas' => 'radar'][$s['status']] ?? '');
 
 // my_vote: sol (1) o lagrima (-1) que el usuario actual ya puso a cada comentario (NULL si ninguno o anonimo)
-$cs = $pdo->prepare("SELECT c.*, u.login, u.avatar, cv.value AS my_vote FROM comments c LEFT JOIN users u ON u.user_id = c.user_id
-                     LEFT JOIN comment_votes cv ON cv.comment_id = c.comment_id AND cv.user_id = ?
+// comentarios federados (migra-240, lib/oncf.php): los que llegan de otros sitios traen su firma, su enlace de origen y las reglas pactadas con ese sitio
+$fed = cfg('oncf_on') !== null;   // la migración crea la clave: sin ella no existen las tablas
+$cs = $pdo->prepare("SELECT c.*, u.login, u.avatar, cv.value AS my_vote" . ($fed ? ", oc.domain AS f_domain, oc.author_name AS f_name, oc.author_id AS f_author, oc.comment_url AS f_url, oc.media AS f_media, oc.bot AS f_bot, oc.parent_gone AS f_gone,
+                            op.link_comment AS f_lc, op.link_site AS f_ls, op.link_profile AS f_lp, op.profile_tpl AS f_tpl, op.cross_replies AS f_cross, op.status AS f_rel" : '') . "
+                     FROM comments c LEFT JOIN users u ON u.user_id = c.user_id
+                     LEFT JOIN comment_votes cv ON cv.comment_id = c.comment_id AND cv.user_id = ?"
+                     . ($fed ? " LEFT JOIN oncf_comments oc ON oc.comment_id = c.comment_id LEFT JOIN oncf_peers op ON op.domain = oc.domain" : '') . "
                      WHERE c.story_id = ? AND c.status='ok' ORDER BY c.created ASC");
 $cs->execute([(int)(user()['user_id'] ?? 0), $id]);
 $can_vote = $open && (bool)user();   // sol / lagrima: registrados, hilo abierto (el comentario propio se excluye en comment_block)
@@ -47,7 +52,7 @@ $addPart = function (int $uid, string $login, bool $op, bool $revealed) use (&$p
 if (!empty($s['user_id']) && !empty($s['login'])) $addPart((int)$s['user_id'], (string)$s['login'], true, $rev);
 foreach ($all as $c) {
     if (!empty($c['user_id']) && !empty($c['login'])) $addPart((int)$c['user_id'], (string)$c['login'], false, ghost_over_comment((string)$c['created']));
-    elseif (empty($c['user_id']) && !empty($c['alias'])) $anons[(string)$c['alias']] = true;
+    elseif (empty($c['user_id']) && !empty($c['alias']) && empty($c['oncf'])) $anons[(string)$c['alias']] = true;   // los federados no son anónimos de aquí
 }
 $parts = array_values($parts);
 usort($parts, fn($a, $b) => ($b['op'] <=> $a['op']) ?: ($b['n'] <=> $a['n']) ?: strcasecmp($a['login'], $b['login']));

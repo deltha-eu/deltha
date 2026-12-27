@@ -48,3 +48,11 @@ service = "https://bsky.social"
 ; El token lo da @BotFather al crear el bot. El bot tiene que ser administrador del canal (telegram_chat en admin → Config)
 ; con el permiso «Publicar mensajes». Despues, telegram_on = 1. Probar: php scripts/telegram.php --probar
 token = ""
+
+[oncf]
+; Federacion de comentarios con otros sitios por ONCF (migra-240). Vacio = no hay federacion (todo responde 404).
+; secret_key es la clave privada Ed25519 con la que Deltha firma lo que envia: la genera `php scripts/oncf.php --clave`, que dice
+; que pegar aqui. No debe salir de este fichero, y cambiarla rompe las relaciones activas. Despues, oncf_on = 1 en admin → Config
+; y las relaciones se llevan en /federacion.
+key_id = "ed25519-1"
+secret_key = ""

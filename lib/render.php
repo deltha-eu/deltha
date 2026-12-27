@@ -179,7 +179,55 @@ function comment_vote_widget(array $c, bool $can_vote, string $action = '/votar-
 /** Un comentario. $nivel > 0: vista en arbol, sangrado ese numero de niveles (--lv). $reto: «en respuesta a X» tambien cuando responde
  *  al comentario raiz (vistas por tiempo y por votos, donde la respuesta no queda debajo de lo que contesta). La vista viaja en
  *  $GLOBALS['DDD_HILO_V'] ('tiempo' | 'votos' | '') para que «Responder» y «cancelar» la conserven. */
+/** Comentario federado (migra-240, lib/oncf.php): lo escribió alguien en otro sitio y llega por ONCF. Firma «nombre@dominio», enlazada
+ *  según lo pactado con ese sitio y por este orden: al comentario original, al perfil del autor o al sitio. El texto es texto plano
+ *  (ni marcas ni HTML), los enlaces que trae van aparte y las fotos y vídeos se ofrecen como enlaces: la CSP no carga nada de terceros.
+ *  No tiene sol ni lágrima ni aura (no es de nadie de aquí). «Responder» solo sale si con ese sitio se acordaron las respuestas cruzadas:
+ *  si no, la respuesta se quedaría aquí y su autor nunca la vería. */
+function comment_block_fed(array $c, bool $has_next, ?array $parent, bool $can_reply, int $nivel, bool $reto): void {
+    $del = !empty($c['deleted']);
+    $dom = (string)($c['f_domain'] ?? '');
+    $n = $dom !== '' ? (string)$c['f_name'] . '@' . $dom : (string)$c['alias'];
+    $href = '';
+    if (!$del && $dom !== '') {
+        if (!empty($c['f_lc']) && !empty($c['f_url'])) $href = (string)$c['f_url'];
+        elseif (!empty($c['f_lp']) && !empty($c['f_tpl'])) $href = strtr((string)$c['f_tpl'], ['{author_id}' => rawurlencode((string)$c['f_author']), '{author_name}' => rawurlencode((string)$c['f_name'])]);
+        elseif (!empty($c['f_ls'])) $href = 'https://' . $dom;
+    }
+    $ext = ' rel="noopener nofollow ugc"' . (ext_blank() ? ' target="_blank"' : '');
+    $cls = 'post reply fed' . ($has_next ? ' has-next' : '') . (empty($c['root_id']) ? ' root' : ' child') . ($del ? ' deleted' : '');
+    echo "<article class=\"$cls\" id=\"c{$c['comment_id']}\" data-cid=\"{$c['comment_id']}\"" . ($nivel > 0 ? " style=\"--lv:$nivel\"" : '') . ">" . avatar((float)$c['aura'], $del ? '' : $n) . "<div class=\"pc\">";
+    $tit = $dom !== '' ? h(t('Comentario federado: se escribió en %s', $dom)) : '';
+    $nameHtml = $del ? h((string)$c['alias']) : ($href !== '' ? "<a href=\"" . h($href) . "\"$ext title=\"$tit\">" . h($n) . "</a>" : "<span title=\"$tit\">" . h($n) . "</span>");
+    echo "<div class=\"l1\"><b>$nameHtml</b><span class=\"meta\">" . (!$del && !empty($c['f_bot']) ? " · bot" : "") . " · " . h(hace($c['created'])) . (!empty($c['edited_at']) && !$del ? " · " . t('editado') : "") . "</span></div>";
+    if ($parent && !empty($c['root_id']) && ($reto || (int)$c['parent_id'] !== (int)$c['root_id'])) {
+        $pn = display_name($parent, ghost_over_comment($parent['created']));
+        echo "<div class=\"meta reto\">" . t('en respuesta a %s', h($pn)) . "</div>";
+    } elseif (!$del && !empty($c['f_gone'])) echo "<div class=\"meta reto\">" . t('en respuesta a %s', '<i>' . h(t('Comentario original eliminado')) . '</i>') . "</div>";
+    if ($del) echo "<p class=\"delmsg\"><i>" . h(t('Comentario original eliminado')) . "</i></p>";
+    else {
+        foreach (preg_split('/\R{2,}/u', trim((string)$c['content'])) ?: [] as $para) if (trim($para) !== '') echo '<p>' . nl2br(h(trim($para)), false) . '</p>';
+        $m = json_decode((string)($c['f_media'] ?? ''), true);
+        if (is_array($m)) {
+            $out = [];
+            foreach (['links' => '', 'images' => t('Imagen'), 'videos' => 'Vídeo'] as $k => $rot) foreach ((array)($m[$k] ?? []) as $it) {
+                if (!is_array($it) || !preg_match('~^https://~i', (string)($it['url'] ?? ''))) continue;
+                $txt = trim((string)($it['title'] ?? '')) ?: (string)(parse_url((string)$it['url'], PHP_URL_HOST) ?: $it['url']);
+                $out[] = ($rot !== '' ? h($rot) . ': ' : '') . "<a href=\"" . h((string)$it['url']) . "\"$ext>" . h(mb_strimwidth($txt, 0, 80, '…')) . "</a>";
+            }
+            if ($out) echo "<p class=\"meta\">" . implode(' · ', $out) . "</p>";
+        }
+    }
+    $acts = [];
+    if ($can_reply && !$del && !empty($c['f_cross']) && ($c['f_rel'] ?? '') === 'activa') $acts[] = "<a class=\"replylink\" href=\"/hilo/{$c['story_id']}?" . (($hv = (string)($GLOBALS['DDD_HILO_V'] ?? '')) !== '' ? "v=$hv&amp;" : '') . "r={$c['comment_id']}#responder\" data-parent=\"{$c['comment_id']}\" data-parent-who=\"" . h($n) . "\">" . icon('reply') . "<span>" . t('Responder') . "</span></a>";
+    if (!$del) $acts[] = "<a class=\"share\" href=\"" . h(abs_url("/hilo/{$c['story_id']}#c{$c['comment_id']}")) . "\" data-share data-copied=\"" . h(t('enlace copiado')) . "\" title=\"" . h(t('copiar el enlace a este comentario')) . "\">" . icon('share') . "<span>" . t('compartir') . "</span></a>";
+    if (!$del && user()) $acts[] = "<a class=\"replink\" href=\"/reportar?id={$c['comment_id']}\" rel=\"nofollow\" title=\"" . t('avisar a los moderadores') . "\">" . t('reportar') . "</a>";
+    if (is_mod() && !$del) $acts[] = "<a class=\"modlink\" href=\"/editar-comentario?id={$c['comment_id']}\">" . t('editar · eliminar') . "</a>";
+    if ($acts) echo "<div class=\"actions\">" . implode('', $acts) . "</div>";
+    echo "</div></article>";
+}
 function comment_block(array $c, bool $has_next = false, ?array $parent = null, bool $can_reply = false, bool $can_vote = false, int $nivel = 0, bool $reto = false): void {
+    if (!empty($c['oncf'])) { comment_block_fed($c, $has_next, $parent, $can_reply, $nivel, $reto); return; }
     $revealed = ghost_over_comment($c['created']);
     $n = display_name($c, $revealed);
     $del = !empty($c['deleted']);

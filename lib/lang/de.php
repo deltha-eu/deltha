@@ -1516,4 +1516,7 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
     '<b>%s</b> ha apelado una sanción' => '<b>%s</b> hat Einspruch gegen eine Sanktion eingelegt',
     '<b>%s</b> ha escrito en la conversación de una apelación' => '<b>%s</b> hat in der Diskussion zu einem Einspruch geschrieben',
 
+// ONCF: comentarios federados (migra-240)
+'Comentario federado: se escribió en %s' => 'Föderierter Kommentar: Er wurde auf %s geschrieben',
+'Comentario original eliminado' => 'Ursprünglicher Kommentar gelöscht',
 ];

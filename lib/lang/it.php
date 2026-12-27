@@ -1516,4 +1516,7 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
     '<b>%s</b> ha apelado una sanción' => '<b>%s</b> ha fatto appello contro una sanzione',
     '<b>%s</b> ha escrito en la conversación de una apelación' => '<b>%s</b> ha scritto nella conversazione di un appello',
 
+// ONCF: comentarios federados (migra-240)
+'Comentario federado: se escribió en %s' => 'Commento federato: è stato scritto su %s',
+'Comentario original eliminado' => 'Commento originale eliminato',
 ];
