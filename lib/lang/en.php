@@ -1566,4 +1566,7 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
     '<b>%s</b> ha apelado una sanción' => '<b>%s</b> has appealed a sanction',
     '<b>%s</b> ha escrito en la conversación de una apelación' => '<b>%s</b> has written in an appeal discussion',
 
+// ONCF: comentarios federados (migra-240)
+'Comentario federado: se escribió en %s' => 'Federated comment: it was written on %s',
+'Comentario original eliminado' => 'Original comment deleted',
 ];

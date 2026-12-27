@@ -1565,4 +1565,7 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
     '<b>%s</b> ha apelado una sanción' => '<b>%s</b> a fait appel d\'une sanction',
     '<b>%s</b> ha escrito en la conversación de una apelación' => '<b>%s</b> a écrit dans la conversation d\'un appel',
 
+// ONCF: comentarios federados (migra-240)
+'Comentario federado: se escribió en %s' => 'Commentaire fédéré : il a été écrit sur %s',
+'Comentario original eliminado' => 'Commentaire d\'origine supprimé',
 ];

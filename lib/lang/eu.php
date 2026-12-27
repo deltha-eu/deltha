@@ -1516,4 +1516,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
     '<b>%s</b> ha apelado una sanción' => '<b>%s</b>(e)k zigor bat apelatu du',
     '<b>%s</b> ha escrito en la conversación de una apelación' => '<b>%s</b>(e)k apelazio baten elkarrizketan idatzi du',
 
+// ONCF: comentarios federados (migra-240)
+'Comentario federado: se escribió en %s' => 'Iruzkin federatua: %s gunean idatzi zen',
+'Comentario original eliminado' => 'Jatorrizko iruzkina ezabatu da',
 ];

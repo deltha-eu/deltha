@@ -1535,4 +1535,7 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
     '<b>%s</b> ha apelado una sanción' => '<b>%s</b> bir yaptırıma itiraz etti',
     '<b>%s</b> ha escrito en la conversación de una apelación' => '<b>%s</b> bir itirazın görüşmesine yazdı',
 
+// ONCF: comentarios federados (migra-240)
+'Comentario federado: se escribió en %s' => 'Federe yorum: %s sitesinde yazıldı',
+'Comentario original eliminado' => 'Özgün yorum silindi',
 ];

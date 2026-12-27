@@ -1516,4 +1516,7 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
     '<b>%s</b> ha apelado una sanción' => '<b>%s</b> ha apel·lat una sanció',
     '<b>%s</b> ha escrito en la conversación de una apelación' => '<b>%s</b> ha escrit a la conversa d\'una apel·lació',
 
+// ONCF: comentarios federados (migra-240)
+'Comentario federado: se escribió en %s' => 'Comentari federat: es va escriure a %s',
+'Comentario original eliminado' => 'Comentari original eliminat',
 ];

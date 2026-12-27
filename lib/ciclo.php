@@ -70,7 +70,7 @@ function run_cycle(PDO $pdo, ?int $now = null): array {
         $st = $pdo->prepare("SELECT s.story_id, s.user_id, s.delta, s.sent_date,
                                     (SELECT COUNT(*) FROM stories x WHERE x.status = 'nuevas' AND x.portada = ?) AS n_radar,
                                     (SELECT COUNT(DISTINCT COALESCE(user_id, anon_key, comment_id))
-                                       FROM comments WHERE story_id = s.story_id AND status='ok') AS commenters
+                                       FROM comments WHERE story_id = s.story_id AND status='ok'" . (cfg('oncf_on') !== null ? ' AND oncf = 0' : '') . ") AS commenters
                                FROM stories s
                               WHERE s.status = 'nuevas' AND s.portada = ? AND s.content_type = 'link'
                                 AND s.sent_date <= NOW() - INTERVAL ? MINUTE AND (s.eff_pos - s.eff_neg) >= ? AND s.delta >= ?
@@ -79,7 +79,7 @@ function run_cycle(PDO $pdo, ?int $now = null): array {
         $sf = $pdo->prepare("SELECT s.story_id, s.user_id, s.delta, s.sent_date,
                                     (SELECT COUNT(*) FROM stories x WHERE x.status = 'nuevas' AND x.portada = ?) AS n_radar,
                                     (SELECT COUNT(DISTINCT COALESCE(user_id, anon_key, comment_id))
-                                       FROM comments WHERE story_id = s.story_id AND status='ok') AS commenters
+                                       FROM comments WHERE story_id = s.story_id AND status='ok'" . (cfg('oncf_on') !== null ? ' AND oncf = 0' : '') . ") AS commenters
                                FROM stories s
                               WHERE s.status = 'nuevas' AND s.portada = ? AND s.content_type = 'link'
                               ORDER BY s.delta DESC, s.sent_date ASC LIMIT 1 FOR UPDATE");

@@ -40,6 +40,9 @@
     # --- URL limpias (05/10/2026): el navegador ve /hilo/123, /u/nick, /medios…; por dentro Apache sirve el .php de siempre
     #     (reescritura interna, sin redirigir). Las URL con .php siguen funcionando. Requiere a2enmod rewrite. ---
     RewriteEngine On
+    # ONCF (migra-240): federacion de comentarios con otros sitios. El documento de descubrimiento y los puntos de entrada los sirve /oncf.php
+    RewriteRule ^/\.well-known/oncf\.json$       /oncf.php           [L]
+    RewriteRule ^/oncf/v1/[a-z-]+$               /oncf.php           [L]
     RewriteRule ^/hilo/(\d+)/?$                  /hilo.php?id=$1     [L,QSA]
     RewriteRule ^/u/([A-Za-z0-9_-]+)/?$          /u.php?u=$1         [L,QSA]
     RewriteRule ^/fuente/([^/]+)/?$              /fuente.php?f=$1    [L,QSA]
