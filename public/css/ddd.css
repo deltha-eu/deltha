@@ -4801,3 +4801,18 @@ html[data-menu="top"] .menubar { max-width: var(--box-w); margin-left: auto; mar
   .post.full .l1 .meta .src, .post.compact .l1 .meta .src { display: none; }
   .post.full .l1 .l1src, .post.compact .l1 .l1src { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9em; line-height: 1.3; margin-top: -3px; padding-bottom: 4px; }
 }
+
+/* Pantallas bajas (v354, 27/12/2026): con el móvil en horizontal (unos 360 px de alto) la cabecera y las pestañas pegadas arriba y el muelle
+   fijo abajo dejaban una rendija, y la fila de «Imagen» y «Enviar» del Chat caía debajo del muelle (aviso de Weil en el Chat, #770-#774).
+   Ahí el muelle deja de ser fijo y va al final de la página, y el botón flotante de enviar no sale. Desde 1300 px no hay muelle. */
+@media (max-height: 500px) and (max-width: 1299px) {
+  html .dock { position: static; transform: none; margin: 0 auto; }
+  html .fab { display: none; }
+  main { padding-bottom: 0; }
+  footer.inflow { padding-bottom: 12px; }
+}
+/* Mientras se escribe en un cuadro (Chat, comentarios, foros) con pantalla táctil, ni muelle ni botón flotante: en los navegadores que encogen
+   la página al salir el teclado, el muelle subía con él y tapaba los botones del cuadro. */
+@media (pointer: coarse) {
+  body:has(.chatbox:focus-within, .composer:focus-within) :is(.dock, .fab) { display: none; }
+}

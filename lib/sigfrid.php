@@ -58,7 +58,7 @@ function sigfrid_fuera(?string $lang = null): string {
 }
 /** Dudas de la cuenta (19/12/2026, pedido por Ángel: a «¿cómo cambio el email?» contestaba «eso no lo sé mirar»): respuestas fijas, sin
  *  modelo. No estan en SIGFRID_ACCIONES porque el clasificador del droplet no las necesita: las encajan las reglas o no las encaja nadie. */
-const SIGFRID_CUENTA = ['cuenta_activacion', 'cuenta_correo', 'cuenta_clave', 'cuenta_baja', 'cuenta_nick', 'cuenta_idioma'];
+const SIGFRID_CUENTA = ['cuenta_activacion', 'cuenta_correo', 'cuenta_clave', 'cuenta_baja', 'cuenta_nick', 'cuenta_idioma', 'interfaz_fallo', 'interfaz_giro'];   // las dos de la interfaz (27/12/2026) van aquí por ser, como las de la cuenta, texto fijo sin modelo
 /** Correo de contacto que da Sigfrid cuando algo solo se arregla a mano (el de /privacidad). */
 const SIGFRID_CONTACTO = 'info@deltha.eu';
 const SIGFRID_CON_PERIODO = ['medio_leido', 'noticia_top', 'comunidad_activa', 'temas', 'top_enviador', 'mis_envios', 'ultimos_comentarios'];
@@ -158,6 +158,8 @@ function sigfrid_intencion(string $content, string $login = '', bool $reglas = t
     // la cuenta (19/12/2026): correo de activación que no llega, cambiar el correo o la contraseña, darse de baja, cambiar el nombre, el idioma de la interfaz (21/12). Antes que
     // la ayuda («hola, ¿cómo cambio el email?») y que las reglas de funcionamiento, que se quedaban con «borrar», «editar» y «puedo».
     if (($c = sigfrid_cuenta_intencion($n)) !== null) return ['accion' => $c, 'periodo' => $p];
+    // la interfaz (27/12/2026): un botón tapado por un menú es un aviso de fallo, no una consulta ni una duda de aura; y girar la pantalla no es ajeno a Deltha
+    if (($c = sigfrid_interfaz_intencion($n)) !== null) return ['accion' => $c, 'periodo' => $p];
     // ¿se admite este dominio de correo? (19/12/2026): «¿está netscape.net en la lista blanca?», «¿puedo registrarme con un correo de x.org?».
     // Hace falta un dominio (o un correo entero) en la frase y que hable de las listas o del correo: «¿está vetado elmundo.es?» a secas es de fuentes.
     if (($d = sigfrid_dominio_en($n)) !== null && preg_match('/\blista (blanca|negra)\b|\b(white|black|allow|block) ?list\w*\b|\b(correos?|e ?-?mails?|mails?|registr\w*|cuentas?|temporal(es)?|desechables?)\b/u', $n)) {
@@ -255,6 +257,24 @@ function sigfrid_cuenta_intencion(string $n): ?string {
     return null;
 }
 
+/** ¿Es un aviso de fallo de la interfaz, o una duda sobre girar la pantalla? (27/12/2026, pedido por Ángel: en el Chat, #770-#775, a «los
+ *  botones de imagen y enviar quedan tapados por el menú herramientas» contestó «eso no lo sé mirar», después que mirase si tenía el aura
+ *  mínima para adjuntar imágenes —una causa inventada: el botón lo veía— y a «¿se puede cambiar de orientación la pantalla?», una de
+ *  Chiquito). Devuelve 'interfaz_fallo', 'interfaz_giro' o null. $n: el texto ya normalizado. Estrecho a propósito: hace falta una pieza de
+ *  la interfaz (botón, menú, barra…) y que se diga que algo la tapa o que no se llega a pulsar. «No veo el botón de editar» no entra: eso
+ *  suele ser un permiso o un plazo, y es una duda de funcionamiento; «¿en qué menú están los envíos ocultos?», tampoco. */
+function sigfrid_interfaz_intencion(string $n): ?string {
+    $pieza = '\b(boton\w*|menus?|cuadro|caja|formulario|barra|muelle|iconos?|pestañas?|teclado|buttons?|toolbar|bar|boutons?|schaltflache\w*|pulsant\w*|botoes|botao|botons?)\b';
+    $tapa  = '\b(queda\w*|esta|estan|sale|salen|aparece\w*|se ven?)\b(?: \w+){0,3} (tapad\w*|cortad\w*|solapad\w*|montad\w*|descuadrad\w*|(ocult[oa]s?|escondid\w*) (por|bajo|debajo|detras|tras)|debajo|detras|encima)\b'   // «ocultos» a secas no: los envíos ocultos son una función
+           . '|\b(tapa|tapan|cubren?|pisan?)\b|\bvisibiliz\w*'
+           . '|\bno (puedo|consigo|me deja|hay forma de|hay manera de) (pulsar|pinchar|tocar|clicar|darle|dar a|llegar a)\b'
+           . '|\b(hidden|covered|overlap\w*|cut off|behind|underneath|can ?not (tap|click|press|reach)|cant (tap|click|press|reach))\b';
+    if (preg_match("/$pieza/u", $n) && preg_match("/$tapa/u", $n)) return 'interfaz_fallo';
+    if ((preg_match('/\b(orientacion|orientation|girar?|giro|rotar|rotacion|rotate|rotation|voltear)\b/u', $n) && preg_match('/\b(pantalla|movil|telefono|tablet\w*|dispositivo|screen|phone|display|ecran|bildschirm|schermo|pantaila|ekran)\b/u', $n))
+        || preg_match('/\b(pantalla|vista|modo|screen|mode)\b.{0,20}\b(horizontal|vertical|apaisad\w*|landscape|portrait)\b/u', $n)) return 'interfaz_giro';
+    return null;
+}
+
 /** El dominio del que se habla en la frase ya normalizada: el de un correo entero («pepe@x.org») o uno suelto («x.org»); null si no hay.
  *  El de Deltha no cuenta («¿cómo me registro en deltha.eu?»). */
 function sigfrid_dominio_en(string $n): ?string {
@@ -312,6 +332,10 @@ function sigfrid_cuenta(string $accion): string {
             return t('La cuenta se borra desde tu perfil, en «Cuenta y baja» → «Borrar mi cuenta». Te pide la contraseña y no se puede deshacer. %s', sigfrid_enlace(t('Abrir mi perfil'), '/perfil#baja'));
         case 'cuenta_idioma':
             return t('El idioma de la interfaz se cambia en tu perfil, en la pestaña «Lectura» → «Idioma»: eliges uno y pulsas «Guardar». %s También vale, con cuenta o sin ella, la lista de idiomas de %s.', sigfrid_enlace(t('Abrir mi perfil'), '/perfil?tab=lectura'), sigfrid_enlace(t('Skin'), '/plantilla'));
+        case 'interfaz_fallo':   // sin aventurar causas (aura, permisos): quien avisa ve el botón, lo que no puede es pulsarlo
+            return t('Eso suena a un fallo de la interfaz, no a nada de tu cuenta, y yo no veo tu pantalla. Cuéntalo aquí en el Chat diciendo qué dispositivo, navegador y skin usas, o escribe a %s con una captura, y el equipo lo mira. Mientras tanto, prueba a recargar la página o a girar el dispositivo.', SIGFRID_CONTACTO);
+        case 'interfaz_giro':
+            return t('Deltha no tiene un ajuste de orientación: sigue la del dispositivo. Si la pantalla no gira, mira el bloqueo de rotación en los ajustes de tu móvil o tableta.');
         default:   // cuenta_nick
             return t('El nombre de usuario se cambia en tu perfil, en el primer campo. %s', sigfrid_enlace(t('Abrir mi perfil'), '/perfil'));
     }
@@ -895,7 +919,7 @@ function sigfrid_accion(PDO $pdo, string $accion, string $periodo, ?array $u = n
         case 'mis_envios':       return sigfrid_mis_envios($pdo, $u, $periodo);
         case 'origen':           return sigfrid_origen();
         case 'dominio_correo':   return sigfrid_dominio_correo($pdo, (string)($GLOBALS['SIGFRID_DOMINIO'] ?? ''));   // el dominio lo deja sigfrid_intencion()
-        case 'cuenta_activacion': case 'cuenta_correo': case 'cuenta_clave': case 'cuenta_baja': case 'cuenta_nick': case 'cuenta_idioma':
+        case 'cuenta_activacion': case 'cuenta_correo': case 'cuenta_clave': case 'cuenta_baja': case 'cuenta_nick': case 'cuenta_idioma': case 'interfaz_fallo': case 'interfaz_giro':
                                  return sigfrid_cuenta($accion);   // dudas de la cuenta: texto fijo (19/12/2026)
         case 'ultimos_comentarios': return sigfrid_ultimos_comentarios($pdo, $periodo);
         case 'reglas':           return sigfrid_reglas_fallback();   // la respuesta con la pregunta a mano la da sigfrid_contestar()
