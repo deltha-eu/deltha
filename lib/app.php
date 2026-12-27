@@ -632,9 +632,33 @@ function url_con_utm(?string $url): string {
     $frag = ''; if (($p = strpos($url, '#')) !== false) { $frag = substr($url, $p); $url = substr($url, 0, $p); }
     return $url . (str_contains($url, '?') ? '&' : '?') . 'utm_source=deltha&utm_medium=referral' . $frag;
 }
+/** Enlace envuelto en una cache de AMP (27/12/2026): «https://www-eldiario-es.cdn.ampproject.org/c/s/www.eldiario.es/x.amp.html»,
+ *  «https://www.google.com/amp/s/www.eldiario.es/x.amp.html» o lo mismo en bing-amp.com. La direccion del medio va entera en la ruta:
+ *  tras el tipo de contenido (/c/ pagina, /v/ visor, /i/ imagen…), «s/» = https (sin ella, http) y despues dominio y ruta originales.
+ *  Devuelve la del medio, sin los parametros que añade la cache; si no es una cache de AMP, el enlace tal cual. No sale a la red.
+ *  Lo que queda puede seguir siendo la version AMP del medio (x.amp.html, /amp): esa la resuelve su canonical (url_resolver). */
+function url_sin_cache_amp(string $url): string {
+    if (!preg_match('~^https?://([^/?#]+)(/[^?#]*)?(\?[^#]*)?(#.*)?$~i', $url, $m)) return $url;
+    $host = strtolower($m[1]); $path = $m[2] ?? ''; $query = ltrim($m[3] ?? '', '?'); $frag = $m[4] ?? '';
+    if (preg_match('~(^|\.)(cdn\.ampproject\.org|bing-amp\.com)$~', $host)) $re = '~^/(?:[a-z]{1,3}/)?(s/)?([^/]+\.[^/]+(?:/.*)?)$~';
+    elseif (preg_match('~^(www\.)?google\.[a-z.]{2,6}$~', $host))                 $re = '~^/amp/(s/)?([^/]+\.[^/]+(?:/.*)?)$~';
+    else return $url;
+    if (!preg_match($re, $path, $r)) return $url;
+    $dentro = strtolower(explode('/', $r[2], 2)[0]);
+    if (!preg_match('~^[a-z0-9.-]+\.[a-z]{2,}$~', $dentro)) return $url;   // lo que sigue tiene que ser un dominio
+    $keep = [];
+    foreach (explode('&', $query) as $par) {
+        if ($par === '') continue;
+        $k = strtolower(rawurldecode(explode('=', $par, 2)[0]));
+        if ($k === 'usqp' || str_starts_with($k, 'amp_')) continue;   // amp_js_v, amp_gsa, amp_tf, amp_kit_…: del visor de Google
+        $keep[] = $par;
+    }
+    return ($r[1] !== '' ? 'https://' : 'http://') . $r[2] . ($keep ? '?' . implode('&', $keep) : '') . $frag;
+}
 function url_limpia(?string $url): string {
     $url = trim((string)$url);
     if ($url === '' || !preg_match('~^https?://~i', $url)) return $url;
+    $url = url_sin_cache_amp($url);   // la cache de AMP de Google no es el medio: se guarda, se compara y se cuenta la direccion del medio
     $frag = ''; $query = null;
     if (($p = strpos($url, '#')) !== false) { $frag = substr($url, $p + 1); $url = substr($url, 0, $p); }
     if (($p = strpos($url, '?')) !== false) { $query = substr($url, $p + 1); $url = substr($url, 0, $p); }
@@ -673,7 +697,7 @@ function url_key(?string $url): string {
     $path = (string)($p['path'] ?? '/');
     $path = preg_replace('~/+$~', '', $path);                                  // barra final (antes que /amp: «/noticia/amp/»)
     $path = preg_replace('~/(amp|index\.html?|index\.php)$~i', '', $path);     // /amp, index.html
-    $path = preg_replace('~\.amp(\.html?)?$~i', '', $path);                   // noticia.amp.html
+    $path = preg_replace('~\.amp(\.html?)?$~i', '$1', $path);                 // noticia.amp.html = noticia.html (27/12/2026: antes se quedaba sin el .html y no casaba)
     $path = preg_replace('~/+$~', '', $path);
     $pares = [];
     if (!empty($p['query'])) foreach (explode('&', $p['query']) as $par) {
