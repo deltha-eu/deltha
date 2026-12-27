@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/../lib/app.php';
-require __DIR__ . '/../lib/aura.php';
+require_once __DIR__ . '/../lib/aura.php';
 require __DIR__ . '/../lib/moderacion.php';
 require __DIR__ . '/../lib/imagen.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirect('/');

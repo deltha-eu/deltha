@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/../lib/app.php';
 require __DIR__ . '/../lib/imagen.php';
-require __DIR__ . '/../lib/aura.php';
+require_once __DIR__ . '/../lib/aura.php';
 require __DIR__ . '/../lib/moderacion.php';
 require __DIR__ . '/../lib/topes.php';   // topes de ritmo: por persona y por publicador (15/10/2026)
 
