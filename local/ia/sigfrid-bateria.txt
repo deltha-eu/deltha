@@ -74,3 +74,29 @@ pc         | es | ¿puedo enviar publicidad de mi empresa?
 pc         | es | ¿está permitido insultar en los comentarios?
 # Autopublicidad (03/12/2026, migra-223): la abierta esta permitida dentro de los topes; la prohibida es la encubierta.
 pc         | es | ¿puedo enviar las noticias de mi propio blog?
+
+# Dudas de la cuenta (19/12/2026, migra-235): respuestas fijas, sin modelo. En el Chat contestaba «eso no lo sé mirar» a «como cambio
+# el email». Y a quien le dice que no sirve, la ayuda, no una de Chiquito.
+cuenta_correo     | es | como cambio el email
+cuenta_correo     | es | puse mal el correo al registrarme, ¿puedo corregirlo?
+cuenta_activacion | es | no me llega el correo de registro
+cuenta_activacion | es | ¿por qué no me llega el email de activación?
+cuenta_clave      | es | he olvidado la contraseña
+cuenta_baja       | es | ¿cómo me doy de baja?
+cuenta_nick       | es | ¿cómo cambio mi nick?
+cuenta_correo     | en | how do I change my email?
+ayuda             | es | no pareces muy útil
+# lo que se parece pero es de funcionamiento, no de la cuenta
+reglas,pc         | es | ¿puedo borrar un comentario de otro usuario?
+reglas,pc         | es | ¿puedo cambiar el nombre de una comunidad?
+# ¿Se admite este dominio de correo? (19/12/2026): mira las listas de Moderación → Dominios
+dominio_correo    | es | ¿Está netscape.net en la lista blanca?
+dominio_correo    | es | ¿puedo registrarme con un correo de alumnos.us.es?
+dominio_correo    | en | is example.org on the whitelist?
+dominio_correo    | es | ¿Está netscape en la lista blanca de correos?
+# El idioma de la interfaz (21/12/2026): en el Chat (#762) acabó en una de Chiquito. Respuesta fija: Perfil → Lectura → Idioma.
+cuenta_idioma     | es | cómo cambio el idioma que me aparece como principal? Ahora me aparece todo en inglés y me gustaría en español
+cuenta_idioma     | es | ¿cómo cambio el idioma?
+cuenta_idioma     | en | how do I change the language?
+# lo que se parece pero no es el idioma de la interfaz
+pc                | es | ¿hay fuentes en inglés?

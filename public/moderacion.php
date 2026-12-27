@@ -154,7 +154,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') === 'talk') {   // conv
     if ($e) $out[] = $e;
     else { $out[] = t('Mensaje guardado.'); $GLOBALS['DDD_TALK_OPEN'] = $type . ':' . $ref; }   // se deja abierta la conversación que se acaba de escribir
 }
-/* ---- sanciones y apelaciones (migra-235, 14/12/2026): imponer, debatir y resolver ---- */
+/* ---- sanciones y apelaciones (migra-239, 14/12/2026): imponer, debatir y resolver ---- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('act') === 'sancion_crear') {
     $tid = (int)post('user_id');
     if ($tid <= 0) {
@@ -423,7 +423,7 @@ try {
 } catch (Throwable $e) { $q = []; $qstats = null; }   // sin la migracion 062
 
 $TABS = ['ia' => 'IA', 'reportes' => 'Reportes'];
-if (sancion_es_staff(user())) { $TABS['sanciones'] = 'Sanciones'; $TABS['apelaciones'] = 'Apelaciones'; }   // solo nivel mod/admin (migra-235)
+if (sancion_es_staff(user())) { $TABS['sanciones'] = 'Sanciones'; $TABS['apelaciones'] = 'Apelaciones'; }   // solo nivel mod/admin (migra-239)
 $TABS += ['fuentes' => 'Fuentes', 'errores' => 'Errores', 'votos' => 'Votos', 'temas' => 'Temas', 'etiquetas' => 'Etiquetas', 'dominios' => 'Correos', 'medios' => 'Medios bloqueados', 'registro' => 'Registro'];
 $tab = (string)($_GET['t'] ?? $_POST['t'] ?? 'ia');
 if (!isset($TABS[$tab])) $tab = 'ia';
@@ -530,7 +530,7 @@ foreach ($creps as $r) {
     echo mod_talk_html('chat', (int)$r['msg_id'], $talk[$kk] ?? [], ($GLOBALS['DDD_TALK_OPEN'] ?? '') === $kk) . "</div>";   // conversación de los moderadores (13/11/2026)
 }
 } elseif ($tab === 'sanciones') {
-/* ---- sanciones (migra-235): imponer y ver las ultimas; el expediente completo de cada persona esta en su perfil ---- */
+/* ---- sanciones (migra-239): imponer y ver las ultimas; el expediente completo de cada persona esta en su perfil ---- */
 echo "<h3 id=\"sanciones\">Sanciones</h3>";
 echo "<p><small>Impón una sanción argumentada. El nivel lo elige quien sanciona; las cifras salen de Admin → Config y quedan congeladas en cada sanción. El historial completo de cada persona está en su perfil, en el bloque «Sanciones y expediente».</small></p>";
 echo "<details class=\"editbox\" id=\"sancionar\"" . (isset($_GET['nueva']) ? ' open' : '') . "><summary>Imponer una sanción</summary>";
@@ -563,7 +563,7 @@ else {
     echo "</table>";
 }
 } elseif ($tab === 'apelaciones') {
-/* ---- apelaciones (migra-235): una por sancion, con debate privado del staff y resolucion con cambio de nivel ---- */
+/* ---- apelaciones (migra-239): una por sancion, con debate privado del staff y resolucion con cambio de nivel ---- */
 $aid = (int)($_GET['id'] ?? 0);
 echo "<h3 id=\"apelaciones\">Apelaciones</h3>";
 if ($aid > 0) {

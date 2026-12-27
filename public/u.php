@@ -49,7 +49,7 @@ if ($canMod) {
     echo modedit_form($pdo, $ex->fetch(), 'u');
     echo "</details>";
 }
-// moderadores y admin: expediente de sanciones y formulario para imponer otra (migra-235)
+// moderadores y admin: expediente de sanciones y formulario para imponer otra (migra-239)
 if (sancion_es_staff(user())) {
     $sanList = sancion_lista_usuario($pdo, $uid);
     $puedeSancionar = sancion_puede_sancionar(user(), $p);

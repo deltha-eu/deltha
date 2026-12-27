@@ -110,7 +110,10 @@ function imagen_comentario_desde_subida(array $file, ?string &$err = null): ?str
     $src = $bytes === false ? null : imagen_decodificar($bytes);
     if (!$src) { $err = t('La imagen no es válida: vale JPG, PNG, WebP o AVIF.'); return null; }
     $sw = imagesx($src); $sh = imagesy($src);
-    if ($sw < 120 || $sh < 120) { imagedestroy($src); $err = t('La imagen es demasiado pequeña (%d×%d): hace falta al menos 120×120.', $sw, $sh); return null; }
+    // minimo por lado: config comment_image_min_px (40). Era 120×120 fijo y dejaba fuera recortes de pantalla estrechos, que es justo
+    // lo que se pega para enseñar un detalle (20/12/2026, lo aviso Vorotas: una captura de 62×301). Sigue fuera lo diminuto (iconos, pixeles sueltos).
+    $min = max(8, (int)cfg('comment_image_min_px', 40));
+    if ($sw < $min || $sh < $min) { imagedestroy($src); $err = t('La imagen es demasiado pequeña (%d×%d): hace falta al menos %d px por lado.', $sw, $sh, $min); return null; }
     $max = max(400, (int)cfg('comment_image_px', 1000));
     $k = min(1, $max / max($sw, $sh));
     $w = max(1, (int)round($sw * $k)); $hh = max(1, (int)round($sh * $k));
@@ -126,6 +129,58 @@ function imagen_comentario_desde_subida(array $file, ?string &$err = null): ?str
     imagedestroy($dst);
     if (!$ok) { $err = t('La imagen no se ha podido guardar. Prueba con otra.'); return null; }
     return "$rel/$name";
+}
+/** Variantes del icono del sitio a partir de una imagen cuadrada (admin → Logo): <base>-64 (favicon), -180 (iOS), -192 y -512 (PWA)
+ *  y -512m (maskable: el icono al 80 % sobre blanco, para que Android lo recorte sin comerselo). Devuelve false si no pudo escribir.
+ *  El favicon y el de iOS llevan fondo blanco (20/12/2026): un icono oscuro con transparencia no se distingue en la pestaña de un
+ *  navegador en tema oscuro (lo aviso Vorotas), e iOS pinta de negro la transparencia. El favicon, con las esquinas redondeadas.
+ *  Un icono que ya trae su fondo queda igual, salvo esas esquinas. Los de 192 y 512 conservan la transparencia. */
+function imagen_icono_variantes(GdImage $src, string $dir, string $base): bool {
+    $sw = imagesx($src); $sh = imagesy($src);
+    $side = min($sw, $sh); $cx = intdiv($sw - $side, 2); $cy = intdiv($sh - $side, 2);
+    foreach ([192 => '192', 512 => '512'] as $px => $suf) {
+        $dst = imagecreatetruecolor($px, $px); imagealphablending($dst, false); imagesavealpha($dst, true);
+        imagefill($dst, 0, 0, imagecolorallocatealpha($dst, 0, 0, 0, 127));
+        imagecopyresampled($dst, $src, 0, 0, $cx, $cy, $px, $px, $side, $side);
+        $ok = imagepng($dst, "$dir/$base-$suf.png", 6); imagedestroy($dst);
+        if (!$ok) return false;
+    }
+    // iOS: fondo blanco opaco
+    $dst = imagecreatetruecolor(180, 180); imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
+    imagealphablending($dst, true);
+    imagecopyresampled($dst, $src, 0, 0, $cx, $cy, 180, 180, $side, $side);
+    $ok = imagepng($dst, "$dir/$base-180.png", 6); imagedestroy($dst);
+    if (!$ok) return false;
+    // favicon: el icono sobre un cuadrado blanco de esquinas redondeadas. Se compone a 256 px y se reduce a 64 para que el borde salga suave.
+    $G = 256; $r = 48;
+    $big = imagecreatetruecolor($G, $G); imagealphablending($big, false); imagesavealpha($big, true);
+    imagefill($big, 0, 0, imagecolorallocatealpha($big, 255, 255, 255, 127));
+    $w = imagecolorallocate($big, 255, 255, 255);
+    imagefilledrectangle($big, $r, 0, $G - 1 - $r, $G - 1, $w); imagefilledrectangle($big, 0, $r, $G - 1, $G - 1 - $r, $w);
+    foreach ([[$r, $r], [$G - 1 - $r, $r], [$r, $G - 1 - $r], [$G - 1 - $r, $G - 1 - $r]] as [$x, $y]) imagefilledellipse($big, $x, $y, 2 * $r, 2 * $r, $w);
+    $ico = imagecreatetruecolor($G, $G); imagealphablending($ico, false); imagesavealpha($ico, true);
+    imagefill($ico, 0, 0, imagecolorallocatealpha($ico, 0, 0, 0, 127));
+    imagecopyresampled($ico, $src, 0, 0, $cx, $cy, $G, $G, $side, $side);
+    // el icono solo pinta donde hay fondo: la mascara redondeada manda en las esquinas
+    for ($y = 0; $y < $G; $y++) for ($x = 0; $x < $G; $x++) {
+        if ((imagecolorat($big, $x, $y) >> 24) === 127) continue;
+        $c = imagecolorat($ico, $x, $y); $al = (127 - (($c >> 24) & 127)) / 127;
+        if ($al <= 0) continue;
+        $R = (int)round((($c >> 16) & 255) * $al + 255 * (1 - $al)); $Gn = (int)round((($c >> 8) & 255) * $al + 255 * (1 - $al)); $B = (int)round(($c & 255) * $al + 255 * (1 - $al));
+        imagesetpixel($big, $x, $y, ($R << 16) | ($Gn << 8) | $B);
+    }
+    imagedestroy($ico);
+    $dst = imagecreatetruecolor(64, 64); imagealphablending($dst, false); imagesavealpha($dst, true);
+    imagefill($dst, 0, 0, imagecolorallocatealpha($dst, 255, 255, 255, 127));
+    imagecopyresampled($dst, $big, 0, 0, 0, 0, 64, 64, $G, $G); imagedestroy($big);
+    $ok = imagepng($dst, "$dir/$base-64.png", 6); imagedestroy($dst);
+    if (!$ok) return false;
+    // maskable: fondo blanco y el icono al 80 % centrado (zona segura de Android)
+    $dst = imagecreatetruecolor(512, 512); imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
+    imagealphablending($dst, true);
+    imagecopyresampled($dst, $src, 51, 51, $cx, $cy, 410, 410, $side, $side);
+    $ok = imagepng($dst, "$dir/$base-512m.png", 6); imagedestroy($dst);
+    return $ok;
 }
 /** Errores de subida comunes (tamaño, fallo de PHP) o null. */
 function imagen_subida_error_basico(array $file): ?string {

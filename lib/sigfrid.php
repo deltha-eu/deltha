@@ -56,6 +56,11 @@ function sigfrid_fuera(?string $lang = null): string {
     if ($lang !== 'es') return t_in($lang, 'Solo atiendo cuestiones relacionadas con Deltha: pregúntame por el radar, la portada, los medios o las comunidades.');
     return SIGFRID_FUERAS[random_int(0, count(SIGFRID_FUERAS) - 1)];
 }
+/** Dudas de la cuenta (19/12/2026, pedido por Ángel: a «¿cómo cambio el email?» contestaba «eso no lo sé mirar»): respuestas fijas, sin
+ *  modelo. No estan en SIGFRID_ACCIONES porque el clasificador del droplet no las necesita: las encajan las reglas o no las encaja nadie. */
+const SIGFRID_CUENTA = ['cuenta_activacion', 'cuenta_correo', 'cuenta_clave', 'cuenta_baja', 'cuenta_nick', 'cuenta_idioma'];
+/** Correo de contacto que da Sigfrid cuando algo solo se arregla a mano (el de /privacidad). */
+const SIGFRID_CONTACTO = 'info@deltha.eu';
 const SIGFRID_CON_PERIODO = ['medio_leido', 'noticia_top', 'comunidad_activa', 'temas', 'top_enviador', 'mis_envios', 'ultimos_comentarios'];
 
 function sigfrid_on(): bool { return (string)cfg('sigfrid_enabled', '1') === '1'; }
@@ -150,6 +155,25 @@ function sigfrid_intencion(string $content, string $login = '', bool $reglas = t
     if (preg_match('/\bte llamas\b|\b(tu|vuestro|el teu|o teu|ton|dein|il tuo|zure|senin) (nombre|nom|nome|name|izena|ad[iı]n?)\b|\btu (historia|origen|biografia|pasado)\b|\bde donde (vienes|sales|viene tu|sale tu)\b|\bquien te (puso|bautizo|llamo)\b'
                  . '|\b(portico|gateway|pohl|von shrink|heechee|broadhead)\b|\b(why|how) .*\b(your name|you called|you named)\b|\byour (name|story|origin|backstory)\b|\bt appelles\b|\bheisst du\b|\bti chiami\b|\bte chamas\b|\bet dius\b/u', $n))
         return ['accion' => 'origen', 'periodo' => $p];
+    // la cuenta (19/12/2026): correo de activación que no llega, cambiar el correo o la contraseña, darse de baja, cambiar el nombre, el idioma de la interfaz (21/12). Antes que
+    // la ayuda («hola, ¿cómo cambio el email?») y que las reglas de funcionamiento, que se quedaban con «borrar», «editar» y «puedo».
+    if (($c = sigfrid_cuenta_intencion($n)) !== null) return ['accion' => $c, 'periodo' => $p];
+    // ¿se admite este dominio de correo? (19/12/2026): «¿está netscape.net en la lista blanca?», «¿puedo registrarme con un correo de x.org?».
+    // Hace falta un dominio (o un correo entero) en la frase y que hable de las listas o del correo: «¿está vetado elmundo.es?» a secas es de fuentes.
+    if (($d = sigfrid_dominio_en($n)) !== null && preg_match('/\blista (blanca|negra)\b|\b(white|black|allow|block) ?list\w*\b|\b(correos?|e ?-?mails?|mails?|registr\w*|cuentas?|temporal(es)?|desechables?)\b/u', $n)) {
+        $GLOBALS['SIGFRID_DOMINIO'] = $d;
+        return ['accion' => 'dominio_correo', 'periodo' => $p];
+    }
+    // lo mismo con el nombre a secas (19/12/2026): «¿está netscape en la lista blanca de correos?». Sin extensión no hay dominio que mirar,
+    // así que se buscan en las dos listas los que se llamen así (netscape.net, netscape.com…). Solo cuando se pregunta si algo ESTÁ en una
+    // lista: «¿qué es la lista blanca?» sigue siendo una duda de funcionamiento.
+    if ($d === null && preg_match('/\b(esta|estan|estais|figura\w*|aparece\w*|sale|salen|teneis|tienes|hay|is|are)\b.*\b(en|in|on)\b (la |las |the )?(lista (blanca|negra)|listas|(white|black|allow|block) ?list)/u', $n)) {
+        $GLOBALS['SIGFRID_DOMINIO'] = implode(',', sigfrid_dominios_por_nombre($n)) ?: '?';   // «?»: no hay ninguno con ese nombre, y se pide el dominio entero
+        return ['accion' => 'dominio_correo', 'periodo' => $p];
+    }
+    // le dicen que no sirve (19/12/2026): no es una pregunta ajena a Deltha, asi que nada de Chiquito; se contesta con lo que sabe hacer
+    if (preg_match('/\binutil(es)?\b|\bno (pareces|eres|resultas|estas siendo) (muy |nada |demasiado |tan |de mucha )?(util|listo|inteligente|ayuda)\b|\bno (sirves|vales|ayudas|te enteras|aportas)\b|\bno sabes (nada|mucho|ni)\b|\bpoco util\b|\bpara que (sirves|vales|estas)\b'
+                 . '|\buseless\b|\bnot (very |really |that )?(useful|helpful|smart)\b|\binutile\b|\bnutzlos\b/u', $n)) return ['accion' => 'ayuda', 'periodo' => $p];
     if (preg_match('/\b(ayuda|help|comandos|que sabes|que puedes|que haces|quien eres|hola|aide|aiuto|hilfe|ajuda|laguntza|yardim|yardım)\b/u', $n)) return ['accion' => 'ayuda', 'periodo' => $p];
     // como funciona Deltha: normas, permisos, aura que hace falta, plazos, topes (14/11/2026). Antes que radar, comunidades, portada…:
     // «¿cuántas comunidades puedo crear?» o «¿cuántos votos hacen falta para portada?» son reglas, no la comunidad mas activa ni la portada.
@@ -192,6 +216,114 @@ function sigfrid_intencion(string $content, string $login = '', bool $reglas = t
     if (preg_match('/\b(medios?|periodicos?|diarios?|fuentes?|substacks?|newsletters?|cabeceras?|canal(es)?|webs?)\b/u', $n) && preg_match($super, $n)) return ['accion' => 'medio_leido', 'periodo' => $p];
     if (preg_match($super, $n)) return ['accion' => 'noticia_top', 'periodo' => $p];   // «lo mas leido» a secas: las noticias
     return null;
+}
+
+/** ¿Es una duda de la cuenta? Devuelve la accion (una de SIGFRID_CUENTA) o null. $n: el texto ya normalizado (sin acentos ni signos; la ñ
+ *  se queda). El orden importa: «no me llega el correo» antes que «cambiar el correo». Reglas estrechas a proposito: «¿puedo borrar un
+ *  comentario de otro usuario?» o «¿puedo cambiar el nombre de una comunidad?» son dudas de funcionamiento, no de la cuenta. */
+function sigfrid_cuenta_intencion(string $n): ?string {
+    $mail  = '(?:e ?-?mail|correo|mail|e-?posta|adresse)';
+    $clave = '(?:contraseña|contrasena|clave|password|contrasenya|contrasinal|mot de passe|passwort|kennwort|pasahitza|sifre|şifre|senha)';
+    $camb  = '(?:cambi\w*|modific\w*|actualiz\w*|corre[gj]\w*|canvi\w*|chang\w*|updat\w*|andern|aldatu|degistir\w*)';
+    $cta   = '(?<!en )(?<!doy )(?<!das )(?<!dar )(?<!date )(?:cuenta|account|compte|konto|conta|kontua|hesab\w*)';   // «tener en cuenta», «darse cuenta» no son la cuenta
+    // el correo de activación o de confirmación no llega; activar la cuenta
+    if (preg_match("/\\bno (me |nos |le )?(llega\\w*|llego|ha llegado|han llegado|recibo|he recibido|recibi|aparece)\\b.*\\b($mail|enlace|link|activacion|confirmacion|registro|verificacion)\\b"
+                 . "|\\b($mail|enlace|link)\\b.*\\bno (me |nos |le )?(llega\\w*|llego|ha llegado|han llegado|aparece)\\b|\\bsin (recibir|llegar)\\b.*\\b$mail\\b"
+                 . "|\\b(activ\\w+|reenvi\\w+|verific\\w+|confirm\\w+)\\b.*\\b($cta|registro|alta)\\b|\\b($cta|registro)\\b.*\\b(sin activar|no (se |esta |me )?activ\\w+)\\b"
+                 . "|\\b(did ?n.?t|not|never|haven.?t) (get|receive|received|got)\\b.*\\b(e ?-?mail|link)\\b|\\bactivation (e ?-?mail|link)\\b/u", $n)) return 'cuenta_activacion';
+    // darse de baja, borrar la cuenta
+    if (preg_match("/\\b(borr\\w*|elimin\\w*|cerrar|cierro|cancel\\w*|suprim\\w*|delet\\w*|remov\\w*|clos\\w*|losch\\w*|esborr\\w*|apag\\w*|ezabatu)\\b.*\\b$cta\\b"
+                 . "|\\b(darme|darse|me doy|doy|dado) de baja\\b|\\bbaja (de|en) (la cuenta|deltha)\\b/u", $n)) return 'cuenta_baja';
+    // cambiar la contraseña, o haberla olvidado
+    if (preg_match("/\\b($camb|olvid\\w*|recuper\\w*|restablec\\w*|perdi\\w*|reset\\w*|forg[eo]t\\w*|lost|oubli\\w*|vergess\\w*|dimentic\\w*|esquec\\w*|ahaztu|unuttu\\w*|nuev[ao])\\b.*\\b$clave\\b"
+                 . "|\\b$clave\\b.*\\b($camb|olvid\\w*|recuper\\w*|restablec\\w*|perdi\\w*|nuev[ao]|no (me )?(funciona|vale|sirve|acuerdo|deja))\\b/u", $n)) return 'cuenta_clave';
+    // cambiar el correo de la cuenta
+    if (preg_match("/\\b$camb\\b.*\\b$mail\\b|\\b$mail\\b.*\\b($camb|equivocad\\w*|mal escrit\\w*)\\b|\\b(otr[oa]|nuev[ao]) (direccion de )?$mail\\b|\\b(new|another|different) e ?-?mail\\b/u", $n)) return 'cuenta_correo';
+    // cambiar el nombre de usuario
+    if (preg_match("/\\b$camb\\b.*\\b(nick|nombre de usuario|mi nombre|mi usuario|username|user name|my name|nom d.utilisateur|benutzername|nome utente|erabiltzaile izena)\\b"
+                 . "|\\b(nick|nombre de usuario|username)\\b.*\\b$camb\\b/u", $n)) return 'cuenta_nick';
+    // el idioma de la interfaz (21/12/2026): «¿cómo cambio el idioma?», «me aparece todo en inglés y lo quiero en español». En el Chat (#762)
+    // acabó en una de Chiquito. Hace falta que se hable de cambiarlo o de que la interfaz (todo, los menús, la web) sale en un idioma:
+    // «¿hay fuentes en inglés?» o «¿en qué idiomas está Deltha?» no entran.
+    $idi  = '(?:idiomas?|lenguas?|lenguajes?|languages?|langues?|sprachen?|lingua|lingue|hizkuntza\w*|dili?|llengua|llengues)';
+    $leng = '(?:ingles|english|castellano|español|espanol|spanish|catalan|catala|euskera|euskara|vasco|gallego|galego|frances|francais|french|aleman|deutsch|german|italiano|italian|portugues|portuguese|turco|turkce|turkish)';
+    $pon  = "(?:$camb|pon\\w*|pongo|elegir|elijo|eli[gj]\\w*|selecc\\w*|configur\\w*|ajust\\w*|quit\\w*|volver|vuelv\\w*|set|switch\\w*|choose|select|pick)";
+    if (preg_match("/\\b$pon\\b.*\\b$idi\\b|\\b$idi\\b.*\\b$pon\\b"
+                 . "|\\b(todo|interfaz|interface|menus?|botones|la web|la pagina|el sitio|deltha|everything|the site)\\b.{0,40}\\ben $leng\\b"
+                 . "|\\b(me|se|lo|la) (sale|salen|aparece\\w*|apatece\\w*|muestra\\w*|ve|veo|pone|ha puesto|quiero|gustaria)\\b.{0,25}\\ben $leng\\b"
+                 . "|\\b(in|to|into) $leng\\b.*\\b(interface|menus?|site|everything)\\b/u", $n)) return 'cuenta_idioma';
+    return null;
+}
+
+/** El dominio del que se habla en la frase ya normalizada: el de un correo entero («pepe@x.org») o uno suelto («x.org»); null si no hay.
+ *  El de Deltha no cuenta («¿cómo me registro en deltha.eu?»). */
+function sigfrid_dominio_en(string $n): ?string {
+    if (!preg_match('/(?<![\w.@-])(?:[\w.+-]+@)?((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,})(?![\w-])/u', $n, $m)) return null;
+    $d = $m[1];
+    $propio = preg_replace('/^www\./', '', mb_strtolower((string)parse_url((string)cfg('site_url', 'https://deltha.eu'), PHP_URL_HOST)));
+    return ($d === $propio || $d === 'deltha.eu' || strlen($d) > 120) ? null : $d;
+}
+
+/** Dominios de las dos listas que se llaman como alguna palabra de la frase («netscape» → netscape.net, netscape.com), hasta tres.
+ *  Solo nombres: la primera etiqueta del dominio o de uno de sus subdominios. */
+function sigfrid_dominios_por_nombre(string $n): array {
+    global $pdo;
+    $no = ['esta', 'estan', 'estais', 'lista', 'listas', 'blanca', 'negra', 'correo', 'correos', 'email', 'emails', 'mail', 'mails', 'dominio', 'dominios', 'del', 'los', 'las', 'que', 'hay', 'the', 'and', 'are',
+           'whitelist', 'blacklist', 'allowlist', 'blocklist', 'white', 'black', 'list', 'domain', 'domains', 'figura', 'aparece', 'sale', 'salen', 'tienes', 'teneis', 'para', 'por', 'con', 'una', 'uno', 'registro', 'registrarse'];
+    $out = [];
+    foreach (array_unique(preg_split('/[^a-z0-9-]+/', $n, -1, PREG_SPLIT_NO_EMPTY)) as $w) {
+        if (strlen($w) < 3 || strlen($w) > 60 || in_array($w, $no, true)) continue;
+        foreach (['allowed_domains', 'banned_domains'] as $tabla) {
+            try {
+                $q = $pdo->prepare("SELECT domain FROM $tabla WHERE domain LIKE ? OR domain LIKE ? ORDER BY LENGTH(domain), domain LIMIT 3");
+                $q->execute([addcslashes($w, '%_\\') . '.%', '%.' . addcslashes($w, '%_\\') . '.%']);
+                foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $dm) $out[(string)$dm] = true;
+            } catch (Throwable $e) { /* sin las tablas (migra-058) */ }
+        }
+    }
+    return array_slice(array_keys($out), 0, 3);
+}
+
+/** ¿Se admite ese dominio de correo al registrarse? (19/12/2026, pedido por Ángel: a «¿está netscape.net en la lista blanca?» contestaba
+ *  «eso no lo sé mirar»). Mira las dos listas de Moderación → Dominios (con sus subdominios, como el registro) y dice en cuál está, o que
+ *  en ninguna y qué se comprueba entonces. Solo de un dominio cada vez y solo sí o no: ni la lista entera ni el motivo del veto, que es
+ *  cosa de moderación. Es lo mismo que cualquiera averigua intentando registrarse. */
+function sigfrid_dominio_correo(PDO $pdo, string $d): string {
+    require_once __DIR__ . '/mail.php';
+    if (str_contains($d, ',')) return implode(' ', array_map(fn($x) => sigfrid_dominio_correo($pdo, $x), explode(',', $d)));   // varios con el mismo nombre: uno detrás de otro
+    $sin = $d === '?';
+    $d = (string)(email_domain_normalize($d) ?? '');
+    if ($d === '') return ($sin ? t('No veo ningún dominio con ese nombre en la lista blanca ni en la negra.') . ' ' : '') . t('Dime el dominio y te lo miro: por ejemplo, «¿está ejemplo.org en la lista blanca?».');
+    if (email_domain_listed($pdo, 'banned_domains', $d)) return t('%s está en la lista negra: no se admiten registros con correos de ese dominio. Si crees que es un error, escribe a %s.', $d, SIGFRID_CONTACTO);
+    if (email_domain_listed($pdo, 'allowed_domains', $d)) return t('%s está en la lista blanca: los correos de ese dominio se admiten al registrarse.', $d);
+    return t('%s no está en la lista blanca ni en la negra. Con un correo de ese dominio, al registrarse se comprueba que el dominio existe y que su web responde; si no, la cuenta no se crea.', $d);
+}
+
+/** Respuesta fija a una duda de la cuenta: dónde se hace y, si solo se arregla a mano, a quién escribir. */
+function sigfrid_cuenta(string $accion): string {
+    switch ($accion) {
+        case 'cuenta_activacion':
+            return t('Si no te llega el correo de activación, mira primero en la carpeta de spam y, si no está, pide otro enlace en %s. Si sigue sin llegar, escribe a %s desde ese correo y activamos la cuenta a mano.', sigfrid_enlace(t('Reenviar el enlace'), '/reenviar'), SIGFRID_CONTACTO);
+        case 'cuenta_correo':
+            return t('El correo se cambia en tu perfil, en el apartado «Correo»: escribes la dirección nueva y tu contraseña, y te enviamos un enlace para confirmarla. Hasta que lo abras sigue valiendo la de antes. %s', sigfrid_enlace(t('Abrir mi perfil'), '/perfil#correo'));
+        case 'cuenta_clave':
+            return t('La contraseña se cambia en tu perfil, en el apartado «Contraseña»: %s. Si la has olvidado, sal de tu cuenta y pide un enlace en %s; vale %d horas.', sigfrid_enlace(t('Abrir mi perfil'), '/perfil#clave'), sigfrid_enlace(t('Recuperar contraseña'), '/recuperar'), (int)cfg('reset_hours', 2));
+        case 'cuenta_baja':
+            return t('La cuenta se borra desde tu perfil, en «Cuenta y baja» → «Borrar mi cuenta». Te pide la contraseña y no se puede deshacer. %s', sigfrid_enlace(t('Abrir mi perfil'), '/perfil#baja'));
+        case 'cuenta_idioma':
+            return t('El idioma de la interfaz se cambia en tu perfil, en la pestaña «Lectura» → «Idioma»: eliges uno y pulsas «Guardar». %s También vale, con cuenta o sin ella, la lista de idiomas de %s.', sigfrid_enlace(t('Abrir mi perfil'), '/perfil?tab=lectura'), sigfrid_enlace(t('Skin'), '/plantilla'));
+        default:   // cuenta_nick
+            return t('El nombre de usuario se cambia en tu perfil, en el primer campo. %s', sigfrid_enlace(t('Abrir mi perfil'), '/perfil'));
+    }
+}
+
+/** ¿Este mensaje responde a uno de Sigfrid? (19/12/2026): quien pulsa «responder» en un mensaje suyo le habla a él aunque no ponga @Sigfrid. */
+function sigfrid_le_responden(PDO $pdo, int $mid, int $sigId): bool {
+    try {
+        $q = $pdo->prepare("SELECT p.user_id FROM chat c JOIN chat p ON p.msg_id = c.reply_to WHERE c.msg_id = ?"); $q->execute([$mid]);
+        $r = $q->fetchColumn();
+        return $r !== false && $r !== null && (int)$r === $sigId;
+    } catch (Throwable $e) { return false; }
 }
 
 /* ---- memoria del hilo (09/11/2026, tarde): «¿y este mes?», «¿y hoy?», «otra vez» heredan la accion de la pregunta anterior ------
@@ -762,6 +894,9 @@ function sigfrid_accion(PDO $pdo, string $accion, string $periodo, ?array $u = n
         case 'proximo_ciclo':    return sigfrid_proximo_ciclo($pdo);
         case 'mis_envios':       return sigfrid_mis_envios($pdo, $u, $periodo);
         case 'origen':           return sigfrid_origen();
+        case 'dominio_correo':   return sigfrid_dominio_correo($pdo, (string)($GLOBALS['SIGFRID_DOMINIO'] ?? ''));   // el dominio lo deja sigfrid_intencion()
+        case 'cuenta_activacion': case 'cuenta_correo': case 'cuenta_clave': case 'cuenta_baja': case 'cuenta_nick': case 'cuenta_idioma':
+                                 return sigfrid_cuenta($accion);   // dudas de la cuenta: texto fijo (19/12/2026)
         case 'ultimos_comentarios': return sigfrid_ultimos_comentarios($pdo, $periodo);
         case 'reglas':           return sigfrid_reglas_fallback();   // la respuesta con la pregunta a mano la da sigfrid_contestar()
         case 'concurso_ganador': return sigfrid_concurso_ganador($pdo);
@@ -789,6 +924,7 @@ function sigfrid_paquete(PDO $pdo, ?array $u): string {
     try { $partes[] = "[ultimos_comentarios] " . sigfrid_accion($pdo, 'ultimos_comentarios', 'hoy', $u); } catch (Throwable $e) {}   // «¿qué se ha comentado?», «¿quién ha comentado lo último?» (06/12/2026)
     try { $partes[] = "[temas_hoy] " . sigfrid_accion($pdo, 'temas', 'hoy', $u); } catch (Throwable $e) {}   // «de qué se habla» suele ser de hoy; el de arriba es de la semana
     if ($u) { try { $partes[] = "[mis_envios] " . sigfrid_accion($pdo, 'mis_envios', 'semana', $u); } catch (Throwable $e) {} }
+    foreach (SIGFRID_CUENTA as $a) $partes[] = "[$a] " . sigfrid_cuenta($a);   // dónde se hace cada cosa de la cuenta, para las preguntas que las reglas no encajan (19/12/2026)
     sigfrid_etiqueta_modelo($antes);
     return implode("\n", $partes);
 }
@@ -870,7 +1006,7 @@ function sigfrid_ensayo(PDO $pdo, string $content, ?array $u): array {
     if ($in === null) return $pc();
     // Igual que sigfrid_contestar(): una pregunta abierta que las reglas encajan en una acción la redacta el modelo (migra-210). El ensayo
     // no lo hacía y la batería daba por malas ocho preguntas que en el Chat sí van al PC (03/12/2026).
-    if (!in_array($in['accion'], ['ayuda', 'reglas', 'origen'], true) && (string)cfg('sigfrid_pc_primero', '1') === '1' && sigfrid_abierta(sigfrid_normaliza($content, $login))) return $pc();
+    if (!in_array($in['accion'], array_merge(['ayuda', 'reglas', 'origen', 'dominio_correo'], SIGFRID_CUENTA), true) && (string)cfg('sigfrid_pc_primero', '1') === '1' && sigfrid_abierta(sigfrid_normaliza($content, $login))) return $pc();
     if ($in['accion'] === 'reglas') {
         $r = sigfrid_reglas_responder($pdo, $content, $login);
         $alt = $r === null ? sigfrid_intencion($content, $login, false) : null;
@@ -973,13 +1109,18 @@ function sigfrid_contestar(PDO $pdo, int $mid, string $content, ?array $u, strin
         $sig = sigfrid_user($pdo);
         if (!$sig || ($u && (int)$u['user_id'] === (int)$sig['user_id'])) return;   // no se contesta a si mismo
         $login = (string)$sig['login'];
-        if (!sigfrid_dirigido($content, $login)) return;
+        // Le hablan si le mencionan o si responden a un mensaje suyo (19/12/2026: a «¿y qué sabes entonces?», dicho con «responder» y sin
+        // @Sigfrid, no contestaba). Sin mención es más prudente: solo contesta lo que entienden las reglas o lo que es una pregunta; a un
+        // «gracias» o un «jajaja» no les suelta ni la ayuda ni una de Chiquito.
+        $mencion = sigfrid_dirigido($content, $login);
+        if (!$mencion && !sigfrid_le_responden($pdo, $mid, (int)$sig['user_id'])) return;
         // Contesta en el idioma de la pregunta, no en el de la interfaz de quien pregunta (03/12/2026). Todo lo de abajo (t(), lang(),
         // el idioma que viaja con el trabajo del PC) sale ya en ese idioma; el finally lo devuelve a su sitio para el resto de la página.
         $idiomaAntes = lang_forzar(sigfrid_idioma($content, $login, lang()));
         $in = sigfrid_intencion($content, $login);
         $n = sigfrid_normaliza($content, $login);
         $ctx = sigfrid_es_continuacion($n) ? sigfrid_contexto($pdo, $mid, $login) : null;
+        if (!$mencion && $in === null && !$ctx && !preg_match('/[?¿]/u', $content)) return;
         if ($ctx && $ctx['accion'] === 'reglas') {   // «¿y para crear una comunidad?» tras una duda de funcionamiento sigue siendo una duda de funcionamiento (14/11/2026),
             $in = ['accion' => 'reglas', 'periodo' => 'semana', 'previa' => (string)($ctx['previa'] ?? '')];   // aunque «comunidad» por si sola fuera la comunidad mas activa
         } elseif ($in === null) {   // memoria del hilo: «¿y este mes?» hereda la accion de la pregunta anterior; el periodo, si lo dice, es el nuevo
@@ -992,7 +1133,7 @@ function sigfrid_contestar(PDO $pdo, int $mid, string $content, ?array $u, strin
         $quien = $u ? '@' . $u['login'] : ($alias !== '' ? $alias : '');
         // Pregunta abierta que las reglas habian encajado en una accion (22/11/2026): con el PC a la vista la redacta el modelo, que tiene esa
         // accion y todas las demas en el paquete. Las dudas de funcionamiento (reglas) y la ayuda siguen su camino; sin PC, la accion de siempre.
-        if ($in !== null && !$ctx && !in_array($in['accion'], ['ayuda', 'reglas', 'origen'], true) && (string)cfg('sigfrid_pc_primero', '1') === '1'
+        if ($in !== null && !$ctx && !in_array($in['accion'], array_merge(['ayuda', 'reglas', 'origen', 'dominio_correo'], SIGFRID_CUENTA), true) && (string)cfg('sigfrid_pc_primero', '1') === '1'
             && sigfrid_abierta($n) && sigfrid_conversar($pdo, $mid, $content, $u, $quien, $sig)) return;
         if ($in === null) {
             // El PC primero (migra-208, 22/11/2026): si el worker esta a la vista, el «un momento» sale ya y lo redacta el modelo grande, que

@@ -860,6 +860,9 @@ header.top .bell > span { display: none; }
 .dval { display: none; }
 form.plain .hint { font-size: 12px; color: var(--muted); margin-top: -4px; }
 form.plain .hint a { text-decoration: underline; text-underline-offset: 2px; }
+/* «Tu correo es …» en el perfil, sobre el desplegable de cambiarlo (v351, migra-235): va fuera de los formularios */
+p.cuenta-correo { margin: 0; padding: 4px 16px 10px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+p.cuenta-correo b { color: var(--fg); }
 /* muestras de color de las plantillas (rail de escritorio y /plantilla.php) */
 .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; flex: none; border: 1px solid rgba(0,0,0,.15); background: linear-gradient(135deg, var(--s1) 0 50%, var(--s2) 50% 100%); }
 .sw-editorial { --s1: #ffffff; --s2: #111111; }
@@ -1197,7 +1200,7 @@ a.modtalk-icon:hover { text-decoration: underline; }
 .modtalk-thread .modtalk-msg { margin: 10px 0; font-size: 15px; }
 .admin .repacts form { display: inline; }
 .admin .btn.danger, form.plain button.danger { border-color: var(--neg); color: var(--neg); }
-/* sanciones y apelaciones (migra-235) */
+/* sanciones y apelaciones (migra-239) */
 .sanitems { display: flex; flex-direction: column; gap: 12px; margin: 10px 0; }
 .sanitem { padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card, transparent); }
 .sanhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; }
@@ -3433,6 +3436,10 @@ html:not([data-foco])[data-fam="orange"] .hilo .post.main .pc > :is(.source, .li
   .rail nav a .i { width: 24px; height: 24px; flex: none; }
   .rail nav a.on { font-weight: 700; }
   .rail nav a.on .i { stroke-width: 2.4; }
+  /* Medios, Substacks, Canales y Agregadores cuelgan de «Portada» (v350): sangradas y un punto más pequeñas. El margen, y no el
+     padding, para que la sangría aguante en las skins que redefinen el padding de las pestañas. */
+  .rail nav a.sub { margin-left: 24px; padding-top: 7px; padding-bottom: 7px; font-size: 15px; gap: 12px; }
+  .rail nav a.sub .i { width: 20px; height: 20px; }
   .rail nav .soon { color: var(--muted); opacity: .5; cursor: default; }
   .rail nav .badge { position: static; margin-left: auto; }
   .rail .pub { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 6px 4px 0; padding: 13px 18px; border-radius: 999px; background: var(--accent); color: var(--bg); font-weight: 700; font-size: 16px; }
@@ -4779,4 +4786,18 @@ html[data-menu="top"] .menubar { max-width: var(--box-w); margin-left: auto; mar
   html[data-menu="top"][data-fam="orange"] .side .mod.temas .chip { border-radius: 4px; border-color: var(--or2); background: var(--or2); }
   html[data-menu="top"][data-fam="orange"] .side .mod.temas .chip::before { display: none; }
   html[data-menu="top"][data-fam="orange"] .side .mod.temas .chip b { color: var(--or); }
+}
+
+/* Cabecera de las tarjetas en el móvil, en dos líneas (v352, 20/12/2026): la hora se salía de la pantalla detrás del tema, las
+   comunidades y el medio. Arriba, autor · tema · comunidades · hora: lo que encoge con puntos suspensivos es el tramo del medio hacia
+   atrás, nunca la hora. Debajo, el medio (.l1src; en escritorio no se ve, y allí el medio sigue en su sitio, .src). */
+.l1 .l1src { display: none; }
+@media (max-width: 640px) {
+  .post.full .l1, .post.compact .l1 { white-space: normal; overflow: visible; }
+  .post.full .l1 .l1a, .post.compact .l1 .l1a { display: flex; min-width: 0; white-space: nowrap; }
+  .post.full .l1 .l1a > b, .post.compact .l1 .l1a > b { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; }   /* el nombre no encoge (lo hace el tramo siguiente), salvo que pase de media línea */
+  .post.full .l1 .l1a > .meta, .post.compact .l1 .l1a > .meta { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }   /* pre: el « · » del principio no pierde su espacio */
+  .post.full .l1 .l1a > .meta.cuando, .post.compact .l1 .l1a > .meta.cuando { flex: none; overflow: visible; }
+  .post.full .l1 .meta .src, .post.compact .l1 .meta .src { display: none; }
+  .post.full .l1 .l1src, .post.compact .l1 .l1src { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9em; line-height: 1.3; margin-top: -3px; padding-bottom: 4px; }
 }

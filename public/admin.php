@@ -426,7 +426,7 @@ function logo_desde_subida(array $file, string $mode): string {
 
 /**
  * Icono del sitio: PNG/WebP cuadrado de 192 px o mas. Genera en /media/logo las variantes 64 (favicon), 180 (iOS),
- * 192 y 512 (PWA) y 512m (maskable: el icono al 80 %% sobre fondo blanco, para que Android lo recorte sin comerselo).
+ * 192 y 512 (PWA) y 512m (maskable); las hace imagen_icono_variantes() (lib/imagen.php): el favicon y el de iOS, sobre fondo blanco.
  * Devuelve la base del nombre (icon-<hex>) o "ERR:mensaje".
  */
 function icono_desde_subida(array $file): string {
@@ -438,21 +438,12 @@ function icono_desde_subida(array $file): string {
     $sw = imagesx($src); $sh = imagesy($src);
     if (min($sw, $sh) < 192) { imagedestroy($src); return 'ERR:demasiado pequeño: al menos 192×192 px (mejor 512×512).'; }
     if (abs($sw - $sh) > max($sw, $sh) * 0.05) { imagedestroy($src); return "ERR:tiene que ser cuadrado (es de {$sw}×{$sh})."; }
-    $side = min($sw, $sh); $cx = intdiv($sw - $side, 2); $cy = intdiv($sh - $side, 2);
     $dir = DDD_MEDIA_DIR . '/logo'; if (!is_dir($dir)) mkdir($dir, 0775, true);
     $base = 'icon-' . bin2hex(random_bytes(6));
-    foreach ([64 => '64', 180 => '180', 192 => '192', 512 => '512'] as $px => $suf) {
-        $dst = imagecreatetruecolor($px, $px); imagealphablending($dst, false); imagesavealpha($dst, true);
-        imagefill($dst, 0, 0, imagecolorallocatealpha($dst, 0, 0, 0, 127));
-        imagecopyresampled($dst, $src, 0, 0, $cx, $cy, $px, $px, $side, $side);
-        $ok = imagepng($dst, "$dir/$base-$suf.png", 6); imagedestroy($dst);
-        if (!$ok) { imagedestroy($src); return 'ERR:no se pudo escribir en /media/logo (permisos).'; }
-    }
-    // maskable: fondo blanco y el icono al 80 %% centrado (zona segura de Android)
-    $dst = imagecreatetruecolor(512, 512); imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
-    imagealphablending($dst, true);
-    imagecopyresampled($dst, $src, 51, 51, $cx, $cy, 410, 410, $side, $side);
-    imagepng($dst, "$dir/$base-512m.png", 6); imagedestroy($dst); imagedestroy($src);
+    require_once __DIR__ . '/../lib/imagen.php';
+    $ok = imagen_icono_variantes($src, $dir, $base);   // favicon e iOS con fondo blanco (20/12/2026)
+    imagedestroy($src);
+    if (!$ok) return 'ERR:no se pudo escribir en /media/logo (permisos).';
     return $base;
 }
 
@@ -554,6 +545,7 @@ echo "<nav class=\"tabs\">";
 foreach ($TABS as $k => $v) echo "<a href=\"/admin?t=$k\"" . ($k === $tab ? ' class="on"' : '') . ">$v</a>";
 echo "<a href=\"/ips\" title=\"registro de IP: multicuentas y requerimientos (migra-193)\">IP</a>";   // página aparte (/ips), solo administradores
 echo "<a href=\"/votos-coincidentes\" title=\"cuentas que votan a la vez los mismos envíos (sin IP)\">Votos coincidentes</a>";   // página aparte, solo administradores (18/11/2026)
+echo "<a href=\"/x\" title=\"borradores para la cuenta de X: texto y mención, y se publica a mano (migra-238)\">X</a>";   // página aparte (/x), solo administradores
 echo "</nav>";
 if ($out) echo "<pre>" . h(implode("\n", $out)) . "</pre>";
 if (!empty($pedir_confirmacion)) {
@@ -569,17 +561,26 @@ if (!empty($pedir_confirmacion)) {
 if ($tab === 'usuarios') {
     $q = trim((string)($_GET['q'] ?? ''));
     $up = max(1, (int)($_GET['up'] ?? 1)); $per = 50;
-    $w = $q !== '' ? "WHERE login LIKE ? OR email LIKE ?" : "";
+    $sa = ($_GET['sa'] ?? '') === '1';   // filtro «sin activar» (27/12/2026, pedido por Ángel): solo cuentas con el correo sin validar
+    $cond = [];
+    if ($q !== '') $cond[] = "(login LIKE ? OR email LIKE ?)";
+    if ($sa) $cond[] = "verified = 0";
+    $w = $cond ? "WHERE " . implode(' AND ', $cond) : "";
     $args = $q !== '' ? ["%$q%", "%$q%"] : [];
+    $nSA = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE verified = 0")->fetchColumn();
+    $qsQ = $q !== '' ? "&q=" . rawurlencode($q) : "";
+    $back = $sa ? "?t=usuarios&sa=1$qsQ" : "";   // validar o borrar desde el filtro vuelve al filtro
     $c = $pdo->prepare("SELECT COUNT(*) FROM users $w"); $c->execute($args); $nU = (int)$c->fetchColumn();
     $l = $pdo->prepare("SELECT user_id, login, email, level, aura, created, last_seen, verified FROM users $w ORDER BY created DESC, user_id DESC LIMIT $per OFFSET " . (($up - 1) * $per));
     $l->execute($args);
     echo "<h3 id=\"usuarios\">Usuarios ($nU)</h3>";
     require_once __DIR__ . '/../lib/usuarios.php';
     echo user_create_form('admin');   // «+ Crear un usuario» (lo guarda /crear-usuario)
-    echo "<form method=\"get\" action=\"/admin\" style=\"display:flex;gap:6px;margin-bottom:8px\"><input type=\"hidden\" name=\"t\" value=\"usuarios\"><input type=\"text\" name=\"q\" value=\"" . h($q) . "\" placeholder=\"usuario o correo\" style=\"flex:1\"><button class=\"btn\">Buscar</button>" . ($q !== '' ? " <a class=\"btn\" href=\"/admin\">todos</a>" : "") . "</form>";
+    echo "<form method=\"get\" action=\"/admin\" style=\"display:flex;gap:6px;margin-bottom:8px\"><input type=\"hidden\" name=\"t\" value=\"usuarios\">" . ($sa ? "<input type=\"hidden\" name=\"sa\" value=\"1\">" : "") . "<input type=\"text\" name=\"q\" value=\"" . h($q) . "\" placeholder=\"usuario o correo\" style=\"flex:1\"><button class=\"btn\">Buscar</button>"
+       . ($sa ? " <a class=\"btn\" href=\"/admin?t=usuarios$qsQ\" title=\"quitar el filtro\"><b>sin activar ($nSA)</b> ×</a>" : " <a class=\"btn\" href=\"/admin?t=usuarios&sa=1$qsQ\" title=\"solo las cuentas con el correo sin validar\">sin activar ($nSA)</a>")
+       . ($q !== '' ? " <a class=\"btn\" href=\"/admin" . ($sa ? "?t=usuarios&sa=1" : "") . "\">todos</a>" : "") . "</form>";
     $rows = $l->fetchAll();
-    echo "<form method=\"post\">$T<input type=\"hidden\" name=\"act\" value=\"mods\"><input type=\"hidden\" name=\"ids\" value=\"" . implode(',', array_column($rows, 'user_id')) . "\">";
+    echo "<form method=\"post\" action=\"/admin$back\">$T<input type=\"hidden\" name=\"act\" value=\"mods\"><input type=\"hidden\" name=\"ids\" value=\"" . implode(',', array_column($rows, 'user_id')) . "\">";
     $modaura = (float)cfg('mod_aura', 20);
     echo "<p class=\"meta\">Nivel: <b>admin</b> lo puede todo; <b>moderador</b> ve y resuelve la cola de moderación. " . ($modaura > 0 ? "Además modera, sin cambiar de nivel, cualquier cuenta con aura ≥ " . h(num_es($modaura)) . " (<code>mod_aura</code>; marcadas «mod por aura»)." : "") . " El nivel propio lo cambia otro admin.</p>";
     echo "<table class=\"users\"><tr><th>#</th><th>usuario</th><th>aura</th><th>nivel</th><th></th></tr>";
@@ -597,14 +598,15 @@ if ($tab === 'usuarios') {
         $meta = h($r['email']) . ((int)$r['verified'] === 0 ? " (sin activar)" : "") . " · registro " . h(substr($r['created'], 0, 16)) . ($r['last_seen'] ? " · último acceso " . h(hace($r['last_seen'])) : "");
         echo "<tr><td class=\"num\">{$r['user_id']}</td><td class=\"who\"><a href=\"/u/" . rawurlencode($r['login']) . "\">" . h($r['login']) . "</a><small>$meta</small></td><td>" . h($r['aura']) . "</td><td style=\"text-align:center\">$cell</td><td class=\"acc\">$acc</td></tr>";
     }
+    if (!$rows) echo "<tr><td colspan=\"5\" class=\"end\">" . ($sa ? "Ninguna cuenta sin activar" . ($q !== '' ? " con esa búsqueda" : "") . "." : "Nadie con esa búsqueda.") . "</td></tr>";
     echo "</table><p><button class=\"btn\">Guardar niveles</button></p></form>";
     foreach ($rows as $r) {
-        echo "<form id=\"ver{$r['user_id']}\" method=\"post\" action=\"/admin\">$T<input type=\"hidden\" name=\"act\" value=\"verificar\"><input type=\"hidden\" name=\"uid\" value=\"{$r['user_id']}\"></form>";
-        echo "<form id=\"del{$r['user_id']}\" method=\"post\" action=\"/admin\">$T<input type=\"hidden\" name=\"act\" value=\"borrar\"><input type=\"hidden\" name=\"uid\" value=\"{$r['user_id']}\"></form>";
+        echo "<form id=\"ver{$r['user_id']}\" method=\"post\" action=\"/admin$back\">$T<input type=\"hidden\" name=\"act\" value=\"verificar\"><input type=\"hidden\" name=\"uid\" value=\"{$r['user_id']}\"></form>";
+        echo "<form id=\"del{$r['user_id']}\" method=\"post\" action=\"/admin$back\">$T<input type=\"hidden\" name=\"act\" value=\"borrar\"><input type=\"hidden\" name=\"uid\" value=\"{$r['user_id']}\"></form>";
     }
     $pages = max(1, (int)ceil($nU / $per));
     if ($pages > 1) {
-        $qs = $q !== '' ? "&q=" . rawurlencode($q) : "";
+        $qs = $qsQ . ($sa ? "&sa=1" : "");
         echo "<p>";
         if ($up > 1) echo "<a href=\"/admin?t=usuarios&up=" . ($up - 1) . "$qs\">← anterior</a> ";
         echo "$up / $pages";

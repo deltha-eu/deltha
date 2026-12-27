@@ -1,4 +1,4 @@
--- migra-235 (14/12/2026): sanciones y apelaciones (rama feat/moderacion).
+-- migra-239 (14/12/2026): sanciones y apelaciones (rama feat/moderacion).
 -- Cuatro niveles configurables (advertencia, leve, media, grave) con baja de aura y, salvo la advertencia, baneo temporal.
 -- El expediente de cada usuario vive en `sanctions`; las apelaciones (una por sancion) en `sanction_appeals`, con su
 -- conversacion privada de moderadores en `sanction_messages`. Cada sancion congela la tarifa y el criterio de visibilidad
@@ -75,14 +75,14 @@ PREPARE st FROM @sql; EXECUTE st; DEALLOCATE PREPARE st;
 
 -- Tarifa y criterio de identidad por defecto; todo editable en Admin -> Config.
 INSERT IGNORE INTO config (ckey, cvalue, descr) VALUES
-('sancion_advertencia_aura', '1',  'Sanciones (migra-235): aura que resta una advertencia (sin baneo; el aura no se devuelve salvo apelacion aceptada)'),
-('sancion_leve_aura',        '2',  'Sanciones (migra-235): aura que resta una sancion leve'),
-('sancion_leve_dias',        '1',  'Sanciones (migra-235): dias de baneo de una sancion leve; 0 = sin baneo'),
-('sancion_media_aura',       '5',  'Sanciones (migra-235): aura que resta una sancion media'),
-('sancion_media_dias',       '7',  'Sanciones (migra-235): dias de baneo de una sancion media; 0 = sin baneo'),
-('sancion_grave_aura',       '10', 'Sanciones (migra-235): aura que resta una sancion grave'),
-('sancion_grave_dias',       '30', 'Sanciones (migra-235): dias de baneo de una sancion grave; 0 = sin baneo'),
-('sancion_mostrar_autor',    '1',  'Sanciones (migra-235): mostrar el nick de quien impone y de quien resuelve las apelaciones; cada sancion congela el valor vigente al imponerse o resolverse; 0 = sale «moderacion»');
+('sancion_advertencia_aura', '1',  'Sanciones (migra-239): aura que resta una advertencia (sin baneo; el aura no se devuelve salvo apelacion aceptada)'),
+('sancion_leve_aura',        '2',  'Sanciones (migra-239): aura que resta una sancion leve'),
+('sancion_leve_dias',        '1',  'Sanciones (migra-239): dias de baneo de una sancion leve; 0 = sin baneo'),
+('sancion_media_aura',       '5',  'Sanciones (migra-239): aura que resta una sancion media'),
+('sancion_media_dias',       '7',  'Sanciones (migra-239): dias de baneo de una sancion media; 0 = sin baneo'),
+('sancion_grave_aura',       '10', 'Sanciones (migra-239): aura que resta una sancion grave'),
+('sancion_grave_dias',       '30', 'Sanciones (migra-239): dias de baneo de una sancion grave; 0 = sin baneo'),
+('sancion_mostrar_autor',    '1',  'Sanciones (migra-239): mostrar el nick de quien impone y de quien resuelve las apelaciones; cada sancion congela el valor vigente al imponerse o resolverse; 0 = sale «moderacion»');
 
 -- Apartado «Sanciones» en /normas (los diez idiomas), con los marcadores que page_body() rellena con la config.
 -- Si la pagina ya lleva {sancionleveaura} no se vuelve a tocar. Se anade al final del cuerpo.

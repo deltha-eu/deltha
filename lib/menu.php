@@ -47,7 +47,7 @@ function menu_top_pc_desde(): int { return menu_skin_clasica() ? 1300 : 1000; }
  *  perfil (pestaña «Aspecto»), y tenerlo también aquí era un enlace de más (27/11/2026). */
 function menu_grupos(): array {
     return [
-        'principal'    => ['medios', 'substacks', 'canales', 'agregadores', 'radar', 'foros', 'chat', 'publicar'],
+        'principal'    => ['portada', 'medios', 'substacks', 'canales', 'agregadores', 'radar', 'foros', 'chat', 'publicar'],
         'herramientas' => array_merge(['temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'misfuentes', 'fuentes'], user() ? [] : ['ajustes']),
         'usuario'      => ['cuenta_perfil', 'cuenta_avisos', 'cuenta_moderacion', 'cuenta_admin', 'cuenta_salir'],
         'pie'          => [],
@@ -246,7 +246,7 @@ function menu_tabs(): array {
         'agregadores'  => ['/agregadores', t('Agregadores'), 'agg', ['rail-top']],   // 02/12/2026: lista de agregadores con el esquema de /foros
         'favoritos'    => ['/favoritos', t('Favoritos'), 'fav', ['tabs-top']],   // solo en móvil (03/12/2026): la quinta pestaña, para que «Portada» quede en el centro con dos a cada lado; sin sesión lleva a /login
         'radar'        => ['/radar', t('Radar'), 'radar', ['tabs-top', 'rail-top']],
-        'portada'      => ['/?portada=' . DDD_PORTADA_MEZCLA, t('Portada'), 'news', ['tabs-top']],   // solo en móvil: va en el centro, con Radar a su izquierda
+        'portada'      => ['/?portada=' . DDD_PORTADA_MEZCLA, t('Portada'), 'news', ['tabs-top', 'rail-top']],   // en móvil va en el centro, con Radar a su izquierda; en escritorio (19/12/2026) encabeza la columna, con Medios, Substacks, Canales y Agregadores colgando de ella
         'foros'        => ['/foros', t('Foros'), 'art', ['tabs-top', 'rail-top']],   // antes «Originales» (migra-159): dentro, una pestaña por foro
         'chat'         => ['/chat', t('Chat'), 'chat', ['tabs-top', 'rail-top'], t('Chat / Ayuda')],
         'temas'        => ['/temas', t('Temas'), 'tag', ['rail-bottom']],            // solo en el rail (01/10): en modo sin distracciones no hay columna derecha, que era donde se veian temas y comunidades
@@ -350,7 +350,7 @@ function menu_rail_pieza(string $k, array $d, string $tab): void {
     if (menu_es_sep($k)) { echo '<span class="menu-sep" aria-hidden="true"></span>'; return; }   // raya horizontal: la columna es una lista
     switch ($d['tipo']) {
         case 'tab':
-            echo nav_tab_a($k, $d['def'], $tab);
+            echo nav_tab_a($k, $d['def'], $tab, !empty($GLOBALS['DDD_RAIL_SUB']) ? 'sub' : '');   // «sub»: Medios, Substacks, Canales y Agregadores bajo «Portada» (19/12/2026)
             break;
         case 'publicar':
             echo "<a class=\"pub\" href=\"/enviar\">" . icon('plus') . "<span>" . t('Publicar') . "</span></a>";

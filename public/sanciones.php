@@ -1,5 +1,5 @@
 <?php
-/** /sanciones — expediente propio y apelaciones (migra-235). Accesible tambien con un baneo activo (DDD_SANCION_OK). */
+/** /sanciones — expediente propio y apelaciones (migra-239). Accesible tambien con un baneo activo (DDD_SANCION_OK). */
 define('DDD_SANCION_OK', true);
 require __DIR__ . '/../lib/app.php';
 require __DIR__ . '/../lib/render.php';

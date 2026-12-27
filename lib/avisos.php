@@ -11,8 +11,8 @@
  *    mention_chat     alguien escribe @tunick en el Chat            → /chat?m=N#mN
  *    reply_chat       alguien cita (#N) un mensaje tuyo del Chat    → /chat?m=N#mN
  *    dm               alguien te manda un privado                   → /mensajes?u=nick
- *    sanction         te han impuesto una sancion (migra-235)      → /sanciones#sN
- *    appeal_response  han resuelto tu apelacion (migra-235)        → /sanciones#sN
+ *    sanction         te han impuesto una sancion (migra-239)      → /sanciones#sN
+ *    appeal_response  han resuelto tu apelacion (migra-239)        → /sanciones#sN
  *    appeal_new       alguien ha apelado una sancion (staff)       → /moderacion?t=apelaciones&id=N
  *    appeal_message   mensaje en el debate de una apelacion (staff)→ /moderacion?t=apelaciones&id=N
  *  Se enganchan donde se guarda cada cosa (comentar.php, editar-comentario.php, chat.php, mensajes.php). En la fila se guarda

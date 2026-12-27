@@ -1,6 +1,6 @@
 <?php
 /**
- * lib/sanciones.php — sanciones a usuarios (migra-235, 14/12/2026).
+ * lib/sanciones.php — sanciones a usuarios (migra-239, 14/12/2026).
  *
  * Cuatro niveles (advertencia, leve, media, grave): bajan el aura y, salvo la advertencia, bloquean la cuenta unos dias.
  * La sancion congela la tarifa y el criterio de visibilidad de quien la impuso; el aura no vuelve al terminar el baneo,
@@ -95,7 +95,7 @@ function sancion_activa(PDO $pdo, int $userId): ?array {
         $q = $pdo->prepare("SELECT * FROM sanctions WHERE user_id = ? AND revoked_at IS NULL AND ends_at IS NOT NULL AND ends_at > NOW() ORDER BY ends_at DESC, sanction_id DESC LIMIT 1");
         $q->execute([$userId]);
         $r = $q->fetch() ?: null;
-    } catch (Throwable $e) { $r = null; }   // migra-235 sin aplicar: no bloquea a nadie
+    } catch (Throwable $e) { $r = null; }   // migra-239 sin aplicar: no bloquea a nadie
     $GLOBALS['DDD_SANCION_ACTIVA'][$userId] = $r;
     return $r;
 }

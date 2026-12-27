@@ -17,7 +17,7 @@ define('DDD_MEDIA_DIR', DDD_ROOT . '/public/media');
 const DDD_BAJA_MOTIVOS = ['' => 'Prefiero no contestar', 'entiendo' => 'No entiendo la plataforma', 'gusta' => 'No me gusta la plataforma',
                           'usuarios' => 'He tenido una mala experiencia con otros usuarios', 'admin' => 'He tenido una mala experiencia con la administración', 'otra' => 'Otra (cuéntanos abajo)'];
 define('DDD_SESSION', 'ddd_s');
-define('DDD_CSS_VER', 350);   // subir al cambiar ddd.css o los .js que se sirven con esta version
+define('DDD_CSS_VER', 353);   // subir al cambiar ddd.css o los .js que se sirven con esta version
 
 /* ---- credenciales fuera del repo ---------------------------------- */
 $ini = @parse_ini_file('/etc/deltha/config.ini', true);
@@ -123,7 +123,7 @@ require_once __DIR__ . '/analitica.php';  // analitica propia sin cookies (hits,
 require_once __DIR__ . '/ia.php';         // capa comun de IA: ia_pedir() encola para el worker del PC, cada tarea su handler (migra-173)
 require_once __DIR__ . '/vectores.php';   // vectores de titulares: «¿es la misma noticia?» al enviar y relacionadas del hilo, al momento (migra-175)
 require_once __DIR__ . '/menu.php';       // catálogo de piezas y pestañas de los menús (26/11/2026)
-require_once __DIR__ . '/sanciones.php';  // sanciones y apelaciones (migra-235)
+require_once __DIR__ . '/sanciones.php';  // sanciones y apelaciones (migra-239)
 
 /* ---- presencia anonima: huella no reversible (ip+navegador+dia, HMAC truncado)
  * guardada unos minutos, solo para contar visitantes en /estadisticas.
@@ -185,7 +185,7 @@ function gate_open(): bool {
 // excepcion, con la clave activa redirect() hacia exit y el ciclo moria en silencio
 // (nada salia del radar a las portadas, ni revelado, ni archivo, ni decaimiento de aura).
 if (PHP_SAPI !== 'cli' && !defined('DDD_PUBLIC') && !gate_open()) redirect('/delta/clave.php');   // /que-es, privacidad, normas y algoritmo son publicas (DDD_PUBLIC)
-/* ---- sanciones: un baneo temporal activo bloquea la cuenta (migra-235) ----
+/* ---- sanciones: un baneo temporal activo bloquea la cuenta (migra-239) ----
  * Solo afecta a usuarios con sesion: los anonimos siguen viendo el sitio igual. Las paginas que el sancionado tiene que
  * poder abrir (su expediente, la apelacion y salir) definen DDD_SANCION_OK antes de cargar app.php; el perfil solo deja
  * ver la pestaña «Sanciones» por GET. El login sigue funcionando y aterriza aqui. */
@@ -1210,7 +1210,7 @@ function page_body(array $pg): string {
         '{senddom}'  => (string)(int)cfg('send_domain_per_day', 5),
         '{sendsrcgap}' => (string)(int)cfg('send_person_source_gap_min', 60),   // migra-217: misma persona y misma fuente
         '{sendsrcday}' => (string)(int)cfg('send_person_source_per_day', 3),
-        // sanciones (migra-235; apartado «Sanciones» de las normas). La advertencia no lleva baneo.
+        // sanciones (migra-239; apartado «Sanciones» de las normas). La advertencia no lleva baneo.
         '{sancionadvertenciaaura}' => num_pg($L, sancion_cfg('advertencia')['aura']),
         '{sancionleveaura}'   => num_pg($L, sancion_cfg('leve')['aura']),
         '{sancionlevedias}'   => (string)(int)sancion_cfg('leve')['dias'],
@@ -2184,19 +2184,19 @@ function nav_tabs_def(string $cls): array {
     $tabs = [];
     foreach (menu_tabs() as $k => $t) {
         if (!in_array($cls, $t[3], true)) continue;
-        $tabs[$k] = [$t[0], $cls === 'rail-top' && isset($t[4]) ? $t[4] : $t[1], $t[2]];   // en escritorio (rail) la pestaña anuncia tambien la ayuda; en movil sigue «Chat», que no cabe mas (07/10/2026)
+        $tabs[$k] = [$t[0], $cls === 'rail-top' && isset($t[4]) ? $t[4] : $t[1], $cls === 'rail-top' && $k === 'portada' ? 'home' : $t[2]];   // en la columna «Portada» lleva la casa: el periódico ya es el de Medios, que cuelga de ella (19/12/2026)   // en escritorio (rail) la pestaña anuncia tambien la ayuda; en movil sigue «Chat», que no cabe mas (07/10/2026)
     }
     return $tabs;
 }
 /** Una pestaña: enlace con icono, rotulo y burbuja (mensajes sin leer, hilos de foro sin leer). */
-function nav_tab_a(string $k, array $def, string $tab): string {
+function nav_tab_a(string $k, array $def, string $tab, string $cls = ''): string {   // $cls: clase de más («sub», las portadas que cuelgan de «Portada» en la columna)
     [$href, $label, $ic] = $def;
     if ($href === null) return "<span class=\"soon\" title=\"" . t('pronto') . "\">" . icon($ic) . "<span>" . h($label) . "</span></span>";
     $n = $k === 'mensajes' ? unread_msgs() : ($k === 'foros' ? foros_sin_leer_total() : 0);   // Foros: hilos sin leer en los foros seguidos (migra-170)
     $badge = $n > 0 ? "<i class=\"badge\" title=\"" . ($k === 'foros' ? h(t('%d hilos sin leer', $n)) : '') . "\">" . ($n > 99 ? '99+' : $n) . "</i>" : '';
     // «Foros» lleva siempre a /foros, la lista (02/12/2026): antes, con algo sin leer, saltaba al foro (o al hilo) que lo tenía
-    return "<a href=\"" . h($href) . "\"" . ($k === $tab ? ' class="on"' : '') . ">" . icon($ic) . "<span>" . h($label) . "</span>" . $badge . "</a>";   // la burbuja, detras del rotulo (en el rail queda a la derecha y el rotulo alineado)
-    return "<a href=\"" . h($href) . "\"" . ($k === $tab ? ' class="on"' : '') . ">" . icon($ic) . "<span>" . h($label) . "</span>" . $badge . "</a>";   // la burbuja, detras del rotulo (en el rail queda a la derecha y el rotulo alineado)
+    $c = trim(($k === $tab ? 'on ' : '') . $cls);
+    return "<a href=\"" . h($href) . "\"" . ($c !== '' ? " class=\"$c\"" : '') . ">" . icon($ic) . "<span>" . h($label) . "</span>" . $badge . "</a>";   // la burbuja, detras del rotulo (en el rail queda a la derecha y el rotulo alineado)
 }
 function nav_tabs(string $tab, string $cls): void {
     $tabs = nav_tabs_def($cls);
@@ -2245,6 +2245,15 @@ function footer_links(): string {
     global $pdo; require_once __DIR__ . '/fuentes.php';
     if (fuentes_on() && fuentes_tipos($pdo)) $h .= " · <a href=\"/fuentes\">" . t('Todas las fuentes') . "</a>";
     $h .= " · <a href=\"/rss?portada=" . portada_actual() . "\" type=\"application/rss+xml\">RSS</a>";   // el feed de la portada que se esta viendo (o la ultima elegida)
+    // Deltha en Bluesky y en Telegram (21/12/2026, pedido por Angel): junto al RSS, que es lo mismo por otro camino. Solo salen si esa
+    // difusion esta encendida (bluesky_on / telegram_on / x_on), y la direccion se saca de lo ya configurado: el handle de [bluesky] de
+    // config.ini y el canal de telegram_chat. Sin recursos de terceros: son enlaces de texto.
+    $bh = ltrim(trim((string)($GLOBALS['ini']['bluesky']['handle'] ?? '')), '@');
+    if (cfg('bluesky_on', '0') === '1' && preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/i', $bh)) $h .= " · <a href=\"https://bsky.app/profile/" . h($bh) . "\" rel=\"me noopener\" title=\"" . h(t('Sigue a Deltha en %s', 'Bluesky')) . "\">Bluesky</a>";
+    $tc = trim((string)cfg('telegram_chat', ''));
+    if (cfg('telegram_on', '0') === '1' && preg_match('/^@[A-Za-z0-9_]{5,}$/', $tc)) $h .= " · <a href=\"https://t.me/" . h(substr($tc, 1)) . "\" rel=\"me noopener\" title=\"" . h(t('Sigue a Deltha en %s', 'Telegram')) . "\">Telegram</a>";
+    $xc = ltrim(trim((string)cfg('x_cuenta', '')), '@');   // X (migra-238): la cuenta va en config; sale con x_on = 1, como las otras dos
+    if (cfg('x_on', '0') === '1' && preg_match('/^[A-Za-z0-9_]{1,15}$/', $xc)) $h .= " · <a href=\"https://x.com/" . h($xc) . "\" rel=\"me noopener\" title=\"" . h(t('Sigue a Deltha en %s', 'X')) . "\">X</a>";
     $h .= " · " . t('Sin cookies para quien no inicia sesión (salvo las de skin, tema, idioma y portada, si los eliges) · sin rastreo · sin algoritmo oculto');
     // «moderación» y «admin» ya no van en el pie (27/11/2026): son piezas del menú, o van en /perfil en las skins sin menús
     return $h;

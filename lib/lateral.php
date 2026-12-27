@@ -33,13 +33,20 @@ function rail(string $tab): void {
     // es el de siempre: nav.rail-top, a.pub, nav.rail-bottom, los desplegables y las fuentes.
     $piezas = rail_piezas($tab);
     $abierto = '';
+    // «Portada» y, colgando de ella, Medios, Substacks, Canales y Agregadores (19/12/2026): las que van seguidas justo debajo se
+    // pintan como submenú (a.sub). Si el usuario las ha movido a otro sitio o ha ocultado «Portada», salen como una pestaña más.
+    $bajo = false;
     foreach (rail_orden_actual() as $k => $ver) {
         if (!$ver || !isset($piezas[$k])) continue;
         [, $grupo, $pinta] = $piezas[$k];
         $nav = $grupo === 'top' ? 'rail-top' : ($grupo === 'bottom' ? 'rail-bottom' : '');
         if ($nav !== $abierto) { if ($abierto !== '') echo "</nav>"; if ($nav !== '') echo "<nav class=\"$nav\">"; $abierto = $nav; }
+        $hija = in_array($k, DDD_RAIL_PORTADAS, true);
+        $GLOBALS['DDD_RAIL_SUB'] = $bajo && $hija;
         $pinta();
+        $bajo = $k === 'portada' || ($bajo && $hija);
     }
+    unset($GLOBALS['DDD_RAIL_SUB']);
     if ($abierto !== '') echo "</nav>";
     // pie (¿Que es Deltha?, manifiesto, privacidad, normas...) al final del rail: asi las dos columnas laterales terminan igual
     echo "<footer class=\"sidefoot\"><a class=\"ctr\" href=\"https://contralgoritmia.com/\" rel=\"noopener\" title=\"" . t('Manifiesto contralgorítmico') . "\"><img src=\"/img/contralgoritmia.png\" alt=\"" . t('Sello contralgorítmico') . "\"></a><p>" . footer_links() . menu_barra_links() . "</p></footer>";
@@ -110,7 +117,9 @@ function rail_skins(): void { foreach (['skin', 'aspecto', 'idioma'] as $k) rail
  * users.rail_order guarda las claves en orden, con «-» delante las ocultas; NULL = el orden de Deltha. Solo afecta al rail de escritorio:
  * las pestañas de arriba y el muelle del movil no cambian. */
 /** Todas las claves, en el orden de Deltha. */
-const DDD_RAIL_ORDEN = ['medios', 'substacks', 'canales', 'agregadores', 'radar', 'foros', 'chat', 'publicar', 'temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'skin', 'aspecto', 'idioma', 'misfuentes', 'fuentes'];   // «foco» y «hacker» van dentro de «aspecto» desde el 03/12/2026
+const DDD_RAIL_ORDEN = ['portada', 'medios', 'substacks', 'canales', 'agregadores', 'radar', 'foros', 'chat', 'publicar', 'temas', 'comunidades', 'usuarios', 'procesos', 'estadisticas', 'analitica', 'mensajes', 'skin', 'aspecto', 'idioma', 'misfuentes', 'fuentes'];   // «foco» y «hacker» van dentro de «aspecto» desde el 03/12/2026
+/** Las portadas que cuelgan de «Portada» en la columna (19/12/2026). */
+const DDD_RAIL_PORTADAS = ['medios', 'substacks', 'canales', 'agregadores'];
 /** Piezas que hoy puede ver quien mira: clave => [nombre, grupo (top | bottom | ''), funcion que la pinta].
  *  El catálogo vive en lib/menu.php (26/11/2026); aquí solo se decide el orden y se envuelve cada pieza. */
 function rail_piezas(string $tab = ''): array {
@@ -144,7 +153,9 @@ function rail_parse(string $csv): array {
     foreach (DDD_RAIL_ORDEN as $i => $k) {
         if (isset($o[$k])) continue;
         $pos = 0;   // detras de la anterior del orden de Deltha que si este; si no hay ninguna, la primera
-        for ($j = $i - 1; $j >= 0; $j--) { $at = array_search(DDD_RAIL_ORDEN[$j], array_keys($o), true); if ($at !== false) { $pos = $at + 1; break; } }
+        // «Portada» (19/12/2026) no tiene anterior: en un orden guardado antes de existir entra justo encima de la primera de sus portadas
+        if ($k === 'portada') foreach (array_keys($o) as $at => $k2) if (in_array($k2, DDD_RAIL_PORTADAS, true)) { $pos = $at; break; }
+        if ($k !== 'portada') for ($j = $i - 1; $j >= 0; $j--) { $at = array_search(DDD_RAIL_ORDEN[$j], array_keys($o), true); if ($at !== false) { $pos = $at + 1; break; } }
         $o = array_slice($o, 0, $pos, true) + [$k => true] + array_slice($o, $pos, null, true);
     }
     return $o;
@@ -385,23 +396,29 @@ function side(): void {
     echo "</div></aside>";
 }
 
-/** Proximo ciclo (y a que portada le toca) + las primeras del radar con estimacion (mini fisgona). */
+/** Proximo ciclo (y a que portada le toca) + los SIDE_CICLO_N envios del radar con mas δ, en el orden en que entrarian en portada
+ *  (22/12/2026, pedido por Ángel; antes, solo las tres primeras con estimacion, y nada si ninguna llegaba al minimo). Primero las que
+ *  tienen estimacion (cola_eta), por su ciclo; detras, por δ, las que aun no pueden entrar, con lo que les falta (radar_falta). */
+const SIDE_CICLO_N = 10;
 function side_ciclo(PDO $pdo): void {
     $prox = proximo_ciclo();
     $st = $pdo->query(str_replace('SELECT s.*,', 'SELECT s.*, ' . delta_sql() . ' AS delta_live,', story_query_base()) . " WHERE s.status='nuevas' AND s.content_type='link' ORDER BY delta_live DESC, s.sent_date ASC LIMIT 60");
     $rows = $st->fetchAll();
     $total = (int)$pdo->query("SELECT COUNT(*) FROM stories WHERE status='nuevas' AND content_type='link'")->fetchColumn();
-    $eta = cola_eta($rows);
+    $eta = cola_eta($rows);   // sobre las 60: el turno de una depende de las que tiene delante en su portada
     echo "<section class=\"mod ciclo\"><h3>" . t('Próximo ciclo') . "<span>" . h(t(DDD_PORTADAS[portada_turno($prox)])) . " · " . h(proximo_ciclo_txt()) . "</span></h3>";
     echo "<p class=\"meta\">" . t('%d en el radar · cada ciclo, una portada, a suertes según el δ', $total) . "</p>";
-    $n = 0;
-    foreach ($rows as $s) {
-        if (!isset($eta[(int)$s['story_id']])) continue;   // solo las que llegan al δ minimo
+    $top = array_slice($rows, 0, SIDE_CICLO_N);   // las de mas δ (la consulta ya viene por δ)
+    $con = array_values(array_filter($top, fn($s) => isset($eta[(int)$s['story_id']])));
+    $sin = array_values(array_filter($top, fn($s) => !isset($eta[(int)$s['story_id']])));
+    usort($con, fn($a, $b) => [$eta[(int)$a['story_id']], -(float)$a['delta_live']] <=> [$eta[(int)$b['story_id']], -(float)$b['delta_live']]);
+    if (!$con && $top) echo "<p class=\"meta\">" . t('Nada llega aún al δ mínimo.') . "</p>";
+    foreach (array_merge($con, $sin) as $s) {
         $sid = (int)$s['story_id'];
-        echo "<a class=\"row\" href=\"/hilo/$sid\"><b>δ " . number_format((float)$s['delta_live'], 1, ',', '') . "</b><span class=\"t\">" . h(mb_strimwidth(titulo_plano($s['title']), 0, 70, '…')) . "</span><small>" . h(eta_txt($eta[$sid], portada_de($pdo, $s))) . "</small></a>";
-        if (++$n >= 3) break;
+        $cuando = isset($eta[$sid]) ? eta_txt($eta[$sid], portada_de($pdo, $s)) : t(DDD_PORTADAS[portada_de($pdo, $s)] ?? 'Portada') . ' · ' . radar_falta($s);
+        echo "<a class=\"row\" href=\"/hilo/$sid\"><b>δ " . number_format((float)$s['delta_live'], 1, ',', '') . "</b><span class=\"t\">" . h(mb_strimwidth(titulo_plano($s['title']), 0, 70, '…')) . "</span><small>" . h($cuando) . "</small></a>";
     }
-    if ($n === 0) echo "<p class=\"meta\">" . t('Nada llega aún al δ mínimo.') . "</p>";
+    if (!$top) echo "<p class=\"meta\">" . t('Nada llega aún al δ mínimo.') . "</p>";
     echo "<p class=\"more\"><a href=\"/procesos\">" . t('ver el radar entero') . "</a></p></section>";
 }
 
