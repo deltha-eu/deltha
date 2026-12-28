@@ -7,7 +7,7 @@
  *    POST act=aceptar     id + reglas [+ agreement_id]  acepta una solicitud recibida (provisional hasta que el otro confirme)
  *    POST act=rechazar    id                            rechaza una solicitud recibida
  *    POST act=amano       dominio, rel, agr + reglas    relación acordada sin el flujo automático: los dos identificadores se pasan a mano
- *    POST act=reglas      peer + reglas                 cambia las reglas guardadas de un par
+ *    POST act=reglas      peer + reglas                 cambia las reglas guardadas de un par (y su premoderación, migra-242)
  *    POST act=pausar | reanudar   peer                  pausa o reanuda los envíos de Deltha a ese par (y se lo anuncia)
  *    POST act=entrada     peer, on                      abre o cierra la entrada de operaciones nuevas de ese par (los borrados entran siempre)
  *    POST act=salud       peer                          pregunta ahora la salud al par
@@ -24,7 +24,7 @@ header('Cache-Control: no-store');
 if (!oncf_migrada()) { page_header('Federación'); echo "<div class=\"admin\"><h1>Federación de comentarios</h1><p class=\"end\">Falta aplicar la migración 240.</p></div>"; page_footer(); exit; }
 
 $reglas = fn() => ['link_comment' => post('link_comment'), 'link_site' => post('link_site'), 'link_profile' => post('link_profile'), 'profile_tpl' => post('profile_tpl'),
-                   'cross_replies' => post('cross_replies'), 'avatar_ext' => post('avatar_ext'), 'ip_allow' => post('ip_allow'), 'notes' => post('notes')];
+                   'cross_replies' => post('cross_replies'), 'avatar_ext' => post('avatar_ext'), 'ip_allow' => post('ip_allow'), 'notes' => post('notes'), 'premod' => post('premod')];
 $err = ''; $ok = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     mod_log_post($pdo, 'federacion', $err);
@@ -68,6 +68,7 @@ $campos = fn(array $p) => "<p style=\"margin:4px 0\">Deltha enseña, de sus come
     . $chk('link_profile', $p['link_profile'] ?? 0, 'enlace al perfil del autor') . "</p>"
     . "<p style=\"margin:4px 0\"><label>URL de perfil acordada <input name=\"profile_tpl\" size=\"44\" value=\"" . h((string)($p['profile_tpl'] ?? '')) . "\" placeholder=\"https://sitio/usuario/{author_name}\"></label> <small class=\"meta\">con {author_id} o {author_name}; sin ella no hay enlace al perfil</small></p>"
     . "<p style=\"margin:4px 0\">" . $chk('cross_replies', $p['cross_replies'] ?? 0, 'respuestas a comentarios del otro sitio, en los dos sentidos') . $chk('avatar_ext', $p['avatar_ext'] ?? 0, 'enviarle el avatar del autor (extensión de KillBait)') . "</p>"
+    . "<p style=\"margin:4px 0\">" . $chk('premod', $p['premod'] ?? 0, '<b>premoderación</b>: sus comentarios no se publican hasta que un moderador los apruebe en Moderación') . " <small class=\"meta\">decisión de Deltha, no forma parte del acuerdo ni se le comunica</small></p>"
     . "<p style=\"margin:4px 0\"><label>IPs desde las que puede enviar <input name=\"ip_allow\" size=\"34\" value=\"" . h((string)($p['ip_allow'] ?? '')) . "\" placeholder=\"vacío = cualquiera\"></label> "
     . "<label>Notas <input name=\"notes\" size=\"34\" value=\"" . h((string)($p['notes'] ?? '')) . "\" placeholder=\"con quién se habló, cuándo…\"></label></p>";
 $caja = 'border:1px solid var(--line,#ccc);padding:10px 12px;margin:0 0 12px';
@@ -105,7 +106,7 @@ foreach ($peers as $p) {
     echo "<div style=\"$caja\"><p style=\"margin:0 0 6px\"><b><a href=\"https://" . h($p['domain']) . "\" rel=\"noopener\" target=\"_blank\">" . h($p['domain']) . "</a></b> · " . $est[$p['status']];
     if ($p['status'] === 'activa') {
         echo " · salud: " . ($p['health_ok'] ? 'bien' : "<b style=\"color:var(--neg)\">" . h((string)($p['health_err'] ?: 'sin comprobar')) . "</b>") . " <small class=\"meta\">(" . $fecha($p['health_at']) . ")</small>"
-           . " · envíos de Deltha: " . ($p['out_paused'] ? '<b>en pausa</b>' : 'activos') . " · entrada: " . ($p['in_accepting'] ? 'abierta' : '<b>cerrada</b>')
+           . " · envíos de Deltha: " . ($p['out_paused'] ? '<b>en pausa</b>' : 'activos') . " · entrada: " . ($p['in_accepting'] ? 'abierta' : '<b>cerrada</b>') . (!empty($p['premod']) ? ' · <b>premoderación</b>' : '')
            . " · sus envíos: " . ($p['peer_out_status'] === 'paused' ? 'los ha pausado' : 'activos') . (is_array($h) && ($h['accepting_operations'] ?? true) === false ? ' · <b>no acepta operaciones ahora</b>' : '');
     }
     echo "</p><p style=\"margin:0 0 6px\"><small class=\"meta\">han llegado {$n['entran']} comentarios · enviadas {$n['salen']} operaciones, {$n['cola']} en cola" . ((int)$n['mal'] ? ", <b style=\"color:var(--neg)\">{$n['mal']} fallidas</b>" : '')

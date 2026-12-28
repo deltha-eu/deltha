@@ -792,7 +792,7 @@ function oncf_procesa(PDO $pdo, array $peer, array $n, string $op, int $seq, str
     $args[] = $rc['rc_id'];
     $pdo->prepare("UPDATE oncf_comments SET " . implode(', ', $set) . " WHERE rc_id = ?")->execute($args);
     if (!empty($rc['comment_id']) && array_key_exists('content', $n))   // la copia del hilo, si sigue a la vista (lo que un moderador retiro aqui no vuelve)
-        $pdo->prepare("UPDATE comments SET content = ?, edited_at = NOW() WHERE comment_id = ? AND oncf = 1 AND deleted = 0 AND status = 'ok'")->execute([oncf_recorta($n['content']), $rc['comment_id']]);
+        $pdo->prepare("UPDATE comments SET content = ?, edited_at = NOW() WHERE comment_id = ? AND oncf = 1 AND deleted = 0 AND status IN ('ok','pending_mod')")->execute([oncf_recorta($n['content']), $rc['comment_id']]);
     return $silencio;
 }
 /** Texto para comments.content (TEXT, 64 KB): el comentario entero vive en oncf_comments; la copia se corta sin partir un caracter. */
@@ -808,9 +808,17 @@ function oncf_aplica_delete(PDO $pdo, string $cid, string $sender, int $seq, str
     $pdo->prepare("DELETE FROM oncf_comments WHERE rc_id = ?")->execute([$rc['rc_id']]);
     if (empty($rc['comment_id'])) return;
     $lid = (int)$rc['comment_id'];
+    $q = $pdo->prepare("SELECT status FROM comments WHERE comment_id = ? AND oncf = 1"); $q->execute([$lid]);
+    $st = (string)$q->fetchColumn();
     // la copia del hilo: fuera texto y firma. Si tiene respuestas queda el hueco («comentario eliminado»); si no, desaparece.
     $pdo->prepare("UPDATE comments SET content = ?, content_orig = NULL, alias = ?, deleted = 1, image = NULL WHERE comment_id = ? AND oncf = 1")->execute([ONCF_BORRADO_TXT, '—', $lid]);
-    $despues[] = function () use ($pdo, $lid) { comment_purge($pdo, $lid); };
+    if ($st === 'ok') { $despues[] = function () use ($pdo, $lid) { comment_purge($pdo, $lid); }; return; }
+    // no estaba a la vista (esperaba a un moderador, o ya se habia retirado): no cuenta en el hilo, asi que no pasa por
+    // comment_purge(), que restaria uno al contador. Si esperaba, queda retirado y sale de la cola de /moderacion.
+    if ($st === 'pending_mod') {
+        $pdo->prepare("UPDATE comments SET status = 'rejected' WHERE comment_id = ? AND status = 'pending_mod'")->execute([$lid]);
+        try { $pdo->prepare("DELETE FROM mod_queue WHERE item_type = 'comment' AND ref_id = ? AND reason = 'premod'")->execute([$lid]); } catch (Throwable $e) {}
+    }
 }
 
 /** Pone un comentario ajeno en el hilo del envio que enlaza su noticia, si lo hay y esta abierto. Si no, queda guardado y
@@ -825,16 +833,23 @@ function oncf_proyecta(PDO $pdo, int $rc_id, array &$despues): bool {
         if (str_ends_with((string)$rc['in_reply_to'], '@' . oncf_domain())) $pl = (int)(oncf_local_por_id($pdo, (string)$rc['in_reply_to'])['comment_id'] ?? 0);
         else { $q = $pdo->prepare("SELECT comment_id FROM oncf_comments WHERE oncf_id = ?"); $q->execute([$rc['in_reply_to']]); $pl = (int)$q->fetchColumn(); }
         if ($pl) {
-            $q = $pdo->prepare("SELECT comment_id, root_id, user_id FROM comments WHERE comment_id = ? AND story_id = ? AND status = 'ok'"); $q->execute([$pl, $sid]);
+            $q = $pdo->prepare("SELECT comment_id, root_id, user_id FROM comments WHERE comment_id = ? AND story_id = ? AND status IN ('ok','pending_mod')"); $q->execute([$pl, $sid]);   // el padre puede estar esperando a un moderador (premoderacion del par)
             if ($pr = $q->fetch()) { $parent = $pr; $root = $pr['root_id'] ?: (int)$pr['comment_id']; }
         }
     }
     $alias = oncf_alias((string)$rc['author_name'], (string)$rc['domain']);
-    $pdo->prepare("INSERT INTO comments (story_id, parent_id, root_id, user_id, alias, anon_key, aura, content, status, oncf, created, edited_at) VALUES (?,?,?,NULL,?,NULL,?,?,'ok',1,?,?)")
-        ->execute([$sid, $parent ? (int)$parent['comment_id'] : null, $root, $alias, (float)cfg('aura_anon', 5), oncf_recorta((string)$rc['content']), $rc['published'],
+    // premoderacion del par (migra-242): entra como pending_mod, no cuenta en el hilo ni avisa a nadie, y espera en /moderacion
+    // a que un moderador lo apruebe (mod_unhide lo publica y suma el contador) o lo retire. Igual que lo de los anonimos.
+    $premod = oncf_premod($pdo, (string)$rc['domain']);
+    $pdo->prepare("INSERT INTO comments (story_id, parent_id, root_id, user_id, alias, anon_key, aura, content, status, oncf, created, edited_at) VALUES (?,?,?,NULL,?,NULL,?,?,?,1,?,?)")
+        ->execute([$sid, $parent ? (int)$parent['comment_id'] : null, $root, $alias, (float)cfg('aura_anon', 5), oncf_recorta((string)$rc['content']), $premod ? 'pending_mod' : 'ok', $rc['published'],
                    $rc['updated_at'] ? date('Y-m-d H:i:s', min((int)oncf_ts_parse((string)$rc['updated_at']), time())) : null]);
     $lid = (int)$pdo->lastInsertId();
     $pdo->prepare("UPDATE oncf_comments SET comment_id = ? WHERE rc_id = ?")->execute([$lid, $rc_id]);
+    if ($premod) {
+        if (function_exists('mod_premod')) mod_premod($pdo, 'comment', $lid, 'ok', 'premoderación: llega de ' . $rc['domain'] . ', pendiente de que lo apruebe un moderador', (string)$rc['domain']);
+        return true;
+    }
     $pdo->prepare("UPDATE stories SET comments = comments + 1 WHERE story_id = ?")->execute([$sid]);
     $content = (string)$rc['content'];
     $despues[] = function () use ($pdo, $sid, $lid, $alias, $content, $parent) {
@@ -845,6 +860,9 @@ function oncf_proyecta(PDO $pdo, int $rc_id, array &$despues): bool {
     };
     return true;
 }
+/** ¿Lo que llega de ese sitio espera a un moderador antes de publicarse? (oncf_peers.premod, migra-242). Es cosa de Deltha:
+ *  no forma parte del acuerdo ni se le dice al otro sitio, que recibe la misma respuesta de siempre. */
+function oncf_premod(PDO $pdo, string $domain): bool { return !empty(oncf_peer($pdo, $domain)['premod']); }
 /** Firma visible de un comentario ajeno en comments.alias (48 caracteres): nombre@dominio, recortando el nombre si no cabe. */
 function oncf_alias(string $name, string $domain): string {
     $name = trim(preg_replace('/\s+/u', ' ', $name)) ?: 'Anonymous';
