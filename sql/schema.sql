@@ -1256,6 +1256,7 @@ CREATE TABLE IF NOT EXISTS oncf_peers (
   ip_allow        VARCHAR(500) NOT NULL DEFAULT '' COMMENT 'IPs o rangos desde los que puede enviar (vacio = sin restriccion)',
   out_paused      TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1 = Deltha no le envia nada nuevo (los borrados salen igual)',
   in_accepting    TINYINT(1) NOT NULL DEFAULT 1 COMMENT '0 = Deltha no le acepta operaciones nuevas (los borrados entran igual)',
+  premod          TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 = sus comentarios esperan a un moderador antes de publicarse (migra-243); no es parte del acuerdo',
   prepared_until  DATETIME DEFAULT NULL,
   active_since    DATETIME DEFAULT NULL COMMENT 'solo salen los comentarios escritos desde aqui',
   peer_out_status ENUM('active','paused') NOT NULL DEFAULT 'active' COMMENT 'lo que el par ha anunciado con federation.pause / resume',

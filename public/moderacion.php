@@ -435,7 +435,10 @@ echo "<div class=\"admin\"><h1>Moderación</h1>";
 echo "<nav class=\"tabs\">";
 foreach ($TABS as $k => $v) echo "<a href=\"/moderacion?t=$k\"" . ($k === $tab ? ' class="on"' : '') . ">$v" . (!empty($pend[$k]) ? " <small>{$pend[$k]}</small>" : '') . "</a>";
 echo "</nav>";
-if ($tab === 'ia') { if (premod_anon()) echo "<p class=\"notice\">Lo que escriben los <b>anónimos</b> (comentarios, chat, hilos en los foros) no se publica hasta que lo apruebe aquí un moderador (<code>premod_anon = 1</code>, migra-183).</p>";
+if ($tab === 'ia') {
+    try { $pm = $pdo->query("SELECT domain FROM oncf_peers WHERE premod = 1 AND status IN ('activa','preparada') ORDER BY domain")->fetchAll(PDO::FETCH_COLUMN); } catch (Throwable $e) { $pm = []; }   // migra-243
+    if ($pm) echo "<p class=\"notice\">Los comentarios que llegan de <b>" . h(implode(', ', $pm)) . "</b> (sitios federados) no se publican hasta que los apruebe aquí un moderador. Se cambia en <a href=\"/federacion\">Federación</a>, en las reglas de cada sitio.</p>";
+    if (premod_anon()) echo "<p class=\"notice\">Lo que escriben los <b>anónimos</b> (comentarios, chat, hilos en los foros) no se publica hasta que lo apruebe aquí un moderador (<code>premod_anon = 1</code>, migra-183).</p>";
 if (!mod_on()) echo "<p class=\"notice\">La IA moderadora está apagada (<code>mod_enabled = 0</code>): todo se publica y nada pasa por ella. Los reportes siguen llegando aquí.</p>";
 else echo "<p class=\"notice\">Todo se publica al momento. La IA local (en el PC de la redacción) lo revisa después con el criterio de las <a href=\"/normas\">normas de uso</a> y señala aquí lo dudoso" . (cfg('mod_auto_hide') === '1' ? "; lo muy claro" . (($hc = trim((string)cfg('mod_hide_cats', 'spam'))) !== '' ? " (" . h($hc) . ")" : "") . (($ht = trim((string)cfg('mod_hide_types', 'comment'))) !== '' ? " en " . h(str_replace(['comment', 'story', 'chat'], ['comentarios', 'envíos', 'chat'], $ht)) : "") . (cfg('mod_hide_links_only', '1') === '1' ? ", y solo con enlace," : "") . (cfg('mod_hide_registered', '0') === '1' ? "" : " y solo si es de un anónimo,") . " lo oculta hasta que lo veáis" : "; no oculta nada (<code>mod_auto_hide = 0</code>)") . ". Decidís vosotros. " . h(mod_worker_line()) . "</p>";
 }

@@ -431,6 +431,8 @@ function oncf_peer_reglas(PDO $pdo, int $peer_id, array $r): void {
     $pdo->prepare("UPDATE oncf_peers SET link_comment = ?, link_site = ?, link_profile = ?, profile_tpl = ?, cross_replies = ?, avatar_ext = ?, ip_allow = ?, notes = ? WHERE peer_id = ?")
         ->execute([(int)!empty($r['link_comment']), (int)!empty($r['link_site']), (int)(!empty($r['link_profile']) && $tpl !== ''), $tpl !== '' ? mb_substr($tpl, 0, 255) : null,
                    (int)!empty($r['cross_replies']), (int)!empty($r['avatar_ext']), mb_substr($ips, 0, 500), mb_substr(trim((string)($r['notes'] ?? '')), 0, 500) ?: null, $peer_id]);
+    // premoderacion (migra-243): no es una regla pactada, pero se decide en el mismo formulario. Sin la migracion, no hay columna y se sigue.
+    try { $pdo->prepare("UPDATE oncf_peers SET premod = ? WHERE peer_id = ?")->execute([(int)!empty($r['premod']), $peer_id]); } catch (Throwable $e) {}
 }
 /** Acepta una solicitud recibida con las reglas ya habladas con el otro administrador. La aceptacion es provisional: la relacion
  *  no existe hasta que el otro sitio confirme con el mismo agreement_id. $agreement vacio = se genera uno. */
