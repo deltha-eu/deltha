@@ -838,7 +838,7 @@ function oncf_proyecta(PDO $pdo, int $rc_id, array &$despues): bool {
         }
     }
     $alias = oncf_alias((string)$rc['author_name'], (string)$rc['domain']);
-    // premoderacion del par (migra-242): entra como pending_mod, no cuenta en el hilo ni avisa a nadie, y espera en /moderacion
+    // premoderacion del par (migra-243): entra como pending_mod, no cuenta en el hilo ni avisa a nadie, y espera en /moderacion
     // a que un moderador lo apruebe (mod_unhide lo publica y suma el contador) o lo retire. Igual que lo de los anonimos.
     $premod = oncf_premod($pdo, (string)$rc['domain']);
     $pdo->prepare("INSERT INTO comments (story_id, parent_id, root_id, user_id, alias, anon_key, aura, content, status, oncf, created, edited_at) VALUES (?,?,?,NULL,?,NULL,?,?,?,1,?,?)")
@@ -860,11 +860,11 @@ function oncf_proyecta(PDO $pdo, int $rc_id, array &$despues): bool {
     };
     return true;
 }
-/** ¿Lo que llega de ese sitio espera a un moderador antes de publicarse? (oncf_peers.premod, migra-242). Es cosa de Deltha:
+/** ¿Lo que llega de ese sitio espera a un moderador antes de publicarse? (oncf_peers.premod, migra-243). Es cosa de Deltha:
  *  no forma parte del acuerdo ni se le dice al otro sitio, que recibe la misma respuesta de siempre. */
 function oncf_premod(PDO $pdo, string $domain): bool { return !empty(oncf_peer($pdo, $domain)['premod']); }
 /** Firma visible de un comentario ajeno en comments.alias (48 caracteres): «nombre (dominio)», recortando el nombre si no cabe.
- *  Hasta la migra-243 era nombre@dominio, que se leia como una direccion de correo o una mencion. */
+ *  Hasta la migra-244 era nombre@dominio, que se leia como una direccion de correo o una mencion. */
 function oncf_alias(string $name, string $domain): string {
     $name = trim(preg_replace('/\s+/u', ' ', $name)) ?: 'Anonymous';
     $hueco = max(4, 45 - mb_strlen($domain));

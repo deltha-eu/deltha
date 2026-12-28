@@ -50,7 +50,7 @@ function premod_anon(): bool { return cfg('premod_anon', '1') === '1'; }
  *  $prev = estado al que vuelve si se aprueba ('ok' para comentario y chat, 'nuevas' para un hilo). */
 function mod_premod(PDO $pdo, string $type, int $id, string $prev, string $motivo = '', string $oncf = ''): void {
     if (!in_array($type, ['story', 'comment', 'chat'], true) || $id <= 0) return;
-    // $oncf = dominio del sitio federado del que llega (premoderacion de un par, migra-242); vacio = escrito aqui sin cuenta
+    // $oncf = dominio del sitio federado del que llega (premoderacion de un par, migra-243); vacio = escrito aqui sin cuenta
     $verdict = json_encode(['motivo' => $motivo !== '' ? $motivo : 'premoderación: escrito sin cuenta, pendiente de que lo apruebe un moderador'] + ($oncf !== '' ? ['oncf' => $oncf] : []), JSON_UNESCAPED_UNICODE);
     try {
         $pdo->prepare("INSERT INTO mod_queue (item_type, ref_id, priority, status, prev_status, verdict, reason, processed) VALUES (?,?,1,'hidden',?,?,'premod',NOW())")

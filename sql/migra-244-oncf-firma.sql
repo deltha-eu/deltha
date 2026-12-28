@@ -1,4 +1,4 @@
--- migra-243 (28/12/2026): la firma de los comentarios federados pasa de «nombre@dominio» a «nombre (dominio)». Pedido por Angel.
+-- migra-244 (28/12/2026): la firma de los comentarios federados pasa de «nombre@dominio» a «nombre (dominio)». Pedido por Angel.
 --
 -- nombre@dominio se leia como una direccion de correo o como una mencion. Desde hoy oncf_alias() (lib/oncf.php) y el hilo
 -- (comment_block_fed, lib/render.php) escriben «nombre (dominio)». Esto rehace comments.alias de los que ya estan guardados, con

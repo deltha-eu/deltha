@@ -436,7 +436,7 @@ echo "<nav class=\"tabs\">";
 foreach ($TABS as $k => $v) echo "<a href=\"/moderacion?t=$k\"" . ($k === $tab ? ' class="on"' : '') . ">$v" . (!empty($pend[$k]) ? " <small>{$pend[$k]}</small>" : '') . "</a>";
 echo "</nav>";
 if ($tab === 'ia') {
-    try { $pm = $pdo->query("SELECT domain FROM oncf_peers WHERE premod = 1 AND status IN ('activa','preparada') ORDER BY domain")->fetchAll(PDO::FETCH_COLUMN); } catch (Throwable $e) { $pm = []; }   // migra-242
+    try { $pm = $pdo->query("SELECT domain FROM oncf_peers WHERE premod = 1 AND status IN ('activa','preparada') ORDER BY domain")->fetchAll(PDO::FETCH_COLUMN); } catch (Throwable $e) { $pm = []; }   // migra-243
     if ($pm) echo "<p class=\"notice\">Los comentarios que llegan de <b>" . h(implode(', ', $pm)) . "</b> (sitios federados) no se publican hasta que los apruebe aquí un moderador. Se cambia en <a href=\"/federacion\">Federación</a>, en las reglas de cada sitio.</p>";
     if (premod_anon()) echo "<p class=\"notice\">Lo que escriben los <b>anónimos</b> (comentarios, chat, hilos en los foros) no se publica hasta que lo apruebe aquí un moderador (<code>premod_anon = 1</code>, migra-183).</p>";
 if (!mod_on()) echo "<p class=\"notice\">La IA moderadora está apagada (<code>mod_enabled = 0</code>): todo se publica y nada pasa por ella. Los reportes siguen llegando aquí.</p>";

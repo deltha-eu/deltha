@@ -187,7 +187,7 @@ function comment_vote_widget(array $c, bool $can_vote, string $action = '/votar-
 function comment_block_fed(array $c, bool $has_next, ?array $parent, bool $can_reply, int $nivel, bool $reto): void {
     $del = !empty($c['deleted']);
     $dom = (string)($c['f_domain'] ?? '');
-    $n = $dom !== '' ? (string)$c['f_name'] . ' (' . $dom . ')' : (string)$c['alias'];   // «nombre (dominio)», migra-243
+    $n = $dom !== '' ? (string)$c['f_name'] . ' (' . $dom . ')' : (string)$c['alias'];   // «nombre (dominio)», migra-244
     $href = '';
     if (!$del && $dom !== '') {
         if (!empty($c['f_lc']) && !empty($c['f_url'])) $href = (string)$c['f_url'];

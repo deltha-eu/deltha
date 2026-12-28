@@ -7,7 +7,7 @@
  *    POST act=aceptar     id + reglas [+ agreement_id]  acepta una solicitud recibida (provisional hasta que el otro confirme)
  *    POST act=rechazar    id                            rechaza una solicitud recibida
  *    POST act=amano       dominio, rel, agr + reglas    relación acordada sin el flujo automático: los dos identificadores se pasan a mano
- *    POST act=reglas      peer + reglas                 cambia las reglas guardadas de un par (y su premoderación, migra-242)
+ *    POST act=reglas      peer + reglas                 cambia las reglas guardadas de un par (y su premoderación, migra-243)
  *    POST act=pausar | reanudar   peer                  pausa o reanuda los envíos de Deltha a ese par (y se lo anuncia)
  *    POST act=entrada     peer, on                      abre o cierra la entrada de operaciones nuevas de ese par (los borrados entran siempre)
  *    POST act=salud       peer                          pregunta ahora la salud al par
