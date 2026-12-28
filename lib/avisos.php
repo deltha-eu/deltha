@@ -18,7 +18,8 @@
  *  Se enganchan donde se guarda cada cosa (comentar.php, editar-comentario.php, chat.php, mensajes.php). En la fila se guarda
  *  el tipo y el id del origen (no la URL, que se construye al pintar) y un trozo del texto de entonces. La lista (/avisos)
  *  es el historico: nada se borra, solo cambia read_at. Un aviso pasa a leido al pulsarlo (o con «marcar todo como leido»);
- *  los privados, ademas, al abrir la conversacion. Los privados seguidos de la misma persona se agrupan en un aviso
+ *  los privados, ademas, al abrir la conversacion; los de un hilo (menciones, respuestas, comentarios nuevos), al abrir el hilo
+ *  (28/12/2026: antes, con dos avisos del mismo hilo, entrar por uno dejaba el otro sin leer). Los privados seguidos de la misma persona se agrupan en un aviso
  *  mientras este sin leer; leido, el siguiente crea aviso nuevo.
  *  En los comentarios el que avisa firma con su alias del hilo (Ghost): el aviso guarda ese alias y solo enseña el nick
  *  cuando ya han pasado los ghost_minutes del comentario, igual que el hilo. sql/migra-068-avisos.sql */
@@ -137,6 +138,12 @@ function aviso_dm(PDO $pdo, int $from, string $fromLogin, int $to, int $msgId, s
         $st->execute([$msgId, aviso_snippet($content), $to, $from]);
         if ($st->rowCount() === 0) aviso_insert($pdo, $to, $from, $fromLogin, 'dm', $msgId, null, $content);
     } catch (Throwable $e) { error_log('aviso dm: ' . $e->getMessage()); }
+}
+/** Al abrir un hilo, los avisos de ese hilo quedan leidos: ya se ha visto lo que anunciaban, se haya entrado por uno de
+ *  ellos o por cualquier otro sitio. Solo los que apuntan al hilo o a sus comentarios; los del chat, privados y sanciones, no. */
+function avisos_hilo_read(PDO $pdo, int $me, int $story_id): void {
+    if ($me <= 0 || $story_id <= 0 || !avisos_on()) return;
+    try { $pdo->prepare("UPDATE notifications SET read_at = NOW() WHERE user_id = ? AND read_at IS NULL AND story_id = ? AND kind IN ('mention_comment','reply_comment','thread_comment','reply_story','mention_story')")->execute([$me, $story_id]); } catch (Throwable $e) {}
 }
 /** Al abrir la conversacion con alguien, sus avisos de privado quedan leidos. */
 function avisos_dm_read(PDO $pdo, int $me, int $other): void {
