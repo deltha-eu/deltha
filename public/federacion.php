@@ -163,7 +163,7 @@ if (!$rec) echo "<p class=\"end\">Aún no ha llegado ninguno.</p>";
 else {
     echo "<table class=\"modlog\"><tr><th>cuándo</th><th>quién</th><th>comentario</th><th>dónde</th><th></th></tr>";
     foreach ($rec as $r) {
-        echo "<tr><td style=\"white-space:nowrap\">" . $fecha($r['received']) . "</td><td>" . h($r['author_name'] . '@' . $r['domain']) . "</td><td>" . h(mb_strimwidth((string)$r['content'], 0, 160, '…')) . "</td><td>"
+        echo "<tr><td style=\"white-space:nowrap\">" . $fecha($r['received']) . "</td><td>" . h($r['author_name'] . ' (' . $r['domain'] . ')') . "</td><td>" . h(mb_strimwidth((string)$r['content'], 0, 160, '…')) . "</td><td>"
            . ($r['comment_id'] ? "<a href=\"/hilo/{$r['story_id']}#c{$r['comment_id']}\">hilo {$r['story_id']}</a>" . ($r['deleted'] || $r['c_status'] !== 'ok' ? ' <small class="meta">(retirado aquí)</small>' : '')
                                : "<small class=\"meta\" title=\"" . h((string)$r['news_url']) . "\">sin esa noticia en Deltha</small>")
            . "</td><td><form method=\"post\" action=\"/federacion\"><input type=\"hidden\" name=\"rc\" value=\"{$r['rc_id']}\"><button name=\"act\" value=\"bloquear\" title=\"sus comentarios nuevos dejan de guardarse\">bloquear autor</button></form></td></tr>";
@@ -173,7 +173,7 @@ else {
 $bl = $pdo->query("SELECT * FROM oncf_blocks ORDER BY created DESC LIMIT 200")->fetchAll();
 if ($bl) {
     echo "<h2>Autores bloqueados</h2><table class=\"modlog\"><tr><th>autor</th><th>desde</th><th></th></tr>";
-    foreach ($bl as $b) echo "<tr><td>" . h(($b['name'] ?: $b['author_id']) . '@' . $b['domain']) . "</td><td>" . $fecha($b['created']) . "</td><td><form method=\"post\" action=\"/federacion\"><input type=\"hidden\" name=\"dominio\" value=\"" . h($b['domain']) . "\"><input type=\"hidden\" name=\"autor\" value=\"" . h($b['author_id']) . "\"><button name=\"act\" value=\"desbloquear\">desbloquear</button></form></td></tr>";
+    foreach ($bl as $b) echo "<tr><td>" . h(($b['name'] ?: $b['author_id']) . ' (' . $b['domain'] . ')') . "</td><td>" . $fecha($b['created']) . "</td><td><form method=\"post\" action=\"/federacion\"><input type=\"hidden\" name=\"dominio\" value=\"" . h($b['domain']) . "\"><input type=\"hidden\" name=\"autor\" value=\"" . h($b['author_id']) . "\"><button name=\"act\" value=\"desbloquear\">desbloquear</button></form></td></tr>";
     echo "</table>";
 }
 

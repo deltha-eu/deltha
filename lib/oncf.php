@@ -863,11 +863,12 @@ function oncf_proyecta(PDO $pdo, int $rc_id, array &$despues): bool {
 /** ¿Lo que llega de ese sitio espera a un moderador antes de publicarse? (oncf_peers.premod, migra-242). Es cosa de Deltha:
  *  no forma parte del acuerdo ni se le dice al otro sitio, que recibe la misma respuesta de siempre. */
 function oncf_premod(PDO $pdo, string $domain): bool { return !empty(oncf_peer($pdo, $domain)['premod']); }
-/** Firma visible de un comentario ajeno en comments.alias (48 caracteres): nombre@dominio, recortando el nombre si no cabe. */
+/** Firma visible de un comentario ajeno en comments.alias (48 caracteres): «nombre (dominio)», recortando el nombre si no cabe.
+ *  Hasta la migra-243 era nombre@dominio, que se leia como una direccion de correo o una mencion. */
 function oncf_alias(string $name, string $domain): string {
     $name = trim(preg_replace('/\s+/u', ' ', $name)) ?: 'Anonymous';
-    $hueco = max(4, 47 - mb_strlen($domain));
-    return mb_substr(mb_strlen($name) > $hueco ? mb_substr($name, 0, $hueco - 1) . '…' : $name, 0, $hueco) . '@' . mb_substr($domain, 0, 43);
+    $hueco = max(4, 45 - mb_strlen($domain));
+    return mb_substr(mb_strlen($name) > $hueco ? mb_substr($name, 0, $hueco - 1) . '…' : $name, 0, $hueco) . ' (' . mb_substr($domain, 0, 41) . ')';
 }
 /** Cron: comentarios ajenos guardados sin envio, por si ya ha llegado su noticia a Deltha (los de los ultimos 30 dias). */
 function oncf_proyecta_pendientes(PDO $pdo, int $max = 100): int {
