@@ -68,7 +68,8 @@ $campos = fn(array $p) => "<p style=\"margin:4px 0\">Deltha enseña, de sus come
     . $chk('link_profile', $p['link_profile'] ?? 0, 'enlace al perfil del autor') . "</p>"
     . "<p style=\"margin:4px 0\"><label>URL de perfil acordada <input name=\"profile_tpl\" size=\"44\" value=\"" . h((string)($p['profile_tpl'] ?? '')) . "\" placeholder=\"https://sitio/usuario/{author_name}\"></label> <small class=\"meta\">con {author_id} o {author_name}; sin ella no hay enlace al perfil</small></p>"
     . "<p style=\"margin:4px 0\">" . $chk('cross_replies', $p['cross_replies'] ?? 0, 'respuestas a comentarios del otro sitio, en los dos sentidos') . $chk('avatar_ext', $p['avatar_ext'] ?? 0, 'enviarle el avatar del autor (extensión de KillBait)') . "</p>"
-    . "<p style=\"margin:4px 0\">" . $chk('premod', $p['premod'] ?? 0, '<b>premoderación</b>: sus comentarios no se publican hasta que un moderador los apruebe en Moderación') . " <small class=\"meta\">decisión de Deltha, no forma parte del acuerdo ni se le comunica</small></p>"
+    // esta etiqueta es larga: sin el nowrap de $chk, para que parta linea y no se salga de la columna
+    . "<p style=\"margin:4px 0\"><label><input type=\"checkbox\" name=\"premod\" value=\"1\"" . (!empty($p['premod']) ? ' checked' : '') . "> <b>premoderación</b>: sus comentarios esperan a un moderador</label> <small class=\"meta\">decisión de Deltha, no forma parte del acuerdo ni se le comunica</small></p>"
     . "<p style=\"margin:4px 0\"><label>IPs desde las que puede enviar <input name=\"ip_allow\" size=\"34\" value=\"" . h((string)($p['ip_allow'] ?? '')) . "\" placeholder=\"vacío = cualquiera\"></label> "
     . "<label>Notas <input name=\"notes\" size=\"34\" value=\"" . h((string)($p['notes'] ?? '')) . "\" placeholder=\"con quién se habló, cuándo…\"></label></p>";
 $caja = 'border:1px solid var(--line,#ccc);padding:10px 12px;margin:0 0 12px';
