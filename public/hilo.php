@@ -14,6 +14,7 @@ if (!$s || (in_array($s['status'], ['pending_mod', 'rejected', 'discard'], true)
     page_footer();
     exit;
 }
+if (user()) avisos_hilo_read($pdo, (int)user()['user_id'], $id);   // los avisos de este hilo quedan leidos al abrirlo, no solo el que se pulso
 if ($s['content_type'] === 'article' && ($fo = foro_de($s)) && !foro_abierto($fo)) { http_response_code(403); page_header(t('Foros'), 'foros'); echo "<p class=\"end\">" . h(foro_cerrado_txt($fo)) . ' <a href="/foros">' . t('Volver a los foros') . "</a></p>"; page_footer(); exit; }   // foro con aura minima (migra-165)
 if ($s['content_type'] === 'article') $GLOBALS['DDD_SIN_GHOST'] = true;
 if ($s['content_type'] === 'article') story_read_mark($pdo, $s);   // hilo leido: deja de contar como pendiente (migra-170)   // en los foros no hay velo Ghost: nombres desde el primer minuto (20/10/2026)
