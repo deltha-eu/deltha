@@ -1523,4 +1523,7 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 // Sigfrid: avisos de fallo de la interfaz y orientación de la pantalla (27/12/2026)
 'Eso suena a un fallo de la interfaz, no a nada de tu cuenta, y yo no veo tu pantalla. Cuéntalo aquí en el Chat diciendo qué dispositivo, navegador y skin usas, o escribe a %s con una captura, y el equipo lo mira. Mientras tanto, prueba a recargar la página o a girar el dispositivo.' => 'Sembra un difetto dell’interfaccia, non qualcosa del tuo account, e io non vedo il tuo schermo. Raccontalo qui nella Chat indicando dispositivo, browser e skin che usi, oppure scrivi a %s con uno screenshot, e il team se ne occupa. Nel frattempo prova a ricaricare la pagina o a ruotare il dispositivo.',
 'Deltha no tiene un ajuste de orientación: sigue la del dispositivo. Si la pantalla no gira, mira el bloqueo de rotación en los ajustes de tu móvil o tableta.' => 'Deltha non ha un’impostazione di orientamento: segue quella del dispositivo. Se lo schermo non ruota, controlla il blocco della rotazione nelle impostazioni del telefono o del tablet.',
+// Mensajes privados: acuse de lectura (migra-242)
+'leído %s' => 'letto %s',
+'no leído' => 'non letto',
 ];
