@@ -33,10 +33,12 @@ if ((string)($_GET['t'] ?? '') === 'charla') {
         }
     } catch (Throwable $e) { $el = null; }
     $abierto = mod_talk_abierta($pdo, $ctype, $cref);
+    $creporters = $ctype === 'story' ? '' : mod_reporters_html(mod_reporters_map($pdo, $ctype, [$cref])[$cref] ?? []);
     page_header(t('Conversación de los moderadores sobre este elemento'));
     echo "<div class=\"admin\"><h1>" . icon('chat') . " " . h(t('Conversación (%d)', count($cmsgs))) . " · " . h($TY[$ctype]) . " #$cref</h1>";
     if ($el) {
         echo "<p class=\"meta\">" . h(t('Lo escribió')) . " <b>" . h((string)$el['autor']) . "</b> · <a href=\"" . h($clink) . "\">" . h(t('ver')) . "</a>"
+           . ($creporters !== '' ? " · " . t('Reportado por %s', $creporters) : '')
            . (in_array((string)$el['status'], ['ok', 'nuevas'], true) ? '' : " · <i>" . h((string)$el['status']) . "</i>") . "</p>";
         echo "<blockquote class=\"quote\">" . saltos(h(mb_strimwidth((string)$el['content'], 0, 500, '…'))) . "</blockquote>";
     }
@@ -452,12 +454,17 @@ echo "<h3 id=\"ia\">Señalado por la IA (" . count($q) . ")</h3>";
 echo "<p class=\"meta\">" . h(t('Cada elemento tiene su conversación: dejad ahí los mensajes para poneros de acuerdo antes de decidir. Cuando la decisión pase al registro, la conversación se leerá allí y ya no se podrá editar.')) . "</p>";
 if ($qstats) echo "<p><small>En cola: " . (int)$qstats['cola'] . " · últimas 24 h: " . (int)$qstats['ok24'] . " sin problemas, " . (int)$qstats['sen24'] . " señalados.</small></p>";
 if (!$q) echo "<p>Nada pendiente.</p>";
+$qrep = [
+    'comment' => mod_reporters_map($pdo, 'comment', array_map(fn($m) => $m['item_type'] === 'comment' ? (int)$m['ref_id'] : 0, $q)),
+    'chat' => mod_reporters_map($pdo, 'chat', array_map(fn($m) => $m['item_type'] === 'chat' ? (int)$m['ref_id'] : 0, $q)),
+];
 foreach ($q as $m) {
     $link = $m['item_type'] === 'chat' ? "/chat?m={$m['ref_id']}#m{$m['ref_id']}" : ($m['item_type'] === 'comment' ? "/hilo/{$m['sid']}#c{$m['ref_id']}" : "/hilo/{$m['ref_id']}");
     $v = json_decode((string)$m['verdict'], true) ?: [];
     $premod = ($m['reason'] ?? '') === 'premod';   // escrito sin cuenta, pendiente de aprobar (migra-183): nunca ha estado a la vista
     $estado = $premod ? '<b>pendiente de aprobar</b> (premoderación)' : ['hidden' => '<b>oculto provisionalmente</b>', 'flag' => 'visible, señalado', 'needs_human' => 'la IA no ha podido decidir'][$m['status']];
-    echo "<div class=\"repitem\"><div class=\"rephead\"><b>" . $TY[$m['item_type']] . " #{$m['ref_id']}</b> " . ($m['status'] !== 'hidden' || $m['item_type'] === 'story' ? "<a href=\"$link\">ver</a>" : "") . "<span class=\"meta\"> · $estado · " . h(hace($m['created'])) . ($m['priority'] && !$premod ? " · reportado" : "") . "</span></div>";
+    $repnames = in_array($m['item_type'], ['comment', 'chat'], true) ? mod_reporters_html($qrep[$m['item_type']][(int)$m['ref_id']] ?? []) : '';
+    echo "<div class=\"repitem\"><div class=\"rephead\"><b>" . $TY[$m['item_type']] . " #{$m['ref_id']}</b> " . ($m['status'] !== 'hidden' || $m['item_type'] === 'story' ? "<a href=\"$link\">ver</a>" : "") . "<span class=\"meta\"> · $estado · " . h(hace($m['created'])) . ($repnames !== '' ? " · " . t('Reportado por %s', $repnames) : ($m['priority'] && !$premod ? " · reportado" : "")) . "</span></div>";
     echo "<p class=\"meta\">" . h(mod_note_line($m)) . "</p>";
     // donde esta (28/10/2026): hilo al que pertenece el comentario y de que cuelga; en el chat, a que mensaje responde
     if ($m['item_type'] === 'comment') {
@@ -488,6 +495,7 @@ $reps = $pdo->query("SELECT c.comment_id, c.story_id, c.content, c.alias, c.crea
                       GROUP BY c.comment_id ORDER BY n DESC, first_rep ASC LIMIT 100")->fetchAll();
 $RZ = report_reasons();
 $notes = mod_notes($pdo, 'comment', array_column($reps, 'comment_id'));
+$rnames = mod_reporters_map($pdo, 'comment', array_column($reps, 'comment_id'));
 /* ---- mensajes del chat reportados (se consultan aquí para tener la conversación de los dos tipos de una vez) ---- */
 try {
     $creps = $pdo->query("SELECT c.msg_id, c.content, c.alias, c.created, c.user_id, u.login,
@@ -497,6 +505,7 @@ try {
                            GROUP BY c.msg_id ORDER BY n DESC, first_rep ASC LIMIT 100")->fetchAll();
 } catch (Throwable $e) { $creps = []; }
 $cnotes = mod_notes($pdo, 'chat', array_column($creps, 'msg_id'));
+$crnames = mod_reporters_map($pdo, 'chat', array_column($creps, 'msg_id'));
 /* conversación de los moderadores sobre lo reportado (13/11/2026): la misma de la pestaña IA, por comentario y por mensaje del chat */
 $talk = mod_talk_map($pdo, array_merge(
     array_map(fn($r) => ['comment', (int)$r['comment_id']], $reps),
@@ -508,8 +517,9 @@ if (!$reps) echo "<p>No hay reportes pendientes.</p>";
 foreach ($reps as $r) {
     $who = ($r['login'] && ghost_over_comment($r['created'])) ? $r['login'] : $r['alias'];
     $motivos = implode(', ', array_map(fn($k) => $RZ[$k] ?? $k, explode(',', $r['reasons'])));
+    $repnames = mod_reporters_html($rnames[(int)$r['comment_id']] ?? []);
     echo "<div class=\"repitem\"><div class=\"rephead\"><b>" . h($who) . "</b> en <a href=\"/hilo/{$r['story_id']}#c{$r['comment_id']}\">" . h(mb_strimwidth(titulo_plano($r['title']), 0, 70, '…')) . "</a>";
-    echo "<span class=\"meta\"> · " . h(hace($r['created'])) . " · <b>{$r['n']}</b> " . ($r['n'] == 1 ? 'reporte' : 'reportes') . " · " . h($motivos) . "</span></div>";
+    echo "<span class=\"meta\"> · " . h(hace($r['created'])) . " · <b>{$r['n']}</b> " . ($r['n'] == 1 ? 'reporte' : 'reportes') . ($repnames !== '' ? " · " . t('Reportado por %s', $repnames) : '') . " · " . h($motivos) . "</span></div>";
     echo "<blockquote class=\"quote\">" . saltos(h(mb_strimwidth($r['content'], 0, 600, '…'))) . "</blockquote>";
     if ($nl = mod_note_line($notes[(int)$r['comment_id']] ?? null)) echo "<p class=\"meta\">" . h($nl) . "</p>";
     echo "<div class=\"repacts\"><form method=\"post\"><input type=\"hidden\" name=\"act\" value=\"rep_borrar\"><input type=\"hidden\" name=\"cid\" value=\"{$r['comment_id']}\"><button class=\"btn danger\" title=\"sustituye el texto por el aviso\">Borrar comentario</button></form>";
@@ -523,8 +533,9 @@ echo "<h3 id=\"chat\">Mensajes del chat reportados (" . count($creps) . ")</h3>"
 if (!$creps) echo "<p>No hay reportes pendientes.</p>";
 foreach ($creps as $r) {
     $motivos = implode(', ', array_map(fn($k) => $RZ[$k] ?? $k, explode(',', $r['reasons'])));
+    $repnames = mod_reporters_html($crnames[(int)$r['msg_id']] ?? []);
     echo "<div class=\"repitem\"><div class=\"rephead\"><b>" . h(chat_who($r)) . "</b> <a href=\"/chat?m={$r['msg_id']}#m{$r['msg_id']}\">#{$r['msg_id']}</a>";
-    echo "<span class=\"meta\"> · " . h(hace($r['created'])) . " · <b>{$r['n']}</b> " . ($r['n'] == 1 ? 'reporte' : 'reportes') . " · " . h($motivos) . "</span></div>";
+    echo "<span class=\"meta\"> · " . h(hace($r['created'])) . " · <b>{$r['n']}</b> " . ($r['n'] == 1 ? 'reporte' : 'reportes') . ($repnames !== '' ? " · " . t('Reportado por %s', $repnames) : '') . " · " . h($motivos) . "</span></div>";
     echo "<blockquote class=\"quote\">" . saltos(h(mb_strimwidth($r['content'], 0, 600, '…'))) . "</blockquote>";
     if ($nl = mod_note_line($cnotes[(int)$r['msg_id']] ?? null)) echo "<p class=\"meta\">" . h($nl) . "</p>";
     echo "<div class=\"repacts\"><form method=\"post\"><input type=\"hidden\" name=\"act\" value=\"chat_borrar\"><input type=\"hidden\" name=\"mid\" value=\"{$r['msg_id']}\"><button class=\"btn danger\" title=\"sustituye el texto por el aviso\">Borrar mensaje</button></form>";

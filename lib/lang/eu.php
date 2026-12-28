@@ -639,6 +639,7 @@ return [
 'Lo enviado que aún no está en portada, por orden de llegada. Cada %d min un ciclo publica en Medios o en Substacks, por turnos, un envío de esa portada que lleve más de %d min en el radar y cuyo δ llegue a %s (Medios) o %s (Substacks): a suertes, con más probabilidad cuanto mayor es el δ. En <a href="/procesos">Procesos</a> está ordenado por δ, con la estimación de cada uno.' => 'Bidalitakoa eta oraindik azalean ez dagoena, iritsiera-ordenan. %d minuturo ziklo batek Hedabideetan edo Substacketan argitaratzen du, txandaka, azal horretako bidalketa bat, radarrean %d min baino gehiago daramana eta δ-a %s (Hedabideak) edo %s (Substackak) balioetara iristen dena: zozketaz, δ handiagoa izan ahala probabilitate handiagoarekin. <a href="/procesos">Prozesuak</a> atalean δ-ren arabera ordenatuta dago, bakoitzaren estimazioarekin.',
 'tu voto' => 'zure botoa',
 'reportado por %d personas' => '%d pertsonak salatuta',
+'Reportado por %s' => 'Salatzaileak: %s',
 'Motivos: %s' => 'Arrazoiak: %s',
 'necesita %d votos que cuenten' => 'kontatzen duten %d boto behar ditu',
 // buscador (migra-085)
