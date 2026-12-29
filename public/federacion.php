@@ -43,7 +43,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         elseif ($act === 'rechazar') { $err = oncf_req_rechazar($pdo, $id); if ($err === '') $ok = 'Solicitud rechazada.'; }
         elseif ($act === 'amano') { $err = oncf_activar_a_mano($pdo, post('dominio'), post('rel'), post('agr'), $reglas()); if ($err === '') $ok = 'Relación activada a mano.'; }
         elseif (!$peer && in_array($act, ['reglas', 'pausar', 'reanudar', 'entrada', 'salud', 'revocar'], true)) $err = 'Ese par no existe.';
-        elseif ($act === 'reglas') { oncf_peer_reglas($pdo, $pid, $reglas()); $ok = 'Reglas guardadas.'; }
+        elseif ($act === 'reglas') {
+            // la premoderacion se dice en el mensaje: si no se guarda (falta la migra-243) se ve aqui y no pasa por guardada
+            if (oncf_peer_reglas($pdo, $pid, $reglas())) $ok = 'Reglas guardadas. Premoderación de ' . $peer['domain'] . ': ' . (post('premod') === '1' ? 'activada, sus comentarios esperan a un moderador.' : 'desactivada, sus comentarios se publican al llegar.');
+            else $err = 'Las reglas pactadas se han guardado, pero la premoderación no: falta la columna oncf_peers.premod (migración 243, sql/migra-243-oncf-premod.sql).';
+        }
         elseif ($act === 'pausar' || $act === 'reanudar') { $err = oncf_control_envia($pdo, $peer, $act === 'pausar'); if ($err === '') $ok = $act === 'pausar' ? 'Envíos en pausa.' : 'Envíos reanudados.'; }
         elseif ($act === 'entrada') { $pdo->prepare("UPDATE oncf_peers SET in_accepting = ? WHERE peer_id = ?")->execute([post('on') === '1' ? 1 : 0, $pid]); $ok = post('on') === '1' ? 'Entrada abierta.' : 'Entrada cerrada: sus operaciones nuevas reciben «en pausa» y las reintentará.'; }
         elseif ($act === 'salud') { $bien = oncf_health_poll($pdo, $peer); $p = oncf_peer_id($pdo, $pid); if ($bien) $ok = 'El par responde bien y confirma la relación.'; else $err = 'Salud: ' . (string)$p['health_err']; }
@@ -105,6 +109,7 @@ foreach ($peers as $p) {
     $n = $pdo->prepare("SELECT (SELECT COUNT(*) FROM oncf_comments WHERE domain = ?) AS entran, (SELECT COUNT(*) FROM oncf_outbox WHERE peer_id = ? AND state = 'hecha') AS salen, (SELECT COUNT(*) FROM oncf_outbox WHERE peer_id = ? AND state IN ('cola','enviada')) AS cola, (SELECT COUNT(*) FROM oncf_outbox WHERE peer_id = ? AND state = 'fallida') AS mal");
     $n->execute([$p['domain'], $pid, $pid, $pid]); $n = $n->fetch();
     echo "<div style=\"$caja\"><p style=\"margin:0 0 6px\"><b><a href=\"https://" . h($p['domain']) . "\" rel=\"noopener\" target=\"_blank\">" . h($p['domain']) . "</a></b> · " . $est[$p['status']];
+    if (!empty($p['premod']) && $p['status'] !== 'activa') echo ' · <b>premoderación</b>';
     if ($p['status'] === 'activa') {
         echo " · salud: " . ($p['health_ok'] ? 'bien' : "<b style=\"color:var(--neg)\">" . h((string)($p['health_err'] ?: 'sin comprobar')) . "</b>") . " <small class=\"meta\">(" . $fecha($p['health_at']) . ")</small>"
            . " · envíos de Deltha: " . ($p['out_paused'] ? '<b>en pausa</b>' : 'activos') . " · entrada: " . ($p['in_accepting'] ? 'abierta' : '<b>cerrada</b>') . (!empty($p['premod']) ? ' · <b>premoderación</b>' : '')

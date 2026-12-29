@@ -424,7 +424,8 @@ function oncf_tick(PDO $pdo): array {
 
 /* ---- lo que decide el administrador en /federacion -------------------------------------------------------------------------- */
 /** Guarda las reglas pactadas con un par: que enlaces ensena Deltha de sus comentarios, respuestas cruzadas, avatar e IPs. */
-function oncf_peer_reglas(PDO $pdo, int $peer_id, array $r): void {
+/** Devuelve false si la premoderacion no se ha podido guardar (falta la columna de la migra-243); las reglas pactadas se guardan igual. */
+function oncf_peer_reglas(PDO $pdo, int $peer_id, array $r): bool {
     $tpl = trim((string)($r['profile_tpl'] ?? ''));
     if ($tpl !== '' && !preg_match('~^https://[^\s<>"]+$~', $tpl)) $tpl = '';
     $ips = implode(' ', array_filter(preg_split('/[\s,]+/', (string)($r['ip_allow'] ?? ''), -1, PREG_SPLIT_NO_EMPTY), fn($x) => ip_in_cidr(explode('/', $x)[0], $x)));
@@ -432,7 +433,8 @@ function oncf_peer_reglas(PDO $pdo, int $peer_id, array $r): void {
         ->execute([(int)!empty($r['link_comment']), (int)!empty($r['link_site']), (int)(!empty($r['link_profile']) && $tpl !== ''), $tpl !== '' ? mb_substr($tpl, 0, 255) : null,
                    (int)!empty($r['cross_replies']), (int)!empty($r['avatar_ext']), mb_substr($ips, 0, 500), mb_substr(trim((string)($r['notes'] ?? '')), 0, 500) ?: null, $peer_id]);
     // premoderacion (migra-243): no es una regla pactada, pero se decide en el mismo formulario. Sin la migracion, no hay columna y se sigue.
-    try { $pdo->prepare("UPDATE oncf_peers SET premod = ? WHERE peer_id = ?")->execute([(int)!empty($r['premod']), $peer_id]); } catch (Throwable $e) {}
+    try { $pdo->prepare("UPDATE oncf_peers SET premod = ? WHERE peer_id = ?")->execute([(int)!empty($r['premod']), $peer_id]); return true; }
+    catch (Throwable $e) { error_log('oncf premod: ' . $e->getMessage()); return false; }
 }
 /** Acepta una solicitud recibida con las reglas ya habladas con el otro administrador. La aceptacion es provisional: la relacion
  *  no existe hasta que el otro sitio confirme con el mismo agreement_id. $agreement vacio = se genera uno. */
