@@ -94,9 +94,13 @@ function story_post(PDO $pdo, array $s, string $mode = "full", bool $votos = tru
     // sitio de siempre (.src, lo que se ve en escritorio) y en .l1src (oculto salvo en móvil); la hora va en su propio .meta.cuando para
     // que no encoja. .l1a envuelve la primera línea. El separador del medio va sin span.sep: las skins pintan la categoría con «.sep + a».
     $src2 = (string)preg_replace('/^ · /u', '', $srcLbl);
+    // La etiqueta de destacada («destacada por X (0,5 de aura) · 17 min») es larga y en el móvil ensanchaba la página (30/12/2026): allí baja
+    // a la segunda línea, detrás del medio (.pin2); en escritorio sigue tras la hora (.pin1).
+    $pinLbl = $pin ? (string)pin_tag($pin) : '';
     echo "<div class=\"l1\"><span class=\"l1a\"><b>" . h($author) . "</b>" . mod_real(['login' => $s['login'], 'user_id' => $s['user_id']], $rev) . "<span class=\"meta\"><span class=\"sep\"> · </span>" . topic_link($s) . community_links($s) . "<span class=\"src\">" . $srcLbl . "</span></span>"
-       . "<span class=\"meta cuando\"> · " . h($when) . (!empty($s['edited_at']) ? " · " . t('editado') : "") . ($pin && pin_tag($pin) !== '' ? " · " . pin_tag($pin) : "") . "</span></span>"
-       . ($src2 !== '' ? "<span class=\"meta l1src\">" . $src2 . "</span>" : '') . "</div>";
+       . "<span class=\"meta cuando\"> · " . h($when) . (!empty($s['edited_at']) ? " · " . t('editado') : "") . "</span>"
+       . ($pinLbl !== '' ? "<span class=\"meta pin1\"> · " . $pinLbl . "</span>" : '') . "</span>"
+       . ($src2 !== '' || $pinLbl !== '' ? "<span class=\"meta l1src\">" . $src2 . ($pinLbl !== '' ? "<span class=\"pin2\">" . ($src2 !== '' ? ' · ' : '') . $pinLbl . "</span>" : '') . "</span>" : '') . "</div>";
     echo "<span class=\"dval\" title=\"" . t('delta en vivo') . "\">δ " . number_format(delta_live($s), 1, ',', '') . "</span>";   // solo lo pinta la plantilla Delta
     if (foco()) media_block($s, $mode === 'full' ? 'media' : 'media sm');   // sin distracciones: la foto va antes del titular para flotar a su derecha
     echo "<h2><a href=\"" . ((int)$s['comments'] > 0 ? $hrefC : $href) . "\">" . titulo_html($s['title']) . "</a></h2>";
