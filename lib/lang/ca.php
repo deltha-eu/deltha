@@ -1540,4 +1540,5 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 'Más noticias' => 'Més notícies',
 'Ver más' => 'Veure’n més',
 'Seguir leyendo' => 'Continua llegint',
+'Web de los noventa: fondo gris, enlaces azules subrayados, tablas con relieve y la ventana del navegador alrededor' => 'Web dels noranta: fons gris, enllaços blaus subratllats, taules amb relleu i la finestra del navegador al voltant',
 ];

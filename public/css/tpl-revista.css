@@ -1,4 +1,4 @@
-/* Template «Revista» (laboratorio) — la portada de Deltha con aire de revista de divulgación: blanca, calmada, en tres columnas.
+/* Template «Elegant» (clave revista; laboratorio) — la portada de Deltha con aire de revista de divulgación: blanca, calmada, en tres columnas.
    Página propia: no se carga ddd.css. Lo pinta lib/template.php (tpl_revista_portada). Al cambiar este fichero, subir DDD_TPL_VER. */
 @font-face { font-family: "EB Garamond"; src: url("/fonts/ebgaramond.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: "EB Garamond"; src: url("/fonts/ebgaramond-italic.woff2") format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }

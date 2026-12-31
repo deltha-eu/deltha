@@ -1575,4 +1575,5 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'Más noticias' => 'Mais notícias',
 'Ver más' => 'Ver mais',
 'Seguir leyendo' => 'Continuar a ler',
+'Web de los noventa: fondo gris, enlaces azules subrayados, tablas con relieve y la ventana del navegador alrededor' => 'Web dos anos noventa: fundo cinzento, links azuis sublinhados, tabelas com relevo e a janela do navegador à volta',
 ];

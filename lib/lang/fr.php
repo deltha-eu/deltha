@@ -1589,4 +1589,5 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
 'Más noticias' => 'Plus d’actualités',
 'Ver más' => 'Voir plus',
 'Seguir leyendo' => 'Continuer la lecture',
+'Web de los noventa: fondo gris, enlaces azules subrayados, tablas con relieve y la ventana del navegador alrededor' => 'Web des années 90 : fond gris, liens bleus soulignés, tableaux en relief et la fenêtre du navigateur autour',
 ];
