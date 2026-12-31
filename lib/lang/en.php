@@ -1576,10 +1576,9 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 // Mensajes privados: acuse de lectura (migra-242)
 'leído %s' => 'read %s',
 'no leído' => 'unread',
-// Laboratorio de templates (solo admins, 31/12/2026)
+// Laboratorio de templates (31/12/2026)
 'Laboratorio' => 'Lab',
-'Solo lo ven los admins.' => 'Only admins can see this.',
-'Solo lo ven los admins. Un template cambia la portada entera, no solo la piel.' => 'Only admins can see this. A template changes the whole front page, not just its skin.',
+'Un template cambia la portada entera, no solo la piel. Está en pruebas.' => 'A template changes the whole front page, not just its skin. It is being tested.',
 'Volver a la skin' => 'Back to the skin',
 'Ninguno' => 'None',
 'Lo último' => 'Latest',

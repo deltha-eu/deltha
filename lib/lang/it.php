@@ -1526,10 +1526,9 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 // Mensajes privados: acuse de lectura (migra-242)
 'leído %s' => 'letto %s',
 'no leído' => 'non letto',
-// Laboratorio de templates (solo admins, 31/12/2026)
+// Laboratorio de templates (31/12/2026)
 'Laboratorio' => 'Laboratorio',
-'Solo lo ven los admins.' => 'Lo vedono solo gli admin.',
-'Solo lo ven los admins. Un template cambia la portada entera, no solo la piel.' => 'Lo vedono solo gli admin. Un template cambia tutta la prima pagina, non solo la veste.',
+'Un template cambia la portada entera, no solo la piel. Está en pruebas.' => 'Un template cambia tutta la prima pagina, non solo la veste. È in prova.',
 'Volver a la skin' => 'Torna alla skin',
 'Ninguno' => 'Nessuno',
 'Lo último' => 'Ultime',

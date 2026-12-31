@@ -2,6 +2,9 @@
 require __DIR__ . '/../lib/app.php';
 require __DIR__ . '/../lib/render.php';
 
+require_once __DIR__ . '/../lib/template.php';
+tpl_cambia();   // /?tpl=medio enciende el template y /?tpl= lo apaga (cookie del navegador); vuelve sin el parámetro
+
 // Aterrizaje: si el usuario eligio un tema o comunidad como entrada, se le lleva alli cuando llega
 // desde fuera (sin referer del propio sitio). Navegando por dentro, las portadas son las portadas.
 if (user() && (user()['landing'] ?? '') !== '' && empty($_GET) && !preg_match('~^https?://' . preg_quote($_SERVER['HTTP_HOST'] ?? '', '~') . '/~i', (string)($_SERVER['HTTP_REFERER'] ?? ''))) {
@@ -39,9 +42,8 @@ $st->execute();
 // autodescubrimiento del RSS de cada portada (/rss?portada=…), la actual primero: los lectores de feeds lo cogen de aqui
 $rss = '';
 foreach (array_unique(array_merge([$p], array_keys(portadas()))) as $k) $rss .= "<link rel=\"alternate\" type=\"application/rss+xml\" title=\"" . h(cfg('site_name', 'Deltha') . ' · ' . t(DDD_PORTADAS[$k])) . "\" href=\"/rss?portada=$k\">";
-// Laboratorio de templates (31/12/2026): solo admins y solo si lo han encendido (/?tpl=medio). La portada se monta como la de un medio
-// de comunicación, con su propia página (lib/template.php); para todos los demás, tpl() es '' y sigue la de siempre.
-require_once __DIR__ . '/../lib/template.php';
+// Template «Medio» (31/12/2026): quien lo ha encendido (cookie ddd_tpl) ve la portada montada como la de un medio de comunicación, con su
+// propia página (lib/template.php); los demás, la de siempre.
 if (tpl() === 'medio') {
     tpl_medio_portada($pdo, $pins, $st->fetchAll(), ['in' => $in, 'ml' => $ml, 'p' => $p, 'mez' => $mez, 'page' => $page, 'total' => $total, 'head' => $rss]);
     exit;

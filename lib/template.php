@@ -3,34 +3,41 @@
  *  La portada deja de ser una lista de tarjetas iguales y se monta como la de un medio de comunicación: una pieza que abre, dos
  *  secundarias con foto y dos de texto, «lo último» en una columna de texto, una tira con lo más votado, bloques por tema, lo que sube en el radar y el resto.
  *
- *  De momento es una prueba y SOLO la ven los admins: tpl() devuelve '' para cualquier otra persona, así que nadie más recibe ni una
- *  línea de esto. Se enciende con /?tpl=medio y se apaga con /?tpl= (hay enlaces en /plantilla y en la franja de arriba del propio
- *  template). La elección va en la sesión, no en una cookie nueva ni en la base de datos: sin migración y sin tocar la página de cookies.
+ *  Nació solo para admins (PR #257) y el mismo día Ángel lo abrió a todo el mundo: cualquiera, con cuenta o sin ella, lo enciende con
+ *  /?tpl=medio y lo apaga con /?tpl= (enlaces en /plantilla, en el desplegable «Skin» de la columna y en la franja de arriba del propio
+ *  template). No es la portada de nadie mientras no lo pida. La elección va en la cookie ddd_tpl del navegador (un año), como el modo
+ *  «sin distracciones»: solo existe porque la persona la ha pedido, y está en el inventario de /cookies (migra-245).
  *
  *  El template trae su propia página entera (cabecera, pie y CSS en /css/tpl-medio.css): no carga ddd.css ni depende de la skin, de
- *  modo que las 42 skins no se enteran. Solo cambia la portada; el hilo, el radar y lo demás siguen con la skin de cada cual.
- *  En esta primera versión no se vota desde aquí: cada pieza enseña sus votos y comentarios y lleva al hilo, que es donde se vota. */
+ *  modo que las skins no se enteran. Solo cambia la portada; el hilo, el radar y lo demás siguen con la skin de cada cual.
+ *  En esta versión no se vota desde aquí: cada pieza enseña sus votos y comentarios y lleva al hilo, que es donde se vota. */
 
 const DDD_TEMPLATES = ['medio' => 'Medio'];
-const DDD_TPL_VER = 1;   // subir al cambiar tpl-medio.css
+const DDD_TPL_VER = 2;   // subir al cambiar tpl-medio.css
 
-/** El template en vigor para quien mira ('' = ninguno). Solo admins. ?tpl=clave lo enciende y ?tpl= (vacío u otra cosa) lo apaga. */
+const DDD_TPL_COOKIE = 'ddd_tpl';
+
+/** El template en vigor para quien mira ('' = ninguno): el de la cookie ddd_tpl de su navegador. */
 function tpl(): string {
     static $t = null;
     if ($t !== null) return $t;
-    if (!is_admin()) return $t = '';
-    if (isset($_GET['tpl'])) {
-        $q = (string)$_GET['tpl'];
-        if (isset(DDD_TEMPLATES[$q])) $_SESSION['ddd_tpl'] = $q; else unset($_SESSION['ddd_tpl']);
-    }
-    $s = (string)($_SESSION['ddd_tpl'] ?? '');
-    return $t = isset(DDD_TEMPLATES[$s]) ? $s : '';
+    $c = (string)($_COOKIE[DDD_TPL_COOKIE] ?? '');
+    return $t = isset(DDD_TEMPLATES[$c]) ? $c : '';
+}
+/** /?tpl=clave enciende el template y /?tpl= (vacío u otra cosa) lo apaga: guarda o borra la cookie y vuelve a la misma dirección
+ *  sin el parámetro, para que no queden enlaces con ?tpl= dando vueltas (ni en buscadores). Se llama antes de pintar nada. */
+function tpl_cambia(): void {
+    if (!isset($_GET['tpl']) || headers_sent()) return;
+    $q = (string)$_GET['tpl'];
+    pref_cookie(DDD_TPL_COOKIE, isset(DDD_TEMPLATES[$q]) ? $q : '');
+    $g = $_GET; unset($g['tpl']);
+    header('Cache-Control: no-store');
+    redirect('/' . ($g ? '?' . http_build_query($g) : ''));
 }
 
-/** Enlaces para encender y apagar el laboratorio; van en /plantilla, solo para admins. */
+/** Enlaces para encender y apagar el template; van al final de /plantilla. */
 function tpl_enlaces(): string {
-    if (!is_admin()) return '';
-    $o = "<h3 class=\"sec\">" . t('Laboratorio') . " · templates</h3><p>" . t('Solo lo ven los admins. Un template cambia la portada entera, no solo la piel.') . "<br>";
+    $o = "<h3 class=\"sec\">" . t('Laboratorio') . " · templates</h3><p>" . t('Un template cambia la portada entera, no solo la piel. Está en pruebas.') . "<br>";
     foreach (DDD_TEMPLATES as $k => $n) $o .= (tpl() === $k ? "<b>" . h($n) . "</b>" : "<a href=\"/?tpl=$k\">" . h($n) . "</a>") . " · ";
     return $o . (tpl() === '' ? "<b>" . t('Ninguno') . "</b>" : "<a href=\"/?tpl=\">" . t('Ninguno') . "</a>") . "</p>";
 }
@@ -90,24 +97,31 @@ function tpl_pieza(array $s, string $forma): string {
 /* ---- la página ------------------------------------------------------------------------------------------------------------- */
 
 function tpl_cabecera(string $titulo, string $on, string $head = ''): void {
+    $robots = robots_meta();   // antes del primer echo: también manda la cabecera X-Robots-Tag
+    ana_hit();                 // la visita cuenta en la analítica propia, como en cualquier página
     $u = user(); $theme = theme();
-    header('Cache-Control: private, no-store');
     echo "<!doctype html><html lang=\"" . lang() . "\"" . ($theme ? " data-theme=\"$theme\"" : "") . " data-tpl=\"" . tpl() . "\"><head><meta charset=\"utf-8\">";
     echo "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><meta name=\"color-scheme\" content=\"" . ($theme ?: 'light dark') . "\">";
-    echo "<meta name=\"robots\" content=\"noindex\"><link rel=\"icon\" href=\"" . icon_src(64) . "\">";
-    echo "<title>" . h($titulo) . " · " . h(cfg('site_name')) . "</title>";
+    echo "<link rel=\"icon\" href=\"" . icon_src(64) . "\"><link rel=\"apple-touch-icon\" href=\"" . icon_src(180) . "\"><link rel=\"manifest\" href=\"/app/manifest.php\">";
+    echo "<title>" . h($titulo) . " · " . h(cfg('site_name')) . "</title>" . $robots;
+    if (!str_contains($head, 'og:image')) $head = og_tags($titulo) . $head;
     echo "<link rel=\"stylesheet\" href=\"/css/tpl-" . tpl() . ".css?v=" . DDD_CSS_VER . "." . DDD_TPL_VER . "\">" . $head . "</head><body>";
-    echo "<p class=\"lab\">" . t('Laboratorio') . " · template «" . h(DDD_TEMPLATES[tpl()]) . "» · " . t('Solo lo ven los admins.') . " <a href=\"/?tpl=\">" . t('Volver a la skin') . "</a></p>";
+    echo "<p class=\"lab\">" . t('Laboratorio') . " · template «" . h(DDD_TEMPLATES[tpl()]) . "» <a href=\"/?tpl=\">" . t('Volver a la skin') . "</a></p>";
     echo "<header class=\"cab\"><div class=\"caja\"><div class=\"marca\"><a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a><span class=\"herr\">";
     if (buscar_on()) echo "<a href=\"/buscar\">" . t('Buscar') . "</a>";
     echo "<a class=\"env\" href=\"/enviar\">" . t('Enviar') . "</a>";
+    if ($u) {   // avisos y mensajes sin leer: aquí no hay campanita ni muelle, así que van como enlaces con su cuenta
+        require_once __DIR__ . '/avisos.php';
+        if (avisos_on() && ($n = avisos_unread()) > 0) echo "<a class=\"num\" href=\"/avisos\">" . t('Avisos') . " <b>" . ($n > 99 ? '99+' : $n) . "</b></a>";
+        if (($n = unread_msgs()) > 0) echo "<a class=\"num\" href=\"/mensajes\">" . t('Mensajes') . " <b>" . ($n > 99 ? '99+' : $n) . "</b></a>";
+    }
     echo $u ? "<a href=\"/perfil\">" . h($u['login']) . "</a>" : "<a href=\"/login\">" . t('entrar') . "</a>";
     echo "</span></div><nav class=\"secc\">";
     // secciones: las portadas, lo que está encendido del menú de arriba y los temas
     $mt = menu_tabs();
     foreach (portadas() as $k => $lbl) echo "<a href=\"/?portada=$k\"" . ($on === $k ? ' class="on"' : '') . ">" . h(t($lbl)) . "</a>";
     foreach (['agregadores', 'radar', 'foros', 'chat', 'temas', 'comunidades'] as $k) if (isset($mt[$k]) && $mt[$k][0] !== null) echo "<a href=\"" . h($mt[$k][0]) . "\">" . h($mt[$k][1]) . "</a>";
-    echo "</nav></div></header><main class=\"caja\">";
+    echo "</nav></div></header><main class=\"caja\">" . aviso_comunidad();   // el aviso a la comunidad, si lo hay, también aquí
 }
 function tpl_pie(): void {
     echo "</main><footer class=\"pie\"><div class=\"caja\"><p>" . footer_links() . "</p></div></footer></body></html>";
