@@ -396,8 +396,15 @@ function side(): void {
     $mods = side_modules();
     // .mods envuelve las cajas (06/11/2026): en modo hacker el multicolumna va en ese div, no en el aside, que sigue siendo el que se
     // pega arriba y hace scroll; si el multicolumna tenia el tope de alto, creaba columnas hacia la derecha y se perdian cajas
+    // publicidad (migra-246): los huecos del lateral van entre las cajas, donde diga admin → Publicidad («detrás de N cajas»). No
+    // son cajas: no cuentan para el tope (side_max) ni se eligen en «Mi barra lateral». La posición cuenta cajas del orden en vigor,
+    // se pinten o no (una caja sin datos no sale); los que piden ir más allá de la última van al final.
+    require_once __DIR__ . '/vitrina.php';
     echo "<aside class=\"side\"><div class=\"mods\">";
-    foreach (side_order_actual() as $k) { try { ($mods[$k][1])($pdo); } catch (Throwable $e) {} }
+    $i = 0;
+    echo vit_lateral(0);
+    foreach (side_order_actual() as $k) { try { ($mods[$k][1])($pdo); } catch (Throwable $e) {} echo vit_lateral(++$i); }
+    echo vit_lateral($i + 1, true);
     echo "</div></aside>";
 }
 

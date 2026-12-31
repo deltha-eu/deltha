@@ -17,7 +17,7 @@ define('DDD_MEDIA_DIR', DDD_ROOT . '/public/media');
 const DDD_BAJA_MOTIVOS = ['' => 'Prefiero no contestar', 'entiendo' => 'No entiendo la plataforma', 'gusta' => 'No me gusta la plataforma',
                           'usuarios' => 'He tenido una mala experiencia con otros usuarios', 'admin' => 'He tenido una mala experiencia con la administración', 'otra' => 'Otra (cuéntanos abajo)'];
 define('DDD_SESSION', 'ddd_s');
-define('DDD_CSS_VER', 358);   // subir al cambiar ddd.css o los .js que se sirven con esta version
+define('DDD_CSS_VER', 359);   // subir al cambiar ddd.css o los .js que se sirven con esta version
 
 /* ---- credenciales fuera del repo ---------------------------------- */
 $ini = @parse_ini_file('/etc/deltha/config.ini', true);
@@ -2181,8 +2181,10 @@ function page_header(string $title, string $tab = '', string $head = '', string 
     // Open Graph: lo que enseñan los cuadros de «compartir» (Windows, WhatsApp, Telegram...). Por defecto el icono del sitio en vigor;
     // una pagina (el hilo) puede mandar los suyos en $head y entonces no se repiten.
     if (!str_contains($head, 'og:image')) $head = og_tags($doc ?: $title) . $head;
-    echo "<link rel=\"stylesheet\" href=\"/css/ddd.css?v=" . DDD_CSS_VER . "\">" . $head . "</head><body>";
+    require_once __DIR__ . '/vitrina.php';   // publicidad (migra-246): hoja y contador solo si hay algún hueco activo
+    echo "<link rel=\"stylesheet\" href=\"/css/ddd.css?v=" . DDD_CSS_VER . "\">" . vit_head() . $head . "</head><body>";
     require_once __DIR__ . '/lateral.php';
+    echo vit_superior();   // el hueco de arriba (1200×250, o 350×350 en móvil), antes de la barra y de las columnas
     if ($GLOBALS['DDD_MENU_TOP']) menu_topbar($GLOBALS['DDD_MENU_LAY'], $tab);   // barra a todo el ancho, fuera de .cols
     echo "<div class=\"cols\">";   // escritorio: rail | shell | side (las columnas laterales van ocultas en movil)
     if (!$GLOBALS['DDD_MENU_TOP']) rail($tab);

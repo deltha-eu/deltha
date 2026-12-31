@@ -133,8 +133,10 @@ function tpl_cabecera(string $titulo, string $on, string $head = ''): void {
     echo "<link rel=\"icon\" href=\"" . icon_src(64) . "\"><link rel=\"apple-touch-icon\" href=\"" . icon_src(180) . "\"><link rel=\"manifest\" href=\"/app/manifest.php\">";
     echo "<title>" . h($titulo) . " · " . h(cfg('site_name')) . "</title>" . $robots;
     if (!str_contains($head, 'og:image')) $head = og_tags($titulo) . $head;
-    echo "<link rel=\"stylesheet\" href=\"/css/tpl-" . tpl() . ".css?v=" . DDD_CSS_VER . "." . DDD_TPL_VER . "\">" . $head . "</head><body>";
+    require_once __DIR__ . '/vitrina.php';   // publicidad (migra-246): en los templates solo el hueco de arriba (no tienen columna derecha)
+    echo "<link rel=\"stylesheet\" href=\"/css/tpl-" . tpl() . ".css?v=" . DDD_CSS_VER . "." . DDD_TPL_VER . "\">" . vit_head() . $head . "</head><body>";
     echo "<p class=\"lab\">" . t('Laboratorio') . " · template «" . h(DDD_TEMPLATES[tpl()]) . "» <a href=\"/?tpl=\">" . t('Volver a la skin') . "</a></p>";
+    echo vit_superior();
     $retro = tpl() === 'retro';   // Retro dibuja la ventana del navegador: barra de título arriba y barra de dirección bajo los botones
     echo "<header class=\"cab\">" . ($retro ? "<div class=\"titulo\"><span>" . h($titulo) . " - " . h(cfg('site_name')) . "</span><i aria-hidden=\"true\">_</i><i aria-hidden=\"true\">□</i><i aria-hidden=\"true\">×</i></div>" : '') . "<div class=\"caja\"><div class=\"marca\"><a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a><span class=\"herr\">";
     if (buscar_on()) echo "<a href=\"/buscar\">" . t('Buscar') . "</a>";

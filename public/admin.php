@@ -129,6 +129,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             elseif ($name !== '') $out[] = "Nombre de tema no válido («" . h($name) . "»): 2–32 letras, números, espacio o guion.";
         }
         $out[] = 'Temas guardados.';
+    } elseif (str_starts_with($act, 'vit_')) {   // admin → Publicidad (migra-246)
+        require_once __DIR__ . '/../lib/vitrina-admin.php';
+        try { vit_admin_post($pdo, $act, $out); } catch (Throwable $e) { $out[] = 'Publicidad: ' . $e->getMessage(); }
     } elseif ($act === 'lateral') {   // orden y visibilidad de los modulos de la columna derecha
         require_once __DIR__ . '/../lib/lateral.php';
         // misma lista que el editor de la columna (06/11/2026): w[] en el orden del DOM (arrastrar y soltar con /app/columna.js), casillas on[] y
@@ -534,7 +537,7 @@ function borrar_usuario(PDO $pdo, int $uid): array {
     return $log;
 }
 
-$TABS = ['usuarios' => 'Usuarios', 'ciclo' => 'Ciclo', 'config' => 'Config', 'temas' => 'Temas', 'comunidades' => 'Comunidades', 'foros' => 'Foros', 'usenet' => 'Usenet', 'fuentes' => 'Fuentes', 'lateral' => 'Lateral', 'logo' => 'Logo', 'privacidad' => 'Páginas', 'analitica' => 'Analítica', 'internas' => 'Internas', 'agentes' => 'Agentes', 'ia' => 'IA', 'avisos' => 'Avisos', 'registro' => 'Registro'];
+$TABS = ['usuarios' => 'Usuarios', 'ciclo' => 'Ciclo', 'config' => 'Config', 'temas' => 'Temas', 'comunidades' => 'Comunidades', 'foros' => 'Foros', 'usenet' => 'Usenet', 'fuentes' => 'Fuentes', 'lateral' => 'Lateral', 'publicidad' => 'Publicidad', 'logo' => 'Logo', 'privacidad' => 'Páginas', 'analitica' => 'Analítica', 'internas' => 'Internas', 'agentes' => 'Agentes', 'ia' => 'IA', 'avisos' => 'Avisos', 'registro' => 'Registro'];
 $tab = (string)($_GET['t'] ?? $_POST['t'] ?? 'usuarios');
 if (!isset($TABS[$tab])) $tab = 'usuarios';
 $T = "<input type=\"hidden\" name=\"t\" value=\"$tab\">";   // cada formulario vuelve a su pestaña
@@ -673,6 +676,7 @@ if ($tab === 'usuarios') {
     foreach ($pdo->query("SELECT * FROM config ORDER BY ckey") as $c) {
         if (isset(DDD_CFG_GRUPOS[$c['ckey']])) continue;   // van arriba, como interruptores
         if (str_starts_with($c['ckey'], 'logo_')) continue;   // se gestiona en la pestaña Logo (logo_light, logo_dark, logo_icon)
+        if (str_starts_with($c['ckey'], 'vitrina_')) continue;   // se llevan en la pestaña Publicidad (migra-246)
         if ($c['ckey'] === 'usenet_pass') continue;   // la clave del servidor de noticias se pone en la pestaña Usenet y no se enseña (migra-206)
         if ($c['ckey'] === 'processes_votes_who') {   // quien ve la pestaña Votos de /procesos
             echo "<tr><td><code>processes_votes_who</code><br><small>" . h($c['descr']) . "</small></td><td style=\"width:45%\"><select name=\"cfg[processes_votes_who]\">";
@@ -1196,6 +1200,10 @@ if ($tab === 'usuarios') {
     echo "</ol><p><button class=\"btn\">Guardar lateral</button></p></form>";
     echo "<p><small>Orden actual: <code>" . h(implode(',', $order)) . "</code> (config <code>side_order</code>).</small></p>";
     echo "<script src=\"/app/columna.js?v=" . DDD_CSS_VER . "\" defer></script>";
+
+} elseif ($tab === 'publicidad') {   // publicidad del gestor de Jot Down (migra-246): conexión, huecos, anuncios recibidos y estadísticas
+    require_once __DIR__ . '/../lib/vitrina-admin.php';
+    vit_admin_tab($pdo, $T);
 
 } elseif ($tab === 'logo') {
     echo "<h3>Logo de " . h(cfg('site_name')) . "</h3>";

@@ -15,6 +15,7 @@ require __DIR__ . '/../lib/ciclo.php';
 require __DIR__ . '/../lib/fuentes.php';
 require_once __DIR__ . '/../lib/bluesky.php';   // Bluesky (migra-236): lo que sube a portada se publica en la cuenta de Deltha
 require_once __DIR__ . '/../lib/telegram.php';
+require_once __DIR__ . '/../lib/vitrina.php';   // publicidad (migra-246): lee los anuncios del gestor de Jot Down y devuelve las estadísticas
 require_once __DIR__ . '/../lib/x.php';          // X (migra-238): borradores de lo que sube a portada; se publican a mano desde /x
 $force = in_array('--force', $argv, true);
 $lock = fopen('/tmp/deltha-promo.lock', 'c');
@@ -28,6 +29,7 @@ if ($force || ciclo_toca(time())) {
 try { foreach (bluesky_tick($pdo) as $l) echo date('c') . "  $l\n"; } catch (Throwable $e) { echo date('c') . "  bluesky: ERROR " . $e->getMessage() . "\n"; }
 try { foreach (telegram_tick($pdo) as $l) echo date('c') . "  $l\n"; } catch (Throwable $e) { echo date('c') . "  telegram: ERROR " . $e->getMessage() . "\n"; }   // Telegram (migra-237)
 try { foreach (x_tick($pdo) as $l) echo date('c') . "  $l\n"; } catch (Throwable $e) { echo date('c') . "  x: ERROR " . $e->getMessage() . "\n"; }   // X (migra-238): busca la cuenta de X de los medios; no publica
+try { foreach (vitrina_tick($pdo) as $l) echo date('c') . "  $l\n"; } catch (Throwable $e) { echo date('c') . "  publicidad: ERROR " . $e->getMessage() . "\n"; }   // publicidad (migra-246)
 try { require_once __DIR__ . '/../lib/moderacion.php'; require_once __DIR__ . '/../lib/avisos.php'; require_once __DIR__ . '/../lib/oncf-out.php'; foreach (oncf_tick($pdo) as $l) echo date('c') . "  $l\n"; } catch (Throwable $e) { echo date('c') . "  oncf: ERROR " . $e->getMessage() . "\n"; }   // ONCF (migra-240): comentarios federados que salen, salud de los pares y negociaciones
 try { foreach (fuentes_tick($pdo, $force) as $l) echo date('c') . "  $l\n"; }
 catch (Throwable $e) { echo date('c') . "  fuentes: ERROR " . $e->getMessage() . "\n"; }
