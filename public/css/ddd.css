@@ -870,6 +870,7 @@ p.cuenta-correo b { color: var(--fg); }
 .sw-editorial { --s1: #ffffff; --s2: #111111; }
 .sw-tpl-medio { --s1: #fbfaf3; --s2: #2437e6; }   /* muestras de los templates (lib/template.php), en el selector de Aspecto */
 .sw-tpl-revista { --s1: #ffffff; --s2: #a4472a; }
+.sw-tpl-retro { --s1: #c0c0c0; --s2: #000080; }
 .sw-comunidad { --s1: #E9EEF2; --s2: #557EA0; }
 .sw-delta { --s1: #f5efe3; --s2: #2f6b3f; }
 .sw-flujo { --s1: #ffffff; --s2: #6b6b6b; }

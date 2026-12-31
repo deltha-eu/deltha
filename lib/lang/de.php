@@ -1540,4 +1540,5 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'Más noticias' => 'Weitere Meldungen',
 'Ver más' => 'Mehr anzeigen',
 'Seguir leyendo' => 'Weiterlesen',
+'Web de los noventa: fondo gris, enlaces azules subrayados, tablas con relieve y la ventana del navegador alrededor' => 'Web der Neunziger: grauer Hintergrund, unterstrichene blaue Links, Tabellen mit Relief und ein Browserfenster drumherum',
 ];

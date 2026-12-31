@@ -1559,4 +1559,5 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Más noticias' => 'Daha fazla haber',
 'Ver más' => 'Daha fazlası',
 'Seguir leyendo' => 'Okumaya devam et',
+'Web de los noventa: fondo gris, enlaces azules subrayados, tablas con relieve y la ventana del navegador alrededor' => 'Doksanların web’i: gri zemin, altı çizili mavi bağlantılar, kabartmalı tablolar ve çevresinde tarayıcı penceresi',
 ];

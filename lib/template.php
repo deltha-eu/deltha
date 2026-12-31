@@ -12,8 +12,10 @@
  *  modo que las skins no se enteran. Solo cambia la portada; el hilo, el radar y lo demás siguen con la skin de cada cual.
  *  En esta versión no se vota desde aquí: cada pieza enseña sus votos y comentarios y lleva al hilo, que es donde se vota. */
 
-const DDD_TEMPLATES = ['medio' => 'Medio', 'revista' => 'Revista'];   // cada uno: tpl_<clave>_portada() aquí y /css/tpl-<clave>.css
-const DDD_TPL_VER = 3;   // subir al cambiar tpl-medio.css
+// Nombres (31/12/2026, Ángel): «Future» y «Elegant» (antes «Medio» y «Revista») y «Retro». Las claves no cambian: son las que van
+// en la cookie, en las direcciones y en los nombres de fichero.
+const DDD_TEMPLATES = ['medio' => 'Future', 'revista' => 'Elegant', 'retro' => 'Retro'];   // cada uno: tpl_<clave>_portada() aquí y /css/tpl-<clave>.css
+const DDD_TPL_VER = 4;   // subir al cambiar tpl-medio.css
 
 const DDD_TPL_COOKIE = 'ddd_tpl';
 
@@ -35,7 +37,8 @@ function tpl_guardar(string $k): void { if (!headers_sent()) pref_cookie(DDD_TPL
 function tpl_descs(): array {
     return ['' => t('La portada de siempre, con tu skin'),
             'medio' => t('Periódico digital: una noticia que abre, titulares condensados y bloques por tema'),
-            'revista' => t('Revista de divulgación: blanca y calmada, tríptico de arranque y una sección por tema')];
+            'revista' => t('Revista de divulgación: blanca y calmada, tríptico de arranque y una sección por tema'),
+            'retro' => t('Web de los noventa: fondo gris, enlaces azules subrayados, tablas con relieve y la ventana del navegador alrededor')];
 }
 /** El selector de templates, como el de skins: una lista de casillas `tpl` con muestra, nombre, descripción y «ver». Va dentro del
  *  formulario de quien lo pinta (Perfil → Aspecto y /plantilla), que al guardar llama a tpl_guardar(post('tpl')). */
@@ -132,7 +135,8 @@ function tpl_cabecera(string $titulo, string $on, string $head = ''): void {
     if (!str_contains($head, 'og:image')) $head = og_tags($titulo) . $head;
     echo "<link rel=\"stylesheet\" href=\"/css/tpl-" . tpl() . ".css?v=" . DDD_CSS_VER . "." . DDD_TPL_VER . "\">" . $head . "</head><body>";
     echo "<p class=\"lab\">" . t('Laboratorio') . " · template «" . h(DDD_TEMPLATES[tpl()]) . "» <a href=\"/?tpl=\">" . t('Volver a la skin') . "</a></p>";
-    echo "<header class=\"cab\"><div class=\"caja\"><div class=\"marca\"><a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a><span class=\"herr\">";
+    $retro = tpl() === 'retro';   // Retro dibuja la ventana del navegador: barra de título arriba y barra de dirección bajo los botones
+    echo "<header class=\"cab\">" . ($retro ? "<div class=\"titulo\"><span>" . h($titulo) . " - " . h(cfg('site_name')) . "</span><i aria-hidden=\"true\">_</i><i aria-hidden=\"true\">□</i><i aria-hidden=\"true\">×</i></div>" : '') . "<div class=\"caja\"><div class=\"marca\"><a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a><span class=\"herr\">";
     if (buscar_on()) echo "<a href=\"/buscar\">" . t('Buscar') . "</a>";
     echo "<a class=\"env\" href=\"/enviar\">" . t('Enviar') . "</a>";
     if ($u) {   // avisos y mensajes sin leer: aquí no hay campanita ni muelle, así que van como enlaces con su cuenta
@@ -141,12 +145,14 @@ function tpl_cabecera(string $titulo, string $on, string $head = ''): void {
         if (($n = unread_msgs()) > 0) echo "<a class=\"num\" href=\"/mensajes\">" . t('Mensajes') . " <b>" . ($n > 99 ? '99+' : $n) . "</b></a>";
     }
     echo $u ? "<a href=\"/perfil\">" . h($u['login']) . "</a>" : "<a href=\"/login\">" . t('entrar') . "</a>";
-    echo "</span></div><nav class=\"secc\">";
+    echo "</span></div>";
+    if ($retro) echo "<div class=\"url\"><b>URL:</b><span>" . h((es_https() ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? '') . strtok((string)($_SERVER['REQUEST_URI'] ?? '/'), '#')) . "</span></div>";
+    echo "<nav class=\"secc\">";
     // secciones: las portadas, lo que está encendido del menú de arriba y los temas
     $mt = menu_tabs();
     foreach (portadas() as $k => $lbl) echo "<a href=\"/?portada=$k\"" . ($on === $k ? ' class="on"' : '') . ">" . h(t($lbl)) . "</a>";
     foreach (['agregadores', 'radar', 'foros', 'chat', 'temas', 'comunidades'] as $k) if (isset($mt[$k]) && $mt[$k][0] !== null) echo "<a href=\"" . h($mt[$k][0]) . "\">" . h($mt[$k][1]) . "</a>";
-    echo "</nav><nav class=\"temasnav\">";   // los temas, en una segunda fila: Revista la enseña; Medio no (CSS)
+    echo "</nav><nav class=\"temasnav\">";   // los temas, en una segunda fila: Elegant y Retro la enseñan; Future no (CSS)
     global $pdo;
     foreach ($pdo->query("SELECT topic_id, name FROM topics ORDER BY topic_id")->fetchAll() as $tm) echo "<a href=\"/tema/" . (int)$tm['topic_id'] . "\">" . h($tm['name']) . "</a>";
     echo "</nav></div></header><main class=\"caja\">" . aviso_comunidad();   // el aviso a la comunidad, si lo hay, también aquí
@@ -350,5 +356,75 @@ function tpl_revista_portada(PDO $pdo, array $pins, array $rows, array $ctx): vo
         echo "</div></section>";
     }
     echo tpl_paginacion($base, $page, $total);
+    tpl_pie();
+}
+
+/* ---- template «Retro» (31/12/2026, pedido por Ángel: «una nueva template que sea retrocomputer estilo netscape») -------------------
+ * La portada como una página web de los noventa vista en un navegador de la época: barra de título, botones con relieve, barra de
+ * dirección, fondo gris, Times, enlaces azules subrayados (morados los visitados), filetes hundidos y tablas con borde. Sin fuentes
+ * propias: todo son letras del sistema. Bloques: la que abre en un marco, «Lo último» en lista y «Lo más votado» en tabla numerada,
+ * los temas con más publicado en la semana, «En el radar» y el resto en lista. Mismas reglas que los otros: nada se repite, se
+ * respetan los filtros de la portada y no se vota desde aquí. */
+function tpl_retro_portada(PDO $pdo, array $pins, array $rows, array $ctx): void {
+    ['in' => $in, 'ml' => $ml, 'p' => $p, 'mez' => $mez, 'page' => $page, 'total' => $total, 'head' => $head] = $ctx;
+    $base = '/?portada=' . ($mez ? DDD_PORTADA_MEZCLA : $p);
+    $rotulo = $mez ? t('Portada') : t(DDD_PORTADAS[$p]);
+    tpl_cabecera($rotulo, $mez ? '' : $p, $head);
+    $todo = $page === 1 ? array_merge($pins, $rows) : $rows;
+    if (!$todo) { echo "<p class=\"vacio\">" . t('Nada en portada todavía.') . "</p>"; tpl_pie(); return; }
+    $c = new TplColoca($pdo, $todo);
+    $pub = "s.status='destacadas' AND s.portada IN ($in)$ml";
+    echo "<div class=\"hoja\"><h1 class=\"cabe\">" . h(cfg('site_name')) . " <small>" . h($rotulo) . "</small></h1><hr>";
+
+    if ($page === 1) {
+        // 1 · la que abre, en un marco con relieve
+        $abre = $c->saca(1, true);
+        echo "<div class=\"marco abre\">" . tpl_pieza($abre[0], 'fila') . "</div>";
+
+        // 2 · dos columnas: «Lo último» en lista y «Lo más votado» en tabla numerada
+        $ult = $c->saca(8);
+        $top = $c->q("$pub AND s.published_date > NOW() - INTERVAL 3 DAY", "(s.eff_pos - s.eff_neg) DESC, s.published_date DESC", 6);
+        echo "<div class=\"dos\"><section>" . tpl_bloque(t('Lo último')) . "<div class=\"lista\">";
+        foreach ($ult as $s) echo tpl_pieza($s, 'txt');
+        echo "</div></section>";
+        if (count($top) >= 2) {
+            echo "<section>" . tpl_bloque(t('Lo más votado')) . "<table class=\"tabla\"><tr><th>#</th><th>" . t('votos') . "</th><th>" . t('Título') . "</th></tr>";
+            foreach ($top as $i => $s) {
+                $n = (int)$s['votes_pos'] - (int)$s['votes_neg'];
+                echo "<tr><td class=\"n\">" . ($i + 1) . "</td><td class=\"n\">" . ($n > 0 ? '+' : '') . $n . "</td><td>" . tpl_titular($s, 'div') . tpl_firma($s, false) . "</td></tr>";
+            }
+            echo "</table></section>";
+        }
+        echo "</div>";
+
+        // 3 · los temas con más publicado en la semana (hasta tres), cada uno con tres piezas con foto pequeña
+        $temas = $pdo->query("SELECT s.topic_id, t.name, COUNT(*) n FROM stories s JOIN topics t ON t.topic_id = s.topic_id
+                               WHERE $pub AND s.published_date > NOW() - INTERVAL 7 DAY" . $c->no() . "
+                               GROUP BY s.topic_id, t.name HAVING n >= 3 ORDER BY n DESC LIMIT 3")->fetchAll();
+        foreach ($temas as $tm) {
+            $it = $c->q("$pub AND s.topic_id = " . (int)$tm['topic_id'], "s.published_date DESC", 3);
+            if (!$it) continue;
+            echo "<hr><section class=\"tema\">" . tpl_bloque((string)$tm['name'], '/tema/' . (int)$tm['topic_id']);
+            foreach ($it as $s) echo tpl_pieza($s, 'fila');
+            echo "</section>";
+        }
+
+        // 4 · lo que sube en el radar
+        $radar = $c->q("s.status='nuevas' AND s.content_type <> 'article'$ml AND s.sent_date > NOW() - INTERVAL 1 DAY", "(s.eff_pos - s.eff_neg) DESC, s.sent_date DESC", 5);
+        if ($radar) {
+            echo "<hr><section class=\"radar\">" . tpl_bloque(t('En el radar'), '/radar') . "<div class=\"lista\">";
+            foreach ($radar as $s) echo tpl_pieza($s, 'txt');
+            echo "</div></section>";
+        }
+    }
+
+    // 5 · el resto de la página, en lista
+    $resto = $c->saca(PHP_INT_MAX);
+    if ($resto) {
+        echo "<hr><section class=\"resto\" id=\"resto\">" . tpl_bloque($page === 1 ? t('Más noticias') : $rotulo) . "<div class=\"lista\">";
+        foreach ($resto as $s) echo tpl_pieza($s, 'txt');
+        echo "</div></section>";
+    }
+    echo "<hr>" . tpl_paginacion($base, $page, $total) . "</div>";
     tpl_pie();
 }

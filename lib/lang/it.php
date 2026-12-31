@@ -1540,4 +1540,5 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'Más noticias' => 'Altre notizie',
 'Ver más' => 'Vedi altro',
 'Seguir leyendo' => 'Continua a leggere',
+'Web de los noventa: fondo gris, enlaces azules subrayados, tablas con relieve y la ventana del navegador alrededor' => 'Web degli anni novanta: sfondo grigio, link blu sottolineati, tabelle in rilievo e la finestra del browser intorno',
 ];

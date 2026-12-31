@@ -1540,4 +1540,5 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'Más noticias' => 'Máis noticias',
 'Ver más' => 'Ver máis',
 'Seguir leyendo' => 'Seguir lendo',
+'Web de los noventa: fondo gris, enlaces azules subrayados, tablas con relieve y la ventana del navegador alrededor' => 'Web dos noventa: fondo gris, ligazóns azuis subliñadas, táboas con relevo e a xanela do navegador arredor',
 ];

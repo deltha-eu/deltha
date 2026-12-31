@@ -1540,4 +1540,5 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Más noticias' => 'Albiste gehiago',
 'Ver más' => 'Ikusi gehiago',
 'Seguir leyendo' => 'Jarraitu irakurtzen',
+'Web de los noventa: fondo gris, enlaces azules subrayados, tablas con relieve y la ventana del navegador alrededor' => 'Laurogeita hamarreko weba: hondo grisa, esteka urdin azpimarratuak, erliebedun taulak eta nabigatzailearen leihoa inguruan',
 ];

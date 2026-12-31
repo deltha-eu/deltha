@@ -1590,4 +1590,5 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Más noticias' => 'More stories',
 'Ver más' => 'See more',
 'Seguir leyendo' => 'Keep reading',
+'Web de los noventa: fondo gris, enlaces azules subrayados, tablas con relieve y la ventana del navegador alrededor' => 'Nineties web: grey background, underlined blue links, bevelled tables and a browser window around it',
 ];
