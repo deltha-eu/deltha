@@ -1526,10 +1526,9 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 // Mensajes privados: acuse de lectura (migra-242)
 'leído %s' => 'llegit %s',
 'no leído' => 'no llegit',
-// Laboratorio de templates (solo admins, 31/12/2026)
+// Laboratorio de templates (31/12/2026)
 'Laboratorio' => 'Laboratori',
-'Solo lo ven los admins.' => 'Només ho veuen els admins.',
-'Solo lo ven los admins. Un template cambia la portada entera, no solo la piel.' => 'Només ho veuen els admins. Un template canvia tota la portada, no només la pell.',
+'Un template cambia la portada entera, no solo la piel. Está en pruebas.' => 'Un template canvia tota la portada, no només la pell. Està en proves.',
 'Volver a la skin' => 'Torna a la skin',
 'Ninguno' => 'Cap',
 'Lo último' => 'El més recent',

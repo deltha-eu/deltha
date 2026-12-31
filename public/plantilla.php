@@ -55,5 +55,5 @@ echo "</p><h3 class=\"sec\">" . t('Modo hacker') . "</h3><p>";
 echo "<a href=\"/cambiar-skin?k=1\">" . t('Activo') . "</a> · <a href=\"/cambiar-skin?k=0\">" . t('Apagado') . "</a>";
 echo "</p>";
 require_once __DIR__ . '/../lib/template.php';
-echo tpl_enlaces();   // laboratorio de templates: solo admins (31/12/2026)
+echo tpl_enlaces();   // laboratorio de templates (31/12/2026): para todo el mundo
 page_footer();

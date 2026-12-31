@@ -69,6 +69,8 @@ function rail_dd_pieza(string $k): void {
         foreach (DDD_SKINS as $sk => $v) $items[] = ["/cambiar-skin?s=$sk", $v, $sk === $cur, $sk];
         $saved = $u ? (string)($u['skin'] ?? '') : (string)($_COOKIE[DDD_SKIN_COOKIE] ?? '');
         if ($saved !== '') $items[] = ["/cambiar-skin?s=", t('la del sitio'), false, null, 'reset'];
+        require_once __DIR__ . '/template.php';   // el template «Medio» (laboratorio) se enciende también desde aquí: cambia la portada entera
+        foreach (DDD_TEMPLATES as $tk => $tn) $items[] = ["/?tpl=$tk", 'Template · ' . $tn, false, null, 'reset'];
         rail_dd('skin', t('Skin'), DDD_SKINS[$cur] ?? $cur, $items, 'skins');
     } elseif ($k === 'aspecto') {
         // Un solo desplegable para todo lo que cambia cómo se ve (03/12/2026, pedido por Ángel: «combina todo esto en un solo
