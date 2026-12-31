@@ -39,6 +39,13 @@ $st->execute();
 // autodescubrimiento del RSS de cada portada (/rss?portada=…), la actual primero: los lectores de feeds lo cogen de aqui
 $rss = '';
 foreach (array_unique(array_merge([$p], array_keys(portadas()))) as $k) $rss .= "<link rel=\"alternate\" type=\"application/rss+xml\" title=\"" . h(cfg('site_name', 'Deltha') . ' · ' . t(DDD_PORTADAS[$k])) . "\" href=\"/rss?portada=$k\">";
+// Laboratorio de templates (31/12/2026): solo admins y solo si lo han encendido (/?tpl=medio). La portada se monta como la de un medio
+// de comunicación, con su propia página (lib/template.php); para todos los demás, tpl() es '' y sigue la de siempre.
+require_once __DIR__ . '/../lib/template.php';
+if (tpl() === 'medio') {
+    tpl_medio_portada($pdo, $pins, $st->fetchAll(), ['in' => $in, 'ml' => $ml, 'p' => $p, 'mez' => $mez, 'page' => $page, 'total' => $total, 'head' => $rss]);
+    exit;
+}
 page_header($mez ? t('Portada') : t(DDD_PORTADAS[$p]), $mez ? 'portada' : $p, $rss);
 echo portadas_sub($mez ? '' : $p);
 if (isset($_GET['baja'])) echo "<p class=\"notice\">" . t('Tu cuenta se ha borrado. Gracias por haber estado aquí.') . "</p>";   // viene de /baja

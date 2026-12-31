@@ -1526,4 +1526,14 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 // Mensajes privados: acuse de lectura (migra-242)
 'leído %s' => 'lida %s',
 'no leído' => 'non lida',
+// Laboratorio de templates (solo admins, 31/12/2026)
+'Laboratorio' => 'Laboratorio',
+'Solo lo ven los admins.' => 'Só o ven os admins.',
+'Solo lo ven los admins. Un template cambia la portada entera, no solo la piel.' => 'Só o ven os admins. Un template cambia a portada enteira, non só a pel.',
+'Volver a la skin' => 'Volver á skin',
+'Ninguno' => 'Ningún',
+'Lo último' => 'O último',
+'Lo más votado' => 'O máis votado',
+'En el radar' => 'No radar',
+'Más noticias' => 'Máis noticias',
 ];
