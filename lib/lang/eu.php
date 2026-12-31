@@ -1528,7 +1528,10 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'no leído' => 'irakurri gabe',
 // Laboratorio de templates (31/12/2026)
 'Laboratorio' => 'Laborategia',
-'Un template cambia la portada entera, no solo la piel. Está en pruebas.' => 'Template batek azal osoa aldatzen du, ez itxura bakarrik. Probatan dago.',
+'Una skin cambia la piel; un template cambia la portada entera. El enlace «ver» lo enseña antes de decidir. Se guarda en este navegador, no en la cuenta.' => 'Skin batek itxura aldatzen du; template batek azal osoa. «Ikusi» estekak erakusten du erabaki aurretik. Nabigatzaile honetan gordetzen da, ez kontuan.',
+'La portada de siempre, con tu skin' => 'Betiko azala, zure skinarekin',
+'Periódico digital: una noticia que abre, titulares condensados y bloques por tema' => 'Egunkari digitala: albiste nagusi bat, izenburu estuak eta gaikako blokeak',
+'Revista de divulgación: blanca y calmada, tríptico de arranque y una sección por tema' => 'Dibulgazio aldizkaria: zuria eta lasaia, hasierako triptikoa eta gai bakoitzeko atal bat',
 'Volver a la skin' => 'Itzuli skinera',
 'Ninguno' => 'Bat ere ez',
 'Lo último' => 'Azkenak',

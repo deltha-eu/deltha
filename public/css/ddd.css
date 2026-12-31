@@ -868,6 +868,8 @@ p.cuenta-correo b { color: var(--fg); }
 /* muestras de color de las plantillas (rail de escritorio y /plantilla.php) */
 .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; flex: none; border: 1px solid rgba(0,0,0,.15); background: linear-gradient(135deg, var(--s1) 0 50%, var(--s2) 50% 100%); }
 .sw-editorial { --s1: #ffffff; --s2: #111111; }
+.sw-tpl-medio { --s1: #fbfaf3; --s2: #2437e6; }   /* muestras de los templates (lib/template.php), en el selector de Aspecto */
+.sw-tpl-revista { --s1: #ffffff; --s2: #a4472a; }
 .sw-comunidad { --s1: #E9EEF2; --s2: #557EA0; }
 .sw-delta { --s1: #f5efe3; --s2: #2f6b3f; }
 .sw-flujo { --s1: #ffffff; --s2: #6b6b6b; }

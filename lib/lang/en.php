@@ -1578,7 +1578,10 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'no leído' => 'unread',
 // Laboratorio de templates (31/12/2026)
 'Laboratorio' => 'Lab',
-'Un template cambia la portada entera, no solo la piel. Está en pruebas.' => 'A template changes the whole front page, not just its skin. It is being tested.',
+'Una skin cambia la piel; un template cambia la portada entera. El enlace «ver» lo enseña antes de decidir. Se guarda en este navegador, no en la cuenta.' => 'A skin changes the look; a template changes the whole front page. The “view” link shows it before you decide. It is saved in this browser, not in your account.',
+'La portada de siempre, con tu skin' => 'The usual front page, with your skin',
+'Periódico digital: una noticia que abre, titulares condensados y bloques por tema' => 'Online newspaper: a lead story, condensed headlines and blocks by topic',
+'Revista de divulgación: blanca y calmada, tríptico de arranque y una sección por tema' => 'Popular-science magazine: white and calm, a three-column opening and a section per topic',
 'Volver a la skin' => 'Back to the skin',
 'Ninguno' => 'None',
 'Lo último' => 'Latest',

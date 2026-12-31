@@ -4,8 +4,8 @@
  *  secundarias con foto y dos de texto, «lo último» en una columna de texto, una tira con lo más votado, bloques por tema, lo que sube en el radar y el resto.
  *
  *  Nació solo para admins (PR #257) y el mismo día Ángel lo abrió a todo el mundo: cualquiera, con cuenta o sin ella, lo enciende con
- *  /?tpl=medio y lo apaga con /?tpl= (enlaces en /plantilla, en el desplegable «Skin» de la columna y en la franja de arriba del propio
- *  template). No es la portada de nadie mientras no lo pida. La elección va en la cookie ddd_tpl del navegador (un año), como el modo
+ *  /?tpl=medio y lo apaga con /?tpl= (se elige como las skins: en Perfil → Aspecto → Template, en /plantilla y en el desplegable «Aspecto» de la
+ *  columna; la franja de arriba del propio template lo apaga). No es la portada de nadie mientras no lo pida. La elección va en la cookie ddd_tpl del navegador (un año), como el modo
  *  «sin distracciones»: solo existe porque la persona la ha pedido, y está en el inventario de /cookies (migra-245).
  *
  *  El template trae su propia página entera (cabecera, pie y CSS en /css/tpl-medio.css): no carga ddd.css ni depende de la skin, de
@@ -17,12 +17,40 @@ const DDD_TPL_VER = 3;   // subir al cambiar tpl-medio.css
 
 const DDD_TPL_COOKIE = 'ddd_tpl';
 
-/** El template en vigor para quien mira ('' = ninguno): el de la cookie ddd_tpl de su navegador. */
+/** El template en vigor para quien mira ('' = ninguno): el de la cookie ddd_tpl de su navegador. /?tplver=clave lo enseña solo en
+ *  esa página, sin guardar nada (es el «ver» del selector, como /?skin= con las skins). */
 function tpl(): string {
     static $t = null;
     if ($t !== null) return $t;
+    $v = (string)($_GET['tplver'] ?? '');
+    if (isset(DDD_TEMPLATES[$v])) return $t = $v;
     $c = (string)($_COOKIE[DDD_TPL_COOKIE] ?? '');
     return $t = isset(DDD_TEMPLATES[$c]) ? $c : '';
+}
+/** El template guardado en este navegador ('' = ninguno), sin contar la vista previa. */
+function tpl_guardado(): string { $c = (string)($_COOKIE[DDD_TPL_COOKIE] ?? ''); return isset(DDD_TEMPLATES[$c]) ? $c : ''; }
+/** Guarda el template elegido ('' u otra cosa = ninguno) en la cookie del navegador. */
+function tpl_guardar(string $k): void { if (!headers_sent()) pref_cookie(DDD_TPL_COOKIE, isset(DDD_TEMPLATES[$k]) ? $k : ''); }
+/** Qué es cada template, para el selector: clave => descripción ('' = ninguno). */
+function tpl_descs(): array {
+    return ['' => t('La portada de siempre, con tu skin'),
+            'medio' => t('Periódico digital: una noticia que abre, titulares condensados y bloques por tema'),
+            'revista' => t('Revista de divulgación: blanca y calmada, tríptico de arranque y una sección por tema')];
+}
+/** El selector de templates, como el de skins: una lista de casillas `tpl` con muestra, nombre, descripción y «ver». Va dentro del
+ *  formulario de quien lo pinta (Perfil → Aspecto y /plantilla), que al guardar llama a tpl_guardar(post('tpl')). */
+function tpl_selector(): string {
+    $cur = tpl_guardado();
+    $o = "<small class=\"hint\">" . t('Una skin cambia la piel; un template cambia la portada entera. El enlace «ver» lo enseña antes de decidir. Se guarda en este navegador, no en la cuenta.') . "</small><div class=\"skinlist\">";
+    foreach (tpl_descs() as $k => $d) {
+        if ($k !== '' && !isset(DDD_TEMPLATES[$k])) continue;
+        $o .= "<div class=\"sk\"><label><input type=\"radio\" name=\"tpl\" value=\"$k\"" . ($cur === $k ? ' checked' : '') . ">";
+        $o .= "<i class=\"sw sw-" . ($k === '' ? h(skin()) : "tpl-$k") . "\"></i>";
+        $o .= "<span><b>" . h($k === '' ? t('Ninguno') : DDD_TEMPLATES[$k]) . "</b><small>" . h($d) . "</small></span></label>";
+        if ($k !== '') $o .= "<a class=\"ver\" href=\"/?tplver=$k\">" . t('ver') . "</a>";
+        $o .= "</div>";
+    }
+    return $o . "</div>";
 }
 /** /?tpl=clave enciende el template y /?tpl= (vacío u otra cosa) lo apaga: guarda o borra la cookie y vuelve a la misma dirección
  *  sin el parámetro, para que no queden enlaces con ?tpl= dando vueltas (ni en buscadores). Se llama antes de pintar nada. */
@@ -33,13 +61,6 @@ function tpl_cambia(): void {
     $g = $_GET; unset($g['tpl']);
     header('Cache-Control: no-store');
     redirect('/' . ($g ? '?' . http_build_query($g) : ''));
-}
-
-/** Enlaces para encender y apagar el template; van al final de /plantilla. */
-function tpl_enlaces(): string {
-    $o = "<h3 class=\"sec\">" . t('Laboratorio') . " · templates</h3><p>" . t('Un template cambia la portada entera, no solo la piel. Está en pruebas.') . "<br>";
-    foreach (DDD_TEMPLATES as $k => $n) $o .= (tpl() === $k ? "<b>" . h($n) . "</b>" : "<a href=\"/?tpl=$k\">" . h($n) . "</a>") . " · ";
-    return $o . (tpl() === '' ? "<b>" . t('Ninguno') . "</b>" : "<a href=\"/?tpl=\">" . t('Ninguno') . "</a>") . "</p>";
 }
 
 /* ---- piezas ---------------------------------------------------------------------------------------------------------------- */

@@ -1528,7 +1528,10 @@ Caduca en %d minutos. Se non es ti quen intenta entrar, non o compartas con ning
 'no leído' => 'non lida',
 // Laboratorio de templates (31/12/2026)
 'Laboratorio' => 'Laboratorio',
-'Un template cambia la portada entera, no solo la piel. Está en pruebas.' => 'Un template cambia a portada enteira, non só a pel. Está en probas.',
+'Una skin cambia la piel; un template cambia la portada entera. El enlace «ver» lo enseña antes de decidir. Se guarda en este navegador, no en la cuenta.' => 'Unha skin cambia a pel; un template cambia a portada enteira. A ligazón «ver» amósao antes de decidir. Gárdase neste navegador, non na conta.',
+'La portada de siempre, con tu skin' => 'A portada de sempre, coa túa skin',
+'Periódico digital: una noticia que abre, titulares condensados y bloques por tema' => 'Xornal dixital: unha noticia que abre, titulares condensados e bloques por tema',
+'Revista de divulgación: blanca y calmada, tríptico de arranque y una sección por tema' => 'Revista de divulgación: branca e calmada, tríptico de arranque e unha sección por tema',
 'Volver a la skin' => 'Volver á skin',
 'Ninguno' => 'Ningún',
 'Lo último' => 'O último',

@@ -11,6 +11,7 @@ $ok = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     save_skin_pref(post('skin'));
     save_theme_pref(post('theme', 'auto'));
+    if (isset($_POST['tpl'])) { require_once __DIR__ . '/../lib/template.php'; tpl_guardar(post('tpl')); }   // el template de la portada
     header('Cache-Control: no-store');
     redirect('/');   // a la portada, para ver la skin puesta (antes volvia a esta pantalla con «Skin guardada.»)
 }
@@ -41,6 +42,8 @@ foreach (['auto' => t('Como el sistema'), 'light' => t('Claro'), 'dark' => t('Os
     echo "<div class=\"sk\"><label><input type=\"radio\" name=\"theme\" value=\"$k\"" . ($th === $k ? ' checked' : '') . "><span><b>" . h($v) . "</b></span></label></div>";
 }
 echo "</div><small class=\"hint\">" . t('El aspecto claro u oscuro es independiente de la skin: se aplica a todas.') . "</small>";
+require_once __DIR__ . '/../lib/template.php';
+echo "<label>Template</label>" . tpl_selector();   // el template de la portada, elegido como las skins (31/12/2026)
 echo "<button>" . t('Aplicar') . "</button></form>";
 
 // Idioma y lectura también aquí (26/11/2026): con una skin de menú superior no hay rail donde estén los desplegables.
@@ -54,6 +57,4 @@ echo "<a href=\"/cambiar-skin?z=1\">" . t('Siempre') . "</a> · <a href=\"/cambi
 echo "</p><h3 class=\"sec\">" . t('Modo hacker') . "</h3><p>";
 echo "<a href=\"/cambiar-skin?k=1\">" . t('Activo') . "</a> · <a href=\"/cambiar-skin?k=0\">" . t('Apagado') . "</a>";
 echo "</p>";
-require_once __DIR__ . '/../lib/template.php';
-echo tpl_enlaces();   // laboratorio de templates (31/12/2026): para todo el mundo
 page_footer();
