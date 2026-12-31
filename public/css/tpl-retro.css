@@ -27,7 +27,10 @@ hr { height: 2px; margin: 18px 0; border: 0; border-top: 1px solid var(--sombra)
 /* ---- la ventana: todo el cromo va en gris con relieve y letra de sistema, en claro y en oscuro ---- */
 .lab { margin: 0; padding: 3px 8px; background: var(--nuevo); color: #000; font-family: var(--ui); font-size: 11px; text-align: center; border-bottom: 1px solid #000; }
 .lab a { color: #0000ee; margin-left: 6px; }
-.cab { background: var(--gris); color: #000; font-family: var(--ui); font-size: 12px; border-bottom: 2px solid var(--sombra); box-shadow: inset 0 1px 0 var(--luz); }
+/* la ventana mide lo mismo que la página y va centrada con ella (31/12/2026: a todo el ancho, en pantallas grandes la cabecera se
+   quedaba pegada a la izquierda y la página en el centro); en pantallas estrechas ocupa todo el ancho, como antes */
+.cab { max-width: 984px; margin: 0 auto; background: var(--gris); color: #000; font-family: var(--ui); font-size: 12px; border: 2px solid; border-color: var(--luz) var(--negro) var(--sombra) var(--luz); }
+@media (max-width: 1000px) { .cab { border-left: 0; border-right: 0; } }
 .cab .caja { max-width: none; padding: 0 4px 4px; }
 .cab a, .cab a:visited { color: #000; text-decoration: none; }
 .titulo { display: flex; align-items: center; gap: 3px; padding: 3px 4px 3px 8px; background: var(--azul); color: #fff; font-weight: 700; font-size: 12px; }

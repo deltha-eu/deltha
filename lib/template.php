@@ -15,7 +15,7 @@
 // Nombres (31/12/2026, Ángel): «Future» y «Elegant» (antes «Medio» y «Revista») y «Retro». Las claves no cambian: son las que van
 // en la cookie, en las direcciones y en los nombres de fichero.
 const DDD_TEMPLATES = ['medio' => 'Future', 'revista' => 'Elegant', 'retro' => 'Retro'];   // cada uno: tpl_<clave>_portada() aquí y /css/tpl-<clave>.css
-const DDD_TPL_VER = 4;   // subir al cambiar tpl-medio.css
+const DDD_TPL_VER = 5;   // subir al cambiar tpl-medio.css
 
 const DDD_TPL_COOKIE = 'ddd_tpl';
 
