@@ -1585,4 +1585,6 @@ It expires in %d minutes. If it is not you trying to log in, do not share it wit
 'Lo más votado' => 'Most voted',
 'En el radar' => 'On the radar',
 'Más noticias' => 'More stories',
+'Ver más' => 'See more',
+'Seguir leyendo' => 'Keep reading',
 ];

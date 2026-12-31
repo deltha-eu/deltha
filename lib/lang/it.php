@@ -1535,4 +1535,6 @@ Scade tra %d minuti. Se non sei tu a voler entrare, non condividerlo con nessuno
 'Lo más votado' => 'I più votati',
 'En el radar' => 'Nel radar',
 'Más noticias' => 'Altre notizie',
+'Ver más' => 'Vedi altro',
+'Seguir leyendo' => 'Continua a leggere',
 ];

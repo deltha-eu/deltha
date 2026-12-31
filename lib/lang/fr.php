@@ -1584,4 +1584,6 @@ Il expire dans %d minutes. Si ce n’est pas vous qui essayez de vous connecter,
 'Lo más votado' => 'Les plus votés',
 'En el radar' => 'Sur le radar',
 'Más noticias' => 'Plus d’actualités',
+'Ver más' => 'Voir plus',
+'Seguir leyendo' => 'Continuer la lecture',
 ];

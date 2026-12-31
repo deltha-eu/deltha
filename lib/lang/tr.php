@@ -1554,4 +1554,6 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Lo más votado' => 'En çok oylananlar',
 'En el radar' => 'Radarda',
 'Más noticias' => 'Daha fazla haber',
+'Ver más' => 'Daha fazlası',
+'Seguir leyendo' => 'Okumaya devam et',
 ];

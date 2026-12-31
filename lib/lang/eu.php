@@ -1535,4 +1535,6 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'Lo más votado' => 'Bozkatuenak',
 'En el radar' => 'Radarrean',
 'Más noticias' => 'Albiste gehiago',
+'Ver más' => 'Ikusi gehiago',
+'Seguir leyendo' => 'Jarraitu irakurtzen',
 ];

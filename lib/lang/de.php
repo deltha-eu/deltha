@@ -1535,4 +1535,6 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'Lo más votado' => 'Meistgewählt',
 'En el radar' => 'Auf dem Radar',
 'Más noticias' => 'Weitere Meldungen',
+'Ver más' => 'Mehr anzeigen',
+'Seguir leyendo' => 'Weiterlesen',
 ];

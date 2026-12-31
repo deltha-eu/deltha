@@ -1535,4 +1535,6 @@ Caduca en %d minuts. Si no ets tu qui intenta entrar, no el comparteixis amb nin
 'Lo más votado' => 'El més votat',
 'En el radar' => 'Al radar',
 'Más noticias' => 'Més notícies',
+'Ver más' => 'Veure’n més',
+'Seguir leyendo' => 'Continua llegint',
 ];

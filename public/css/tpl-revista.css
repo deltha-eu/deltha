@@ -1,0 +1,150 @@
+/* Template «Revista» (laboratorio) — la portada de Deltha con aire de revista de divulgación: blanca, calmada, en tres columnas.
+   Página propia: no se carga ddd.css. Lo pinta lib/template.php (tpl_revista_portada). Al cambiar este fichero, subir DDD_TPL_VER. */
+@font-face { font-family: "EB Garamond"; src: url("/fonts/ebgaramond.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url("/fonts/ebgaramond-italic.woff2") format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
+
+:root {
+  --bg: #ffffff; --fg: #1a1a1a; --muted: #6b6b6b; --line: #cfcfcf; --soft: #ececec; --acc: #a4472a; --band: #f6f3ee; --on-acc: #ffffff;
+  --serif: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+:root[data-theme="dark"] { --bg: #121212; --fg: #ecebe7; --muted: #a09e98; --line: #3a3a3a; --soft: #262626; --acc: #e08a6a; --band: #1a1917; --on-acc: #121212; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #121212; --fg: #ecebe7; --muted: #a09e98; --line: #3a3a3a; --soft: #262626; --acc: #e08a6a; --band: #1a1917; --on-acc: #121212; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; font-weight: 300; line-height: 1.45; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+.caja { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+.lab { margin: 0; padding: 6px 16px; background: var(--band); color: var(--muted); font-size: 12px; text-align: center; border-bottom: 1px solid var(--soft); }
+.lab a { text-decoration: underline; text-underline-offset: 2px; margin-left: 6px; color: var(--fg); }
+
+/* cabecera: logo centrado, herramientas a la derecha, doble filete y dos filas de navegación centradas */
+.cab { background: var(--bg); }
+.cab .marca { position: relative; display: flex; align-items: center; justify-content: flex-end; min-height: 96px; }
+.cab .logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.cab .logo img { height: 48px; width: auto; }
+.cab .logo .d { display: none; }
+:root[data-theme="dark"] .cab .logo .l { display: none; }
+:root[data-theme="dark"] .cab .logo .d { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cab .logo .l { display: none; }
+  :root:not([data-theme="light"]) .cab .logo .d { display: block; }
+}
+.cab .herr { display: flex; gap: 8px; font-size: 12px; font-weight: 400; text-transform: uppercase; letter-spacing: .05em; }
+.cab .herr a { padding: 9px 14px; border-radius: 4px; }
+.cab .herr a:hover { background: var(--soft); }
+.cab .herr .env { background: var(--acc); color: var(--on-acc); }
+.cab .herr .env:hover { background: var(--fg); color: var(--bg); }
+.cab .herr .num b { margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: var(--acc); color: var(--on-acc); font-weight: 600; }
+.secc, .temasnav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 0; text-transform: uppercase; }
+.secc { padding: 12px 0; border-top: 3px double var(--line); font-size: 12px; letter-spacing: .06em; font-weight: 400; }
+.temasnav { padding: 9px 0; border-top: 1px solid var(--soft); border-bottom: 1px solid var(--soft); font-size: 11px; letter-spacing: .08em; color: var(--muted); }
+.secc a, .temasnav a { padding: 0 13px; }
+.secc a + a, .temasnav a + a { border-left: 1px solid var(--line); }
+.secc a:hover, .secc a.on, .temasnav a:hover { color: var(--acc); }
+
+main.caja { padding-top: 40px; padding-bottom: 56px; }
+.vacio { padding: 90px 0; text-align: center; color: var(--muted); font-family: var(--serif); font-size: 22px; }
+.notice { margin: 0 0 28px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--band); font-size: 14px; }
+.notice a { text-decoration: underline; }
+
+/* piezas: todo centrado, titular en serif */
+.pz { text-align: center; }
+.kicker { display: inline-block; font-size: 11px; font-weight: 400; text-transform: uppercase; letter-spacing: .09em; color: var(--acc); margin-bottom: 7px; }
+.kicker:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tit { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 23px; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; text-wrap: balance; }
+.tit a:hover { color: var(--acc); }
+.dek { margin: 9px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+.firma { margin: 11px 0 0; font-size: 12px; color: var(--muted); }
+.firma b { color: var(--fg); font-weight: 600; }
+.firma .src a { color: var(--fg); font-weight: 400; border-bottom: 1px solid var(--line); }
+.firma .src a:hover { border-bottom-color: var(--acc); }
+.cifras { display: block; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.cifras span + span { margin-left: 12px; }
+.cifras:hover { color: var(--fg); }
+.foto { display: block; overflow: hidden; background: var(--soft); margin-bottom: 16px; }
+.foto img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; transition: opacity .25s ease; }
+.pz:hover .foto img { opacity: .88; }
+@media (prefers-reduced-motion: reduce) { .foto img { transition: none; } }
+
+/* sin foto: la pieza ocupa su hueco como un panel de texto, para que la fila no cojee */
+.pz.col.sinfoto { align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 30px 24px; background: var(--band); }
+.pz.col.sinfoto .tit { font-size: 27px; }
+.banda .pz.col.sinfoto { background: var(--bg); }
+
+/* 1 · tríptico */
+.triptico { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr) minmax(0, 1fr); gap: 0 36px; align-items: start; }
+.triptico .lado { display: flex; flex-direction: column; gap: 30px; }
+.triptico .lado .dek { display: none; }
+.pz.abre .foto img { aspect-ratio: 16 / 10; }
+.pz.abre .tit { font-size: clamp(30px, 3.1vw, 40px); line-height: 1.08; }
+.pz.abre .dek { font-size: 16px; max-width: 34em; margin-left: auto; margin-right: auto; }
+.pz.abre .tx { padding: 4px 3% 0; }
+
+/* bloques */
+.bloque { margin-top: 56px; }
+.rot { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.1; }
+.rot::first-letter { text-transform: uppercase; }
+.rot a:hover { color: var(--acc); }
+.bloque > .rot, .cabtema { margin-bottom: 26px; padding-bottom: 12px; border-bottom: 1px solid var(--fg); }
+.bloque > .rot { text-align: center; }
+.cabtema { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.vermas { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 400; white-space: nowrap; }
+.vermas:hover { color: var(--acc); }
+.tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 38px 36px; }
+.banda { position: relative; padding: 44px 0 50px; }
+.banda::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); background: var(--band); z-index: -1; }
+.banda + .bloque { margin-top: 50px; }
+.resto .pz, .radar .pz { text-align: left; padding-top: 16px; border-top: 1px solid var(--soft); }
+.resto .tit, .radar .tit { font-size: 21px; }
+
+.pag { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 44px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 400; }
+.pag a { padding: 10px 20px; border: 1px solid var(--fg); border-radius: 4px; }
+.pag a:hover { background: var(--fg); color: var(--bg); }
+.pag span { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.pie { border-top: 3px double var(--line); padding: 24px 0 44px; font-size: 12px; color: var(--muted); line-height: 1.8; text-align: center; }
+.pie p { margin: 0; }
+.pie a { color: var(--fg); }
+.pie a:hover { color: var(--acc); }
+
+a:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+/* tablet */
+@media (max-width: 999px) {
+  .triptico { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px 28px; }
+  .triptico .centro { grid-column: 1 / -1; order: -1; }
+  .triptico .lado { display: contents; }
+  .tres { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 28px; }
+  .secc, .temasnav { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  .secc::-webkit-scrollbar, .temasnav::-webkit-scrollbar { display: none; }
+}
+/* móvil */
+@media (max-width: 639px) {
+  .caja { padding: 0 18px; }
+  .cab .marca { min-height: 0; flex-direction: column; justify-content: center; gap: 12px; padding: 16px 0 12px; }
+  .cab .logo { position: static; transform: none; }
+  .cab .logo img { height: 38px; }
+  .cab .herr a { padding: 7px 10px; font-size: 11px; }
+  main.caja { padding-top: 26px; }
+  .triptico, .tres { grid-template-columns: minmax(0, 1fr); gap: 30px 0; }
+  .pz.abre .foto { margin-left: -18px; margin-right: -18px; }
+  .bloque { margin-top: 44px; }
+  .rot { font-size: 26px; }
+  .tit { font-size: 22px; }
+  .resto .tres, .radar .tres { gap: 18px 0; }
+  /* en el móvil las piezas con foto van en fila (foto pequeña a la izquierda): una foto grande por pieza hacía la página interminable */
+  .triptico { gap: 22px 0; }
+  .pz.col:not(.sinfoto) { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; text-align: left; align-items: start; }
+  .pz.col .foto { margin-bottom: 0; }
+  .pz.col .foto img { aspect-ratio: 1 / 1; }
+  .pz.col .tit { font-size: 19px; }
+  .pz.col .dek { display: none; }
+  .pz.col.sinfoto { padding: 20px 18px; text-align: left; }
+  .pz.col.sinfoto .tit { font-size: 21px; }
+  .tres { gap: 22px 0; }
+}

@@ -41,6 +41,7 @@ img { display: block; max-width: 100%; }
 .notice { margin: 0 0 20px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 14px; }
 .notice a { text-decoration: underline; }
 .secc { display: flex; gap: 4px 28px; padding: 12px 0 10px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.temasnav { display: none; }
 .secc::-webkit-scrollbar { display: none; }
 .secc a { padding: 2px 0; border-bottom: 2px solid transparent; }
 .secc a:hover, .secc a.on { border-bottom-color: var(--acc); }
