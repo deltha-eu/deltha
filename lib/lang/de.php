@@ -1528,7 +1528,10 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 'no leído' => 'ungelesen',
 // Laboratorio de templates (31/12/2026)
 'Laboratorio' => 'Labor',
-'Un template cambia la portada entera, no solo la piel. Está en pruebas.' => 'Ein Template ändert die ganze Startseite, nicht nur ihr Aussehen. Es wird noch getestet.',
+'Una skin cambia la piel; un template cambia la portada entera. El enlace «ver» lo enseña antes de decidir. Se guarda en este navegador, no en la cuenta.' => 'Eine Skin ändert das Aussehen; ein Template ändert die ganze Startseite. Der Link „ansehen“ zeigt es vor der Entscheidung. Es wird in diesem Browser gespeichert, nicht im Konto.',
+'La portada de siempre, con tu skin' => 'Die gewohnte Startseite, mit deiner Skin',
+'Periódico digital: una noticia que abre, titulares condensados y bloques por tema' => 'Online-Zeitung: ein Aufmacher, schmale Schlagzeilen und Blöcke nach Thema',
+'Revista de divulgación: blanca y calmada, tríptico de arranque y una sección por tema' => 'Wissensmagazin: weiß und ruhig, dreispaltiger Auftakt und ein Abschnitt pro Thema',
 'Volver a la skin' => 'Zurück zur Skin',
 'Ninguno' => 'Keins',
 'Lo último' => 'Neueste',

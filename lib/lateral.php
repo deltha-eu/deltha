@@ -69,8 +69,6 @@ function rail_dd_pieza(string $k): void {
         foreach (DDD_SKINS as $sk => $v) $items[] = ["/cambiar-skin?s=$sk", $v, $sk === $cur, $sk];
         $saved = $u ? (string)($u['skin'] ?? '') : (string)($_COOKIE[DDD_SKIN_COOKIE] ?? '');
         if ($saved !== '') $items[] = ["/cambiar-skin?s=", t('la del sitio'), false, null, 'reset'];
-        require_once __DIR__ . '/template.php';   // el template «Medio» (laboratorio) se enciende también desde aquí: cambia la portada entera
-        foreach (DDD_TEMPLATES as $tk => $tn) $items[] = ["/?tpl=$tk", 'Template · ' . $tn, false, null, 'reset'];
         rail_dd('skin', t('Skin'), DDD_SKINS[$cur] ?? $cur, $items, 'skins');
     } elseif ($k === 'aspecto') {
         // Un solo desplegable para todo lo que cambia cómo se ve (03/12/2026, pedido por Ángel: «combina todo esto en un solo
@@ -82,6 +80,11 @@ function rail_dd_pieza(string $k): void {
         $items = [];
         foreach ($opts as $o => $v) $items[] = ["/cambiar-skin?t=$o", $v, $o === $th];
         $g[] = [strip_tags(t('<label>Tema</label>')), '', $items];   // t('Tema') a secas es el tema de un envío
+        // template de la portada (31/12/2026): se elige aquí, como el tema; el selector con descripciones está en Perfil → Aspecto
+        require_once __DIR__ . '/template.php';
+        $tc = tpl_guardado(); $items = [["/cambiar-skin?tp=", t('Ninguno'), $tc === '']];
+        foreach (DDD_TEMPLATES as $tk => $tn) $items[] = ["/cambiar-skin?tp=$tk", $tn, $tc === $tk];
+        $g[] = ['Template', 'tpl', $items];
         // sin distracciones (escritorio): sin columna derecha, columna central ancha y fotos a la derecha del titular
         $fz = foco_pref();   // '' = solo en Foros (por defecto) | '1' = siempre | '0' = nunca
         $items = [];

@@ -96,7 +96,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } elseif ($act === 'aspecto') {   // skin, y las cajas y menús del editor (tema, plantilla, avisos, sin distracciones y modo hacker se guardan al pulsar)
         if (isset($_POST['theme'])) save_theme_pref(post('theme'));   // el tema se cambia con enlaces; queda por si llega un formulario antiguo
-        if (isset($_POST['skin'])) save_skin_pref(post('skin'));   // la skin se elige en un desplegable de la pestaña (27/11/2026)
+        if (isset($_POST['skin'])) save_skin_pref(post('skin'));
+        if (isset($_POST['tpl'])) { require_once __DIR__ . '/../lib/template.php'; tpl_guardar(post('tpl')); }   // el template de la portada (cookie del navegador)   // la skin se elige en un desplegable de la pestaña (27/11/2026)
         // un solo «Guardar» al final: con lo de arriba se guardan también las cajas de la derecha y los menús
         // («Volver al orden de Deltha» son botones del mismo formulario y llegan como reset=; redirigen y terminan)
         $reset = ['restablecer' => 'cajas', 'rail_restablecer' => 'rail', 'menu_restablecer' => 'menus'][(string)post('reset')] ?? '';
@@ -236,6 +237,11 @@ foreach ($descs as $k => $d) {
     echo "<a class=\"ver\" href=\"/?skin=" . ($k === '' ? cfg('skin_default', 'editorial') : $k) . "\">" . t('ver') . "</a></div>";
 }
 echo '</div></details>';
+// el template, debajo de la skin y elegido igual que ella (31/12/2026, pedido por Ángel: «un apartado en Aspecto que sea Template y
+// permita elegir como los skins»): cambia la portada entera y se guarda con el mismo «Guardar»
+require_once __DIR__ . '/../lib/template.php';
+$tcur = tpl_guardado();
+echo '<details class="editbox" id="templates"><summary>Template · ' . h($tcur !== '' ? DDD_TEMPLATES[$tcur] : t('Ninguno')) . '</summary>' . tpl_selector() . '</details>';
 // dos desplegables: la columna derecha por un lado y los menús por otro, dentro del mismo formulario de la pestaña (27/11/2026)
 $okEd = (string)($_GET['ok'] ?? '');
 echo '<details class="editbox" id="columna"' . (in_array($okEd, ['1', '2'], true) ? ' open' : '') . '><summary>' . t('Barra lateral') . '</summary>';

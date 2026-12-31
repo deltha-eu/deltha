@@ -1547,7 +1547,10 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 'no leído' => 'okunmadı',
 // Laboratorio de templates (31/12/2026)
 'Laboratorio' => 'Laboratuvar',
-'Un template cambia la portada entera, no solo la piel. Está en pruebas.' => 'Şablon yalnızca görünümü değil, ana sayfanın tamamını değiştirir. Deneme aşamasında.',
+'Una skin cambia la piel; un template cambia la portada entera. El enlace «ver» lo enseña antes de decidir. Se guarda en este navegador, no en la cuenta.' => 'Görünüm yalnızca dış görünüşü değiştirir; şablon ana sayfanın tamamını değiştirir. «Gör» bağlantısı karar vermeden önce gösterir. Hesapta değil, bu tarayıcıda saklanır.',
+'La portada de siempre, con tu skin' => 'Her zamanki ana sayfa, kendi görünümünle',
+'Periódico digital: una noticia que abre, titulares condensados y bloques por tema' => 'Dijital gazete: öne çıkan bir haber, dar başlıklar ve konuya göre bloklar',
+'Revista de divulgación: blanca y calmada, tríptico de arranque y una sección por tema' => 'Popüler bilim dergisi: beyaz ve sakin, üç sütunlu açılış ve her konuya bir bölüm',
 'Volver a la skin' => 'Görünüme dön',
 'Ninguno' => 'Hiçbiri',
 'Lo último' => 'Son eklenenler',
