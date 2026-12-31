@@ -1545,4 +1545,14 @@ Caduca en %d minutos. Si no eres tú quien intenta entrar, no lo compartas con n
 // Mensajes privados: acuse de lectura (migra-242)
 'leído %s' => 'okundu %s',
 'no leído' => 'okunmadı',
+// Laboratorio de templates (solo admins, 31/12/2026)
+'Laboratorio' => 'Laboratuvar',
+'Solo lo ven los admins.' => 'Yalnızca yöneticiler görür.',
+'Solo lo ven los admins. Un template cambia la portada entera, no solo la piel.' => 'Yalnızca yöneticiler görür. Şablon yalnızca görünümü değil, ana sayfanın tamamını değiştirir.',
+'Volver a la skin' => 'Görünüme dön',
+'Ninguno' => 'Hiçbiri',
+'Lo último' => 'Son eklenenler',
+'Lo más votado' => 'En çok oylananlar',
+'En el radar' => 'Radarda',
+'Más noticias' => 'Daha fazla haber',
 ];

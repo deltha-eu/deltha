@@ -1,0 +1,207 @@
+<?php
+/** Templates (laboratorio, 31/12/2026, pedido por Ángel): una skin cambia la piel de la misma página; un template cambia la página.
+ *  La portada deja de ser una lista de tarjetas iguales y se monta como la de un medio de comunicación: una pieza que abre, dos
+ *  secundarias con foto y dos de texto, «lo último» en una columna de texto, una tira con lo más votado, bloques por tema, lo que sube en el radar y el resto.
+ *
+ *  De momento es una prueba y SOLO la ven los admins: tpl() devuelve '' para cualquier otra persona, así que nadie más recibe ni una
+ *  línea de esto. Se enciende con /?tpl=medio y se apaga con /?tpl= (hay enlaces en /plantilla y en la franja de arriba del propio
+ *  template). La elección va en la sesión, no en una cookie nueva ni en la base de datos: sin migración y sin tocar la página de cookies.
+ *
+ *  El template trae su propia página entera (cabecera, pie y CSS en /css/tpl-medio.css): no carga ddd.css ni depende de la skin, de
+ *  modo que las 42 skins no se enteran. Solo cambia la portada; el hilo, el radar y lo demás siguen con la skin de cada cual.
+ *  En esta primera versión no se vota desde aquí: cada pieza enseña sus votos y comentarios y lleva al hilo, que es donde se vota. */
+
+const DDD_TEMPLATES = ['medio' => 'Medio'];
+const DDD_TPL_VER = 1;   // subir al cambiar tpl-medio.css
+
+/** El template en vigor para quien mira ('' = ninguno). Solo admins. ?tpl=clave lo enciende y ?tpl= (vacío u otra cosa) lo apaga. */
+function tpl(): string {
+    static $t = null;
+    if ($t !== null) return $t;
+    if (!is_admin()) return $t = '';
+    if (isset($_GET['tpl'])) {
+        $q = (string)$_GET['tpl'];
+        if (isset(DDD_TEMPLATES[$q])) $_SESSION['ddd_tpl'] = $q; else unset($_SESSION['ddd_tpl']);
+    }
+    $s = (string)($_SESSION['ddd_tpl'] ?? '');
+    return $t = isset(DDD_TEMPLATES[$s]) ? $s : '';
+}
+
+/** Enlaces para encender y apagar el laboratorio; van en /plantilla, solo para admins. */
+function tpl_enlaces(): string {
+    if (!is_admin()) return '';
+    $o = "<h3 class=\"sec\">" . t('Laboratorio') . " · templates</h3><p>" . t('Solo lo ven los admins. Un template cambia la portada entera, no solo la piel.') . "<br>";
+    foreach (DDD_TEMPLATES as $k => $n) $o .= (tpl() === $k ? "<b>" . h($n) . "</b>" : "<a href=\"/?tpl=$k\">" . h($n) . "</a>") . " · ";
+    return $o . (tpl() === '' ? "<b>" . t('Ninguno') . "</b>" : "<a href=\"/?tpl=\">" . t('Ninguno') . "</a>") . "</p>";
+}
+
+/* ---- piezas ---------------------------------------------------------------------------------------------------------------- */
+
+/** Quién firma el envío, con el velo del modo Ghost igual que en las tarjetas (story_post). */
+function tpl_autor(array $s): string {
+    $rev = (int)$s['revealed'] === 1 || $s['content_type'] === 'article' || ghost_over($s['sent_date']);
+    return display_name(['login' => $s['login'], 'alias' => $s['author_alias'], 'user_id' => $s['user_id']], $rev);
+}
+function tpl_cuando(array $s): string {
+    return $s['status'] === 'destacadas' && $s['published_date'] ? hace($s['published_date']) : hace($s['sent_date']);
+}
+/** Antetítulo: el tema, enlazado a su página. */
+function tpl_kicker(array $s): string {
+    return "<a class=\"kicker\" href=\"/tema/" . (int)$s['topic_id'] . "\">" . h($s['topic']) . "</a>";
+}
+/** Firma: medio (o «original»), quién lo envía y cuándo; detrás, votos y comentarios en pequeño, que llevan al hilo. */
+function tpl_firma(array $s, bool $cifras = true): string {
+    $src = $s['content_type'] === 'article' ? t('original') : ($s['source'] ? source_link($s) : '');
+    $o = "<p class=\"firma\">" . ($src !== '' ? "<span class=\"src\">$src</span> · " : '') . "<b>" . h(tpl_autor($s)) . "</b> · " . h(tpl_cuando($s));
+    if ($cifras) {
+        $n = (int)$s['votes_pos'] - (int)$s['votes_neg'];
+        $o .= "<a class=\"cifras\" href=\"/hilo/{$s['story_id']}\" title=\"" . h(t('votos') . ' · ' . t('comentarios')) . "\"><span>▲ " . ($n > 0 ? '+' : '') . $n . "</span><span>✎ " . (int)$s['comments'] . "</span></a>";
+    }
+    return $o . "</p>";
+}
+function tpl_foto(array $s, string $cls = ''): string {
+    if (!$s['image']) return '';
+    return "<a class=\"foto $cls\" href=\"/hilo/{$s['story_id']}\" tabindex=\"-1\" aria-hidden=\"true\"><img src=\"/media/" . h($s['image']) . "\" alt=\"\" loading=\"lazy\"></a>";
+}
+function tpl_titular(array $s, string $tag = 'h3'): string {
+    return "<$tag class=\"tit\"><a href=\"/hilo/{$s['story_id']}\">" . titulo_html($s['title']) . "</a></$tag>";
+}
+function tpl_entradilla(array $s, int $max = 200): string {
+    return $s['content'] ? "<p class=\"dek\">" . h(mb_strimwidth(md_plano((string)$s['content']), 0, $max, '…')) . "</p>" : '';
+}
+/** Una pieza. $forma: abre (la principal) | sec (secundaria, con foto) | txt (solo texto) | card (tarjeta de tira) | fila (foto pequeña a un lado). */
+function tpl_pieza(array $s, string $forma): string {
+    $o = "<article class=\"pz $forma" . ($s['image'] ? '' : ' sinfoto') . "\">";
+    switch ($forma) {
+        case 'abre':
+            $o .= tpl_foto($s) . "<div class=\"tx\">" . tpl_kicker($s) . tpl_titular($s, 'h2') . tpl_entradilla($s, 220) . tpl_firma($s) . "</div>"; break;
+        case 'sec':
+            $o .= "<div class=\"tx\">" . tpl_kicker($s) . tpl_titular($s) . tpl_firma($s) . "</div>" . tpl_foto($s); break;
+        case 'card':
+            $o .= tpl_foto($s) . "<div class=\"tx\">" . tpl_kicker($s) . tpl_titular($s) . tpl_firma($s, false) . "</div><a class=\"ir\" href=\"/hilo/{$s['story_id']}\" aria-hidden=\"true\" tabindex=\"-1\">→</a>"; break;
+        case 'fila':
+            $o .= tpl_foto($s) . "<div class=\"tx\">" . tpl_kicker($s) . tpl_titular($s) . tpl_entradilla($s, 160) . tpl_firma($s) . "</div>"; break;
+        default:
+            $o .= "<div class=\"tx\">" . tpl_kicker($s) . tpl_titular($s) . tpl_firma($s) . "</div>";
+    }
+    return $o . "</article>";
+}
+
+/* ---- la página ------------------------------------------------------------------------------------------------------------- */
+
+function tpl_cabecera(string $titulo, string $on, string $head = ''): void {
+    $u = user(); $theme = theme();
+    header('Cache-Control: private, no-store');
+    echo "<!doctype html><html lang=\"" . lang() . "\"" . ($theme ? " data-theme=\"$theme\"" : "") . " data-tpl=\"" . tpl() . "\"><head><meta charset=\"utf-8\">";
+    echo "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><meta name=\"color-scheme\" content=\"" . ($theme ?: 'light dark') . "\">";
+    echo "<meta name=\"robots\" content=\"noindex\"><link rel=\"icon\" href=\"" . icon_src(64) . "\">";
+    echo "<title>" . h($titulo) . " · " . h(cfg('site_name')) . "</title>";
+    echo "<link rel=\"stylesheet\" href=\"/css/tpl-" . tpl() . ".css?v=" . DDD_CSS_VER . "." . DDD_TPL_VER . "\">" . $head . "</head><body>";
+    echo "<p class=\"lab\">" . t('Laboratorio') . " · template «" . h(DDD_TEMPLATES[tpl()]) . "» · " . t('Solo lo ven los admins.') . " <a href=\"/?tpl=\">" . t('Volver a la skin') . "</a></p>";
+    echo "<header class=\"cab\"><div class=\"caja\"><div class=\"marca\"><a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a><span class=\"herr\">";
+    if (buscar_on()) echo "<a href=\"/buscar\">" . t('Buscar') . "</a>";
+    echo "<a class=\"env\" href=\"/enviar\">" . t('Enviar') . "</a>";
+    echo $u ? "<a href=\"/perfil\">" . h($u['login']) . "</a>" : "<a href=\"/login\">" . t('entrar') . "</a>";
+    echo "</span></div><nav class=\"secc\">";
+    // secciones: las portadas, lo que está encendido del menú de arriba y los temas
+    $mt = menu_tabs();
+    foreach (portadas() as $k => $lbl) echo "<a href=\"/?portada=$k\"" . ($on === $k ? ' class="on"' : '') . ">" . h(t($lbl)) . "</a>";
+    foreach (['agregadores', 'radar', 'foros', 'chat', 'temas', 'comunidades'] as $k) if (isset($mt[$k]) && $mt[$k][0] !== null) echo "<a href=\"" . h($mt[$k][0]) . "\">" . h($mt[$k][1]) . "</a>";
+    echo "</nav></div></header><main class=\"caja\">";
+}
+function tpl_pie(): void {
+    echo "</main><footer class=\"pie\"><div class=\"caja\"><p>" . footer_links() . "</p></div></footer></body></html>";
+}
+function tpl_bloque(string $rotulo, string $href = ''): string {
+    return "<h2 class=\"rot\">" . ($href !== '' ? "<a href=\"" . h($href) . "\">" . h($rotulo) . "</a>" : h($rotulo)) . "</h2>";
+}
+
+/** Portada con aspecto de medio. $pins: destacadas (van las primeras, como en la portada de siempre); $rows: los envíos de la página,
+ *  ya filtrados y por fecha de publicación; $in y $ml: las portadas y los filtros del usuario (idiomas, dominios ignorados, ocultos),
+ *  tal como los usa public/index.php, para las consultas de los bloques. */
+function tpl_medio_portada(PDO $pdo, array $pins, array $rows, array $ctx): void {
+    ['in' => $in, 'ml' => $ml, 'p' => $p, 'mez' => $mez, 'page' => $page, 'total' => $total, 'head' => $head] = $ctx;
+    $base = '/?portada=' . ($mez ? DDD_PORTADA_MEZCLA : $p);
+    tpl_cabecera($mez ? t('Portada') : t(DDD_PORTADAS[$p]), $mez ? '' : $p, $head);
+    $todo = $page === 1 ? array_merge($pins, $rows) : $rows;
+    if (!$todo) { echo "<p class=\"vacio\">" . t('Nada en portada todavía.') . "</p>"; tpl_pie(); return; }
+
+    $usados = [];
+    $saca = function (int $n, bool $conFoto = false) use (&$todo, &$usados): array {   // los siguientes $n sin usar (con foto, si se pide y los hay)
+        $o = [];
+        foreach ([$conFoto, false] as $exige) {
+            foreach ($todo as $s) {
+                if (count($o) >= $n) break 2;
+                $id = (int)$s['story_id'];
+                if (isset($usados[$id]) || ($exige && !$s['image'])) continue;
+                $usados[$id] = true; $o[] = $s;
+            }
+            if (!$exige) break;
+        }
+        return $o;
+    };
+
+    if ($page === 1) {
+        // 1 · arranque: la que abre (la destacada si la hay; si no, la última publicada), dos secundarias y «lo último»
+        $abre = $saca(1, true); $sec = $saca(2, true); $bajo = $saca(2); $ult = $saca(5);
+        echo "<section class=\"arranque\"><div class=\"a1\">" . tpl_pieza($abre[0], 'abre');
+        if ($bajo) { echo "<div class=\"bajo\">"; foreach ($bajo as $s) echo tpl_pieza($s, 'txt'); echo "</div>"; }   // dos piezas de texto bajo la que abre: equilibran la columna con «lo último»
+        echo "</div><div class=\"a2\">";
+        foreach ($sec as $s) echo tpl_pieza($s, 'sec');
+        echo "</div><aside class=\"a3\">" . tpl_bloque(t('Lo último'));
+        foreach ($ult as $s) echo tpl_pieza($s, 'txt');
+        echo "<a class=\"mas\" href=\"#resto\">" . t('Más noticias') . "</a></aside></section>";
+
+        $no = function () use (&$usados): string { return $usados ? " AND s.story_id NOT IN (" . implode(',', array_keys($usados)) . ")" : ''; };   // lo ya colocado no se repite en otro bloque
+        $q = function (string $where, string $order, int $n) use ($pdo, &$usados): array {
+            $r = $pdo->query(story_query_base() . " WHERE $where ORDER BY $order LIMIT $n")->fetchAll();
+            foreach ($r as $s) $usados[(int)$s['story_id']] = true;
+            return $r;
+        };
+
+        // 2 · lo más votado de los últimos días en estas portadas
+        $top = $q("s.status='destacadas' AND s.portada IN ($in)$ml AND s.published_date > NOW() - INTERVAL 3 DAY" . $no(), "(s.eff_pos - s.eff_neg) DESC, s.published_date DESC", 4);
+        if (count($top) >= 2) {
+            echo "<section class=\"banda\">" . tpl_bloque(t('Lo más votado')) . "<div class=\"tira\">";
+            foreach ($top as $s) echo tpl_pieza($s, 'card');
+            echo "</div></section>";
+        }
+
+        // 3 · los dos temas con más publicado esta semana, cada uno con tres piezas; al lado, lo que sube en el radar
+        $temas = $pdo->query("SELECT s.topic_id, t.name, COUNT(*) n FROM stories s JOIN topics t ON t.topic_id = s.topic_id
+                               WHERE s.status='destacadas' AND s.portada IN ($in)$ml AND s.published_date > NOW() - INTERVAL 7 DAY" . $no() . "
+                               GROUP BY s.topic_id, t.name HAVING n >= 3 ORDER BY n DESC LIMIT 2")->fetchAll();
+        $radar = $q("s.status='nuevas' AND s.content_type <> 'article'$ml AND s.sent_date > NOW() - INTERVAL 1 DAY", "(s.eff_pos - s.eff_neg) DESC, s.sent_date DESC", 4);
+        if ($temas || $radar) {
+            echo "<section class=\"temas\"><div class=\"t1\">";
+            foreach ($temas as $tm) {
+                $it = $q("s.status='destacadas' AND s.portada IN ($in)$ml AND s.topic_id = " . (int)$tm['topic_id'] . $no(), "s.published_date DESC", 3);
+                if (!$it) continue;
+                echo "<div class=\"tema\">" . tpl_bloque((string)$tm['name'], '/tema/' . (int)$tm['topic_id']);
+                foreach ($it as $s) echo tpl_pieza($s, 'fila');
+                echo "</div>";
+            }
+            echo "</div>";
+            if ($radar) {
+                echo "<aside class=\"t2\">" . tpl_bloque(t('En el radar'), '/radar');
+                foreach ($radar as $s) echo tpl_pieza($s, 'txt');
+                echo "<a class=\"mas\" href=\"/radar\">" . t('Radar') . " →</a></aside>";
+            }
+            echo "</section>";
+        }
+    }
+
+    // 4 · el resto de la página, en lista
+    $resto = $saca(PHP_INT_MAX);
+    if ($resto) {
+        echo "<section class=\"resto\" id=\"resto\">" . tpl_bloque($page === 1 ? t('Más noticias') : ($mez ? t('Portada') : t(DDD_PORTADAS[$p])));
+        foreach ($resto as $s) echo tpl_pieza($s, 'fila');
+        echo "</section>";
+    }
+    $per = (int)cfg('per_page', 20); $pages = (int)ceil($total / max(1, $per));
+    if ($pages > 1) {
+        echo "<nav class=\"pag\">" . ($page > 1 ? "<a href=\"" . h($base . '&p=' . ($page - 1)) . "\">← " . ($page - 1) . "</a>" : '') . "<span>" . $page . " / " . $pages . "</span>"
+           . ($page < $pages ? "<a href=\"" . h($base . '&p=' . ($page + 1)) . "\">" . ($page + 1) . " →</a>" : '') . "</nav>";
+    }
+    tpl_pie();
+}

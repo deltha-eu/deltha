@@ -1526,4 +1526,14 @@ Er läuft in %d Minuten ab. Wenn nicht du dich anmelden willst, gib ihn an niema
 // Mensajes privados: acuse de lectura (migra-242)
 'leído %s' => 'gelesen %s',
 'no leído' => 'ungelesen',
+// Laboratorio de templates (solo admins, 31/12/2026)
+'Laboratorio' => 'Labor',
+'Solo lo ven los admins.' => 'Nur für Admins sichtbar.',
+'Solo lo ven los admins. Un template cambia la portada entera, no solo la piel.' => 'Nur für Admins sichtbar. Ein Template ändert die ganze Startseite, nicht nur ihr Aussehen.',
+'Volver a la skin' => 'Zurück zur Skin',
+'Ninguno' => 'Keins',
+'Lo último' => 'Neueste',
+'Lo más votado' => 'Meistgewählt',
+'En el radar' => 'Auf dem Radar',
+'Más noticias' => 'Weitere Meldungen',
 ];
