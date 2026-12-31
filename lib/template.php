@@ -12,8 +12,8 @@
  *  modo que las skins no se enteran. Solo cambia la portada; el hilo, el radar y lo demás siguen con la skin de cada cual.
  *  En esta versión no se vota desde aquí: cada pieza enseña sus votos y comentarios y lleva al hilo, que es donde se vota. */
 
-const DDD_TEMPLATES = ['medio' => 'Medio'];
-const DDD_TPL_VER = 2;   // subir al cambiar tpl-medio.css
+const DDD_TEMPLATES = ['medio' => 'Medio', 'revista' => 'Revista'];   // cada uno: tpl_<clave>_portada() aquí y /css/tpl-<clave>.css
+const DDD_TPL_VER = 3;   // subir al cambiar tpl-medio.css
 
 const DDD_TPL_COOKIE = 'ddd_tpl';
 
@@ -76,7 +76,7 @@ function tpl_titular(array $s, string $tag = 'h3'): string {
 function tpl_entradilla(array $s, int $max = 200): string {
     return $s['content'] ? "<p class=\"dek\">" . h(mb_strimwidth(md_plano((string)$s['content']), 0, $max, '…')) . "</p>" : '';
 }
-/** Una pieza. $forma: abre (la principal) | sec (secundaria, con foto) | txt (solo texto) | card (tarjeta de tira) | fila (foto pequeña a un lado). */
+/** Una pieza. $forma: abre (la principal) | sec (secundaria, con foto) | txt (solo texto) | card (tarjeta de tira) | fila (foto pequeña a un lado) | col (foto arriba) | txd (texto con entradilla). */
 function tpl_pieza(array $s, string $forma): string {
     $o = "<article class=\"pz $forma" . ($s['image'] ? '' : ' sinfoto') . "\">";
     switch ($forma) {
@@ -88,6 +88,10 @@ function tpl_pieza(array $s, string $forma): string {
             $o .= tpl_foto($s) . "<div class=\"tx\">" . tpl_kicker($s) . tpl_titular($s) . tpl_firma($s, false) . "</div><a class=\"ir\" href=\"/hilo/{$s['story_id']}\" aria-hidden=\"true\" tabindex=\"-1\">→</a>"; break;
         case 'fila':
             $o .= tpl_foto($s) . "<div class=\"tx\">" . tpl_kicker($s) . tpl_titular($s) . tpl_entradilla($s, 160) . tpl_firma($s) . "</div>"; break;
+        case 'col':   // columna: foto arriba y debajo antetítulo, titular, entradilla y firma (template Revista)
+            $o .= tpl_foto($s) . "<div class=\"tx\">" . tpl_kicker($s) . tpl_titular($s) . tpl_entradilla($s, 150) . tpl_firma($s) . "</div>"; break;
+        case 'txd':   // solo texto, con entradilla
+            $o .= "<div class=\"tx\">" . tpl_kicker($s) . tpl_titular($s) . tpl_entradilla($s, 150) . tpl_firma($s) . "</div>"; break;
         default:
             $o .= "<div class=\"tx\">" . tpl_kicker($s) . tpl_titular($s) . tpl_firma($s) . "</div>";
     }
@@ -121,6 +125,9 @@ function tpl_cabecera(string $titulo, string $on, string $head = ''): void {
     $mt = menu_tabs();
     foreach (portadas() as $k => $lbl) echo "<a href=\"/?portada=$k\"" . ($on === $k ? ' class="on"' : '') . ">" . h(t($lbl)) . "</a>";
     foreach (['agregadores', 'radar', 'foros', 'chat', 'temas', 'comunidades'] as $k) if (isset($mt[$k]) && $mt[$k][0] !== null) echo "<a href=\"" . h($mt[$k][0]) . "\">" . h($mt[$k][1]) . "</a>";
+    echo "</nav><nav class=\"temasnav\">";   // los temas, en una segunda fila: Revista la enseña; Medio no (CSS)
+    global $pdo;
+    foreach ($pdo->query("SELECT topic_id, name FROM topics ORDER BY topic_id")->fetchAll() as $tm) echo "<a href=\"/tema/" . (int)$tm['topic_id'] . "\">" . h($tm['name']) . "</a>";
     echo "</nav></div></header><main class=\"caja\">" . aviso_comunidad();   // el aviso a la comunidad, si lo hay, también aquí
 }
 function tpl_pie(): void {
@@ -217,5 +224,110 @@ function tpl_medio_portada(PDO $pdo, array $pins, array $rows, array $ctx): void
         echo "<nav class=\"pag\">" . ($page > 1 ? "<a href=\"" . h($base . '&p=' . ($page - 1)) . "\">← " . ($page - 1) . "</a>" : '') . "<span>" . $page . " / " . $pages . "</span>"
            . ($page < $pages ? "<a href=\"" . h($base . '&p=' . ($page + 1)) . "\">" . ($page + 1) . " →</a>" : '') . "</nav>";
     }
+    tpl_pie();
+}
+
+/* ---- template «Revista» (31/12/2026, pedido por Ángel tras el Medio: «otro template tipo nautil.us») -------------------------------
+ * Aire de revista de divulgación: página blanca y calmada, logo centrado, titulares en serif (EB Garamond, OFL, /fonts) y todo en
+ * rejillas de tres columnas. Arranque en tríptico (dos piezas a cada lado y la que abre en el centro), «Lo último», «Lo más votado»,
+ * una sección por tema (hasta cuatro, con tres piezas cada una), «En el radar» y «Seguir leyendo» en texto. Mismas reglas que Medio:
+ * nada se repite entre bloques, se respetan los filtros de la portada y no se vota desde aquí. */
+
+/** Lleva la cuenta de lo ya colocado para que ninguna pieza salga en dos bloques. */
+final class TplColoca {
+    public array $usados = [];
+    public function __construct(private PDO $pdo, private array $todo) {}
+    /** Los siguientes $n de la página sin usar; con $conFoto, primero los que traen foto. */
+    public function saca(int $n, bool $conFoto = false): array {
+        $o = [];
+        foreach ($conFoto ? [true, false] : [false] as $exige) {
+            foreach ($this->todo as $s) {
+                if (count($o) >= $n) break 2;
+                $id = (int)$s['story_id'];
+                if (isset($this->usados[$id]) || ($exige && !$s['image'])) continue;
+                $this->usados[$id] = true; $o[] = $s;
+            }
+        }
+        return $o;
+    }
+    public function no(): string { return $this->usados ? " AND s.story_id NOT IN (" . implode(',', array_keys($this->usados)) . ")" : ''; }
+    /** Consulta de un bloque; lo que devuelve queda marcado como usado. */
+    public function q(string $where, string $order, int $n): array {
+        $r = $this->pdo->query(story_query_base() . " WHERE $where" . $this->no() . " ORDER BY $order LIMIT $n")->fetchAll();
+        foreach ($r as $s) $this->usados[(int)$s['story_id']] = true;
+        return $r;
+    }
+}
+function tpl_paginacion(string $base, int $page, int $total): string {
+    $per = (int)cfg('per_page', 20); $pages = (int)ceil($total / max(1, $per));
+    if ($pages <= 1) return '';
+    return "<nav class=\"pag\">" . ($page > 1 ? "<a href=\"" . h($base . '&p=' . ($page - 1)) . "\">← " . ($page - 1) . "</a>" : '') . "<span>" . $page . " / " . $pages . "</span>"
+         . ($page < $pages ? "<a href=\"" . h($base . '&p=' . ($page + 1)) . "\">" . ($page + 1) . " →</a>" : '') . "</nav>";
+}
+
+function tpl_revista_portada(PDO $pdo, array $pins, array $rows, array $ctx): void {
+    ['in' => $in, 'ml' => $ml, 'p' => $p, 'mez' => $mez, 'page' => $page, 'total' => $total, 'head' => $head] = $ctx;
+    $base = '/?portada=' . ($mez ? DDD_PORTADA_MEZCLA : $p);
+    $rotulo = $mez ? t('Portada') : t(DDD_PORTADAS[$p]);
+    tpl_cabecera($rotulo, $mez ? '' : $p, $head);
+    $todo = $page === 1 ? array_merge($pins, $rows) : $rows;
+    if (!$todo) { echo "<p class=\"vacio\">" . t('Nada en portada todavía.') . "</p>"; tpl_pie(); return; }
+    $c = new TplColoca($pdo, $todo);
+    $pub = "s.status='destacadas' AND s.portada IN ($in)$ml";
+
+    if ($page === 1) {
+        // 1 · tríptico: la que abre en el centro (la destacada si la hay; si no, la última publicada) y dos piezas a cada lado
+        $abre = $c->saca(1, true); $izq = $c->saca(2, true); $der = $c->saca(2, true);
+        echo "<section class=\"triptico\"><div class=\"lado\">";
+        foreach ($izq as $s) echo tpl_pieza($s, 'col');
+        echo "</div><div class=\"centro\">" . tpl_pieza($abre[0], 'abre') . "</div><div class=\"lado\">";
+        foreach ($der as $s) echo tpl_pieza($s, 'col');
+        echo "</div></section>";
+
+        // 2 · lo último: las tres siguientes
+        $ult = $c->saca(3);
+        if ($ult) {
+            echo "<section class=\"bloque\">" . tpl_bloque(t('Lo último')) . "<div class=\"tres\">";
+            foreach ($ult as $s) echo tpl_pieza($s, 'col');
+            echo "</div></section>";
+        }
+
+        // 3 · lo más votado de los últimos días, sobre fondo
+        $top = $c->q("$pub AND s.published_date > NOW() - INTERVAL 3 DAY", "(s.eff_pos - s.eff_neg) DESC, s.published_date DESC", 3);
+        if (count($top) >= 2) {
+            echo "<section class=\"bloque banda\">" . tpl_bloque(t('Lo más votado')) . "<div class=\"tres\">";
+            foreach ($top as $s) echo tpl_pieza($s, 'col');
+            echo "</div></section>";
+        }
+
+        // 4 · una sección por tema: los temas con más publicado en el mes (hasta cuatro), tres piezas cada uno
+        $temas = $pdo->query("SELECT s.topic_id, t.name, COUNT(*) n FROM stories s JOIN topics t ON t.topic_id = s.topic_id
+                               WHERE $pub AND s.published_date > NOW() - INTERVAL 30 DAY" . $c->no() . "
+                               GROUP BY s.topic_id, t.name HAVING n >= 3 ORDER BY n DESC LIMIT 4")->fetchAll();
+        foreach ($temas as $tm) {
+            $it = $c->q("$pub AND s.topic_id = " . (int)$tm['topic_id'], "s.published_date DESC", 3);
+            if (count($it) < 3) continue;
+            echo "<section class=\"bloque tema\"><div class=\"cabtema\">" . tpl_bloque((string)$tm['name'], '/tema/' . (int)$tm['topic_id']) . "<a class=\"vermas\" href=\"/tema/" . (int)$tm['topic_id'] . "\">" . t('Ver más') . " →</a></div><div class=\"tres\">";
+            foreach ($it as $s) echo tpl_pieza($s, 'col');
+            echo "</div></section>";
+        }
+
+        // 5 · lo que sube en el radar
+        $radar = $c->q("s.status='nuevas' AND s.content_type <> 'article'$ml AND s.sent_date > NOW() - INTERVAL 1 DAY", "(s.eff_pos - s.eff_neg) DESC, s.sent_date DESC", 3);
+        if ($radar) {
+            echo "<section class=\"bloque radar\"><div class=\"cabtema\">" . tpl_bloque(t('En el radar'), '/radar') . "<a class=\"vermas\" href=\"/radar\">" . t('Radar') . " →</a></div><div class=\"tres\">";
+            foreach ($radar as $s) echo tpl_pieza($s, 'txd');
+            echo "</div></section>";
+        }
+    }
+
+    // 6 · el resto de la página, en texto a tres columnas
+    $resto = $c->saca(PHP_INT_MAX);
+    if ($resto) {
+        echo "<section class=\"bloque resto\" id=\"resto\">" . tpl_bloque($page === 1 ? t('Seguir leyendo') : $rotulo) . "<div class=\"tres\">";
+        foreach ($resto as $s) echo tpl_pieza($s, 'txd');
+        echo "</div></section>";
+    }
+    echo tpl_paginacion($base, $page, $total);
     tpl_pie();
 }

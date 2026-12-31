@@ -1570,4 +1570,6 @@ Expira em %d minutos. Se não és tu quem está a tentar entrar, não o partilhe
 'Lo más votado' => 'Mais votadas',
 'En el radar' => 'No radar',
 'Más noticias' => 'Mais notícias',
+'Ver más' => 'Ver mais',
+'Seguir leyendo' => 'Continuar a ler',
 ];

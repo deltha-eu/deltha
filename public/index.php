@@ -42,10 +42,10 @@ $st->execute();
 // autodescubrimiento del RSS de cada portada (/rss?portada=…), la actual primero: los lectores de feeds lo cogen de aqui
 $rss = '';
 foreach (array_unique(array_merge([$p], array_keys(portadas()))) as $k) $rss .= "<link rel=\"alternate\" type=\"application/rss+xml\" title=\"" . h(cfg('site_name', 'Deltha') . ' · ' . t(DDD_PORTADAS[$k])) . "\" href=\"/rss?portada=$k\">";
-// Template «Medio» (31/12/2026): quien lo ha encendido (cookie ddd_tpl) ve la portada montada como la de un medio de comunicación, con su
-// propia página (lib/template.php); los demás, la de siempre.
-if (tpl() === 'medio') {
-    tpl_medio_portada($pdo, $pins, $st->fetchAll(), ['in' => $in, 'ml' => $ml, 'p' => $p, 'mez' => $mez, 'page' => $page, 'total' => $total, 'head' => $rss]);
+// Templates (31/12/2026): quien ha encendido uno (cookie ddd_tpl) ve la portada montada de otra manera —«Medio», «Revista»—, con su
+// propia página (lib/template.php: tpl_<clave>_portada); los demás, la de siempre.
+if (tpl() !== '' && function_exists($tplFn = 'tpl_' . tpl() . '_portada')) {
+    $tplFn($pdo, $pins, $st->fetchAll(), ['in' => $in, 'ml' => $ml, 'p' => $p, 'mez' => $mez, 'page' => $page, 'total' => $total, 'head' => $rss]);
     exit;
 }
 page_header($mez ? t('Portada') : t(DDD_PORTADAS[$p]), $mez ? 'portada' : $p, $rss);
