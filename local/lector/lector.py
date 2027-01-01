@@ -14,6 +14,9 @@ Uso:
     python lector.py --prueba URL    descarga esa dirección desde este PC y dice qué responde; no entrega nada
 
 Solo biblioteca estándar: vale el python del .venv de Bonsai-demo o cualquier Python 3.9+.
+Opcional: curl_cffi (pip install curl_cffi, en el mismo Python que arranca lector.ps1). Algunas webs (National Geographic España)
+no miran solo la IP: rechazan con 403 a todo lo que no tenga la huella TLS de un navegador, y Python no la tiene. Con curl_cffi
+instalado, un 401/403/429/503 se reintenta imitando a Chrome; sin él, el lector sigue igual que antes y lo dice en el log.
 Configuración en lector.ini (copiar de lector.ini.example); si no existe, usa la dirección y el token de
 ..\\comentarista\\comentarista.ini o de ..\\moderador\\moderador.ini.
 """
@@ -86,10 +89,59 @@ def contexto_ssl(verificar: bool = True) -> ssl.SSLContext:
         return ssl.create_default_context()
 
 
+COMO_CHROME = set()     # hosts que rechazan a Python y aceptan la huella de Chrome (curl_cffi): en esta ejecución se leen ya así
+AVISADO_CFFI = set()    # hosts para los que ya se dijo en el log que falta curl_cffi
+VETO = ("HTTP 401", "HTTP 403", "HTTP 429", "HTTP 503")   # respuestas de «no te conozco»: merece la pena probar como Chrome
 SIN_VERIFICAR = set()   # hosts cuyo certificado no pudo comprobarse en esta ejecución: se leen sin verificar (ya avisado en el log)
 
 
+def curl_cffi_hay() -> bool:
+    try:
+        import curl_cffi  # noqa: F401
+        return True
+    except Exception:   # no instalado, o instalado para otro Python / roto
+        return False
+
+
+def _descargar_chrome(url: str, timeout: int, tope: int):
+    """Lo mismo que _descargar pero con curl_cffi imitando a Chrome (huella TLS y HTTP/2 incluidas). Devuelve (bytes | None, estado)."""
+    from curl_cffi import requests as cffi
+    try:
+        r = cffi.get(url, impersonate="chrome", timeout=timeout, allow_redirects=True,
+                     headers={"Accept": NAVEGADOR["Accept"], "Accept-Language": NAVEGADOR["Accept-Language"]})
+    except Exception as e:
+        return None, f"como Chrome: {type(e).__name__}: {e}"
+    if r.status_code != 200:
+        return None, f"HTTP {r.status_code} (también como Chrome)"
+    datos = r.content
+    if len(datos) > tope:
+        return None, f"demasiado grande (> {tope} bytes)"
+    return datos, f"HTTP {r.status_code}, {len(datos)} bytes (como Chrome)"
+
+
 def descargar(url: str, timeout: int, tope: int):
+    """Como _descargar_python y, si la web responde con un veto (401/403/429/503), un segundo intento imitando a Chrome con
+    curl_cffi si está instalado. El host que solo entra así se recuerda y en el resto de la ejecución se lee directamente así."""
+    host = urllib.parse.urlsplit(url).hostname or ""
+    if host in COMO_CHROME:
+        return _descargar_chrome(url, timeout, tope)
+    datos, estado = _descargar_python(url, timeout, tope)
+    if datos is not None or not estado.startswith(VETO):
+        return datos, estado
+    if not curl_cffi_hay():
+        if host not in AVISADO_CFFI:
+            AVISADO_CFFI.add(host)
+            log.warning("%s: %s a Python. Puede que solo acepte navegadores: instala curl_cffi en este Python para reintentar "
+                        "como Chrome:  \"%s\" -m pip install curl_cffi", host, estado, sys.executable)
+        return datos, estado
+    datos2, estado2 = _descargar_chrome(url, timeout, tope)
+    if datos2 is not None:
+        COMO_CHROME.add(host)
+        return datos2, estado2
+    return None, estado2 if estado2.startswith("HTTP") else f"{estado} · {estado2}"
+
+
+def _descargar_python(url: str, timeout: int, tope: int):
     """Devuelve (bytes | None, texto del estado). Como un navegador; sigue redirecciones. Si el certificado de la web no se puede
     verificar con los certificados raíz de este Python, reintenta sin verificar y lo deja dicho en el log: es contenido público
     que solo se lee; la entrega a Deltha (api) sigue verificada."""
@@ -241,6 +293,7 @@ def main() -> int:
     cfg = cargar_config()
 
     if a.prueba:
+        print(f"Python: {sys.executable} · curl_cffi: {'instalado' if curl_cffi_hay() else 'no instalado'}")
         datos, estado = descargar(a.prueba, cfg["worker"].getint("timeout"), MAX_FEED)
         print(estado)
         if datos:

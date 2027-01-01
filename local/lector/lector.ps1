@@ -3,6 +3,7 @@
 # Uso:  powershell -ExecutionPolicy Bypass -File .\lector.ps1                 (bucle)
 #       powershell -ExecutionPolicy Bypass -File .\lector.ps1 --una-vez --todas   (una pasada leyendo todas ya)
 #       powershell -ExecutionPolicy Bypass -File .\lector.ps1 --prueba "https://politico.es/feed/"
+# Webs que solo aceptan navegadores (National Geographic): instalar curl_cffi en el Python que sale en la primera linea de --prueba.
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $host.UI.RawUI.WindowTitle = "Deltha · lector de feeds (worker)"
 $candidatos = @(
