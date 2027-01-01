@@ -1,0 +1,66 @@
+/* Template «Future» (clave medio) — cabecera y variables: lo que comparten la portada del template y el resto de páginas.
+   Va con la portada (junto a tpl-medio.css) y, detrás de ddd.css, con las demás páginas. Al cambiarlo, subir DDD_TPL_VER. */
+@font-face { font-family: "Anton"; src: url("/fonts/anton.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+:root {
+  --bg: #fbfaf3; --fg: #0c0c0c; --muted: #5d5b55; --line: #0c0c0c; --dots: #a9a69c; --acc: #2437e6; --band: #eceefd; --card: #ffffff;
+  --disp: "Anton", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+:root[data-theme="dark"] { --bg: #0d0d10; --fg: #f1efe8; --muted: #a3a097; --line: #f1efe8; --dots: #55534d; --acc: #96a0ff; --band: #15172a; --card: #131318; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0d0d10; --fg: #f1efe8; --muted: #a3a097; --line: #f1efe8; --dots: #55534d; --acc: #96a0ff; --band: #15172a; --card: #131318; }
+}
+html[data-tpl] .lab { margin: 0; padding: 6px 16px; background: var(--fg); color: var(--bg); font-size: 12px; text-align: center; letter-spacing: .02em; }
+html[data-tpl] .lab a { text-decoration: underline; text-underline-offset: 2px; margin-left: 6px; }
+html[data-tpl] .cab { background: color-mix(in srgb, var(--fg) 4%, var(--bg)); border-bottom: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); position: sticky; top: 0; z-index: 5; }
+html[data-tpl] .cab .marca { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; }
+html[data-tpl] .cab .logo img { height: 34px; width: auto; }
+html[data-tpl] .cab .logo .d { display: none; }
+:root[data-theme="dark"] .cab .logo .l { display: none; }
+:root[data-theme="dark"] .cab .logo .d { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cab .logo .l { display: none; }
+  :root:not([data-theme="light"]) .cab .logo .d { display: block; }
+}
+html[data-tpl] .cab .herr { display: flex; gap: 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+html[data-tpl] .cab .herr a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; }
+html[data-tpl] .cab .herr a:hover, html[data-tpl] .cab .herr .env { background: var(--fg); color: var(--bg); }
+html[data-tpl] .cab .herr .num b { margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: var(--acc); color: var(--bg); }
+html[data-tpl] .secc { display: flex; gap: 4px 28px; padding: 12px 0 10px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+html[data-tpl] .temasnav { display: none; }
+html[data-tpl] .secc::-webkit-scrollbar { display: none; }
+html[data-tpl] .secc a { padding: 2px 0; border-bottom: 2px solid transparent; }
+html[data-tpl] .secc a:hover, html[data-tpl] .secc a.on { border-bottom-color: var(--acc); }
+@media (max-width: 699px) {
+  html[data-tpl] .cab .logo img { height: 28px; }
+  html[data-tpl] .cab .herr a { padding: 5px 9px; font-size: 11px; }
+  html[data-tpl] .secc { gap: 4px 20px; font-size: 12px; }
+}
+
+/* ---- dentro: el resto de páginas (hilo, radar, foros, perfil…) con el template encendido. Las pinta el motor de siempre con ddd.css y
+   una skin de acompañamiento (DDD_TPL_SKIN); aquí solo se cambia el armazón: fuera la cabecera, las pestañas, las columnas y el muelle
+   de la skin, y en su lugar la cabecera del template, con el contenido en una columna centrada. html[data-skin] solo está en esas
+   páginas (la portada del template no lo lleva). */
+html[data-tpl] .lab, html[data-tpl] .cab, html[data-tpl] .cab * { box-sizing: border-box; }
+html[data-tpl] .cab img { display: block; max-width: 100%; }
+html[data-tpl][data-skin] body { padding-bottom: 0; }
+html[data-tpl][data-skin] header.top, html[data-tpl][data-skin] nav.tabs-top, html[data-tpl][data-skin] .rail, html[data-tpl][data-skin] .side,
+html[data-tpl][data-skin] .dock, html[data-tpl][data-skin] .fab, html[data-tpl][data-skin] .menubar, html[data-tpl][data-skin] .sitefoot { display: none !important; }
+html[data-tpl][data-skin] .cols { display: block; max-width: none; margin: 0; padding: 0; }
+html[data-tpl][data-skin] .shell { max-width: 780px; margin: 0 auto; padding: 18px 24px 40px; border: 0; min-height: 0; }
+html[data-tpl][data-skin] footer.inflow { display: block; }
+
+html[data-tpl] .cab .caja { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+html[data-tpl] .cab a { color: inherit; text-decoration: none; }
+html[data-tpl][data-skin] .lab, html[data-tpl][data-skin] .cab { font-family: var(--sans); font-size: 15px; line-height: 1.4; }
+html[data-tpl][data-skin] .lab { font-size: 12px; }
+@media (max-width: 699px) { html[data-tpl] .cab .caja { padding: 0 16px; } html[data-tpl][data-skin] .shell { padding: 14px 16px 32px; } }
+/* dentro, con la letra y los colores de Future: titulares condensados, filetes finos (el negro de la portada aquí pesaría en cada borde) */
+html[data-tpl="medio"][data-skin] { --line: #d8d5cb; }
+html[data-tpl="medio"][data-skin][data-theme="dark"] { --line: #34343a; }
+@media (prefers-color-scheme: dark) { html[data-tpl="medio"][data-skin]:not([data-theme="light"]) { --line: #34343a; } }
+html[data-tpl="medio"][data-skin] body { background: var(--bg); color: var(--fg); }
+html[data-tpl="medio"][data-skin] main h1, html[data-tpl="medio"][data-skin] .post h2, html[data-tpl="medio"][data-skin] .post h2 a { font-family: var(--disp); font-weight: 400; letter-spacing: .005em; line-height: 1.12; }
+html[data-tpl="medio"][data-skin] .hilo .post.main h2, html[data-tpl="medio"][data-skin] main h1 { font-size: clamp(28px, 5vw, 40px); }
+html[data-tpl="medio"][data-skin] .post h2 i { font-style: normal; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
