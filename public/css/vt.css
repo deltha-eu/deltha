@@ -1,0 +1,19 @@
+/* Publicidad (migra-246, lib/vitrina.php). Hoja aparte porque también la cargan los templates, que no llevan ddd.css.
+   .vt-a = superior 1200×250 (desde 721 px) · .vt-b = superior móvil 350×350 (hasta 720 px) · .vt-c = lateral 350×350.
+   Las cajas van desnudas (sin el marco de las cajas de la columna): cada skin gira, bordea o rellena las suyas. */
+.vt { display: block; margin: 0 auto; text-align: center; line-height: 0; }
+.vt img { max-width: 100%; height: auto; border: 0; }
+.vt-i + .vt-i { margin-top: 12px; }
+.vt-a { max-width: 1200px; padding: 10px 0 8px; }
+.vt-b { display: none; max-width: 350px; padding: 10px 0 8px; }
+@media (max-width: 720px) {
+  .vt-a { display: none; }
+  .vt-b { display: block; }
+}
+.vt-c { width: 100%; max-width: 350px; }
+html[data-hacker] .side .vt-c { break-inside: avoid; margin-bottom: 14px; }
+/* templates: al ancho útil de la caja de cada uno */
+[data-tpl="medio"] .vt-a { max-width: 1192px; }
+[data-tpl="revista"] .vt-a { max-width: 1132px; }
+[data-tpl="retro"] .vt-a { max-width: 936px; }
+@media print { .vt { display: none; } }

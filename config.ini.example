@@ -49,6 +49,12 @@ service = "https://bsky.social"
 ; con el permiso «Publicar mensajes». Despues, telegram_on = 1. Probar: php scripts/telegram.php --probar
 token = ""
 
+[vitrina]
+; Publicidad del gestor de anuncios de Jot Down (migra-246). Vacio = no se lee nada.
+; clave es la que da Jot Down → Anuncios → Ajustes → «Cabeceras de fuera» al crear la cabecera «deltha»: con ella firma Deltha
+; cada peticion. La direccion de red.php y el encendido van en admin → Publicidad. Probar: php scripts/vitrina.php --probar
+clave = ""
+
 [oncf]
 ; Federacion de comentarios con otros sitios por ONCF (migra-240). Vacio = no hay federacion (todo responde 404).
 ; secret_key es la clave privada Ed25519 con la que Deltha firma lo que envia: la genera `php scripts/oncf.php --clave`, que dice

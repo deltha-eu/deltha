@@ -144,6 +144,8 @@ function tpl_cromo(string $tpl, string $titulo, string $on): string {
     global $pdo;
     $u = user();
     $o = "<p class=\"lab\">" . t('Laboratorio') . " · template «" . h(DDD_TEMPLATES[$tpl]) . "» <a href=\"/?tpl=\">" . t('Volver a la skin') . "</a></p>";
+    require_once __DIR__ . '/vitrina.php';
+    $o .= vit_superior();   // publicidad (migra-246): el hueco de arriba, entre el aviso del lab y la cabecera; los templates no tienen lateral
     $retro = $tpl === 'retro';   // Retro dibuja la ventana del navegador: barra de título arriba y barra de dirección bajo los botones
     $o .= "<header class=\"cab\">" . ($retro ? "<div class=\"titulo\"><span>" . h($titulo) . " - " . h(cfg('site_name')) . "</span><i aria-hidden=\"true\">_</i><i aria-hidden=\"true\">□</i><i aria-hidden=\"true\">×</i></div>" : '');
     $o .= "<div class=\"caja\"><div class=\"marca\"><a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a><span class=\"herr\">";
@@ -180,7 +182,8 @@ function tpl_cabecera(string $titulo, string $on, string $head = ''): void {
     echo "<link rel=\"icon\" href=\"" . icon_src(64) . "\"><link rel=\"apple-touch-icon\" href=\"" . icon_src(180) . "\"><link rel=\"manifest\" href=\"/app/manifest.php\">";
     echo "<title>" . h($titulo) . " · " . h(cfg('site_name')) . "</title>" . $robots;
     if (!str_contains($head, 'og:image')) $head = og_tags($titulo) . $head;
-    echo tpl_css(tpl(), true) . $head . "</head><body>" . tpl_cromo(tpl(), $titulo, $on);
+    require_once __DIR__ . '/vitrina.php';   // publicidad (migra-246): en los templates solo el hueco de arriba (no tienen columna derecha)
+    echo tpl_css(tpl(), true) . vit_head() . $head . "</head><body>" . tpl_cromo(tpl(), $titulo, $on);
     echo "<main class=\"caja\">" . aviso_comunidad();   // el aviso a la comunidad, si lo hay, también aquí
 }
 function tpl_pie(): void {
