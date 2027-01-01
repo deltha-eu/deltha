@@ -1366,6 +1366,9 @@ function skin(): string {
     static $s = null;
     if ($s !== null) return $s;
     global $DDD_COMM_SKIN;
+    // con un template encendido, el resto de páginas llevan su skin de acompañamiento (01/01/2027), por delante de la del usuario y la de la comunidad
+    require_once __DIR__ . '/template.php';
+    if (($tp = tpl_dentro()) !== '' && isset(DDD_SKINS[DDD_TPL_SKIN[$tp] ?? ''])) return $s = DDD_TPL_SKIN[$tp];
     $q = (string)($_GET['skin'] ?? '');
     $u = user();
     $ck = $u ? '' : (string)($_COOKIE[DDD_SKIN_COOKIE] ?? '');   // sin cuenta: la elegida en el menu (cookie), si la hay
@@ -2156,11 +2159,13 @@ function page_header(string $title, string $tab = '', string $head = '', string 
     $robots = robots_meta();   // antes del primer echo: tambien manda la cabecera X-Robots-Tag
     ana_hit();                 // analitica propia: una fila por pagina vista (GET, sin bots, sin admin)
     $u = user();
-    $GLOBALS['DDD_MENU_LAY'] = menu_layout();   // null = camino de siempre
+    require_once __DIR__ . '/template.php';
+    $tp = tpl_dentro();   // template encendido: esta página va vestida de él (su cabecera en vez de la de la skin; 01/01/2027)
+    $GLOBALS['DDD_MENU_LAY'] = $tp !== '' ? null : menu_layout();   // null = camino de siempre
     $GLOBALS['DDD_MENU_TOP'] = $GLOBALS['DDD_MENU_LAY'] !== null && ($GLOBALS['DDD_MENU_LAY']['principal'] ?? '') === 'top';
     $GLOBALS['DDD_MENU_PC'] = $GLOBALS['DDD_MENU_TOP'] && menu_top_solo_pc();   // el menú superior va solo en el ordenador, en todas las skins (03/12/2026)
     $theme = theme();   // null = sigue al sistema
-    echo "<!doctype html><html lang=\"" . lang() . "\"" . ($theme ? " data-theme=\"$theme\"" : "") . " data-skin=\"" . skin() . "\" data-fam=\"" . skin_fam() . "\"" . (!empty($GLOBALS['DDD_MENU_PC']) ? ' data-menu-pc="' . menu_top_pc_desde() . '"' : (!empty($GLOBALS['DDD_MENU_TOP']) ? ' data-menu="top"' : '')) . (hacker() ? ' data-hacker="1"' : '') . (foco() ? ' data-foco="1"' : '') . "><head><meta charset=\"utf-8\">";
+    echo "<!doctype html><html lang=\"" . lang() . "\"" . ($theme ? " data-theme=\"$theme\"" : "") . " data-skin=\"" . skin() . "\" data-fam=\"" . skin_fam() . "\"" . (!empty($GLOBALS['DDD_MENU_PC']) ? ' data-menu-pc="' . menu_top_pc_desde() . '"' : (!empty($GLOBALS['DDD_MENU_TOP']) ? ' data-menu="top"' : '')) . (hacker() ? ' data-hacker="1"' : '') . (foco() ? ' data-foco="1"' : '') . ($tp !== '' ? " data-tpl=\"$tp\"" : '') . "><head><meta charset=\"utf-8\">";
     echo "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">";
     echo "<meta name=\"color-scheme\" content=\"" . ($theme ?: 'light dark') . "\">";
     echo "<link rel=\"icon\" href=\"" . icon_src(64) . "\"><link rel=\"apple-touch-icon\" href=\"" . icon_src(180) . "\">";
@@ -2182,9 +2187,10 @@ function page_header(string $title, string $tab = '', string $head = '', string 
     // una pagina (el hilo) puede mandar los suyos en $head y entonces no se repiten.
     if (!str_contains($head, 'og:image')) $head = og_tags($doc ?: $title) . $head;
     require_once __DIR__ . '/vitrina.php';   // publicidad (migra-246): hoja y contador solo si hay algún hueco activo
-    echo "<link rel=\"stylesheet\" href=\"/css/ddd.css?v=" . DDD_CSS_VER . "\">" . vit_head() . $head . "</head><body>";
+    echo "<link rel=\"stylesheet\" href=\"/css/ddd.css?v=" . DDD_CSS_VER . "\">" . ($tp !== '' ? tpl_css($tp, false) : '') . vit_head() . $head . "</head><body>";
+    if ($tp !== '') echo tpl_cromo($tp, $doc ?: $title, $tab);   // la cabecera del template; la de la skin, las columnas y el muelle los oculta su CSS
     require_once __DIR__ . '/lateral.php';
-    echo vit_superior();   // el hueco de arriba (1200×250, o 350×350 en móvil), antes de la barra y de las columnas
+    if ($tp === '') echo vit_superior();   // el hueco de arriba (1200×250, o 350×350 en móvil), antes de la barra y de las columnas; con template lo pinta tpl_cromo()
     if ($GLOBALS['DDD_MENU_TOP']) menu_topbar($GLOBALS['DDD_MENU_LAY'], $tab);   // barra a todo el ancho, fuera de .cols
     echo "<div class=\"cols\">";   // escritorio: rail | shell | side (las columnas laterales van ocultas en movil)
     if (!$GLOBALS['DDD_MENU_TOP']) rail($tab);

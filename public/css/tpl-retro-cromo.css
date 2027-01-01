@@ -1,0 +1,76 @@
+/* Template «Retro» — cabecera y variables: lo que comparten la portada del template y el resto de páginas.
+   Va con la portada (junto a tpl-retro.css) y, detrás de ddd.css, con las demás páginas. Al cambiarlo, subir DDD_TPL_VER. */
+:root {
+  --gris: #c0c0c0; --luz: #ffffff; --sombra: #808080; --negro: #000000; --azul: #000080;   /* el cromo de la ventana, igual en claro y oscuro */
+  --bg: #c0c0c0; --fg: #000000; --muted: #404040; --link: #0000ee; --visto: #551a8b; --activo: #ee0000; --papel: #ffffff; --nuevo: #ffff00;
+  --serif: "Times New Roman", Times, "Liberation Serif", serif;
+  --ui: Tahoma, "MS Sans Serif", Verdana, Arial, sans-serif;
+  --mono: "Courier New", Courier, monospace;
+}
+:root[data-theme="dark"] { --bg: #000000; --fg: #c0c0c0; --muted: #909090; --link: #00ffff; --visto: #ff80ff; --activo: #ffff00; --papel: #101010; --nuevo: #ffff00; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #000000; --fg: #c0c0c0; --muted: #909090; --link: #00ffff; --visto: #ff80ff; --activo: #ffff00; --papel: #101010; --nuevo: #ffff00; }
+}
+:root[data-theme="dark"] hr { border-bottom-color: #303030; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) hr { border-bottom-color: #303030; }
+}
+html[data-tpl] .lab { margin: 0; padding: 3px 8px; background: var(--nuevo); color: #000; font-family: var(--ui); font-size: 11px; text-align: center; border-bottom: 1px solid #000; }
+html[data-tpl] .lab a { color: #0000ee; margin-left: 6px; }
+html[data-tpl] .cab { max-width: 984px; margin: 0 auto; background: var(--gris); color: #000; font-family: var(--ui); font-size: 12px; border: 2px solid; border-color: var(--luz) var(--negro) var(--sombra) var(--luz); }
+@media (max-width: 1000px) {
+  html[data-tpl] .cab { border-left: 0; border-right: 0; }
+}
+html[data-tpl] .cab .caja { max-width: none; padding: 0 4px 4px; }
+html[data-tpl] .cab a, html[data-tpl] .cab a:visited { color: #000; text-decoration: none; }
+html[data-tpl] .titulo { display: flex; align-items: center; gap: 3px; padding: 3px 4px 3px 8px; background: var(--azul); color: #fff; font-weight: 700; font-size: 12px; }
+html[data-tpl] .titulo span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-tpl] .titulo i { flex: none; width: 16px; height: 14px; display: grid; place-items: center; background: var(--gris); color: #000; font-style: normal; font-size: 10px; line-height: 1; border: 1px solid; border-color: var(--luz) var(--negro) var(--negro) var(--luz); }
+html[data-tpl] .cab .marca { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 2px; }
+html[data-tpl] .cab .logo { order: 2; width: 44px; height: 44px; display: grid; place-items: center; background: #000; border: 2px solid; border-color: var(--sombra) var(--luz) var(--luz) var(--sombra); }
+html[data-tpl] .cab .logo img { height: 30px; width: auto; }
+html[data-tpl] .cab .logo .l { display: none; }
+html[data-tpl] .cab .herr { display: flex; flex-wrap: wrap; gap: 4px; }
+html[data-tpl] .cab .herr a, html[data-tpl] .temasnav a {
+  padding: 6px 12px; background: var(--gris); color: #000; text-decoration: none; font-family: var(--ui); font-size: 12px;
+  border: 2px solid; border-color: var(--luz) var(--negro) var(--negro) var(--luz); box-shadow: inset -1px -1px 0 var(--sombra);
+}
+html[data-tpl] .cab .herr a:active, html[data-tpl] .temasnav a:active { border-color: var(--negro) var(--luz) var(--luz) var(--negro); box-shadow: inset 1px 1px 0 var(--sombra); }
+html[data-tpl] .cab .herr .env { font-weight: 700; }
+html[data-tpl] .cab .herr .num b { color: #c00000; }
+html[data-tpl] .url { display: flex; align-items: center; gap: 6px; padding: 2px; }
+html[data-tpl] .url b { font-weight: 400; }
+html[data-tpl] .url span { flex: 1; min-width: 0; padding: 3px 6px; background: #fff; color: #000; font-family: var(--mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 2px solid; border-color: var(--sombra) var(--luz) var(--luz) var(--sombra); }
+html[data-tpl] .secc { display: flex; flex-wrap: wrap; gap: 0 2px; order: -1; padding: 1px 0; }
+html[data-tpl] .cab .caja { display: flex; flex-direction: column; }
+html[data-tpl] .cab .marca { order: 1; }
+html[data-tpl] .url { order: 2; }
+html[data-tpl] .temasnav { order: 3; }
+html[data-tpl] .secc a { padding: 3px 8px; }
+html[data-tpl] .secc a::first-letter { text-decoration: underline; }
+html[data-tpl] .secc a:hover, html[data-tpl] .secc a.on { background: var(--azul); color: #fff; }
+html[data-tpl] .temasnav { display: flex; flex-wrap: wrap; gap: 4px; padding: 5px 2px 2px; }
+html[data-tpl] .temasnav a { padding: 3px 10px; text-transform: capitalize; }
+@media (max-width: 699px) {
+  html[data-tpl] .secc, html[data-tpl] .temasnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  html[data-tpl] .secc::-webkit-scrollbar, html[data-tpl] .temasnav::-webkit-scrollbar { display: none; }
+  html[data-tpl] .cab .herr a { padding: 5px 8px; }
+  html[data-tpl] .cab .logo { width: 36px; height: 36px; }
+  html[data-tpl] .cab .logo img { height: 24px; }
+}
+
+/* ---- dentro: el resto de páginas (hilo, radar, foros, perfil…) con el template encendido. Las pinta el motor de siempre con ddd.css y
+   una skin de acompañamiento (DDD_TPL_SKIN); aquí solo se cambia el armazón: fuera la cabecera, las pestañas, las columnas y el muelle
+   de la skin, y en su lugar la cabecera del template, con el contenido en una columna centrada. html[data-skin] solo está en esas
+   páginas (la portada del template no lo lleva). */
+html[data-tpl] .lab, html[data-tpl] .cab, html[data-tpl] .cab * { box-sizing: border-box; }
+html[data-tpl] .cab img { display: block; max-width: 100%; }
+html[data-tpl][data-skin] body { padding-bottom: 0; }
+html[data-tpl][data-skin] header.top, html[data-tpl][data-skin] nav.tabs-top, html[data-tpl][data-skin] .rail, html[data-tpl][data-skin] .side,
+html[data-tpl][data-skin] .dock, html[data-tpl][data-skin] .fab, html[data-tpl][data-skin] .menubar, html[data-tpl][data-skin] .sitefoot { display: none !important; }
+html[data-tpl][data-skin] .cols { display: block; max-width: none; margin: 0; padding: 0; }
+html[data-tpl][data-skin] .shell { max-width: 960px; margin: 0 auto; padding: 18px 12px 40px; border: 0; min-height: 0; }
+html[data-tpl][data-skin] footer.inflow { display: block; }
+
+html[data-tpl] .cab a { text-decoration: none; }
+@media (max-width: 699px) { html[data-tpl][data-skin] .shell { padding: 10px 8px 28px; } }

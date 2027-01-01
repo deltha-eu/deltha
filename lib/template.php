@@ -9,15 +9,29 @@
  *  «sin distracciones»: solo existe porque la persona la ha pedido, y está en el inventario de /cookies (migra-245).
  *
  *  El template trae su propia página entera (cabecera, pie y CSS en /css/tpl-medio.css): no carga ddd.css ni depende de la skin, de
- *  modo que las skins no se enteran. Solo cambia la portada; el hilo, el radar y lo demás siguen con la skin de cada cual.
+ *  modo que las skins no se enteran. El resto de páginas (hilo, radar, foros, perfil…) las sigue pintando el motor de siempre, pero
+ *  vestidas del template (01/01/2027: Ángel vio que al entrar en una noticia «se pierde el template»): page_header() les pone la
+ *  cabecera del template (tpl_cromo), una skin de acompañamiento (DDD_TPL_SKIN) y /css/tpl-<clave>-cromo.css detrás de ddd.css.
  *  En esta versión no se vota desde aquí: cada pieza enseña sus votos y comentarios y lleva al hilo, que es donde se vota. */
 
 // Nombres (31/12/2026, Ángel): «Future» y «Elegant» (antes «Medio» y «Revista») y «Retro». Las claves no cambian: son las que van
 // en la cookie, en las direcciones y en los nombres de fichero.
 const DDD_TEMPLATES = ['medio' => 'Future', 'revista' => 'Elegant', 'retro' => 'Retro'];   // cada uno: tpl_<clave>_portada() aquí y /css/tpl-<clave>.css
-const DDD_TPL_VER = 5;   // subir al cambiar tpl-medio.css
+const DDD_TPL_VER = 6;   // subir al cambiar tpl-medio.css
 
 const DDD_TPL_COOKIE = 'ddd_tpl';
+/** La skin que acompaña a cada template en el resto de páginas (hilo, radar, foros, perfil…): las pinta el motor de siempre con
+ *  ddd.css, y esta skin es la que más se le parece; la cabecera y la letra las pone /css/tpl-<clave>-cromo.css. */
+const DDD_TPL_SKIN = ['medio' => 'editorial', 'revista' => 'editorial', 'retro' => 'www1998'];
+
+/** El template que viste las páginas que no son la portada ('' = ninguno): el guardado en este navegador. No entra en admin ni en
+ *  moderación (tablas anchas, herramientas), ni en el Chat (su pantalla va ajustada al alto), ni cuando se prueba una skin (?skin=). */
+function tpl_dentro(): string {
+    static $t = null;
+    if ($t !== null) return $t;
+    if (isset($_GET['skin']) || preg_match('~/(admin|moderacion|chat)(\\.php)?$~', (string)($_SERVER['SCRIPT_NAME'] ?? ''))) return $t = '';
+    return $t = tpl_guardado();
+}
 
 /** El template en vigor para quien mira ('' = ninguno): el de la cookie ddd_tpl de su navegador. /?tplver=clave lo enseña solo en
  *  esa página, sin guardar nada (es el «ver» del selector, como /?skin= con las skins). */
@@ -124,40 +138,53 @@ function tpl_pieza(array $s, string $forma): string {
 
 /* ---- la página ------------------------------------------------------------------------------------------------------------- */
 
+/** La cabecera del template (franja del laboratorio y barra con logo, herramientas, secciones y temas), tal cual va tras <body>:
+ *  en la portada del template y, desde page_header(), en el resto de páginas. $tpl: la clave; $on: la pestaña marcada. */
+function tpl_cromo(string $tpl, string $titulo, string $on): string {
+    global $pdo;
+    $u = user();
+    $o = "<p class=\"lab\">" . t('Laboratorio') . " · template «" . h(DDD_TEMPLATES[$tpl]) . "» <a href=\"/?tpl=\">" . t('Volver a la skin') . "</a></p>";
+    require_once __DIR__ . '/vitrina.php';
+    $o .= vit_superior();   // publicidad (migra-246): el hueco de arriba, entre el aviso del lab y la cabecera; los templates no tienen lateral
+    $retro = $tpl === 'retro';   // Retro dibuja la ventana del navegador: barra de título arriba y barra de dirección bajo los botones
+    $o .= "<header class=\"cab\">" . ($retro ? "<div class=\"titulo\"><span>" . h($titulo) . " - " . h(cfg('site_name')) . "</span><i aria-hidden=\"true\">_</i><i aria-hidden=\"true\">□</i><i aria-hidden=\"true\">×</i></div>" : '');
+    $o .= "<div class=\"caja\"><div class=\"marca\"><a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a><span class=\"herr\">";
+    if (buscar_on()) $o .= "<a href=\"/buscar\">" . t('Buscar') . "</a>";
+    $o .= "<a class=\"env\" href=\"/enviar\">" . t('Enviar') . "</a>";
+    if ($u) {   // avisos y mensajes sin leer: aquí no hay campanita ni muelle, así que van como enlaces con su cuenta
+        require_once __DIR__ . '/avisos.php';
+        if (avisos_on() && ($n = avisos_unread()) > 0) $o .= "<a class=\"num\" href=\"/avisos\">" . t('Avisos') . " <b>" . ($n > 99 ? '99+' : $n) . "</b></a>";
+        if (($n = unread_msgs()) > 0) $o .= "<a class=\"num\" href=\"/mensajes\">" . t('Mensajes') . " <b>" . ($n > 99 ? '99+' : $n) . "</b></a>";
+    }
+    $o .= $u ? "<a href=\"/perfil\">" . h($u['login']) . "</a>" : "<a href=\"/login\">" . t('entrar') . "</a>";
+    $o .= "</span></div>";
+    if ($retro) $o .= "<div class=\"url\"><b>URL:</b><span>" . h((es_https() ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? '') . strtok((string)($_SERVER['REQUEST_URI'] ?? '/'), '#')) . "</span></div>";
+    $o .= "<nav class=\"secc\">";
+    // secciones: las portadas, lo que está encendido del menú de arriba y los temas
+    $mt = menu_tabs();
+    foreach (portadas() as $k => $lbl) $o .= "<a href=\"/?portada=$k\"" . ($on === $k ? ' class="on"' : '') . ">" . h(t($lbl)) . "</a>";
+    foreach (['agregadores', 'radar', 'foros', 'chat', 'temas', 'comunidades'] as $k) if (isset($mt[$k]) && $mt[$k][0] !== null) $o .= "<a href=\"" . h($mt[$k][0]) . "\"" . ($on === $k ? ' class="on"' : '') . ">" . h($mt[$k][1]) . "</a>";
+    $o .= "</nav><nav class=\"temasnav\">";   // los temas, en una segunda fila: Elegant y Retro la enseñan; Future no (CSS)
+    foreach ($pdo->query("SELECT topic_id, name FROM topics ORDER BY topic_id")->fetchAll() as $tm) $o .= "<a href=\"/tema/" . (int)$tm['topic_id'] . "\">" . h($tm['name']) . "</a>";
+    return $o . "</nav></div></header>";
+}
+/** Las hojas de un template: la cabecera (cromo) y, solo en su portada, la de la portada. */
+function tpl_css(string $tpl, bool $portada): string {
+    $v = DDD_CSS_VER . "." . DDD_TPL_VER;
+    return "<link rel=\"stylesheet\" href=\"/css/tpl-$tpl-cromo.css?v=$v\">" . ($portada ? "<link rel=\"stylesheet\" href=\"/css/tpl-$tpl.css?v=$v\">" : '');
+}
 function tpl_cabecera(string $titulo, string $on, string $head = ''): void {
     $robots = robots_meta();   // antes del primer echo: también manda la cabecera X-Robots-Tag
     ana_hit();                 // la visita cuenta en la analítica propia, como en cualquier página
-    $u = user(); $theme = theme();
+    $theme = theme();
     echo "<!doctype html><html lang=\"" . lang() . "\"" . ($theme ? " data-theme=\"$theme\"" : "") . " data-tpl=\"" . tpl() . "\"><head><meta charset=\"utf-8\">";
     echo "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><meta name=\"color-scheme\" content=\"" . ($theme ?: 'light dark') . "\">";
     echo "<link rel=\"icon\" href=\"" . icon_src(64) . "\"><link rel=\"apple-touch-icon\" href=\"" . icon_src(180) . "\"><link rel=\"manifest\" href=\"/app/manifest.php\">";
     echo "<title>" . h($titulo) . " · " . h(cfg('site_name')) . "</title>" . $robots;
     if (!str_contains($head, 'og:image')) $head = og_tags($titulo) . $head;
     require_once __DIR__ . '/vitrina.php';   // publicidad (migra-246): en los templates solo el hueco de arriba (no tienen columna derecha)
-    echo "<link rel=\"stylesheet\" href=\"/css/tpl-" . tpl() . ".css?v=" . DDD_CSS_VER . "." . DDD_TPL_VER . "\">" . vit_head() . $head . "</head><body>";
-    echo "<p class=\"lab\">" . t('Laboratorio') . " · template «" . h(DDD_TEMPLATES[tpl()]) . "» <a href=\"/?tpl=\">" . t('Volver a la skin') . "</a></p>";
-    echo vit_superior();
-    $retro = tpl() === 'retro';   // Retro dibuja la ventana del navegador: barra de título arriba y barra de dirección bajo los botones
-    echo "<header class=\"cab\">" . ($retro ? "<div class=\"titulo\"><span>" . h($titulo) . " - " . h(cfg('site_name')) . "</span><i aria-hidden=\"true\">_</i><i aria-hidden=\"true\">□</i><i aria-hidden=\"true\">×</i></div>" : '') . "<div class=\"caja\"><div class=\"marca\"><a class=\"logo\" href=\"/\" aria-label=\"" . h(cfg('site_name')) . "\"><img src=\"" . logo_src('light') . "\" alt=\"\" class=\"l\"><img src=\"" . logo_src('dark') . "\" alt=\"\" class=\"d\"></a><span class=\"herr\">";
-    if (buscar_on()) echo "<a href=\"/buscar\">" . t('Buscar') . "</a>";
-    echo "<a class=\"env\" href=\"/enviar\">" . t('Enviar') . "</a>";
-    if ($u) {   // avisos y mensajes sin leer: aquí no hay campanita ni muelle, así que van como enlaces con su cuenta
-        require_once __DIR__ . '/avisos.php';
-        if (avisos_on() && ($n = avisos_unread()) > 0) echo "<a class=\"num\" href=\"/avisos\">" . t('Avisos') . " <b>" . ($n > 99 ? '99+' : $n) . "</b></a>";
-        if (($n = unread_msgs()) > 0) echo "<a class=\"num\" href=\"/mensajes\">" . t('Mensajes') . " <b>" . ($n > 99 ? '99+' : $n) . "</b></a>";
-    }
-    echo $u ? "<a href=\"/perfil\">" . h($u['login']) . "</a>" : "<a href=\"/login\">" . t('entrar') . "</a>";
-    echo "</span></div>";
-    if ($retro) echo "<div class=\"url\"><b>URL:</b><span>" . h((es_https() ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? '') . strtok((string)($_SERVER['REQUEST_URI'] ?? '/'), '#')) . "</span></div>";
-    echo "<nav class=\"secc\">";
-    // secciones: las portadas, lo que está encendido del menú de arriba y los temas
-    $mt = menu_tabs();
-    foreach (portadas() as $k => $lbl) echo "<a href=\"/?portada=$k\"" . ($on === $k ? ' class="on"' : '') . ">" . h(t($lbl)) . "</a>";
-    foreach (['agregadores', 'radar', 'foros', 'chat', 'temas', 'comunidades'] as $k) if (isset($mt[$k]) && $mt[$k][0] !== null) echo "<a href=\"" . h($mt[$k][0]) . "\">" . h($mt[$k][1]) . "</a>";
-    echo "</nav><nav class=\"temasnav\">";   // los temas, en una segunda fila: Elegant y Retro la enseñan; Future no (CSS)
-    global $pdo;
-    foreach ($pdo->query("SELECT topic_id, name FROM topics ORDER BY topic_id")->fetchAll() as $tm) echo "<a href=\"/tema/" . (int)$tm['topic_id'] . "\">" . h($tm['name']) . "</a>";
-    echo "</nav></div></header><main class=\"caja\">" . aviso_comunidad();   // el aviso a la comunidad, si lo hay, también aquí
+    echo tpl_css(tpl(), true) . vit_head() . $head . "</head><body>" . tpl_cromo(tpl(), $titulo, $on);
+    echo "<main class=\"caja\">" . aviso_comunidad();   // el aviso a la comunidad, si lo hay, también aquí
 }
 function tpl_pie(): void {
     echo "</main><footer class=\"pie\"><div class=\"caja\"><p>" . footer_links() . "</p></div></footer></body></html>";

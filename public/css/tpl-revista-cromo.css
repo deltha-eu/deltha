@@ -1,0 +1,71 @@
+/* Template «Elegant» (clave revista) — cabecera y variables: lo que comparten la portada del template y el resto de páginas.
+   Va con la portada (junto a tpl-revista.css) y, detrás de ddd.css, con las demás páginas. Al cambiarlo, subir DDD_TPL_VER. */
+@font-face { font-family: "EB Garamond"; src: url("/fonts/ebgaramond.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url("/fonts/ebgaramond-italic.woff2") format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
+:root {
+  --bg: #ffffff; --fg: #1a1a1a; --muted: #6b6b6b; --line: #cfcfcf; --soft: #ececec; --acc: #a4472a; --band: #f6f3ee; --on-acc: #ffffff;
+  --serif: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+:root[data-theme="dark"] { --bg: #121212; --fg: #ecebe7; --muted: #a09e98; --line: #3a3a3a; --soft: #262626; --acc: #e08a6a; --band: #1a1917; --on-acc: #121212; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #121212; --fg: #ecebe7; --muted: #a09e98; --line: #3a3a3a; --soft: #262626; --acc: #e08a6a; --band: #1a1917; --on-acc: #121212; }
+}
+html[data-tpl] .lab { margin: 0; padding: 6px 16px; background: var(--band); color: var(--muted); font-size: 12px; text-align: center; border-bottom: 1px solid var(--soft); }
+html[data-tpl] .lab a { text-decoration: underline; text-underline-offset: 2px; margin-left: 6px; color: var(--fg); }
+html[data-tpl] .cab { background: var(--bg); }
+html[data-tpl] .cab .marca { position: relative; display: flex; align-items: center; justify-content: flex-end; min-height: 96px; }
+html[data-tpl] .cab .logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+html[data-tpl] .cab .logo img { height: 48px; width: auto; }
+html[data-tpl] .cab .logo .d { display: none; }
+:root[data-theme="dark"] .cab .logo .l { display: none; }
+:root[data-theme="dark"] .cab .logo .d { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cab .logo .l { display: none; }
+  :root:not([data-theme="light"]) .cab .logo .d { display: block; }
+}
+html[data-tpl] .cab .herr { display: flex; gap: 8px; font-size: 12px; font-weight: 400; text-transform: uppercase; letter-spacing: .05em; }
+html[data-tpl] .cab .herr a { padding: 9px 14px; border-radius: 4px; }
+html[data-tpl] .cab .herr a:hover { background: var(--soft); }
+html[data-tpl] .cab .herr .env { background: var(--acc); color: var(--on-acc); }
+html[data-tpl] .cab .herr .env:hover { background: var(--fg); color: var(--bg); }
+html[data-tpl] .cab .herr .num b { margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: var(--acc); color: var(--on-acc); font-weight: 600; }
+html[data-tpl] .secc, html[data-tpl] .temasnav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 0; text-transform: uppercase; }
+html[data-tpl] .secc { padding: 12px 0; border-top: 3px double var(--line); font-size: 12px; letter-spacing: .06em; font-weight: 400; }
+html[data-tpl] .temasnav { padding: 9px 0; border-top: 1px solid var(--soft); border-bottom: 1px solid var(--soft); font-size: 11px; letter-spacing: .08em; color: var(--muted); }
+html[data-tpl] .secc a, html[data-tpl] .temasnav a { padding: 0 13px; }
+html[data-tpl] .secc a + a, html[data-tpl] .temasnav a + a { border-left: 1px solid var(--line); }
+html[data-tpl] .secc a:hover, html[data-tpl] .secc a.on, html[data-tpl] .temasnav a:hover { color: var(--acc); }
+@media (max-width: 999px) {
+  html[data-tpl] .secc, html[data-tpl] .temasnav { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  html[data-tpl] .secc::-webkit-scrollbar, html[data-tpl] .temasnav::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 639px) {
+  html[data-tpl] .cab .marca { min-height: 0; flex-direction: column; justify-content: center; gap: 12px; padding: 16px 0 12px; }
+  html[data-tpl] .cab .logo { position: static; transform: none; }
+  html[data-tpl] .cab .logo img { height: 38px; }
+  html[data-tpl] .cab .herr a { padding: 7px 10px; font-size: 11px; }
+}
+
+/* ---- dentro: el resto de páginas (hilo, radar, foros, perfil…) con el template encendido. Las pinta el motor de siempre con ddd.css y
+   una skin de acompañamiento (DDD_TPL_SKIN); aquí solo se cambia el armazón: fuera la cabecera, las pestañas, las columnas y el muelle
+   de la skin, y en su lugar la cabecera del template, con el contenido en una columna centrada. html[data-skin] solo está en esas
+   páginas (la portada del template no lo lleva). */
+html[data-tpl] .lab, html[data-tpl] .cab, html[data-tpl] .cab * { box-sizing: border-box; }
+html[data-tpl] .cab img { display: block; max-width: 100%; }
+html[data-tpl][data-skin] body { padding-bottom: 0; }
+html[data-tpl][data-skin] header.top, html[data-tpl][data-skin] nav.tabs-top, html[data-tpl][data-skin] .rail, html[data-tpl][data-skin] .side,
+html[data-tpl][data-skin] .dock, html[data-tpl][data-skin] .fab, html[data-tpl][data-skin] .menubar, html[data-tpl][data-skin] .sitefoot { display: none !important; }
+html[data-tpl][data-skin] .cols { display: block; max-width: none; margin: 0; padding: 0; }
+html[data-tpl][data-skin] .shell { max-width: 760px; margin: 0 auto; padding: 18px 24px 40px; border: 0; min-height: 0; }
+html[data-tpl][data-skin] footer.inflow { display: block; }
+
+html[data-tpl] .cab .caja { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+html[data-tpl] .cab a { color: inherit; text-decoration: none; }
+html[data-tpl][data-skin] .lab, html[data-tpl][data-skin] .cab { font-family: var(--sans); font-size: 15px; line-height: 1.45; font-weight: 300; }
+html[data-tpl][data-skin] .lab { font-size: 12px; }
+@media (max-width: 639px) { html[data-tpl] .cab .caja { padding: 0 18px; } html[data-tpl][data-skin] .shell { padding: 14px 18px 32px; } }
+/* dentro, con la letra de Elegant: titulares en la serif de la portada */
+html[data-tpl="revista"][data-skin] body { background: var(--bg); color: var(--fg); }
+html[data-tpl="revista"][data-skin] main h1, html[data-tpl="revista"][data-skin] .post h2, html[data-tpl="revista"][data-skin] .post h2 a { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; line-height: 1.15; }
+html[data-tpl="revista"][data-skin] .hilo .post.main h2, html[data-tpl="revista"][data-skin] main h1 { font-size: clamp(28px, 5vw, 38px); }
